@@ -211,4 +211,16 @@ is privileged under that rule and therefore needs MFA. Alternatives: accept MFA 
   monitor also covers `pg_default_acl` rows and large objects (or `lo_*` EXECUTE revoked from
   PUBLIC where the platform allows); G4 RBAC row names explicit negative tests for colleague
   membership changes and session revocation.
+- 2026-09-26 — Confirmation reviews of `6538f5b`: money **BLOCK** (BLOCK-1: execution
+  reconciliation's amount / currency / refund-vs-reversal awareness untested for payout,
+  adjustment and refund; detection-only), security **BLOCK** (BLOCK-S3: the composite same-tenant
+  FK on `financial_entry.booking_id` — the only layer for system postings — untested). No code
+  defect. Record: `reviews/G2-confirm-6538f5b.md`. Fixed on `phase0/money-fix-15`: F25–F27 and F6b
+  pin every reconciliation branch that has an effect; S2c and S6f (every tenant FK same-tenant,
+  FK map pinned); owner / definer attributes pinned; proofs 892/892.
+- 2026-09-26 — Carry-over (accepted, from the `6538f5b` security review): session revocation
+  has no actor rule at the database layer (membership changes do) — Batch 1 adds an
+  active-member actor check or G4 proves it at the API; the audit actor is bound to the asserted
+  session user, not to an active membership (actor provenance, G3/G4); same-pool connections can
+  read each other's query text (parameterised SQL; production revokes visibility where possible).
 

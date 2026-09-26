@@ -48,6 +48,19 @@ SELECT tt_test.check((SELECT count(*) FROM tt.reconcile_executions() WHERE reque
        'F23 execution reconciliation detects a reversal of a different (correctly shaped) target, payment and ledger side');
 SELECT tt_test.check((SELECT count(*) FROM tt.reconcile_executions() WHERE request_id IN ('f24a0000-0000-0000-0000-000000000024','f24b0000-0000-0000-0000-000000000024')) = 2,
        'F24 execution reconciliation tells payout from adjustment (a payout executed by an adjustment row and vice versa are both flagged)');
+SELECT tt_test.check((SELECT count(DISTINCT request_id) FROM tt.reconcile_executions() WHERE request_id IN
+                        ('f2510000-0000-0000-0000-000000000025','f2520000-0000-0000-0000-000000000025','f2530000-0000-0000-0000-000000000025',
+                         'f2540000-0000-0000-0000-000000000025','f2550000-0000-0000-0000-000000000025','f2570000-0000-0000-0000-000000000025')) = 6
+                 AND NOT EXISTS (SELECT 1 FROM tt.reconcile_executions() WHERE request_id = 'f2560000-0000-0000-0000-000000000025'),
+       'F25 execution reconciliation flags a payout / adjustment of another amount or currency, a refund in another currency, and a refund executed by a refund-reversal row (control request clean)');
+SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.reconcile_refunds() WHERE row_id = 'f2600000-0000-0000-0000-0000000000e1'),
+       'F26 refund reconciliation flags, row by row, an orphan refund ledger row that mirrors no refund payment');
+SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.reconcile_refunds() WHERE booking_id = 'f2700000-0000-0000-0000-0000000000b0' AND problem = 'booking totals differ'),
+       'F27 refund reconciliation compares booking row COUNTS, not only totals (two refunds mirrored by one ledger row of the same total)');
+SELECT tt_test.check((SELECT count(*) FROM tt.reconcile_refunds() r JOIN tt.financial_entry e ON e.id = r.row_id
+                      WHERE r.problem = 'refund ledger row without a mirrored refund payment'
+                        AND e.payment_record_id IN ('f6a00000-0000-0000-0000-000000000006','f9a00000-0000-0000-0000-000000000009')) = 2,
+       'F6b the swapped ledger rows themselves are flagged row by row (a ledger row must match its payment''s booking, amount and currency)');
 SET app.business_entity_id = 'bbbbbbbb-0000-0000-0000-000000000002';
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.reconcile_executions()) AND NOT EXISTS (SELECT 1 FROM tt.reconcile_refunds()),
        'F4 entity B''s reconciliation never sees entity A''s faults (RLS applies inside the definer)');

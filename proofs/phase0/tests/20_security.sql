@@ -33,6 +33,25 @@ SELECT tt_test.expect_fail(format($q$SELECT tt.record_customer_payment(%L, 100, 
        '%not found%', 'S2 tenant escape: a cash write cannot reach a B booking (invisible under RLS)');
 SELECT tt_test.expect_fail(format($q$SELECT tt.request('refund', %L, NULL, 100, 'EUR', 'x', 'idor-1')$q$, :BKB),
        '%foreign key%', 'S2 IDOR: cannot open a finance request on another entity booking');
+-- S2c system postings (no request, so no guard looks the booking up): only the composite same-tenant FK
+-- stops an entity-A ledger row from pointing at an entity-B booking (security confirmation BLOCK-S3)
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,amount_minor,amount_currency,direction,posted_by)
+  VALUES (gen_random_uuid(),%L,%L,%L,777,'EUR',%L,%L)$q$, :A, :BKB, t, CASE WHEN t = 'supplier_cost' THEN 'debit' ELSE 'credit' END, :FIN1),
+  '%financial_entry_booking_id_business_entity_id_fkey%', 'S2c tenant escape: an entity-A ' || t || ' posting cannot reference an entity-B booking')
+  FROM unnest(ARRAY['supplier_cost','supplier_payable','partner_payable','affiliate_payable']) t;
+DO $$ DECLARE t text; BEGIN
+  FOREACH t IN ARRAY ARRAY['supplier_cost','supplier_payable','partner_payable','affiliate_payable'] LOOP
+    BEGIN   -- the identical posting on the own booking is accepted (then rolled back): the refusal above is the tenant FK
+      INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,amount_minor,amount_currency,direction,posted_by)
+      VALUES (gen_random_uuid(),'aaaaaaaa-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001',t,777,'EUR',
+              CASE WHEN t = 'supplier_cost' THEN 'debit' ELSE 'credit' END,'a0000000-0000-0000-0000-00000000f001');
+      RAISE EXCEPTION 'control-accepted';
+    EXCEPTION WHEN OTHERS THEN
+      IF SQLERRM <> 'control-accepted' THEN RAISE EXCEPTION 'FAIL  S2c control: % on the own booking was refused: %', t, SQLERRM; END IF;
+    END;
+  END LOOP;
+  RAISE NOTICE 'PASS  S2c control: the same four postings on an own booking are accepted (the refusal is the tenant FK, not the shape)';
+END $$;
 
 -- S2b money tables: entity B holds cash, ledger and requests (seeded through the real path); none is visible from A
 SET app.business_entity_id = :B; SET app.user_id = :BOB;
@@ -309,15 +328,18 @@ SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM pg_auth_members m JOIN pg_roles r
                      = ARRAY['tt_app:CONNECT','tt_auth:CONNECT','tt_owner:CREATE','tt_reporting:CONNECT','tt_worker:CONNECT']
                  AND (SELECT bool_and(rolinherit AND NOT rolcreaterole AND NOT rolcreatedb AND NOT rolreplication AND NOT rolsuper AND NOT rolbypassrls)
                       FROM pg_roles WHERE rolname IN ('tt_app','tt_worker','tt_reporting','tt_auth'))
-                 AND (SELECT NOT rolcanlogin AND NOT rolsuper AND NOT rolbypassrls AND NOT rolcreaterole FROM pg_roles WHERE rolname = 'tt_owner')
-                 AND (SELECT NOT rolcanlogin AND NOT rolsuper AND NOT rolcreaterole FROM pg_roles WHERE rolname = 'tt_definer'),
+                 AND (SELECT NOT rolcanlogin AND NOT rolsuper AND NOT rolbypassrls AND NOT rolcreaterole AND NOT rolcreatedb AND NOT rolreplication
+                             AND rolconnlimit = -1 FROM pg_roles WHERE rolname = 'tt_owner')
+                 AND (SELECT NOT rolcanlogin AND NOT rolsuper AND NOT rolcreaterole AND NOT rolcreatedb AND NOT rolreplication AND rolbypassrls
+                             AND rolconnlimit = -1 FROM pg_roles WHERE rolname = 'tt_definer'),
        'S6 no tt role is a member of any role; a tt role may only be administered (admin-only, no INHERIT/SET) by the database owner; the database ACL is exactly CONNECT for the four pools (+ CREATE for tt_owner); role attributes pinned');
 SELECT tt_test.check(
       NOT EXISTS (SELECT 1 FROM pg_parameter_acl p, aclexplode(p.paracl) a
                   WHERE a.grantee = 0 OR a.grantee IN (SELECT oid FROM pg_roles WHERE rolname IN ('tt_app','tt_worker','tt_reporting','tt_auth','tt_definer','tt_owner')))
   AND NOT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace, aclexplode(p.proacl) a
                   WHERE n.nspname NOT IN ('tt','tt_test')
-                    AND (a.grantee = 0 OR a.grantee IN (SELECT oid FROM pg_roles WHERE rolname IN ('tt_app','tt_worker','tt_reporting','tt_auth','tt_definer'))))
+                    AND (a.grantee = 0 OR a.grantee IN (SELECT oid FROM pg_roles WHERE rolname IN ('tt_app','tt_worker','tt_reporting','tt_auth','tt_definer')))
+                    AND EXISTS (SELECT 1 FROM unnest(ARRAY['tt_app','tt_worker','tt_reporting','tt_auth','tt_definer']) r WHERE has_schema_privilege(r, n.oid, 'USAGE')))
   AND (SELECT array_agg(DISTINCT n.nspname || '.' || p.proname ORDER BY n.nspname || '.' || p.proname)
        FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace, unnest(ARRAY['tt_app','tt_worker','tt_reporting','tt_auth']) r
        WHERE p.oid >= 16384 AND n.nspname <> 'tt' AND has_function_privilege(r, p.oid, 'EXECUTE') AND has_schema_privilege(r, n.oid, 'USAGE'))
@@ -358,6 +380,44 @@ SELECT tt_test.check(NOT EXISTS (
          UNION ALL SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'tt' AND p.proacl::text ~ '=[a-zA-Z]*\*'
          UNION ALL SELECT 1 FROM pg_namespace WHERE nspname = 'tt' AND nspacl::text ~ '=[a-zA-Z]*\*'),
        'S6 no privilege on any tt object is held WITH GRANT OPTION');
+-- S6f same-tenant foreign keys: every FK between two tenant tables carries business_entity_id on both sides, at the
+-- same position; and the complete FK map of the app schema equals the reviewed map (security confirmation BLOCK-S3)
+SELECT tt_test.check(NOT EXISTS (
+         SELECT 1 FROM pg_constraint k
+         WHERE k.contype = 'f' AND k.connamespace = 'tt'::regnamespace
+           AND EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = k.conrelid AND attname = 'business_entity_id' AND NOT attisdropped)
+           AND EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = k.confrelid AND attname = 'business_entity_id' AND NOT attisdropped)
+           AND NOT EXISTS (SELECT 1 FROM unnest(k.conkey, k.confkey) u(a, f)
+                           WHERE a = (SELECT attnum FROM pg_attribute WHERE attrelid = k.conrelid AND attname = 'business_entity_id')
+                             AND f = (SELECT attnum FROM pg_attribute WHERE attrelid = k.confrelid AND attname = 'business_entity_id')))
+                 AND (SELECT array_agg(k.conrelid::regclass::text || ': ' || pg_get_constraintdef(k.oid) || CASE WHEN k.convalidated THEN '' ELSE ' NOT VALID' END
+                                       ORDER BY k.conrelid::regclass::text, pg_get_constraintdef(k.oid))
+                      FROM pg_constraint k WHERE k.contype = 'f' AND k.connamespace = 'tt'::regnamespace)
+                     = ARRAY[
+  'tt.booking: FOREIGN KEY (business_entity_id) REFERENCES tt.business_entity(id)',
+  'tt.finance_request: FOREIGN KEY (booking_id, business_entity_id) REFERENCES tt.booking(id, business_entity_id)',
+  'tt.finance_request: FOREIGN KEY (decided_by) REFERENCES tt.app_user(id)',
+  'tt.finance_request: FOREIGN KEY (requested_by) REFERENCES tt.app_user(id)',
+  'tt.finance_request: FOREIGN KEY (target_entry_id, business_entity_id) REFERENCES tt.financial_entry(id, business_entity_id)',
+  'tt.finance_request: FOREIGN KEY (target_payment_id, business_entity_id) REFERENCES tt.payment_record(id, business_entity_id)',
+  'tt.financial_entry: FOREIGN KEY (approved_by) REFERENCES tt.app_user(id)',
+  'tt.financial_entry: FOREIGN KEY (booking_id, business_entity_id) REFERENCES tt.booking(id, business_entity_id)',
+  'tt.financial_entry: FOREIGN KEY (finance_request_id, business_entity_id) REFERENCES tt.finance_request(id, business_entity_id)',
+  'tt.financial_entry: FOREIGN KEY (payment_record_id, business_entity_id) REFERENCES tt.payment_record(id, business_entity_id)',
+  'tt.financial_entry: FOREIGN KEY (posted_by) REFERENCES tt.app_user(id)',
+  'tt.financial_entry: FOREIGN KEY (reversal_of, business_entity_id) REFERENCES tt.financial_entry(id, business_entity_id)',
+  'tt.membership: FOREIGN KEY (business_entity_id) REFERENCES tt.business_entity(id)',
+  'tt.membership: FOREIGN KEY (user_id) REFERENCES tt.app_user(id)',
+  'tt.payment_record: FOREIGN KEY (approved_by) REFERENCES tt.app_user(id)',
+  'tt.payment_record: FOREIGN KEY (booking_id, business_entity_id) REFERENCES tt.booking(id, business_entity_id)',
+  'tt.payment_record: FOREIGN KEY (finance_request_id, business_entity_id) REFERENCES tt.finance_request(id, business_entity_id)',
+  'tt.payment_record: FOREIGN KEY (recorded_by) REFERENCES tt.app_user(id)',
+  'tt.payment_record: FOREIGN KEY (reverses_payment_id, business_entity_id) REFERENCES tt.payment_record(id, business_entity_id)',
+  'tt.session: FOREIGN KEY (business_entity_id) REFERENCES tt.business_entity(id)',
+  'tt.session: FOREIGN KEY (user_id) REFERENCES tt.app_user(id)',
+  'tt.user_credential: FOREIGN KEY (user_id) REFERENCES tt.app_user(id)',
+  'tt.user_mfa: FOREIGN KEY (user_id) REFERENCES tt.app_user(id)'],
+       'S6f every FK between tenant tables is same-tenant (business_entity_id on both sides, same position); the complete FK map equals the reviewed map');
 SELECT tt_test.check((SELECT array_agg(coalesce(pg_get_userbyid(nullif(a.grantee, 0)), 'PUBLIC') || ':' || a.privilege_type
                                        ORDER BY coalesce(pg_get_userbyid(nullif(a.grantee, 0)), 'PUBLIC'), a.privilege_type)
                       FROM pg_namespace n, aclexplode(n.nspacl) a WHERE n.nspname = 'tt')
