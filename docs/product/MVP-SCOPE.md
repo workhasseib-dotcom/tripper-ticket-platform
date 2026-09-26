@@ -28,7 +28,8 @@ CAC, ROAS, Marketing Contribution, Commission Payable, Overdue Follow-ups.
 
 Sections: Needs Attention, Today, Sales Pipeline, Marketing Performance, Market
 Performance, Partner Performance, Hotel Requests, Finance, Risks (expiring contracts,
-expiring offers, stop-sales on booked dates, unattributed leads, overdue payables).
+expiring offers, stop-sales on booked dates, unattributed leads, overdue payables, supplier
+refund due).
 
 Every KPI has a written definition (ATTRIBUTION-MODEL §5) and a drill-down to records.
 "Commission Payable" = Σ outstanding `partner_payable` + `affiliate_payable` entries (net of

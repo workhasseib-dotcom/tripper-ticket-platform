@@ -19,6 +19,14 @@ Fixed: attribution row posts nothing; supplier line balance, "supplier refund du
 `supplier_recovery` adjustment, payout cap = min(outstanding, line balance), lock order,
 DB-level triggers mirrored in ERD, full-amount reversals, zero charges not posted.
 
+Re-review of `f34a524`: **BLOCK** — new entry-type triggers rejected legitimate reversal
+rows (settlement/refund corrections impossible) and "Σ settlements" was undefined after a
+settlement reversal. Fixed: triggers apply to original rows only; reversals copy
+`settles_entry_id`/`payment_record_id`; all sums use effective rows; settlement/refund
+reversal only via four-eyes `reversal` request; supplier-payable status from line balance;
+`supplier_recovery` sign, currency and cap; hotel refund cash never a `payment_record`;
+MVP-SCOPE risk list. (Binding inserted rows to request payload noted for code review.)
+
 NOTEs applied: wording of payables as revenue-model rows + MVP 1 no-settlement statement;
 refund/payout enforcement triggers; RBAC footnote ⁷; MVP 1 payouts supplier-only;
 finance_request guard split into bullets.

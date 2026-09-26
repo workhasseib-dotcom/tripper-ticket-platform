@@ -409,27 +409,37 @@ financial_entry (id, be_id, booking_id null, booking_line_id null, payment_recor
                  --        OR booking_line_id IS NOT NULL)
                  -- trigger: goodwill/dispute adjustments in the booking sell currency
                  -- a reversal copies entry_type, adjustment_reason, the FULL amount,
-                 --   currency, counterparty and booking/line ids of the reversed row, with
-                 --   the opposite direction (trigger); partial reversals do not exist
+                 --   currency, counterparty, booking/line ids, settles_entry_id and
+                 --   payment_record_id of the reversed row, with the opposite direction
+                 --   (trigger); partial reversals do not exist
+                 -- EFFECTIVE row = row with reversal_of IS NULL and no reversal row.
+                 --   All sums below use effective rows only.
                  -- settlement entries point at the payable they settle (composite FK)
                  -- PAYABLE = row with entry_type IN (supplier_cost, supplier_payable,
                  --   partner_payable, affiliate_payable) AND reversal_of IS NULL.
                  --   Reversal rows are never payables and carry no due_on.
-                 -- OUTSTANDING(payable) = amount − amount of its reversal row (if any)
-                 --   − Σ settling entries. A payable that has a reversal row is REVERSED
-                 --   and excluded from open/overdue payables and from payouts.
+                 -- OUTSTANDING(partner/affiliate payable) = amount − Σ effective
+                 --   settlements of it; a payable with a reversal row is REVERSED and
+                 --   excluded from open/overdue payables and payouts.
+                 -- Supplier payables (supplier_cost, supplier_payable): status comes from
+                 --   the SUPPLIER LINE BALANCE (FINANCE-MODEL §3), not per row.
                  --   OPEN|PARTIAL|SETTLED|REVERSED is DERIVED, never stored.
-                 -- trigger: settles_entry_id must reference an unreversed PAYABLE, and
-                 --   Σ settlements ≤ its amount; reversal_of must reference a row whose
-                 --   own reversal_of IS NULL (a reversal can never be reversed)
-                 -- trigger: a payout settlement of a supplier payable must also be ≤ the
-                 --   SUPPLIER LINE BALANCE (FINANCE-MODEL §3); MVP 1 settlements may target
-                 --   only supplier_cost / supplier_payable rows
-                 -- trigger: entry_type 'settlement' requires finance_request_id of an
-                 --   APPROVED request of kind 'payout' with approved_by ≠ posted_by
+                 -- reversal_of must reference a row whose own reversal_of IS NULL (a
+                 --   reversal can never be reversed).
+                 -- The following apply ONLY to original rows (reversal_of IS NULL):
+                 --   * settles_entry_id must reference an unreversed PAYABLE; Σ effective
+                 --     settlements ≤ its amount and, for supplier payables, the new
+                 --     settlement ≤ the SUPPLIER LINE BALANCE; MVP 1 settlements may
+                 --     target only supplier_cost / supplier_payable rows
+                 --   * entry_type 'settlement' requires finance_request_id of an APPROVED
+                 --     request of kind 'payout' with approved_by ≠ posted_by
+                 --   * partner_payable / affiliate_payable require booking_line_id of a
+                 --     line in status CONFIRMED at insert
+                 -- Manual reversal of a settlement or refund row: only via an APPROVED
+                 --   four-eyes finance_request of kind 'reversal' (finance.entry.post),
+                 --   under the same booking-then-row lock order.
                  -- CHECK ((entry_type = 'refund') = (payment_record_id IS NOT NULL))
-                 -- trigger: partner_payable / affiliate_payable require booking_line_id of
-                 --   a line in status CONFIRMED at insert
+                 --   (reversals copy payment_record_id, so they satisfy it)
                  -- concurrency: the settlement and reversal triggers take SELECT … FOR
                  --   UPDATE on the referenced payable row; payout approval and line
                  --   cancellation both lock the booking row first (same lock order)

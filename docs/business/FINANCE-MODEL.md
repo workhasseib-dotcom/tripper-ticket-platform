@@ -33,14 +33,17 @@ status is **derived** (never stored). Partner/affiliate payables: outstanding = 
 its reversal (if any) − Σ settlements; a reversed payable is REVERSED and excluded from
 open/overdue payables and payouts. **Supplier payables** (`supplier_cost`,
 `supplier_payable`) are evaluated per booking line and supplier: **supplier line balance**
-= Σ amount of the line's unreversed supplier payables − Σ settlements that reference any
-supplier payable of that line (reversed ones included). Open/overdue status uses this
-balance (settlements on reversed payables are applied first to the oldest unreversed
-payable). A negative balance (we paid the hotel more than the final supplier charge) is
-shown as a **"supplier refund due"** risk and recovered in MVP 1 only through a four-eyes
-adjustment with `adjustment_reason = 'supplier_recovery'` (must carry the
-`booking_line_id`; when approved and the hotel's refund is received, it is added to that
-line's supplier balance, bringing it back to zero) — never netted silently.
+= Σ amount of the line's effective (unreversed) supplier payables − Σ effective
+settlements that reference any supplier payable of that line (settlements of payables
+reversed later still count) + Σ effective `supplier_recovery` adjustments of the line.
+"Effective" = not a reversal and not reversed (ERD §12). Open/overdue status of supplier
+payables uses this balance. A negative balance (we paid the hotel more than the final
+supplier charge) is shown as a **"supplier refund due"** risk and recovered in MVP 1 only
+through a four-eyes adjustment with `adjustment_reason = 'supplier_recovery'`: it must
+carry the `booking_line_id`, be in the line's cost currency (trigger), and be ≤ −(current
+balance) at decision time under the booking lock. The hotel's refund cash is recorded by
+this adjustment only — **never** as a `payment_record` `in` (which would inflate the
+customer's net received). Never netted silently.
 Reversal rows are never payables and can never themselves be reversed. This feeds the
 dashboard "overdue payables" and "supplier refund due" risks.
 Entries are created by domain events, per booking line, according to the line's
@@ -130,7 +133,8 @@ a later decision (OD-02) through a PCI-compliant hosted provider.
   the reason and has the opposite direction, so it is netted exactly once), in the
   booking sell currency (trigger-enforced). Every such entry carries `approved_by` ≠
   `posted_by` — it is inserted only when its `finance_request` is APPROVED; no
-  threshold relaxes this. `fx` and `correction` adjustments
+  threshold relaxes this. Only `goodwill`/`dispute` adjustments count; `fx`, `correction`
+  and `supplier_recovery` adjustments
   **never** affect the collected amount. A goodwill refund therefore never shows as
   money still owed.
 - **Refundable excess** = net received − collected amount (only if positive); refunded
