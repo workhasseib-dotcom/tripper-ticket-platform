@@ -8,6 +8,22 @@ SET app.business_entity_id = :A;
 SELECT tt_test.check((SELECT count(*) FROM tt.booking) > 0
                  AND NOT EXISTS (SELECT 1 FROM tt.booking WHERE business_entity_id <> :A),
        'W2 job scoped to one entity sees only that entity');
+-- W2b entity B holds cash, ledger and requests; a job for A reads none of them, a job without context reads nothing
+SET app.business_entity_id = 'bbbbbbbb-0000-0000-0000-000000000002';
+SELECT tt_test.check((SELECT count(*) FROM tt.payment_record) >= 2 AND (SELECT count(*) FROM tt.financial_entry) >= 1
+                 AND (SELECT count(*) FROM tt.finance_request) >= 2,
+       'W2b precondition: entity B has payment records, ledger entries and finance requests (worker, B context)');
+SET app.business_entity_id = :A;
+SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.payment_record WHERE business_entity_id <> :A)
+                 AND NOT EXISTS (SELECT 1 FROM tt.financial_entry WHERE business_entity_id <> :A)
+                 AND NOT EXISTS (SELECT 1 FROM tt.finance_request WHERE business_entity_id <> :A)
+                 AND EXISTS (SELECT 1 FROM tt.payment_record),
+       'W2b a job scoped to A reads A cash and no payment record, ledger entry or finance request of another entity');
+RESET app.business_entity_id;
+SELECT tt_test.check((SELECT count(*) FROM tt.payment_record) + (SELECT count(*) FROM tt.financial_entry)
+                   + (SELECT count(*) FROM tt.finance_request) = 0,
+       'W1b a job without entity context reads no cash, ledger entry or finance request of any entity');
+SET app.business_entity_id = :A;
 SELECT tt_test.expect_fail(format($q$INSERT INTO tt.payment_record (id,business_entity_id,booking_id,kind,direction,amount_minor,amount_currency,recorded_by)
   VALUES (gen_random_uuid(),%L,%L,'customer_payment','in',1,'EUR',gen_random_uuid())$q$, :A, :BKA),
   '%permission denied%', 'W3 worker cannot write customer cash (least privilege)');

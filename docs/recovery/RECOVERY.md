@@ -7,12 +7,12 @@ Update this file at the end of every working session and at every gate.
 | Item | Value |
 |---|---|
 | Phase | Phase 0 — canonical documentation + database gate proofs (`proofs/phase0`) |
-| Branch | latest Phase-0 fix branch `phase0/money-fix-5` (linear history from `main`) |
+| Branch | latest Phase-0 fix branch `phase0/money-fix-13` (linear history from `main`) |
 | Application code | None |
 | Gates closed | 0 / 14 |
 | G0 Initialization | Owner reports canonical repo at `D:\tripper-ticket-platform` with logos imported; **local evidence pending** (`scripts/verify-phase0.ps1`) |
 | G1 Architecture Gate | **Independent review PASS** (round 10 on `2190db7` + confirmations); OD-02…OD-08 answered 2026-09-26 |
-| G2 Security Gate | Owner decisions OD-01…OD-16 answered (2026-09-26). Money and security gates reviewed independently each round (records in `docs/decisions/reviews/`, history in DECISION-LOG). Security PASS on `899b81b`, `f15211d`, `4ecd4dc`; both BLOCK on `bda6c2f`, `c57d282`, `c2861c0`, `dfaad40` and `df23740` for test gaps only (no code defect), fixed on `phase0/money-fix-12`; confirmation of the final SHA pending |
+| G2 Security Gate | Owner decisions OD-01…OD-16 answered (2026-09-26). Money and security gates reviewed independently each round (records in `docs/decisions/reviews/`, history in DECISION-LOG). Security PASS on `899b81b`, `f15211d`, `4ecd4dc`; both BLOCK on `bda6c2f`, `c57d282`, `c2861c0`, `dfaad40` and `df23740` for test gaps only (no code defect); on `49743f5` money PASS, security BLOCK (RLS policy set unpinned — test gap), fixed on `phase0/money-fix-13`; confirmation of the final SHA by both reviewers pending |
 | Production | Does not exist; nothing deployed |
 
 ## 2. Resume procedure (any new session)

@@ -174,6 +174,8 @@ BEGIN
         p_copy, lbl || 'same direction as the original', r1);
     END IF;
     PERFORM tt_test.refused(tt_test.mx_sql(tbl, bko, rowtype, dir, amt, cur, tgt_p, tgt_e, r7, F1, F2), p_copy, lbl || 'on another booking than the original (request for that booking)', r7);
+    PERFORM tt_test.refused(tt_test.mx_sql(tbl, bk, rowtype, dir, amt, cur, tgt_p, tgt_e, r7, F1, F2), p_bk,
+      lbl || 'a correct copy of the original executing a request approved for another booking', r7);
     PERFORM tt_test.refused(tt_test.mx_sql(tbl, bk, rowtype, dir, amt, cur, tgt2_p, tgt2_e, r1, F1, F2), p_tgt, lbl || 'reversing an identically shaped but different target', r1);
   ELSE
     PERFORM tt_test.refused(tt_test.mx_sql(tbl, bko, rowtype, dir, amt, cur, tgt_p, tgt_e, r1, F1, F2), p_bk, lbl || 'executed on another booking', r1);
@@ -220,6 +222,10 @@ BEGIN
         CASE dir WHEN 'in' THEN 'out' WHEN 'out' THEN 'in' WHEN 'debit' THEN 'credit' ELSE 'debit' END, amt, cur,
         CASE WHEN tbl = 'payment' THEN rv END, CASE WHEN tbl = 'ledger' THEN rv END, r9, F1, F2),
       ARRAY['%can never be reversed%'], lbl || 'the reversal itself can never be reversed', r9);
+    IF tbl = 'payment' THEN   -- also in the one direction the reversal-direction CHECK allows: only the guard stops it
+      PERFORM tt_test.refused(tt_test.mx_sql(tbl, bk, rowtype, dir, amt, cur, rv, NULL, r9, F1, F2),
+        ARRAY['%can never be reversed%'], lbl || 'the reversal itself can never be reversed (CHECK-valid direction ' || dir || ')', r9);
+    END IF;
   END IF;
   IF EXISTS (SELECT 1 FROM tt.reconcile_refunds()) OR EXISTS (SELECT 1 FROM tt.reconcile_executions()) THEN
     RAISE EXCEPTION 'FAIL  %reconciliation not clean after the matrix', lbl; END IF;

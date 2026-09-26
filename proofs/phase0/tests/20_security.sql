@@ -34,6 +34,21 @@ SELECT tt_test.expect_fail(format($q$SELECT tt.record_customer_payment(%L, 100, 
 SELECT tt_test.expect_fail(format($q$SELECT tt.request('refund', %L, NULL, 100, 'EUR', 'x', 'idor-1')$q$, :BKB),
        '%foreign key%', 'S2 IDOR: cannot open a finance request on another entity booking');
 
+-- S2b money tables: entity B holds cash, ledger and requests (seeded through the real path); none is visible from A
+SET app.business_entity_id = :B; SET app.user_id = :BOB;
+SELECT tt_test.check((SELECT count(*) FROM tt.payment_record) >= 2 AND (SELECT count(*) FROM tt.financial_entry) >= 1
+                 AND (SELECT count(*) FROM tt.finance_request) >= 2,
+       'S2b precondition: entity B has payment records, ledger entries and finance requests');
+SET app.business_entity_id = :A; SET app.user_id = :FIN1;
+SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.payment_record WHERE business_entity_id <> :A OR booking_id = :BKB)
+                 AND NOT EXISTS (SELECT 1 FROM tt.financial_entry WHERE business_entity_id <> :A OR booking_id = :BKB)
+                 AND NOT EXISTS (SELECT 1 FROM tt.finance_request WHERE business_entity_id <> :A OR booking_id = :BKB)
+                 AND NOT EXISTS (SELECT 1 FROM tt.v_booking_cash WHERE booking_id = :BKB)
+                 AND NOT EXISTS (SELECT 1 FROM tt.v_refund_reconciliation WHERE booking_id = :BKB),
+       'S2b working in entity A, no payment record, ledger entry, finance request or cash view row of entity B is readable');
+WITH u AS (UPDATE tt.finance_request SET status = 'REJECTED' WHERE booking_id = :BKB RETURNING 1)
+SELECT tt_test.check((SELECT count(*) FROM u) = 0, 'S2b entity A cannot decide an entity B finance request (0 rows)');
+
 -- S3 dual-policy membership / session -------------------------------------------------------
 SELECT tt_test.check((SELECT count(*) FROM tt.membership WHERE business_entity_id = :B AND user_id <> :FIN1) = 0,
        'S3 cannot read other entities'' memberships');
@@ -173,8 +188,10 @@ SELECT tt_test.expect_fail('ALTER TABLE tt.financial_entry DISABLE TRIGGER finan
 SELECT tt_test.expect_fail('SET ROLE tt_owner', '%permission denied%', 'S6 cannot assume the owner role');
 SELECT tt_test.expect_fail('SET ROLE tt_definer', '%permission denied%', 'S6 cannot assume the definer (BYPASSRLS) role');
 SELECT tt_test.check((SELECT NOT rolcanlogin FROM pg_roles WHERE rolname = 'tt_definer')
-                 AND NOT EXISTS (SELECT 1 FROM pg_auth_members m JOIN pg_roles r ON r.oid = m.roleid WHERE r.rolname = 'tt_definer'),
-       'S6 the BYPASSRLS definer role cannot log in and is granted to nobody');
+                 AND NOT EXISTS (SELECT 1 FROM pg_auth_members m JOIN pg_roles r ON r.oid = m.roleid WHERE r.rolname = 'tt_definer'
+                                   AND (m.inherit_option OR m.set_option
+                                        OR m.member IS DISTINCT FROM (SELECT datdba FROM pg_database WHERE datname = current_database()))),
+       'S6 the BYPASSRLS definer role cannot log in and is granted to nobody (only admin-only, no INHERIT/SET, by the database owner)');
 SELECT tt_test.check((SELECT array_agg(proname::text ORDER BY proname) FROM pg_proc p JOIN pg_roles r ON r.oid = p.proowner
                       WHERE r.rolname = 'tt_definer') = ARRAY['accept_invite','auth_lookup','create_session','invite_member','record_reauth','resolve_session'],
        'S6 the definer role owns exactly the six reviewed definer functions');
@@ -292,20 +309,28 @@ SELECT tt_test.check(
   AND NOT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace, aclexplode(p.proacl) a
                   WHERE n.nspname NOT IN ('tt','tt_test')
                     AND (a.grantee = 0 OR a.grantee IN (SELECT oid FROM pg_roles WHERE rolname IN ('tt_app','tt_worker','tt_reporting','tt_auth','tt_definer'))))
+  AND (SELECT array_agg(DISTINCT n.nspname || '.' || p.proname ORDER BY n.nspname || '.' || p.proname)
+       FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace, unnest(ARRAY['tt_app','tt_worker','tt_reporting','tt_auth']) r
+       WHERE p.oid >= 16384 AND n.nspname <> 'tt' AND has_function_privilege(r, p.oid, 'EXECUTE') AND has_schema_privilege(r, n.oid, 'USAGE'))
+      = ARRAY['tt_test.as_user','tt_test.check','tt_test.expect_fail','tt_test.expect_fail_any','tt_test.matrix','tt_test.mx_sql',
+              'tt_test.mx_target','tt_test.refused']
+  AND NOT EXISTS (SELECT 1 FROM pg_proc p WHERE p.pronamespace = 'tt_test'::regnamespace AND p.prosecdef)
   AND NOT EXISTS (SELECT 1 FROM pg_largeobject_metadata l, aclexplode(l.lomacl) a
                   WHERE a.grantee = 0 OR a.grantee IN (SELECT oid FROM pg_roles WHERE rolname IN ('tt_app','tt_worker','tt_reporting','tt_auth')))
   AND (SELECT array_agg(DISTINCT n.nspname::text ORDER BY n.nspname::text) FROM pg_namespace n, unnest(ARRAY['tt_app','tt_worker','tt_reporting','tt_auth']) r
        WHERE has_schema_privilege(r, n.oid, 'USAGE') AND n.nspname NOT LIKE 'pg\_%') <@ ARRAY['information_schema','public','tt','tt_test']
   AND NOT EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public')
   AND NOT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public'),
-  'S6x no parameter privilege (e.g. SET session_replication_role), catalog-function EXECUTE, large-object or other-schema object reaches a runtime role');
+  'S6x no parameter privilege (e.g. SET session_replication_role), catalog-function EXECUTE, large-object or other-schema object reaches a runtime role; outside tt only the reviewed invoker test helpers are executable (directly or through PUBLIC)');
 SELECT tt_test.check(
   NOT EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace, unnest(ARRAY['tt_app','tt_worker','tt_reporting','tt_auth']) r
     WHERE n.nspname <> 'tt' AND c.relkind IN ('r','v','m','p','f','S')
-      AND has_any_column_privilege(r, c.oid, 'SELECT,INSERT,UPDATE,REFERENCES') AND NOT has_any_column_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,REFERENCES'))
+      AND has_any_column_privilege(r, c.oid, 'SELECT,INSERT,UPDATE,REFERENCES')
+      AND (c.oid >= 16384 OR NOT has_any_column_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,REFERENCES'))
+      AND has_schema_privilege(r, c.relnamespace, 'USAGE'))
   AND (SELECT array_agg(c.relname::text ORDER BY c.relname) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
        WHERE n.nspname = 'pg_catalog' AND c.relkind IN ('r','v') AND NOT has_any_column_privilege('public', c.oid, 'SELECT'))
-      = ARRAY['pg_authid','pg_backend_memory_contexts','pg_config','pg_file_settings','pg_hba_file_rules','pg_ident_file_mappings','pg_largeobject',
+      @> ARRAY['pg_authid','pg_backend_memory_contexts','pg_config','pg_file_settings','pg_hba_file_rules','pg_ident_file_mappings','pg_largeobject',
               'pg_replication_origin_status','pg_shadow','pg_shmem_allocations','pg_statistic','pg_statistic_ext_data','pg_user_mapping']
   AND NOT EXISTS (SELECT 1 FROM pg_class c, unnest(ARRAY['tt_app','tt_worker','tt_reporting','tt_auth']) r
     WHERE c.relnamespace IN ('pg_catalog'::regnamespace, 'information_schema'::regnamespace) AND c.oid >= 16384
@@ -313,8 +338,9 @@ SELECT tt_test.check(
   AND NOT EXISTS (SELECT 1 FROM pg_proc p, unnest(ARRAY['tt_app','tt_worker','tt_reporting','tt_auth']) r
     WHERE p.pronamespace IN ('pg_catalog'::regnamespace, 'information_schema'::regnamespace) AND p.oid >= 16384 AND has_function_privilege(r, p.oid, 'EXECUTE'))
   AND NOT EXISTS (SELECT 1 FROM pg_proc p, unnest(ARRAY['tt_app','tt_worker','tt_reporting','tt_auth']) r
-    WHERE p.prosecdef AND p.pronamespace <> 'tt'::regnamespace AND has_function_privilege(r, p.oid, 'EXECUTE')),
-  'S6y no catalog relation (pg_authid, pg_statistic, ...), user object in a system schema, or definer function outside tt reaches a runtime role');
+    WHERE p.prosecdef AND p.pronamespace <> 'tt'::regnamespace AND has_function_privilege(r, p.oid, 'EXECUTE')
+      AND has_schema_privilege(r, p.pronamespace, 'USAGE')),
+  'S6y no catalog relation (pg_authid, pg_statistic, ...), user relation outside tt (even one granted to PUBLIC), user object in a system schema, or reachable definer function outside tt reaches a runtime role');
 SELECT tt_test.check(NOT EXISTS (
          SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'tt' AND c.relacl::text ~ '=[a-zA-Z]*\*'
          UNION ALL SELECT 1 FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -345,6 +371,11 @@ SELECT tt_test.check(NOT EXISTS (
          UNION ALL SELECT 1 FROM pg_statistic_ext WHERE pg_get_userbyid(stxowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
          UNION ALL SELECT 1 FROM pg_event_trigger WHERE pg_get_userbyid(evtowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
          UNION ALL SELECT 1 FROM pg_extension WHERE pg_get_userbyid(extowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
+         UNION ALL SELECT 1 FROM pg_opclass WHERE pg_get_userbyid(opcowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
+         UNION ALL SELECT 1 FROM pg_opfamily WHERE pg_get_userbyid(opfowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
+         UNION ALL SELECT 1 FROM pg_language WHERE pg_get_userbyid(lanowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
+         UNION ALL SELECT 1 FROM pg_subscription WHERE pg_get_userbyid(subowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
+         UNION ALL SELECT 1 FROM pg_tablespace WHERE pg_get_userbyid(spcowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
          UNION ALL SELECT 1 FROM pg_user_mappings WHERE usename IN ('tt_app','tt_worker','tt_reporting','tt_auth')
          UNION ALL SELECT 1 FROM pg_largeobject_metadata
          UNION ALL SELECT 1 FROM pg_database WHERE pg_get_userbyid(datdba) IN ('tt_app','tt_worker','tt_reporting','tt_auth','tt_definer')),
@@ -364,6 +395,32 @@ SELECT tt_test.check((SELECT bool_and(relforcerowsecurity) FROM pg_class c JOIN 
                       WHERE n.nspname = 'tt' AND c.relname IN ('booking','finance_request','payment_record','financial_entry',
                       'audit_event','membership','session','app_user')),
        'S6 RLS is FORCED on every tenant table (applies to the owner too)');
+-- S6z the complete RLS policy set of the app schema equals the reviewed set: an added permissive policy
+-- (e.g. FOR SELECT TO tt_worker USING (true)) would silently OR itself into every read (security confirmation BLOCK-S1)
+SELECT tt_test.check((SELECT array_agg(tablename || ':' || policyname || ':' || permissive || ':' || roles::text || ':' || cmd || ':'
+                                       || coalesce(regexp_replace(qual, '\s+', ' ', 'g'), '-') || ':' || coalesce(with_check, '-')
+                                       ORDER BY tablename, policyname)
+                      FROM pg_policies WHERE schemaname = 'tt')
+                     = ARRAY[
+  'app_user:same_entity_or_self:PERMISSIVE:{public}:SELECT:((id = tt.current_user_id()) OR (EXISTS ( SELECT 1 FROM tt.membership m WHERE ((m.user_id = app_user.id) AND (m.business_entity_id = tt.current_entity()) AND (m.status = ANY (ARRAY[''ACTIVE''::text, ''SUSPENDED''::text])))))):-',
+  'audit_event:tenant_insert:PERMISSIVE:{public}:INSERT:-:(business_entity_id = tt.current_entity())',
+  'audit_event:tenant_read:PERMISSIVE:{public}:SELECT:(business_entity_id = tt.current_entity()):-',
+  'booking:tenant:PERMISSIVE:{public}:ALL:(business_entity_id = tt.current_entity()):(business_entity_id = tt.current_entity())',
+  'finance_request:tenant:PERMISSIVE:{public}:ALL:(business_entity_id = tt.current_entity()):(business_entity_id = tt.current_entity())',
+  'financial_entry:tenant:PERMISSIVE:{public}:ALL:(business_entity_id = tt.current_entity()):(business_entity_id = tt.current_entity())',
+  'membership:read_own_or_entity:PERMISSIVE:{public}:SELECT:((user_id = tt.current_user_id()) OR (business_entity_id = tt.current_entity())):-',
+  'membership:write_entity_del:PERMISSIVE:{public}:DELETE:(business_entity_id = tt.current_entity()):-',
+  'membership:write_entity_ins:PERMISSIVE:{public}:INSERT:-:(business_entity_id = tt.current_entity())',
+  'membership:write_entity_upd:PERMISSIVE:{public}:UPDATE:(business_entity_id = tt.current_entity()):(business_entity_id = tt.current_entity())',
+  'payment_record:tenant:PERMISSIVE:{public}:ALL:(business_entity_id = tt.current_entity()):(business_entity_id = tt.current_entity())',
+  'session:read_own_or_entity:PERMISSIVE:{public}:SELECT:((user_id = tt.current_user_id()) OR (business_entity_id = tt.current_entity())):-',
+  'session:write_entity_del:PERMISSIVE:{public}:DELETE:(business_entity_id = tt.current_entity()):-',
+  'session:write_entity_ins:PERMISSIVE:{public}:INSERT:-:(business_entity_id = tt.current_entity())',
+  'session:write_entity_upd:PERMISSIVE:{public}:UPDATE:(business_entity_id = tt.current_entity()):(business_entity_id = tt.current_entity())']
+                 AND (SELECT array_agg(c.relname::text ORDER BY c.relname) FROM pg_class c
+                      WHERE c.relnamespace = 'tt'::regnamespace AND c.relrowsecurity)
+                     = ARRAY['app_user','audit_event','booking','finance_request','financial_entry','membership','payment_record','session'],
+       'S6z the RLS policy set of every tt table (name, permissive, roles, command, USING, WITH CHECK) and the set of RLS tables equal the reviewed set');
 
 -- S10 actor checks honour user, membership AND entity status (security confirmation notes 1, 4)
 SET app.business_entity_id = :A;

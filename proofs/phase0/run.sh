@@ -133,6 +133,8 @@ echo "== owner-level immutability (tt_owner) =="
 superf "$DB" tests/40_owner.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'
 echo "== CHECK constraints, each on its own (superuser, triggers off) =="
 superf "$DB" tests/45_constraints.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'
+echo "== the claim layer on its own (superuser, BEFORE-insert guards off, rolled back) =="
+superf "$DB" tests/47_claim_alone.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'
 echo "== execution-time four-eyes on its own (superuser injects self-approved requests, tt_app executes) =="
 superf "$DB" tests/60_four_eyes_inject.sql
 as tt_app -f tests/65_four_eyes_exec.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'

@@ -14,9 +14,11 @@ Groups: M (money), C (concurrency, two real sessions), S (database security, as 
 A (pre-login path, as `tt_auth`), E (invitation / re-auth binding), W (background jobs, as
 `tt_worker`), O (owner-level immutability), F (reconciliation detects injected faults:
 superuser injects, `tt_worker` detects).
-X (execution matrix: every creation, decision and execution rule for every executable
+S2b / W1b / W2b (money tables of another entity are invisible to `tt_app` and `tt_worker`),
+S6z (the RLS policy set is pinned by equality), Z (the claim layer on its own: guards off,
+every claim site refuses another kind or target), X (execution matrix: every creation, decision and execution rule for every executable
 kind — refund, payment and refund reversal, payout, adjustment, and ledger reversals of all six
-entry types), Y (execution-time four-eyes on its own, via injected self-approved requests),
+entry types), Y (execution-time four-eyes on its own, via injected self-approved requests, for all 11 kinds),
 K / U / R (every CHECK constraint, UNIQUE constraint / unique index and user/entity foreign
 key proven on its own: superuser, triggers off where a guard would mask it).
 

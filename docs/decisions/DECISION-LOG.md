@@ -190,4 +190,14 @@ is privileged under that rule and therefore needs MFA. Alternatives: accept MFA 
   status rules not yet in the matrix), security **BLOCK** (catalog-relation grants, admin-only
   holder, database ACL). No code defect. Record: `reviews/G2-confirm-df23740.md`. Fixed on
   `phase0/money-fix-12`; the matrix runs 25–30 rules for every executable kind; proofs 843/843.
+- 2026-09-26 — Confirmation reviews of `49743f5`: money **PASS** (0 critical, 0 block; 104 of
+  114 mutants caught, survivors masked / no effect / Batch 1), security **BLOCK** (BLOCK-S1: RLS
+  policy set not pinned; no cross-entity read test on the money tables for `tt_app` in another
+  entity or for `tt_worker`). No code defect. Record: `reviews/G2-confirm-49743f5.md`. Fixed on
+  `phase0/money-fix-13` (policy set pinned by equality, entity-B money fixtures through the real
+  write path, invisibility tests) together with every reviewer note; proofs 878/878.
+- 2026-09-26 — Batch 1 carry-over (accepted, from the `49743f5` reviews): refuse at request
+  creation a reversal target that is not on the request's booking (today refused at execution,
+  X rows); migration CI allows no `tt_test` schema; body-hash pinning also covers
+  `session_guard` and `membership_guard`; payout cap and ledger booking write (F08) unchanged.
 

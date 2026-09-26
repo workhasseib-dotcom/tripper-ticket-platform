@@ -308,4 +308,5 @@ DISCARDED [output failed schema validation or rejected]` (system).
   `settlement` entries of exactly the approved amount and currency; each request is
   claimed once (`executed_at`), by an AFTER-insert trigger whose claim is bound to the
   request's kind and target (a row of one kind can never execute a request of another —
-  two independent layers, proof M31); CHECK `(entry_type = 'refund') = (payment_record_id IS NOT NULL)`.
+  two independent layers: M31 removes neither, the matrix proves the guard for every kind, and
+  Z proves the claim on its own with the guards switched off); CHECK `(entry_type = 'refund') = (payment_record_id IS NOT NULL)`.

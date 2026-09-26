@@ -102,3 +102,16 @@ INSERT INTO tt.booking (id, business_entity_id, sell_currency, collected_amount_
   ('a9000000-0000-0000-0000-000000000009', 'aaaaaaaa-0000-0000-0000-000000000001', 'EUR', 0),
   ('b1000000-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000002', 'EUR', 0),
   ('c1000000-0000-0000-0000-000000000001', 'cccccccc-0000-0000-0000-000000000003', 'EUR', 0);
+-- entity B cash, ledger and a request, through the real write path (bob, working in B), so every
+-- cross-entity read test on money tables has rows in the OTHER entity to (not) see
+DO $$ BEGIN
+  PERFORM set_config('app.business_entity_id', 'bbbbbbbb-0000-0000-0000-000000000002', false);
+  PERFORM set_config('app.user_id', 'b0000000-0000-0000-0000-00000000b001', false);
+  PERFORM tt.record_customer_payment('b1000000-0000-0000-0000-000000000001', 50000, 'EUR');
+  PERFORM tt.request('refund', 'b1000000-0000-0000-0000-000000000001', NULL, 1000, 'EUR', 'b fixture', 'b-rf-1');
+  PERFORM set_config('app.user_id', 'a0000000-0000-0000-0000-00000000f003', false);   -- fin3 (ACTIVE in B) approves: a B refund + its ledger row
+  PERFORM tt.approve_and_execute(id) FROM tt.finance_request WHERE idempotency_key = 'b-rf-1';
+  PERFORM set_config('app.user_id', 'b0000000-0000-0000-0000-00000000b001', false);
+  PERFORM tt.request('refund', 'b1000000-0000-0000-0000-000000000001', NULL, 500, 'EUR', 'b fixture pending', 'b-rf-2');
+END $$;
+RESET app.business_entity_id; RESET app.user_id;
