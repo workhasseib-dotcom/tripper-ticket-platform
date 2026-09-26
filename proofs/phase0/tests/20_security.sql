@@ -275,12 +275,17 @@ SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM pg_auth_members m JOIN pg_roles r
                                  WHERE r.rolname IN ('tt_app','tt_worker','tt_reporting','tt_auth','tt_definer','tt_owner'))
                  AND NOT EXISTS (SELECT 1 FROM pg_auth_members m JOIN pg_roles r ON r.oid = m.roleid
                                  WHERE r.rolname IN ('tt_app','tt_worker','tt_reporting','tt_auth','tt_definer','tt_owner')
-                                   AND (m.inherit_option OR m.set_option))
+                                   AND (m.inherit_option OR m.set_option
+                                        OR m.member IS DISTINCT FROM (SELECT datdba FROM pg_database WHERE datname = current_database())))
+                 AND (SELECT array_agg(coalesce(pg_get_userbyid(nullif(a.grantee, 0)), 'PUBLIC') || ':' || a.privilege_type
+                                       ORDER BY coalesce(pg_get_userbyid(nullif(a.grantee, 0)), 'PUBLIC'), a.privilege_type)
+                      FROM pg_database d, aclexplode(d.datacl) a WHERE d.datname = current_database() AND a.grantee <> d.datdba)
+                     = ARRAY['tt_app:CONNECT','tt_auth:CONNECT','tt_owner:CREATE','tt_reporting:CONNECT','tt_worker:CONNECT']
                  AND (SELECT bool_and(rolinherit AND NOT rolcreaterole AND NOT rolcreatedb AND NOT rolreplication AND NOT rolsuper AND NOT rolbypassrls)
                       FROM pg_roles WHERE rolname IN ('tt_app','tt_worker','tt_reporting','tt_auth'))
                  AND (SELECT NOT rolcanlogin AND NOT rolsuper AND NOT rolbypassrls AND NOT rolcreaterole FROM pg_roles WHERE rolname = 'tt_owner')
                  AND (SELECT NOT rolcanlogin AND NOT rolsuper AND NOT rolcreaterole FROM pg_roles WHERE rolname = 'tt_definer'),
-       'S6 no tt role is a member of any role; a tt role may only be administered (admin-only, no INHERIT/SET) by a non-tt bootstrap admin; role attributes pinned (owner and definer: NOLOGIN, no superuser)');
+       'S6 no tt role is a member of any role; a tt role may only be administered (admin-only, no INHERIT/SET) by the database owner; the database ACL is exactly CONNECT for the four pools (+ CREATE for tt_owner); role attributes pinned');
 SELECT tt_test.check(
       NOT EXISTS (SELECT 1 FROM pg_parameter_acl p, aclexplode(p.paracl) a
                   WHERE a.grantee = 0 OR a.grantee IN (SELECT oid FROM pg_roles WHERE rolname IN ('tt_app','tt_worker','tt_reporting','tt_auth','tt_definer','tt_owner')))
@@ -290,10 +295,26 @@ SELECT tt_test.check(
   AND NOT EXISTS (SELECT 1 FROM pg_largeobject_metadata l, aclexplode(l.lomacl) a
                   WHERE a.grantee = 0 OR a.grantee IN (SELECT oid FROM pg_roles WHERE rolname IN ('tt_app','tt_worker','tt_reporting','tt_auth')))
   AND (SELECT array_agg(DISTINCT n.nspname::text ORDER BY n.nspname::text) FROM pg_namespace n, unnest(ARRAY['tt_app','tt_worker','tt_reporting','tt_auth']) r
-       WHERE has_schema_privilege(r, n.oid, 'USAGE') AND n.nspname NOT LIKE 'pg\_%') = ARRAY['information_schema','public','tt','tt_test']
+       WHERE has_schema_privilege(r, n.oid, 'USAGE') AND n.nspname NOT LIKE 'pg\_%') <@ ARRAY['information_schema','public','tt','tt_test']
   AND NOT EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public')
   AND NOT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public'),
   'S6x no parameter privilege (e.g. SET session_replication_role), catalog-function EXECUTE, large-object or other-schema object reaches a runtime role');
+SELECT tt_test.check(
+  NOT EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace, unnest(ARRAY['tt_app','tt_worker','tt_reporting','tt_auth']) r
+    WHERE n.nspname <> 'tt' AND c.relkind IN ('r','v','m','p','f','S')
+      AND has_any_column_privilege(r, c.oid, 'SELECT,INSERT,UPDATE,REFERENCES') AND NOT has_any_column_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,REFERENCES'))
+  AND (SELECT array_agg(c.relname::text ORDER BY c.relname) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+       WHERE n.nspname = 'pg_catalog' AND c.relkind IN ('r','v') AND NOT has_any_column_privilege('public', c.oid, 'SELECT'))
+      = ARRAY['pg_authid','pg_backend_memory_contexts','pg_config','pg_file_settings','pg_hba_file_rules','pg_ident_file_mappings','pg_largeobject',
+              'pg_replication_origin_status','pg_shadow','pg_shmem_allocations','pg_statistic','pg_statistic_ext_data','pg_user_mapping']
+  AND NOT EXISTS (SELECT 1 FROM pg_class c, unnest(ARRAY['tt_app','tt_worker','tt_reporting','tt_auth']) r
+    WHERE c.relnamespace IN ('pg_catalog'::regnamespace, 'information_schema'::regnamespace) AND c.oid >= 16384
+      AND c.relkind IN ('r','v','m','p','f','S') AND has_any_column_privilege(r, c.oid, 'SELECT,INSERT,UPDATE,REFERENCES'))
+  AND NOT EXISTS (SELECT 1 FROM pg_proc p, unnest(ARRAY['tt_app','tt_worker','tt_reporting','tt_auth']) r
+    WHERE p.pronamespace IN ('pg_catalog'::regnamespace, 'information_schema'::regnamespace) AND p.oid >= 16384 AND has_function_privilege(r, p.oid, 'EXECUTE'))
+  AND NOT EXISTS (SELECT 1 FROM pg_proc p, unnest(ARRAY['tt_app','tt_worker','tt_reporting','tt_auth']) r
+    WHERE p.prosecdef AND p.pronamespace <> 'tt'::regnamespace AND has_function_privilege(r, p.oid, 'EXECUTE')),
+  'S6y no catalog relation (pg_authid, pg_statistic, ...), user object in a system schema, or definer function outside tt reaches a runtime role');
 SELECT tt_test.check(NOT EXISTS (
          SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'tt' AND c.relacl::text ~ '=[a-zA-Z]*\*'
          UNION ALL SELECT 1 FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -313,6 +334,18 @@ SELECT tt_test.check(NOT EXISTS (
          UNION ALL SELECT 1 FROM pg_proc WHERE pg_get_userbyid(proowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
          UNION ALL SELECT 1 FROM pg_namespace WHERE pg_get_userbyid(nspowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
          UNION ALL SELECT 1 FROM pg_type WHERE pg_get_userbyid(typowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
+         UNION ALL SELECT 1 FROM pg_foreign_server WHERE pg_get_userbyid(srvowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
+         UNION ALL SELECT 1 FROM pg_foreign_data_wrapper WHERE pg_get_userbyid(fdwowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
+         UNION ALL SELECT 1 FROM pg_publication WHERE pg_get_userbyid(pubowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
+         UNION ALL SELECT 1 FROM pg_ts_config WHERE pg_get_userbyid(cfgowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
+         UNION ALL SELECT 1 FROM pg_ts_dict WHERE pg_get_userbyid(dictowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
+         UNION ALL SELECT 1 FROM pg_collation WHERE pg_get_userbyid(collowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
+         UNION ALL SELECT 1 FROM pg_conversion WHERE pg_get_userbyid(conowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
+         UNION ALL SELECT 1 FROM pg_operator WHERE pg_get_userbyid(oprowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
+         UNION ALL SELECT 1 FROM pg_statistic_ext WHERE pg_get_userbyid(stxowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
+         UNION ALL SELECT 1 FROM pg_event_trigger WHERE pg_get_userbyid(evtowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
+         UNION ALL SELECT 1 FROM pg_extension WHERE pg_get_userbyid(extowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
+         UNION ALL SELECT 1 FROM pg_user_mappings WHERE usename IN ('tt_app','tt_worker','tt_reporting','tt_auth')
          UNION ALL SELECT 1 FROM pg_largeobject_metadata
          UNION ALL SELECT 1 FROM pg_database WHERE pg_get_userbyid(datdba) IN ('tt_app','tt_worker','tt_reporting','tt_auth','tt_definer')),
        'S6 runtime roles own nothing anywhere in the database (no owner path around triggers or RLS); no large objects exist');

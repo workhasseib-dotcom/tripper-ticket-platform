@@ -122,3 +122,20 @@ INSERT INTO tt.financial_entry (id, business_entity_id, booking_id, entry_type, 
   VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'supplier_cost', 1000000000000000, 'EUR', 'debit', gen_random_uuid());
 SELECT tt_test.check(true, 'K amount bound: exactly 10^15 minor units is accepted in every money column');
 RESET session_replication_role;
+
+-- R-composite: a reversal request can never target another entity's payment or ledger entry (same-tenant composite FKs)
+SET session_replication_role = replica;
+INSERT INTO tt.payment_record (id, business_entity_id, booking_id, kind, direction, amount_minor, amount_currency, recorded_by)
+VALUES ('bf000000-0000-0000-0000-0000000000a1', 'bbbbbbbb-0000-0000-0000-000000000002', 'b1000000-0000-0000-0000-000000000001', 'customer_payment', 'in', 100, 'EUR', 'b0000000-0000-0000-0000-00000000b001');
+INSERT INTO tt.financial_entry (id, business_entity_id, booking_id, entry_type, amount_minor, amount_currency, direction, posted_by)
+VALUES ('bf000000-0000-0000-0000-0000000000e1', 'bbbbbbbb-0000-0000-0000-000000000002', 'b1000000-0000-0000-0000-000000000001', 'supplier_cost', 100, 'EUR', 'debit', 'b0000000-0000-0000-0000-00000000b001');
+RESET session_replication_role;
+SET app.business_entity_id = 'aaaaaaaa-0000-0000-0000-000000000001'; SET app.user_id = 'a0000000-0000-0000-0000-00000000f001';
+SELECT tt_test.expect_fail(q, '%violates foreign key constraint%', 'R ' || label)
+FROM (VALUES
+  ('finance_request.target_payment_id is same-tenant', $q$INSERT INTO tt.finance_request (id,business_entity_id,kind,booking_id,target_payment_id,reason,idempotency_key,requested_by)
+     VALUES (gen_random_uuid(),'aaaaaaaa-0000-0000-0000-000000000001','reversal','a1000000-0000-0000-0000-000000000001','bf000000-0000-0000-0000-0000000000a1','x','r-fk-1','a0000000-0000-0000-0000-00000000f001')$q$),
+  ('finance_request.target_entry_id is same-tenant', $q$INSERT INTO tt.finance_request (id,business_entity_id,kind,booking_id,target_entry_id,reason,idempotency_key,requested_by)
+     VALUES (gen_random_uuid(),'aaaaaaaa-0000-0000-0000-000000000001','reversal','a1000000-0000-0000-0000-000000000001','bf000000-0000-0000-0000-0000000000e1','x','r-fk-2','a0000000-0000-0000-0000-00000000f001')$q$)
+) t(label, q);
+RESET app.business_entity_id; RESET app.user_id;

@@ -186,4 +186,8 @@ is privileged under that rule and therefore needs MFA. Alternatives: accept MFA 
   defect. Record: `reviews/G2-confirm-dfaad40.md`. Fixed on `phase0/money-fix-11`: an execution
   matrix runs every rule for every executable kind; execution-time four-eyes proven on its own;
   catalog-wide privilege and ownership checks; proofs 722/722.
+- 2026-09-26 — Confirmation reviews of `df23740`: money **BLOCK** (shape / target / cross-kind /
+  status rules not yet in the matrix), security **BLOCK** (catalog-relation grants, admin-only
+  holder, database ACL). No code defect. Record: `reviews/G2-confirm-df23740.md`. Fixed on
+  `phase0/money-fix-12`; the matrix runs 25–30 rules for every executable kind; proofs 843/843.
 
