@@ -42,3 +42,26 @@ DO $$ DECLARE t text; BEGIN
   END LOOP;
 END $$;
 RESET ROLE;
+
+-- O6 default privileges: a function created later by the owner is NOT executable by PUBLIC
+SET ROLE tt_owner;
+CREATE FUNCTION tt.o6_probe() RETURNS int LANGUAGE sql AS 'SELECT 1';
+DO $$ BEGIN
+  IF has_function_privilege('tt_reporting', 'tt.o6_probe()', 'EXECUTE') OR has_function_privilege('tt_app', 'tt.o6_probe()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'FAIL  O6 a new owner function is executable by PUBLIC'; END IF;
+  RAISE NOTICE 'PASS  O6 functions created later by the owner are not PUBLIC-executable (global default privileges)';
+END $$;
+DROP FUNCTION tt.o6_probe();
+RESET ROLE;
+-- O7 audit time is server time even for a role with full INSERT (trigger layer, behind the column grant)
+SET ROLE tt_owner;
+SET app.business_entity_id = 'aaaaaaaa-0000-0000-0000-000000000001';
+SET app.user_id = 'a0000000-0000-0000-0000-00000000f001';
+INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type, occurred_at)
+VALUES ('aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-00000000f001', 'app.test.backdate', 'x', '2001-01-01');
+DO $$ BEGIN
+  IF (SELECT occurred_at FROM tt.audit_event WHERE action = 'app.test.backdate') < now() - interval '1 minute' THEN
+    RAISE EXCEPTION 'FAIL  O7 audit event was backdated'; END IF;
+  RAISE NOTICE 'PASS  O7 audit occurred_at is forced to server time (even with full INSERT)';
+END $$;
+RESET ROLE;

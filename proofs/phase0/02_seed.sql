@@ -23,6 +23,20 @@ BEGIN
   IF p_ok IS NOT TRUE THEN RAISE EXCEPTION 'FAIL  %', p_label; END IF;
   RAISE NOTICE 'PASS  %', p_label;
 END $$;
+-- expect_fail_any: like expect_fail, but any of several error patterns is accepted (layered controls)
+CREATE FUNCTION tt_test.expect_fail_any(p_sql text, p_patterns text[], p_label text) RETURNS void
+LANGUAGE plpgsql AS $$
+BEGIN
+  BEGIN
+    EXECUTE p_sql;
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM ILIKE ANY (p_patterns) THEN
+      RAISE NOTICE 'PASS  %  (rejected: %)', p_label, SQLERRM; RETURN;
+    END IF;
+    RAISE EXCEPTION 'FAIL  %: wrong error "%" (expected like any of %)', p_label, SQLERRM, p_patterns;
+  END;
+  RAISE EXCEPTION 'FAIL  %: statement succeeded but must be rejected: %', p_label, p_sql;
+END $$;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA tt_test TO tt_app, tt_worker, tt_reporting, tt_auth;
 
 -- entities
@@ -61,6 +75,7 @@ INSERT INTO tt.session (id, token_hash, user_id, business_entity_id, expires_at,
   (gen_random_uuid(), 'tok-expired', 'a0000000-0000-0000-0000-00000000f001', 'aaaaaaaa-0000-0000-0000-000000000001', now() - interval '1 minute', NULL),
   (gen_random_uuid(), 'tok-disabled', 'a0000000-0000-0000-0000-00000000d001', 'aaaaaaaa-0000-0000-0000-000000000001', now() + interval '1 hour', NULL),
   (gen_random_uuid(), 'tok-bob', 'b0000000-0000-0000-0000-00000000b001', 'bbbbbbbb-0000-0000-0000-000000000002', now() + interval '1 hour', NULL),
+  (gen_random_uuid(), 'tok-susp-member', 'a0000000-0000-0000-0000-00000000f003', 'aaaaaaaa-0000-0000-0000-000000000001', now() + interval '1 hour', NULL),
   (gen_random_uuid(), 'tok-susp-entity', 'c0000000-0000-0000-0000-00000000c001', 'cccccccc-0000-0000-0000-000000000003', now() + interval '1 hour', NULL);
 -- bookings: A1 (money tests), A2 (concurrency), A3 (rollback), B1 (other tenant)
 INSERT INTO tt.booking (id, business_entity_id, sell_currency, collected_amount_minor) VALUES
@@ -69,4 +84,7 @@ INSERT INTO tt.booking (id, business_entity_id, sell_currency, collected_amount_
   ('a3000000-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000001', 'EUR', 0),
   ('a4000000-0000-0000-0000-000000000004', 'aaaaaaaa-0000-0000-0000-000000000001', 'EUR', 0),
   ('a5000000-0000-0000-0000-000000000005', 'aaaaaaaa-0000-0000-0000-000000000001', 'EUR', 0),
-  ('b1000000-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000002', 'EUR', 0);
+  ('a6000000-0000-0000-0000-000000000006', 'aaaaaaaa-0000-0000-0000-000000000001', 'EUR', 0),
+  ('a7000000-0000-0000-0000-000000000007', 'aaaaaaaa-0000-0000-0000-000000000001', 'EUR', 0),
+  ('b1000000-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000002', 'EUR', 0),
+  ('c1000000-0000-0000-0000-000000000001', 'cccccccc-0000-0000-0000-000000000003', 'EUR', 0);

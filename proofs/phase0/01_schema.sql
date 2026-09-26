@@ -45,7 +45,7 @@ CREATE TABLE tt.session (
 -- ---------- tenant tables ------------------------------------------------------
 CREATE TABLE tt.booking (
   id uuid PRIMARY KEY, business_entity_id uuid NOT NULL REFERENCES tt.business_entity,
-  sell_currency char(3) NOT NULL,
+  sell_currency char(3) NOT NULL CHECK (sell_currency ~ '^[A-Z]{3}$'),   -- ISO 4217 upper-case
   collected_amount_minor bigint NOT NULL DEFAULT 0 CHECK (collected_amount_minor BETWEEN 0 AND 1000000000000000),
   cash_seq bigint NOT NULL DEFAULT 0,    -- bumped by every cash write: serializes them at ANY isolation level
   -- stand-in for the derived FINANCE-MODEL §6 "collected amount" (full model is Batch 1+)
@@ -58,7 +58,7 @@ CREATE TABLE tt.finance_request (
   target_payment_id uuid,                -- kind='reversal' of a payment_record
   target_entry_id uuid,                  -- kind='reversal' of a non-refund financial_entry
   amount_minor bigint CHECK (amount_minor > 0 AND amount_minor <= 1000000000000000),
-  amount_currency char(3),
+  amount_currency char(3) CHECK (amount_currency ~ '^[A-Z]{3}$'),
   reason text NOT NULL,
   idempotency_key text NOT NULL,
   status text NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING','APPROVED','REJECTED','CANCELLED')),
@@ -80,10 +80,10 @@ CREATE TABLE tt.payment_record (
   kind text NOT NULL CHECK (kind IN ('customer_payment','customer_refund')),
   direction text NOT NULL CHECK (direction IN ('in','out')),
   amount_minor bigint NOT NULL CHECK (amount_minor > 0 AND amount_minor <= 1000000000000000),
-  amount_currency char(3) NOT NULL,
+  amount_currency char(3) NOT NULL CHECK (amount_currency ~ '^[A-Z]{3}$'),
   reverses_payment_id uuid UNIQUE,       -- a reversal row; at most one per original
   finance_request_id uuid,
-  recorded_by uuid NOT NULL, approved_by uuid,
+  recorded_by uuid NOT NULL REFERENCES tt.app_user, approved_by uuid REFERENCES tt.app_user,
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   UNIQUE (id, business_entity_id),
   FOREIGN KEY (booking_id, business_entity_id) REFERENCES tt.booking (id, business_entity_id),
@@ -106,12 +106,12 @@ CREATE TABLE tt.financial_entry (
   entry_type text NOT NULL CHECK (entry_type IN
     ('refund','settlement','supplier_cost','supplier_payable','partner_payable','affiliate_payable','adjustment')),
   amount_minor bigint NOT NULL CHECK (amount_minor > 0 AND amount_minor <= 1000000000000000),
-  amount_currency char(3) NOT NULL,
+  amount_currency char(3) NOT NULL CHECK (amount_currency ~ '^[A-Z]{3}$'),
   direction text NOT NULL CHECK (direction IN ('debit','credit')),
   payment_record_id uuid,
   reversal_of uuid UNIQUE,
   finance_request_id uuid,
-  posted_by uuid NOT NULL, approved_by uuid,
+  posted_by uuid NOT NULL REFERENCES tt.app_user, approved_by uuid REFERENCES tt.app_user,
   UNIQUE (id, business_entity_id),
   FOREIGN KEY (booking_id, business_entity_id) REFERENCES tt.booking (id, business_entity_id),
   FOREIGN KEY (payment_record_id, business_entity_id) REFERENCES tt.payment_record (id, business_entity_id),
@@ -151,8 +151,9 @@ BEGIN
 END $$;
 CREATE FUNCTION tt.is_active_member(p_user uuid, p_entity uuid) RETURNS boolean LANGUAGE sql STABLE AS $$
   SELECT EXISTS (SELECT 1 FROM tt.membership m JOIN tt.app_user u ON u.id = m.user_id
+                 JOIN tt.business_entity e ON e.id = m.business_entity_id
                  WHERE m.user_id = p_user AND m.business_entity_id = p_entity
-                   AND m.status = 'ACTIVE' AND u.status = 'ACTIVE')
+                   AND m.status = 'ACTIVE' AND u.status = 'ACTIVE' AND e.status = 'ACTIVE')
 $$;
 -- Serialize all cash writes on a booking at any isolation level (a real row write, not just a lock).
 CREATE FUNCTION tt.touch_booking(p_booking uuid) RETURNS tt.booking LANGUAGE plpgsql AS $$
@@ -189,6 +190,8 @@ BEGIN
   IF NEW.kind = 'customer_payment' AND NEW.reverses_payment_id IS NULL THEN
     IF NEW.recorded_by IS DISTINCT FROM tt.current_user_id() THEN
       RAISE EXCEPTION 'recorded_by must be the session user'; END IF;
+    IF NOT tt.is_active_member(NEW.recorded_by, NEW.business_entity_id) THEN
+      RAISE EXCEPTION 'recorder is not an active member of this business entity'; END IF;
   ELSIF NEW.approved_by IS DISTINCT FROM tt.current_user_id() THEN
     RAISE EXCEPTION 'approved_by must be the session user'; END IF;
 
@@ -344,6 +347,9 @@ CREATE TRIGGER audit_event_immutable BEFORE UPDATE OR DELETE ON tt.audit_event
   FOR EACH ROW EXECUTE FUNCTION tt.reject_mutation();
 CREATE FUNCTION tt.audit_actor_guard() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
+  NEW.occurred_at := clock_timestamp();   -- server time, never caller-supplied
+  IF length(NEW.action) > 100 OR length(NEW.resource_type) > 100 THEN
+    RAISE EXCEPTION 'audit action/resource type too long'; END IF;
   IF NEW.actor_user_id IS NULL OR NEW.actor_user_id IS DISTINCT FROM tt.current_user_id() THEN
     RAISE EXCEPTION 'audit actor must be the (non-null) session user'; END IF;
   IF pg_trigger_depth() < 2 AND NEW.action !~ '^app\.[a-z_]+\.[a-z_]+$' THEN
@@ -482,7 +488,9 @@ UNION ALL
 SELECT p.finance_request_id, NULL, 1, 0, 'receipt cites a request' FROM tt.payment_record p
 WHERE p.kind = 'customer_payment' AND p.reverses_payment_id IS NULL AND p.finance_request_id IS NOT NULL;
 
-CREATE FUNCTION tt.reconcile_executions() RETURNS SETOF tt.v_request_execution_mismatch LANGUAGE plpgsql AS $$
+-- SECURITY DEFINER owned by tt_owner (NOBYPASSRLS; every table FORCEs RLS): the job role can run the
+-- check with an entity context but never reads the raw views, which would look "clean" without one
+CREATE FUNCTION tt.reconcile_executions() RETURNS SETOF tt.v_request_execution_mismatch LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
   IF tt.current_entity() IS NULL THEN
     RAISE EXCEPTION 'reconciliation requires an entity context (jobs iterate entities)'; END IF;
@@ -490,7 +498,7 @@ BEGIN
 END $$;
 
 -- reconciliation must fail CLOSED: without an entity context it raises instead of "clean"
-CREATE FUNCTION tt.reconcile_refunds() RETURNS SETOF tt.v_refund_reconciliation LANGUAGE plpgsql AS $$
+CREATE FUNCTION tt.reconcile_refunds() RETURNS SETOF tt.v_refund_reconciliation LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
   IF tt.current_entity() IS NULL THEN
     RAISE EXCEPTION 'reconciliation requires an entity context (jobs iterate entities)'; END IF;
@@ -740,7 +748,8 @@ END $$;
 REVOKE ALL ON SCHEMA tt FROM PUBLIC;
 -- PostgreSQL grants EXECUTE on new functions to PUBLIC by default: revoke, then grant explicitly
 REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA tt FROM PUBLIC;
-ALTER DEFAULT PRIVILEGES FOR ROLE tt_owner IN SCHEMA tt REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
+-- (a per-schema default can only ADD privileges, so the revoke must be global for the role)
+ALTER DEFAULT PRIVILEGES FOR ROLE tt_owner REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
 GRANT USAGE ON SCHEMA tt TO tt_app, tt_worker, tt_reporting;
 GRANT SELECT ON tt.business_entity TO tt_app, tt_worker;
 GRANT SELECT (id, email, status) ON tt.app_user TO tt_app;       -- RLS: same entity or self
@@ -752,9 +761,13 @@ GRANT SELECT (id, user_id, business_entity_id, expires_at, revoked_at) ON tt.ses
 GRANT UPDATE (revoked_at) ON tt.session TO tt_app;
 GRANT SELECT, INSERT ON tt.finance_request TO tt_app;
 GRANT UPDATE (status, decided_by, decided_at, executed_at) ON tt.finance_request TO tt_app;  -- column-level: no LOCK, no DELETE
-GRANT SELECT, INSERT ON tt.payment_record, tt.financial_entry, tt.audit_event TO tt_app;  -- append-only
+GRANT SELECT, INSERT ON tt.payment_record, tt.financial_entry TO tt_app;  -- append-only
+GRANT SELECT ON tt.audit_event TO tt_app;
+-- column-level: the app never chooses the id (shared sequence) or the time of an audit event
+GRANT INSERT (business_entity_id, actor_user_id, action, resource_type, resource_id) ON tt.audit_event TO tt_app;
 GRANT USAGE ON SEQUENCE tt.audit_event_id_seq TO tt_app;
-GRANT SELECT ON tt.v_refund_reconciliation, tt.v_booking_cash, tt.v_cash_risks TO tt_app, tt_worker;
+GRANT SELECT ON tt.v_refund_reconciliation, tt.v_booking_cash, tt.v_cash_risks TO tt_app;
+GRANT SELECT ON tt.v_booking_cash, tt.v_cash_risks TO tt_worker;   -- reconciliation only via reconcile_*() (fail closed)
 GRANT SELECT ON tt.v_request_execution_mismatch TO tt_app;   -- jobs use reconcile_executions() (fail closed)
 GRANT SELECT ON tt.booking, tt.payment_record, tt.financial_entry, tt.finance_request TO tt_worker;
 REVOKE ALL ON FUNCTION tt.resolve_session(text) FROM PUBLIC;

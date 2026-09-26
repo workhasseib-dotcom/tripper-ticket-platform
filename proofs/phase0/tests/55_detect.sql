@@ -1,0 +1,15 @@
+-- RECONCILIATION DETECTS INJECTED FAULTS — runs as tt_worker (the daily job role).
+\set ON_ERROR_STOP 1
+SET app.business_entity_id = 'aaaaaaaa-0000-0000-0000-000000000001';
+SELECT tt_test.check((SELECT count(*) FROM tt.reconcile_executions() WHERE request_id = 'f1000000-0000-0000-0000-000000000001') = 1,
+       'F1 execution reconciliation (worker) detects an executed request with no executing row');
+SELECT tt_test.check((SELECT count(*) FROM tt.reconcile_executions() WHERE request_id = 'f2000000-0000-0000-0000-000000000002') = 1,
+       'F2 execution reconciliation (worker) detects a refund request "executed" by a supplier settlement (kind-aware)');
+SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.reconcile_refunds() WHERE booking_id = 'a8000000-0000-0000-0000-000000000008'),
+       'F3 refund reconciliation (worker) detects a refund payment without its ledger row');
+SET app.business_entity_id = 'bbbbbbbb-0000-0000-0000-000000000002';
+SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.reconcile_executions()) AND NOT EXISTS (SELECT 1 FROM tt.reconcile_refunds()),
+       'F4 entity B''s reconciliation never sees entity A''s faults (RLS applies inside the definer)');
+RESET app.business_entity_id;
+SELECT tt_test.expect_fail('SELECT * FROM tt.reconcile_executions()', '%requires an entity context%',
+       'F5 with faults present, no entity context still fails closed');

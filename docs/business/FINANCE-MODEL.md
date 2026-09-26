@@ -141,8 +141,12 @@ hosted provider.
    "customer owes us" risk. Nothing is hidden or netted silently.
 9. **Reconciliation fails closed.** The daily reconciliation runs per entity through
    `tt.reconcile_refunds()` and `tt.reconcile_executions()`, which raise if no entity
-   context is set; it never reports "clean" by seeing nothing (the underlying views are
-   not readable by the worker directly). It checks payment ↔ ledger refunds **and**
+   context is set; it never reports "clean" by seeing nothing. The job role (`tt_worker`)
+   runs them with an entity context but cannot read the underlying views directly; the
+   functions run as the schema owner, which has no BYPASSRLS, and every table forces RLS,
+   so one entity's job never sees another entity's rows. Proven by fault injection: an
+   executed request without its row, a cross-kind execution and a refund without its
+   ledger row are each detected by the worker (F1–F5). It checks payment ↔ ledger refunds **and**
    executed requests ↔ executing rows, kind-aware (each executed request has exactly one
    payment/ledger row of its own kind citing it, and vice versa; a receipt citing any
    request is reported).

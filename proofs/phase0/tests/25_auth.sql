@@ -54,7 +54,7 @@ SELECT tt_test.check(tt.create_session(:FIN1, :A, encode(sha256('t4'::bytea),'he
        'A5 exactly 7 days is accepted (boundary)');
 SELECT tt.record_reauth(encode(sha256('h'::bytea),'hex'));
 SELECT tt_test.expect_fail(format($q$SELECT tt.record_reauth(%L)$q$, t), '%no live session%', 'E7 re-auth refused for ' || t)
-  FROM unnest(ARRAY['tok-revoked','tok-expired','tok-disabled','tok-susp-entity']) t;
+  FROM unnest(ARRAY['tok-revoked','tok-expired','tok-disabled','tok-susp-entity','tok-susp-member']) t;
 -- E6 invitation acceptance is bound to the invitee
 SELECT tt_test.expect_fail(format($q$SELECT tt.accept_invite(%L, %L)$q$, :INV, 'b0000000-0000-0000-0000-00000000b001'),
        '%no pending invitation for this user%', 'E6 another user cannot accept someone else''s invitation');

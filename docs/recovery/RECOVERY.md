@@ -6,13 +6,13 @@ Update this file at the end of every working session and at every gate.
 
 | Item | Value |
 |---|---|
-| Phase | Phase 0 — canonical documentation |
-| Branch | `docs/phase-0-foundation` (from `main` initial commit) |
+| Phase | Phase 0 — canonical documentation + database gate proofs (`proofs/phase0`) |
+| Branch | latest Phase-0 fix branch `phase0/money-fix-5` (linear history from `main`) |
 | Application code | None |
 | Gates closed | 0 / 14 |
 | G0 Initialization | Owner reports canonical repo at `D:\tripper-ticket-platform` with logos imported; **local evidence pending** (`scripts/verify-phase0.ps1`) |
 | G1 Architecture Gate | **Independent review PASS** (round 10 on `2190db7` + confirmations); OD-02…OD-08 answered 2026-09-26 |
-| G2 Security Gate | Owner decisions OD-01…OD-16 answered (2026-09-26). Independent review of `06b8f75`: BLOCK (2 critical, 4 block) — fixed on `phase0/money-fix`; re-review pending |
+| G2 Security Gate | Owner decisions OD-01…OD-16 answered (2026-09-26). Money and security gates reviewed independently each round (records in `docs/decisions/reviews/`, history in DECISION-LOG). Security PASS on `899b81b`; money BLOCK on `899b81b` fixed on `phase0/money-fix-5`; confirmation of the final SHA pending |
 | Production | Does not exist; nothing deployed |
 
 ## 2. Resume procedure (any new session)

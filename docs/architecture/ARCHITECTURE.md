@@ -158,8 +158,19 @@ packages/<module>/src/
   own cash writes (fails safe) and is not a tenant-escape or money path.
 - **Function privileges:** PostgreSQL grants EXECUTE on new functions to PUBLIC by
   default. Migrations revoke it (`REVOKE EXECUTE ON ALL FUNCTIONS … FROM PUBLIC` plus
-  `ALTER DEFAULT PRIVILEGES … REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC`) and grant each
-  function to the runtime role that needs it. CI asserts no function is PUBLIC-executable.
+  `ALTER DEFAULT PRIVILEGES FOR ROLE <owner> REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC` —
+  **without** `IN SCHEMA`, because a per-schema default can only add privileges) and
+  grant each function to the runtime role that needs it. CI asserts no function is
+  PUBLIC-executable, and that a function created later by the owner is not either.
+- **SECURITY DEFINER set is closed:** the six pre-entity/auth functions owned by
+  `tt_definer` plus `reconcile_refunds()` / `reconcile_executions()` owned by the schema
+  owner (no BYPASSRLS; FORCE RLS applies). CI fails on any other definer.
+- **Actor checks honour every status:** "active member" means ACTIVE user, ACTIVE
+  membership **and** ACTIVE entity, so members of a suspended entity can record nothing,
+  request nothing and approve nothing.
+- **Audit rows:** the app may insert only (entity, actor, action, resource); the id comes
+  from the shared sequence and `occurred_at` is always server time (trigger), so audit
+  events can be neither backdated nor used to pre-empt ids; names are ≤ 100 characters.
 - **Contexts without a user session:**
   - *Public endpoints* (`/t/<code>` redirect, public lead form): tracking-link and promo
     codes are **globally unique**; the lead form carries a public, per-entity form key.

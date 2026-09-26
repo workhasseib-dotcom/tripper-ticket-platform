@@ -144,4 +144,9 @@ is privileged under that rule and therefore needs MFA. Alternatives: accept MFA 
   controls). Record: `reviews/G2-confirm-216af47-f66e62c.md`. Fixed on
   `phase0/money-fix-4`; proofs 215/215; 9 mutants (7 caught, 2 masked by the other
   independent kind layer, both-removed caught). Fresh confirmation reviews pending.
+- 2026-09-26 — Confirmation reviews of `899b81b`: security **PASS** (0 critical, 0 block;
+  6 notes), money **BLOCK** (B1 job role could not run execution reconciliation; B2
+  four-eyes/serialization controls not pinned by tests). Record:
+  `reviews/G2-confirm-899b81b.md`. All findings and notes fixed on `phase0/money-fix-5`;
+  proofs 255/255; 21 mutants all caught. Final confirmation of both gates pending.
 

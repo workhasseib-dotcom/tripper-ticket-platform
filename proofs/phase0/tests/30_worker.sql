@@ -13,7 +13,10 @@ SELECT tt_test.expect_fail(format($q$INSERT INTO tt.payment_record (id,business_
   '%permission denied%', 'W3 worker cannot write customer cash (least privilege)');
 SELECT tt_test.expect_fail(format($q$SELECT tt.approve_and_execute(gen_random_uuid())$q$),
   '%permission denied%', 'W4 worker cannot execute financial approvals');
-SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.v_refund_reconciliation), 'W5 reconciliation job (as worker) finds no mismatch');
+SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.reconcile_refunds()), 'W5 refund reconciliation job (as worker, with entity) finds no mismatch');
+SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.reconcile_executions()), 'W9 execution reconciliation job (as worker, with entity) runs and finds no mismatch');
+SELECT tt_test.expect_fail('SELECT * FROM tt.v_refund_reconciliation', '%permission denied%',
+       'W9 the worker cannot read the raw refund view (it would look clean without an entity)');
 SELECT tt_test.check(NOT EXISTS (
   SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
   WHERE n.nspname = 'tt' AND (p.proacl IS NULL OR p.proacl::text ~ '(^\{|,)=[A-Za-z]*X[A-Za-z]*/')),

@@ -36,6 +36,10 @@ SELECT tt_test.expect_fail('SELECT token_hash FROM tt.session', '%permission den
        'S3 the app can never read session token hashes (any entity)');
 WITH u AS (UPDATE tt.session SET revoked_at = now() WHERE user_id = :BOB RETURNING 1)
 SELECT tt_test.check((SELECT count(*) FROM u) = 0, 'S3 cannot revoke another entity''s sessions');
+SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.session WHERE business_entity_id = :B OR user_id = :BOB),
+       'S3 no session row of another entity is visible');
+SELECT tt_test.expect_fail(format($q$UPDATE tt.session SET revoked_at = now() WHERE user_id = %L AND revoked_at IS NOT NULL$q$, :FIN1),
+       '%can only be revoked (once)%', 'S3 an already revoked session cannot be re-revoked (timestamp preserved)');
 -- S7 session integrity (security review B-1)
 SELECT tt_test.expect_fail(format($q$INSERT INTO tt.session (id,token_hash,user_id,business_entity_id,expires_at)
   VALUES (gen_random_uuid(),'attacker-known',%L,%L,now()+interval '1 day')$q$, :FIN1, :A),
@@ -89,8 +93,8 @@ SELECT tt_test.expect_fail($q$SELECT tt.invite_member('e0000000-0000-0000-0000-0
 SELECT tt_test.expect_fail(format($q$UPDATE tt.membership SET status = 'SUSPENDED' WHERE user_id = %L$q$, :FIN1),
   '%actor required%', 'E8 membership status cannot be changed without an actor (empty user context)');
 SET app.business_entity_id = 'cccccccc-0000-0000-0000-000000000003'; SET app.user_id = 'c0000000-0000-0000-0000-00000000c001';
-SELECT tt_test.expect_fail($q$SELECT tt.invite_member('e0000000-0000-0000-0000-00000000e001')$q$,
-  '%entity is not active%', 'E8 no invitations into a SUSPENDED entity');
+SELECT tt_test.expect_fail_any($q$SELECT tt.invite_member('e0000000-0000-0000-0000-00000000e001')$q$,
+  ARRAY['%entity is not active%', '%inviter is not an active member%'], 'E8 no invitations into a SUSPENDED entity');
 SET app.business_entity_id = :A;
 SET app.business_entity_id = :B; SET app.user_id = :BOB;
 SELECT tt.invite_member(:FIN1) AS inv_b \gset
@@ -113,6 +117,7 @@ SELECT tt_test.check((SELECT count(*) FROM tt.resolve_session('tok-expired')) = 
 SELECT tt_test.check((SELECT count(*) FROM tt.resolve_session('tok-disabled')) = 0, 'S4 disabled user''s session does not resolve');
 SELECT tt_test.check((SELECT count(*) FROM tt.resolve_session('%')) = 0, 'S4 wildcard token does not match anything');
 SELECT tt_test.check((SELECT count(*) FROM tt.resolve_session('tok-susp-entity')) = 0, 'S4 a session in a SUSPENDED entity does not resolve');
+SELECT tt_test.check((SELECT count(*) FROM tt.resolve_session('tok-susp-member')) = 0, 'S4 a session of a SUSPENDED membership does not resolve');
 SELECT tt_test.check((SELECT proconfig::text LIKE '%search_path=pg_catalog, tt%' FROM pg_proc WHERE proname = 'resolve_session'),
        'S4 definer function has a pinned search_path');
 
@@ -153,6 +158,13 @@ SELECT tt_test.check((SELECT NOT rolcanlogin FROM pg_roles WHERE rolname = 'tt_d
 SELECT tt_test.check((SELECT array_agg(proname::text ORDER BY proname) FROM pg_proc p JOIN pg_roles r ON r.oid = p.proowner
                       WHERE r.rolname = 'tt_definer') = ARRAY['accept_invite','auth_lookup','create_session','invite_member','record_reauth','resolve_session'],
        'S6 the definer role owns exactly the six reviewed definer functions');
+SELECT tt_test.check((SELECT array_agg(r.rolname || ':' || p.proname ORDER BY p.proname) FROM pg_proc p
+                      JOIN pg_namespace n ON n.oid = p.pronamespace JOIN pg_roles r ON r.oid = p.proowner
+                      WHERE n.nspname = 'tt' AND p.prosecdef)
+                     = ARRAY['tt_definer:accept_invite','tt_definer:auth_lookup','tt_definer:create_session','tt_definer:invite_member',
+                             'tt_owner:reconcile_executions','tt_owner:reconcile_refunds','tt_definer:record_reauth','tt_definer:resolve_session']
+                 AND (SELECT NOT rolbypassrls FROM pg_roles WHERE rolname = 'tt_owner'),
+       'S6 SECURITY DEFINER set is exactly the reviewed eight; the two owned by tt_owner run without BYPASSRLS (FORCE RLS applies)');
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
                       WHERE n.nspname = 'tt' AND NOT coalesce(p.proconfig::text LIKE '%search_path=%', false)),
        'S6 every function (incl. triggers) has a pinned search_path');
@@ -171,3 +183,28 @@ SELECT tt_test.check((SELECT bool_and(relforcerowsecurity) FROM pg_class c JOIN 
                       WHERE n.nspname = 'tt' AND c.relname IN ('booking','finance_request','payment_record','financial_entry',
                       'audit_event','membership','session')),
        'S6 RLS is FORCED on every tenant table (applies to the owner too)');
+
+-- S10 actor checks honour user, membership AND entity status (security confirmation notes 1, 4)
+SET app.business_entity_id = :A;
+SELECT tt_test.expect_fail(format($q$UPDATE tt.membership SET status = 'SUSPENDED' WHERE user_id = %L$q$, :FIN1),
+       '%actor is not an active member%', 'S10 a SUSPENDED member cannot change someone''s membership')
+  FROM (SELECT set_config('app.user_id', 'a0000000-0000-0000-0000-00000000f003', false)) x;
+SELECT tt_test.expect_fail(format($q$UPDATE tt.membership SET status = 'SUSPENDED' WHERE user_id = %L$q$, :FIN1),
+       '%actor is not an active member%', 'S10 a DISABLED user cannot change someone''s membership')
+  FROM (SELECT set_config('app.user_id', 'a0000000-0000-0000-0000-00000000d001', false)) x;
+SELECT tt_test.expect_fail(format($q$UPDATE tt.membership SET status = 'SUSPENDED' WHERE user_id = %L$q$, :FIN1),
+       '%actor is not an active member%', 'S10 a member of another entity cannot change memberships here')
+  FROM (SELECT set_config('app.user_id', 'b0000000-0000-0000-0000-00000000b001', false)) x;
+SET app.business_entity_id = 'cccccccc-0000-0000-0000-000000000003'; SET app.user_id = 'c0000000-0000-0000-0000-00000000c001';
+SELECT tt_test.expect_fail($q$SELECT tt.record_customer_payment('c1000000-0000-0000-0000-000000000001', 100, 'EUR')$q$,
+       '%recorder is not an active member%', 'S10 members of a SUSPENDED entity cannot record receipts');
+SELECT tt_test.expect_fail($q$SELECT tt.request('refund', 'c1000000-0000-0000-0000-000000000001', NULL, 100, 'EUR', 'x', 'susp-ent')$q$,
+       '%requester is not an active member%', 'S10 members of a SUSPENDED entity cannot open finance requests');
+-- S11 audit rows: the app never picks the id or the time, and names are bounded
+SET app.business_entity_id = :A; SET app.user_id = :FIN1;
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (id, business_entity_id, actor_user_id, action, resource_type) VALUES (999999999, %L, %L, 'app.test.x', 'x')$q$, :A, :FIN1),
+       '%permission denied%', 'S11 the app cannot pre-empt audit ids (shared sequence)');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type, occurred_at) VALUES (%L, %L, 'app.test.x', 'x', '2001-01-01')$q$, :A, :FIN1),
+       '%permission denied%', 'S11 the app cannot backdate audit events');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type) VALUES (%L, %L, %L, 'x')$q$, :A, :FIN1, 'app.test.' || repeat('x', 200)),
+       '%too long%', 'S11 oversized audit action refused');

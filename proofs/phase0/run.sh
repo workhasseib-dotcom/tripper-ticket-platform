@@ -93,6 +93,25 @@ wait
 N=$(q $F1 "SELECT count(*) FROM tt.payment_record WHERE finance_request_id='$R7';")
 if [ "$N" = 1 ]; then echo "PASS  C6 one approved request executed twice concurrently (REPEATABLE READ) produces exactly one refund"
 else echo "FAIL  C6 (rows=$N)"; cat /tmp/c6a.$$ /tmp/c6b.$$; exit 1; fi
+# C7: two pre-approved refund requests (70000 + 70000 on 100000) executed by concurrent DIRECT inserts
+for LVL in "READ COMMITTED:a6000000-0000-0000-0000-000000000006" "REPEATABLE READ:a7000000-0000-0000-0000-000000000007"; do
+  ISO=${LVL%%:*}; BKX=${LVL##*:}
+  q $F1 "SELECT tt.record_customer_payment('$BKX', 100000, 'EUR');" >/dev/null
+  RA=$(q $F1 "SELECT tt.request('refund','$BKX',NULL,70000,'EUR','c7a','c7a-$BKX');")
+  RB=$(q $F1 "SELECT tt.request('refund','$BKX',NULL,70000,'EUR','c7b','c7b-$BKX');")
+  q $F2 "UPDATE tt.finance_request SET status='APPROVED', decided_by='$F2' WHERE id IN ('$RA','$RB');" >/dev/null
+  ins() { echo "INSERT INTO tt.payment_record (id,business_entity_id,booking_id,kind,direction,amount_minor,amount_currency,finance_request_id,recorded_by,approved_by) VALUES (gen_random_uuid(),'$A','$BKX','customer_refund','out',70000,'EUR','$1','$F1','$F2');"; }
+  ( set +e; as tt_app -c "$(ctx $F2) BEGIN ISOLATION LEVEL $ISO; SELECT count(*) FROM tt.payment_record; $(ins $RA) SELECT pg_sleep(1.2); COMMIT;" >/tmp/c7a.$$ 2>&1 ) &
+  sleep 0.4
+  ( set +e; as tt_app -c "$(ctx $F2) BEGIN ISOLATION LEVEL $ISO; SELECT count(*) FROM tt.payment_record; $(ins $RB) COMMIT;" >/tmp/c7b.$$ 2>&1 ) &
+  wait
+  N=$(q $F1 "SELECT count(*) FROM tt.payment_record WHERE booking_id='$BKX' AND kind='customer_refund';")
+  NET=$(q $F1 "SELECT net_received FROM tt.v_booking_cash WHERE booking_id='$BKX';")
+  if [ "$N" = 1 ] && [ "$NET" = 30000 ]; then
+    echo "PASS  C7 concurrent direct-insert refunds ($ISO) cannot exceed the cap ($(grep -o -m1 'could not serialize[^.]*\|exceeds refundable excess[^"]*' /tmp/c7b.$$ /tmp/c7a.$$ | head -1 | cut -d: -f2-))"
+  else echo "FAIL  C7 $ISO (refunds=$N net=$NET)"; cat /tmp/c7a.$$ /tmp/c7b.$$; exit 1; fi
+done
+rm -f /tmp/c7[ab].$$
 RC=$(q $F1 "SELECT count(*) FROM tt.v_refund_reconciliation;")
 [ "$RC" = 0 ] && echo "PASS  C4 reconciliation clean after concurrent runs" || { echo "FAIL  C4 reconciliation $RC"; exit 1; }
 rm -f /tmp/c[123456][ab]*.$$
@@ -107,4 +126,7 @@ echo "== background-job authorization (tt_worker) =="
 as tt_worker -f tests/30_worker.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'
 echo "== owner-level immutability (tt_owner) =="
 superf "$DB" tests/40_owner.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'
+echo "== reconciliation detects injected faults (superuser injects, tt_worker detects) =="
+superf "$DB" tests/50_fault_inject.sql
+as tt_worker -f tests/55_detect.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'
 echo "ALL PROOFS PASSED"

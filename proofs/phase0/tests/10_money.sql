@@ -321,14 +321,83 @@ SELECT tt.request('payout', :BK, NULL, 100, 'EUR', 'cross-kind payout', 'po-xk')
 SELECT tt.request('refund', :BK, NULL, 100, 'EUR', 'cross-kind refund', 'rf-xk') AS rfxk \gset
 SET app.user_id = :FIN2;
 UPDATE tt.finance_request SET status='APPROVED', decided_by=:FIN2 WHERE id IN (:'poxk', :'rfxk');
-SELECT tt_test.expect_fail(format($q$INSERT INTO tt.payment_record (id,business_entity_id,booking_id,kind,direction,amount_minor,
+SELECT tt_test.expect_fail_any(format($q$INSERT INTO tt.payment_record (id,business_entity_id,booking_id,kind,direction,amount_minor,
   amount_currency,finance_request_id,recorded_by,approved_by) VALUES (gen_random_uuid(),%L,%L,'customer_refund','out',100,'EUR',%L,%L,%L)$q$,
-  :A, :BK, :'poxk', :FIN1, :FIN2), '%', 'M31 a customer refund cannot execute an approved PAYOUT request');
-SELECT tt_test.expect_fail(format($q$INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,amount_minor,amount_currency,
+  :A, :BK, :'poxk', :FIN1, :FIN2), ARRAY['%refund must match its refund request exactly%', '%not approved or already executed%'],
+  'M31 a customer refund cannot execute an approved PAYOUT request');
+SELECT tt_test.expect_fail_any(format($q$INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,amount_minor,amount_currency,
   direction,posted_by,approved_by,finance_request_id) VALUES (gen_random_uuid(),%L,%L,'settlement',100,'EUR','credit',%L,%L,%L)$q$,
-  :A, :BK, :FIN1, :FIN2, :'rfxk'), '%', 'M31 a supplier settlement cannot execute an approved REFUND request');
+  :A, :BK, :FIN1, :FIN2, :'rfxk'), ARRAY['%matching APPROVED four-eyes%', '%not approved or already executed%'],
+  'M31 a supplier settlement cannot execute an approved REFUND request');
 SELECT tt_test.check((SELECT bool_and(executed_at IS NULL) FROM tt.finance_request WHERE id IN (:'poxk', :'rfxk'))
                  AND NOT EXISTS (SELECT 1 FROM tt.payment_record WHERE finance_request_id IN (:'poxk', :'rfxk'))
                  AND NOT EXISTS (SELECT 1 FROM tt.financial_entry WHERE finance_request_id IN (:'poxk', :'rfxk')),
        'M31 both requests remain unexecuted and nothing was written');
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.reconcile_executions()), 'M31 execution reconciliation still clean');
+
+-- M32 four-eyes binding at execution (money confirmation B2 a–e) ------------------------------
+\set PRI '''a0000000-0000-0000-0000-00000000f004'''
+\set FIN3 '''a0000000-0000-0000-0000-00000000f003'''
+SET app.user_id = :FIN1;
+SELECT tt.request('refund', :BK, NULL, 100, 'EUR', 'four-eyes a', 'rf-4e-a') AS rq4a \gset
+SELECT tt.request('refund', :BK, NULL, 100, 'EUR', 'four-eyes c', 'rf-4e-c') AS rq4c \gset
+SELECT tt.request('payout', :BK, NULL, 100, 'EUR', 'four-eyes d', 'po-4e-d') AS po4d \gset
+SELECT tt.request('payout', :BK, NULL, 100, 'EUR', 'four-eyes e', 'po-4e-e') AS po4e \gset
+SET app.user_id = :FIN2;
+UPDATE tt.finance_request SET status='APPROVED', decided_by=:FIN2 WHERE id IN (:'rq4a', :'po4e');
+SET app.user_id = :PRI;
+UPDATE tt.finance_request SET status='APPROVED', decided_by=:PRI WHERE id IN (:'rq4c', :'po4d');
+-- (a) a third active member executes FIN2's approval, naming themself as approver
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.payment_record (id,business_entity_id,booking_id,kind,direction,amount_minor,amount_currency,
+  finance_request_id,recorded_by,approved_by) VALUES (gen_random_uuid(),%L,%L,'customer_refund','out',100,'EUR',%L,%L,%L)$q$, :A, :BK, :'rq4a', :FIN1, :PRI),
+  '%four-eyes violated%', 'M32a a third member cannot execute someone else''s approval');
+-- (b) the approver executes with a recorder other than the requester
+SET app.user_id = :FIN2;
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.payment_record (id,business_entity_id,booking_id,kind,direction,amount_minor,amount_currency,
+  finance_request_id,recorded_by,approved_by) VALUES (gen_random_uuid(),%L,%L,'customer_refund','out',100,'EUR',%L,%L,%L)$q$, :A, :BK, :'rq4a', :PRI, :FIN2),
+  '%four-eyes violated%', 'M32b recorded_by must be the requester');
+-- (e) the requester executes a payout, claiming FIN2 approved it
+SET app.user_id = :FIN1;
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,amount_minor,amount_currency,
+  direction,posted_by,approved_by,finance_request_id) VALUES (gen_random_uuid(),%L,%L,'settlement',100,'EUR','credit',%L,%L,%L)$q$, :A, :BK, :FIN1, :FIN2, :'po4e'),
+  '%matching APPROVED four-eyes%', 'M32e the requester cannot execute a payout in the approver''s name');
+-- (c)/(d) the approver is suspended between approval and execution
+SET app.user_id = :FIN2;
+UPDATE tt.membership SET status = 'SUSPENDED' WHERE user_id = :PRI AND business_entity_id = :A;
+SET app.user_id = :PRI;
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.payment_record (id,business_entity_id,booking_id,kind,direction,amount_minor,amount_currency,
+  finance_request_id,recorded_by,approved_by) VALUES (gen_random_uuid(),%L,%L,'customer_refund','out',100,'EUR',%L,%L,%L)$q$, :A, :BK, :'rq4c', :FIN1, :PRI),
+  '%must be active members%', 'M32c a refund approved by a since-suspended approver cannot execute');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,amount_minor,amount_currency,
+  direction,posted_by,approved_by,finance_request_id) VALUES (gen_random_uuid(),%L,%L,'settlement',100,'EUR','credit',%L,%L,%L)$q$, :A, :BK, :FIN1, :PRI, :'po4d'),
+  '%must be active members%', 'M32d a payout approved by a since-suspended approver cannot execute');
+SET app.user_id = :FIN2;
+UPDATE tt.membership SET status = 'ACTIVE' WHERE user_id = :PRI AND business_entity_id = :A;
+SELECT tt_test.check((SELECT bool_and(executed_at IS NULL) FROM tt.finance_request WHERE id IN (:'rq4a', :'rq4c', :'po4d', :'po4e')),
+       'M32 none of the refused executions claimed its request');
+
+-- M33 receipts: recorder must be an ACTIVE member; recorder ids are real users -------------------
+SET app.user_id = :FIN3;
+SELECT tt_test.expect_fail(format($q$SELECT tt.record_customer_payment(%L, 100, 'EUR')$q$, :BK),
+       '%recorder is not an active member%', 'M33 a SUSPENDED member cannot record a receipt');
+SET app.user_id = 'a0000000-0000-0000-0000-00000000d001';
+SELECT tt_test.expect_fail(format($q$SELECT tt.record_customer_payment(%L, 100, 'EUR')$q$, :BK),
+       '%recorder is not an active member%', 'M33 a DISABLED user cannot record a receipt');
+SET app.user_id = 'b0000000-0000-0000-0000-00000000b001';
+SELECT tt_test.expect_fail(format($q$SELECT tt.record_customer_payment(%L, 100, 'EUR')$q$, :BK),
+       '%recorder is not an active member%', 'M33 a member of another entity cannot record a receipt here');
+SET app.user_id = '99999999-9999-9999-9999-999999999999';
+SELECT tt_test.expect_fail(format($q$SELECT tt.record_customer_payment(%L, 100, 'EUR')$q$, :BK),
+       '%recorder is not an active member%', 'M33 a non-existent user cannot record a receipt');
+SELECT tt_test.check((SELECT count(*) FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid
+                      WHERE t.relname IN ('payment_record','financial_entry') AND c.contype = 'f'
+                        AND c.confrelid = 'tt.app_user'::regclass) = 4,
+       'M33 recorded_by / posted_by / approved_by reference real users (FK)');
+
+-- M34 currency codes are ISO-4217 shaped (upper-case, three letters) -----------------------------
+SET app.user_id = :FIN1;
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.booking (id,business_entity_id,sell_currency) VALUES (gen_random_uuid(),%L,%L)$q$, :A, c),
+       '%check constraint%', 'M34 booking currency ' || quote_literal(c) || ' refused')
+  FROM unnest(ARRAY['eur', 'eu ', 'E1R', '€UR']) c;
+SELECT tt_test.expect_fail($q$SELECT tt.request('refund', 'a1000000-0000-0000-0000-000000000001', NULL, 100, 'eur', 'x', 'rf-cur')$q$,
+       '%check constraint%', 'M34 request currency must be upper-case ISO shaped');

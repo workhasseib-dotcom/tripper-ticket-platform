@@ -41,7 +41,9 @@ are specified in [STATE-MACHINES.md](STATE-MACHINES.md).
 3. **Same-tenant FKs.** Every tenant parent has `UNIQUE (id, be_id)`; every tenant→tenant
    FK is composite: `(parent_id, be_id) → parent(id, be_id)`. A row can therefore never
    reference a row of another business entity, even though FK checks bypass RLS.
-4. **Money** = `<name>_minor bigint` + `<name>_currency char(3) → currency`. Rates and
+4. **Money** = `<name>_minor bigint` + `<name>_currency char(3) → currency` (CHECK
+   `^[A-Z]{3}$`; actor columns such as `recorded_by`/`posted_by`/`approved_by` reference
+   `user`). Rates and
    percentages in basis points (`_bp int`). Money inside JSONB uses the shape
    `{"minor": "<integer string>", "currency": "EUR"}` validated by Zod.
 5. **Status** = `text` + `CHECK` of allowed values; every transition writes a row in the
