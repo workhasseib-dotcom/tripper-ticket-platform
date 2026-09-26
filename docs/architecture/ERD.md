@@ -389,7 +389,7 @@ financial_entry (id, be_id, booking_id null, booking_line_id null, payment_recor
                  counterparty_type, counterparty_id, occurred_on, due_on null,
                  settles_entry_id null, reversal_of null UNIQUE, posted_by,
                  approved_by null, finance_request_id null,
-                 adjustment_reason null goodwill|dispute|fx|correction)
+                 adjustment_reason null goodwill|dispute|fx|correction|supplier_recovery)
                  -- MANUAL entry = finance_request_id IS NOT NULL. Every
                  --   entry_type='adjustment' row and every user-initiated reversal is
                  --   manual and has approved_by NOT NULL and ≠ posted_by (trigger).
@@ -405,8 +405,12 @@ financial_entry (id, be_id, booking_id null, booking_line_id null, payment_recor
                  -- CHECK ((entry_type = 'adjustment') = (adjustment_reason IS NOT NULL))
                  -- CHECK (adjustment_reason NOT IN ('goodwill','dispute')
                  --        OR booking_id IS NOT NULL)
+                 -- CHECK (adjustment_reason <> 'supplier_recovery'
+                 --        OR booking_line_id IS NOT NULL)
                  -- trigger: goodwill/dispute adjustments in the booking sell currency
-                 -- a reversal copies entry_type and adjustment_reason of the reversed row
+                 -- a reversal copies entry_type, adjustment_reason, the FULL amount,
+                 --   currency, counterparty and booking/line ids of the reversed row, with
+                 --   the opposite direction (trigger); partial reversals do not exist
                  -- settlement entries point at the payable they settle (composite FK)
                  -- PAYABLE = row with entry_type IN (supplier_cost, supplier_payable,
                  --   partner_payable, affiliate_payable) AND reversal_of IS NULL.
@@ -418,13 +422,24 @@ financial_entry (id, be_id, booking_id null, booking_line_id null, payment_recor
                  -- trigger: settles_entry_id must reference an unreversed PAYABLE, and
                  --   Σ settlements ≤ its amount; reversal_of must reference a row whose
                  --   own reversal_of IS NULL (a reversal can never be reversed)
+                 -- trigger: a payout settlement of a supplier payable must also be ≤ the
+                 --   SUPPLIER LINE BALANCE (FINANCE-MODEL §3); MVP 1 settlements may target
+                 --   only supplier_cost / supplier_payable rows
+                 -- trigger: entry_type 'settlement' requires finance_request_id of an
+                 --   APPROVED request of kind 'payout' with approved_by ≠ posted_by
+                 -- CHECK ((entry_type = 'refund') = (payment_record_id IS NOT NULL))
+                 -- trigger: partner_payable / affiliate_payable require booking_line_id of
+                 --   a line in status CONFIRMED at insert
+                 -- concurrency: the settlement and reversal triggers take SELECT … FOR
+                 --   UPDATE on the referenced payable row; payout approval and line
+                 --   cancellation both lock the booking row first (same lock order)
                  -- append-only: UPDATE/DELETE revoked from runtime roles + trigger
 finance_request (id, be_id, kind adjustment|reversal|refund|payout, booking_id null,
                  payload jsonb (validated; amounts as minor-unit strings), reason,
                  status PENDING|APPROVED|REJECTED|CANCELLED, requested_by,
                  decided_by null, decided_at null)
                  -- prepared-but-unapproved items live here (payout covers supplier
-                 --   settlements and partner/affiliate payouts); changes only via its
+                 --   settlements and partner/affiliate payouts — the latter MVP 2); changes only via its
                  --   status transition (STATE-MACHINES §8), immutable once decided.
                  -- On APPROVED the ledger / payment_record row is inserted with
                  --   posted_by|recorded_by = requested_by and approved_by = decided_by.
@@ -433,6 +448,8 @@ finance_request (id, be_id, kind adjustment|reversal|refund|payout, booking_id n
 payment_record  (id, be_id, booking_id, direction in|out, method, amount_minor,
                  amount_currency, received_on, reference [C], recorded_by,
                  approved_by null, finance_request_id null)   -- no card data
+                 -- trigger: direction out requires finance_request_id of kind 'refund'
+                 --   (or a direct refund under an applicable threshold)
                  -- MVP 1: CHECK amount_currency = booking sell currency (trigger);
                  -- direction out (refund) requires approved_by (OWNER,
                  --   finance.refund.approve) ≠ recorded_by when the applicable refund

@@ -29,10 +29,20 @@ rejected by trigger; `amount_minor > 0`; `reversal_of` unique). Corrections are 
 entries plus a new entry; `adjustment_reason = 'correction'` is used only for ledger
 corrections that have no original entry to reverse (e.g. a bank charge). Refund entries reference their `payment_record`. Payables carry
 `due_on`; settlement entries reference the payable via `settles_entry_id`, and
-status is **derived** (never stored): outstanding = amount − its reversal (if any) −
-Σ settlements; a reversed payable has status REVERSED and is excluded from open/overdue
-payables and payouts. Reversal rows are never payables and can never themselves be
-reversed. This feeds the dashboard "overdue payables" risk.
+status is **derived** (never stored). Partner/affiliate payables: outstanding = amount −
+its reversal (if any) − Σ settlements; a reversed payable is REVERSED and excluded from
+open/overdue payables and payouts. **Supplier payables** (`supplier_cost`,
+`supplier_payable`) are evaluated per booking line and supplier: **supplier line balance**
+= Σ amount of the line's unreversed supplier payables − Σ settlements that reference any
+supplier payable of that line (reversed ones included). Open/overdue status uses this
+balance (settlements on reversed payables are applied first to the oldest unreversed
+payable). A negative balance (we paid the hotel more than the final supplier charge) is
+shown as a **"supplier refund due"** risk and recovered in MVP 1 only through a four-eyes
+adjustment with `adjustment_reason = 'supplier_recovery'` (must carry the
+`booking_line_id`; when approved and the hotel's refund is received, it is added to that
+line's supplier balance, bringing it back to zero) — never netted silently.
+Reversal rows are never payables and can never themselves be reversed. This feeds the
+dashboard "overdue payables" and "supplier refund due" risks.
 Entries are created by domain events, per booking line, according to the line's
 `revenue_model_code`:
 
@@ -59,8 +69,8 @@ commissionable bookings from being counted as full revenue.
 | Event | Entries |
 |---|---|
 | Booking confirmed | per revenue-model table above, for each line CONFIRMED at that moment; lines already CANCELLED or DECLINED receive no revenue-model or partner/affiliate entries |
-| Booking attributed to partner/affiliate | partner_payable / affiliate_payable per agreement terms (pending until eligibility) |
-| Booking line cancelled | Reverse all of the line's revenue-model rows (system reversal; per the ERD these include its partner/affiliate payables) — in MVP 1 no partner or affiliate commission is payable on cancelled lines. In MVP 1 partner/affiliate payables are never settled (their payout workflow is MVP 2), so they are always unsettled when reversed; MVP 2 must define clawback of settled commissions before enabling those payouts. Then: **net-rate / service / fee lines** (fee lines post no supplier cost) → `gross_revenue` = customer charge, `supplier_cost` = supplier charge (with `due_on`). **Commissionable `collected_by_us`** → `supplier_payable` = supplier charge (with `due_on`); customer charge = supplier charge converted (trigger), so the cash we retain equals what we owe the hotel. **Commissionable `pay_at_hotel`** → nothing (hotel collects directly). Commission on cancellation charges is **not earned in MVP 1** (no such flag exists; revisit in MVP 2) |
+| Booking attributed to partner/affiliate | **No separate posting.** `partner_payable` / `affiliate_payable` are posted only by the "Booking confirmed" event (row *any model* above), for lines CONFIRMED at that moment, using the partner/affiliate in `booking.attribution_snapshot` with an ACTIVE agreement; they stay pending until eligibility. Nothing is posted at booking creation or for REQUESTED, DECLINED or CANCELLED lines |
+| Booking line cancelled | Reverse all of the line's revenue-model rows (system reversal; per the ERD these include its partner/affiliate payables) — in MVP 1 no partner or affiliate commission is payable on cancelled lines. In MVP 1 partner/affiliate payables are never settled (their payout workflow is MVP 2), so they are always unsettled when reversed; MVP 2 must define clawback of settled commissions before enabling those payouts. Then (each entry posted only when its amount > 0; a DECLINED → CANCELLED line posts nothing): **net-rate / service / fee lines** (fee lines post no supplier cost) → `gross_revenue` = customer charge, `supplier_cost` = supplier charge (with `due_on`). **Commissionable `collected_by_us`** → `supplier_payable` = supplier charge (with `due_on`); customer charge = supplier charge converted (trigger), so the cash we retain equals what we owe the hotel. **Commissionable `pay_at_hotel`** → nothing (hotel collects directly). Commission on cancellation charges is **not earned in MVP 1** (no such flag exists; revisit in MVP 2) |
 | Refund issued | refund entry linked to payment_record |
 | Settlement paid | settlement entry clearing a payable, via an approved `finance_request` of kind `payout` (always four-eyes), capped at the payable's outstanding amount. **MVP 1: payout requests settle supplier payables (`supplier_cost`, `supplier_payable`) only**; partner/affiliate payouts are MVP 2 |
 

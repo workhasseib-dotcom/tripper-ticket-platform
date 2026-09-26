@@ -285,8 +285,9 @@ DISCARDED [output failed schema validation or rejected]` (system).
   target payable):* refund ≤ current refundable excess (approved refunds are already
   recorded and are not subtracted again) and in the booking sell currency; existing
   concessions + the new one ≤ collected amount before concessions (never negative);
-  **each payout settlement amount ≤ the target payable's current outstanding amount**,
-  target must be an unreversed payable, and in MVP 1 only supplier payables. Direct
+  **each payout settlement amount ≤ min(target payable's current outstanding, the
+  line's supplier line balance)**, target must be an unreversed payable, and in MVP 1 only
+  supplier payables; the booking row is locked first, then the payable row. Direct
   refunds under an applicable threshold take the same lock and cap.
 - *Effects:* the ledger row is dated `occurred_on` = approval date if the original
   period is CLOSED. An approved `payout` inserts only `financial_entry` rows with

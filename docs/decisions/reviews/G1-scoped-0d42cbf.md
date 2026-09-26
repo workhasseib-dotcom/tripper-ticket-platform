@@ -12,6 +12,13 @@
 | Lines cancelled before confirmation could receive payables; eligibility not net of reversals | Booking-confirmed posts only CONFIRMED lines; eligibility job net of reversals |
 | "Commission Payable" KPI not ledger-based | Σ outstanding partner/affiliate payables; BUSINESS/ATTRIBUTION "net of reversals" |
 
+Re-review of `e2e7f1c`: **BLOCK** — (A) the separate "Booking attributed" posting row
+could still create payables on unconfirmed lines; (B) a settled supplier payable reversed on
+line cancellation produced undefined negative outstanding and allowed double payment.
+Fixed: attribution row posts nothing; supplier line balance, "supplier refund due" risk,
+`supplier_recovery` adjustment, payout cap = min(outstanding, line balance), lock order,
+DB-level triggers mirrored in ERD, full-amount reversals, zero charges not posted.
+
 NOTEs applied: wording of payables as revenue-model rows + MVP 1 no-settlement statement;
 refund/payout enforcement triggers; RBAC footnote ⁷; MVP 1 payouts supplier-only;
 finance_request guard split into bullets.
