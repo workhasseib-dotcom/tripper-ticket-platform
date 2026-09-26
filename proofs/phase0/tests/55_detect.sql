@@ -18,6 +18,20 @@ SELECT tt_test.check((SELECT count(*) FROM tt.reconcile_executions() WHERE reque
        'F9 execution reconciliation detects a payment reversal of the wrong kind (shape-aware)');
 SELECT tt_test.check((SELECT count(*) FROM tt.reconcile_executions() WHERE request_id = 'f1c00000-0000-0000-0000-00000000000a') = 1,
        'F10 execution reconciliation detects a ledger reversal in the same direction (shape-aware)');
+SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.reconcile_executions() WHERE request_id = 'f1100000-0000-0000-0000-000000000011'),
+       'F11 execution reconciliation detects a request executed by two rows');
+SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.reconcile_executions() WHERE request_id = 'f12b0000-0000-0000-0000-000000000012')
+                 AND NOT EXISTS (SELECT 1 FROM tt.reconcile_executions() WHERE request_id = 'f12a0000-0000-0000-0000-000000000012'),
+       'F12 execution reconciliation detects a reversal of a reversal (and accepts the correct first reversal)');
+SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.reconcile_executions() WHERE request_id = 'f1300000-0000-0000-0000-000000000013'),
+       'F13 execution reconciliation detects a payout "executed" by a reversal row');
+SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.reconcile_refunds() WHERE booking_id = 'af000000-0000-0000-0000-00000000000f'
+                             AND problem = 'refund payment without exactly one mirroring ledger row')
+                 AND NOT EXISTS (SELECT 1 FROM tt.reconcile_refunds() WHERE booking_id = 'af000000-0000-0000-0000-00000000000f'
+                                 AND problem = 'booking totals differ'),
+       'F14 refund reconciliation detects swapped ledger directions that leave totals and counts equal');
+SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.reconcile_executions() WHERE request_id = 'f1500000-0000-0000-0000-000000000015'),
+       'F15 execution reconciliation detects an adjustment "executed" by a reversal row');
 SET app.business_entity_id = 'bbbbbbbb-0000-0000-0000-000000000002';
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.reconcile_executions()) AND NOT EXISTS (SELECT 1 FROM tt.reconcile_refunds()),
        'F4 entity B''s reconciliation never sees entity A''s faults (RLS applies inside the definer)');

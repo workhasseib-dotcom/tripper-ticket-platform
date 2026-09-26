@@ -69,11 +69,22 @@ RESET ROLE;
 RESET ROLE;
 INSERT INTO tt.membership (id, business_entity_id, user_id, status) VALUES
   ('e8000000-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-00000000d001', 'INVITED'),
-  ('e8000000-0000-0000-0000-000000000002', 'cccccccc-0000-0000-0000-000000000003', 'e0000000-0000-0000-0000-00000000e001', 'INVITED');
+  ('e8000000-0000-0000-0000-000000000002', 'cccccccc-0000-0000-0000-000000000003', 'e0000000-0000-0000-0000-00000000e001', 'INVITED'),
+  ('e8000000-0000-0000-0000-000000000003', 'bbbbbbbb-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-00000000f006', 'INVITED');
+INSERT INTO tt.app_user (id, email, status) VALUES ('e8000000-0000-0000-0000-0000000000a4', 'invitee@x.test', 'INVITED');
+INSERT INTO tt.membership (id, business_entity_id, user_id, status) VALUES
+  ('e8000000-0000-0000-0000-000000000004', 'aaaaaaaa-0000-0000-0000-000000000001', 'e8000000-0000-0000-0000-0000000000a4', 'INVITED');
 SELECT tt_test.expect_fail($q$SELECT tt.accept_invite('e8000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-00000000d001')$q$,
        '%no pending invitation%', 'O8 a DISABLED user cannot accept an invitation');
 SELECT tt_test.expect_fail($q$SELECT tt.accept_invite('e8000000-0000-0000-0000-000000000002', 'e0000000-0000-0000-0000-00000000e001')$q$,
        '%no pending invitation%', 'O8 an invitation into a SUSPENDED entity cannot be accepted');
+SELECT tt_test.expect_fail($q$SELECT tt.accept_invite('e8000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-00000000f006')$q$,
+       '%no pending invitation%', 'O8 a LOCKED user cannot accept an invitation');
+SELECT tt.accept_invite('e8000000-0000-0000-0000-000000000004', 'e8000000-0000-0000-0000-0000000000a4');
+SELECT tt_test.check((SELECT status = 'ACTIVE' FROM tt.membership WHERE id = 'e8000000-0000-0000-0000-000000000004'),
+       'O8 a brand-new (INVITED) account can accept its invitation');
+SELECT tt_test.expect_fail($q$SELECT tt.create_session('e8000000-0000-0000-0000-0000000000a4', 'aaaaaaaa-0000-0000-0000-000000000001', encode(sha256('o8'::bytea),'hex'), interval '1 hour', false)$q$,
+       '%no active membership%', 'O8 ... but gets no session until the account itself is ACTIVE (auth module activates it, Batch 1)');
 -- O9 finance_request and membership immutability hold for the owner too (the app's column grants
 --    would mask these triggers; here they are proven on their own)
 SET ROLE tt_owner;

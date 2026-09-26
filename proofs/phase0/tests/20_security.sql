@@ -79,6 +79,12 @@ SELECT tt.invite_member('c0000000-0000-0000-0000-00000000c001') AS inv2 \gset
 SELECT tt_test.expect_fail(format($q$UPDATE tt.membership SET status='SUSPENDED' WHERE id=%L$q$, :'inv2'),
   '%not allowed%', 'S8 an invitation cannot jump to SUSPENDED (state machine)');
 UPDATE tt.membership SET status = 'REVOKED' WHERE id = :'inv2';
+SET app.user_id = 'a0000000-0000-0000-0000-00000000f002';   -- a PRIVILEGED inviter
+SELECT tt.invite_member('e0000000-0000-0000-0000-00000000e001') AS inv3 \gset
+SELECT tt_test.check((SELECT NOT is_privileged FROM tt.membership WHERE id = :'inv3'),
+  'S8 an invitation by a privileged member is still non-privileged');
+UPDATE tt.membership SET status = 'REVOKED' WHERE id = :'inv3';
+SET app.user_id = :FIN1;
 SELECT tt_test.expect_fail(format($q$UPDATE tt.membership SET status = 'SUSPENDED' WHERE user_id = %L$q$, :FIN1),
   '%own membership%', 'S8 a user cannot change the status of their own membership');
 SET app.user_id = 'a0000000-0000-0000-0000-00000000f003';   -- fin3: SUSPENDED member of A
@@ -110,7 +116,7 @@ SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity
   '%reserved for database-emitted events%', 'S5 the app cannot forge database-emitted audit actions');
 -- S9 global user table is not a cross-tenant directory
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.app_user WHERE id = :BOB), 'S9 users of other entities are invisible');
-SELECT tt_test.check((SELECT count(*) FROM tt.app_user) = 5, 'S9 only same-entity users are visible (active/suspended members)');
+SELECT tt_test.check((SELECT count(*) FROM tt.app_user) = 6, 'S9 only same-entity users are visible (active/suspended members)');
 
 -- S4 pre-entity session resolution (SECURITY DEFINER, pinned search_path) ---------------------
 RESET app.business_entity_id; RESET app.user_id;
@@ -184,6 +190,49 @@ SELECT tt_test.check((SELECT array_agg(p.proname || ':' || (SELECT string_agg(x,
           'record_reauth:tt_auth=X/tt_definer,tt_definer=X/tt_definer',
           'resolve_session:tt_app=X/tt_definer,tt_definer=X/tt_definer'],
        'S6 every SECURITY DEFINER function has exactly its reviewed EXECUTE grants (ACL equality)');
+SELECT tt_test.check((SELECT array_agg(p.oid::regprocedure::text || ':' || coalesce((SELECT string_agg(x, ',' ORDER BY x) FROM unnest(p.proacl::text[]) x), 'DEFAULT')
+                                        ORDER BY p.oid::regprocedure::text)
+                      FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'tt')
+  = ARRAY['tt.accept_invite(uuid,uuid):tt_auth=X/tt_definer,tt_definer=X/tt_definer',
+          'tt.approve_and_execute(uuid):tt_app=X/tt_owner,tt_owner=X/tt_owner',
+          'tt.audit_actor_guard():tt_owner=X/tt_owner',
+          'tt.auth_lookup(text):tt_auth=X/tt_definer,tt_definer=X/tt_definer',
+          'tt.booking_guard():tt_owner=X/tt_owner',
+          'tt.cash_risks():tt_app=X/tt_owner,tt_owner=X/tt_owner,tt_worker=X/tt_owner',
+          'tt.claim_request(uuid,text,uuid,uuid):tt_app=X/tt_owner,tt_owner=X/tt_owner',
+          'tt.create_session(uuid,uuid,text,interval,boolean):tt_auth=X/tt_definer,tt_definer=X/tt_definer',
+          'tt.current_entity():tt_app=X/tt_owner,tt_definer=X/tt_owner,tt_owner=X/tt_owner,tt_worker=X/tt_owner',
+          'tt.current_user_id():tt_app=X/tt_owner,tt_definer=X/tt_owner,tt_owner=X/tt_owner,tt_worker=X/tt_owner',
+          'tt.finance_request_guard():tt_owner=X/tt_owner',
+          'tt.finance_request_insert_guard():tt_owner=X/tt_owner',
+          'tt.financial_entry_claim():tt_owner=X/tt_owner',
+          'tt.financial_entry_guard():tt_owner=X/tt_owner',
+          'tt.invite_member(uuid):tt_app=X/tt_definer,tt_definer=X/tt_definer',
+          'tt.is_active_member(uuid,uuid):tt_app=X/tt_owner,tt_definer=X/tt_owner,tt_owner=X/tt_owner',
+          'tt.membership_guard():tt_owner=X/tt_owner',
+          'tt.payment_record_derive_ledger():tt_owner=X/tt_owner',
+          'tt.payment_record_guard():tt_owner=X/tt_owner',
+          'tt.reconcile_executions():tt_app=X/tt_owner,tt_owner=X/tt_owner,tt_worker=X/tt_owner',
+          'tt.reconcile_refunds():tt_app=X/tt_owner,tt_owner=X/tt_owner,tt_worker=X/tt_owner',
+          'tt.record_customer_payment(uuid,bigint,character):tt_app=X/tt_owner,tt_owner=X/tt_owner',
+          'tt.record_reauth(text):tt_auth=X/tt_definer,tt_definer=X/tt_definer',
+          'tt.reject_mutation():tt_owner=X/tt_owner',
+          'tt.reject_truncate():tt_owner=X/tt_owner',
+          'tt.request(text,uuid,uuid,bigint,character,text,text):tt_app=X/tt_owner,tt_owner=X/tt_owner',
+          'tt.resolve_session(text):tt_app=X/tt_definer,tt_definer=X/tt_definer',
+          'tt.session_guard():tt_owner=X/tt_owner',
+          'tt.touch_booking(uuid):tt_app=X/tt_owner,tt_owner=X/tt_owner'],
+       'S6 every function in the app schema (definer, invoker and trigger) has exactly its reviewed EXECUTE grants');
+SELECT tt_test.check((SELECT string_agg(c.relname || '.' || a.attname, ',' ORDER BY c.relname, a.attname)
+                      FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+                      WHERE n.nspname = 'tt' AND c.relkind = 'r' AND a.attnum > 0 AND NOT a.attisdropped
+                        AND has_column_privilege('tt_app', c.oid, a.attnum, 'UPDATE'))
+                     = 'booking.cash_seq,finance_request.decided_at,finance_request.decided_by,finance_request.executed_at,finance_request.status,membership.status,session.revoked_at'
+                 AND NOT EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+                                 WHERE n.nspname = 'tt' AND c.relkind = 'r'
+                                   AND (has_table_privilege('tt_app', c.oid, 'DELETE') OR has_table_privilege('tt_app', c.oid, 'TRUNCATE')
+                                        OR has_table_privilege('tt_worker', c.oid, 'INSERT,UPDATE,DELETE,TRUNCATE'))),
+       'S6 exact write surface: tt_app may UPDATE only the reviewed columns, never DELETE/TRUNCATE; tt_worker writes nothing');
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
                       WHERE n.nspname = 'tt' AND NOT coalesce(p.proconfig::text LIKE '%search_path=%', false)),
        'S6 every function (incl. triggers) has a pinned search_path');
@@ -230,5 +279,13 @@ SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity
 
 -- S12 audit rows of another entity are invisible
 SET app.business_entity_id = :A; SET app.user_id = :FIN1;
-SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.audit_event WHERE action = 'app.test.entity_b' OR business_entity_id <> :A),
-       'S12 entity A never reads entity B''s audit events');
+SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.audit_event WHERE action IN ('app.test.entity_b', 'app.auth.pre_entity') OR business_entity_id IS DISTINCT FROM :A),
+       'S12 entity A never reads entity B''s or pre-entity (NULL) audit events');
+
+-- S13 a LOCKED account is not an active member anywhere (money and requests refused)
+SET app.business_entity_id = :A; SET app.user_id = 'a0000000-0000-0000-0000-00000000f006';
+SELECT tt_test.expect_fail(format($q$SELECT tt.record_customer_payment(%L, 100, 'EUR')$q$, :BKA),
+       '%recorder is not an active member%', 'S13 a LOCKED user cannot record a receipt');
+SELECT tt_test.expect_fail(format($q$SELECT tt.request('refund', %L, NULL, 100, 'EUR', 'x', 'locked-1')$q$, :BKA),
+       '%requester is not an active member%', 'S13 a LOCKED user cannot open a finance request');
+SET app.user_id = :FIN1;

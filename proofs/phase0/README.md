@@ -21,5 +21,8 @@ Coverage method: besides targeted mutants, two systematic sweeps disable, one at
 every `RAISE`, every CHECK, every UNIQUE / unique index, every foreign key, every
 `FORCE ROW LEVEL SECURITY` and every policy expression, and run the whole suite for each.
 Every survivor either gets its own test or is recorded as equivalent (with the reason) in
-the latest review record under `docs/decisions/reviews/`. Mutation checks
+the latest review record under `docs/decisions/reviews/`.
+
+The `tt_test` schema and its grants (including the test-only grant to `tt_owner`) exist
+only in these disposable proof databases; Batch 1 migrations must never carry them. Mutation checks
 (breaking a rule must fail the suite) are recorded in the G2 review record.

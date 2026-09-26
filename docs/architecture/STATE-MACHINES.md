@@ -254,8 +254,11 @@ or credit is required before voucher — OD-18.)
 [opportunity WON/LOST]`; `OPEN|IN_PROGRESS → CANCELLED [reason]`.
 
 **user.status** — `INVITED → ACTIVE [invite accepted, MFA enrolled where mandatory] ⇄
-DISABLED {auth.credential.reset}`; `ACTIVE → LOCKED [failed logins, system] → ACTIVE
-[locked_until passed or admin unlock]`.
+DISABLED {auth.credential.reset}`; `ACTIVE → LOCKED [security action: suspected account
+compromise, by the system or an admin — never by failed logins alone, which only add delay
+and a challenge (SECURITY-TEST-PLAN, rate limiting), so an attacker cannot lock a user out]
+→ ACTIVE [admin unlock after review]`. A LOCKED user is not an active member anywhere and
+cannot accept invitations (proof S13, O8).
 **membership.status** — `INVITED → ACTIVE ⇄ SUSPENDED → REVOKED {auth.membership.manage}`.
 **business_entity.status** — `ACTIVE ⇄ SUSPENDED` (OWNER only).
 

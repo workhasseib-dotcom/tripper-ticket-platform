@@ -161,4 +161,13 @@ is privileged under that rule and therefore needs MFA. Alternatives: accept MFA 
   `reviews/G2-confirm-4ecd4dc.md`. Fixed on `phase0/money-fix-7`, plus two systematic
   coverage sweeps (every RAISE, CHECK, UNIQUE, FK, FORCE RLS and policy disabled one at a
   time): all survivors now tested or recorded as equivalent with the reason; proofs 358/358.
+- 2026-09-26 — Confirmation reviews of `bda6c2f`: money **BLOCK** (B-1 system-posting
+  reversal four-eyes untested; B-2 collected amount grant untested), security **BLOCK** (B1
+  per-entity session check, B2 LOCKED status, B3 privileged inviter — all untested). No code
+  defect found by either reviewer. Record: `reviews/G2-confirm-bda6c2f.md` (includes a
+  correction to the previous equivalence reason). Fixed on `phase0/money-fix-8`; every
+  reviewer survivor with an effect now caught; proofs 384/384.
+- 2026-09-26 — Account locking: failed logins never lock an account (delay + challenge
+  only); LOCKED is a deliberate security action by the system or an admin. Reconciles
+  STATE-MACHINES with SECURITY-TEST-PLAN (owner may revisit).
 

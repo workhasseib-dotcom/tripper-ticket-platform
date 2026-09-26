@@ -122,6 +122,8 @@ echo "== pre-login path (tt_auth) =="
 INV=$($SUPER "psql -X -At -d $DB -c \"SELECT id FROM tt.membership WHERE status='INVITED' AND business_entity_id='bbbbbbbb-0000-0000-0000-000000000002'\"")
 [ -n "$INV" ] || { echo "FAIL  E6 fixture missing"; exit 1; }
 as tt_auth -v INV="'$INV'" -f tests/25_auth.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'
+echo "== cross-entity writes (tt_app, member of two entities) =="
+as tt_app -f tests/27_cross_entity.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'
 echo "== background-job authorization (tt_worker) =="
 as tt_worker -f tests/30_worker.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'
 echo "== owner-level immutability (tt_owner) =="

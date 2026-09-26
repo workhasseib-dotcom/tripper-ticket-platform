@@ -53,7 +53,8 @@ INSERT INTO tt.app_user (id, email, status) VALUES
   ('a0000000-0000-0000-0000-00000000f003', 'fin3@a.test', 'ACTIVE'),
   ('a0000000-0000-0000-0000-00000000f004', 'pri@a.test',  'ACTIVE'),
   ('c0000000-0000-0000-0000-00000000c001', 'cat@c.test',  'ACTIVE'),
-  ('e0000000-0000-0000-0000-00000000e001', 'new@x.test',  'ACTIVE');   -- no membership anywhere (invite target)
+  ('e0000000-0000-0000-0000-00000000e001', 'new@x.test',  'ACTIVE'),   -- no membership anywhere (invite target)
+  ('a0000000-0000-0000-0000-00000000f006', 'lck@a.test',  'ACTIVE');   -- locked below, after accepting
 INSERT INTO tt.membership (id, business_entity_id, user_id, status, is_privileged) SELECT id, business_entity_id::uuid, user_id::uuid, 'INVITED', user_id::uuid IN ('a0000000-0000-0000-0000-00000000f002','a0000000-0000-0000-0000-00000000f004') FROM (VALUES
   (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-00000000f001'),
   (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-00000000f002'),
@@ -61,13 +62,20 @@ INSERT INTO tt.membership (id, business_entity_id, user_id, status, is_privilege
   (gen_random_uuid(), 'bbbbbbbb-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-00000000b001'),
   (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-00000000f003'),
   (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-00000000f004'),
-  (gen_random_uuid(), 'cccccccc-0000-0000-0000-000000000003', 'c0000000-0000-0000-0000-00000000c001')
+  (gen_random_uuid(), 'cccccccc-0000-0000-0000-000000000003', 'c0000000-0000-0000-0000-00000000c001'),
+  (gen_random_uuid(), 'bbbbbbbb-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-00000000f003'),   -- fin3: suspended in A, ACTIVE in B
+  (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-00000000f006')
 ) v(id, business_entity_id, user_id);
 DO $$ BEGIN PERFORM tt.accept_invite(id, user_id) FROM tt.membership; END $$;   -- invites accepted (the only INVITED→ACTIVE path)
 -- lifecycle after acceptance: one user is disabled, one entity is suspended
 UPDATE tt.app_user SET status = 'DISABLED' WHERE id = 'a0000000-0000-0000-0000-00000000d001';
+UPDATE tt.app_user SET status = 'LOCKED' WHERE id = 'a0000000-0000-0000-0000-00000000f006';
 UPDATE tt.business_entity SET status = 'SUSPENDED' WHERE id = 'cccccccc-0000-0000-0000-000000000003';
-UPDATE tt.membership SET status = 'SUSPENDED' WHERE user_id = 'a0000000-0000-0000-0000-00000000f003';
+UPDATE tt.membership SET status = 'SUSPENDED' WHERE user_id = 'a0000000-0000-0000-0000-00000000f003' AND business_entity_id = 'aaaaaaaa-0000-0000-0000-000000000001';
+-- one pre-entity (NULL-entity) audit row, standing in for write_pre_entity_audit (Batch 1)
+SET app.user_id = 'a0000000-0000-0000-0000-00000000f001';
+INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type) VALUES (NULL, 'a0000000-0000-0000-0000-00000000f001', 'app.auth.pre_entity', 'user');
+RESET app.user_id;
 -- fin2 holds a privileged membership (approver) and has MFA; fin1 is not privileged
 INSERT INTO tt.user_credential (user_id, password_hash) SELECT id, 'argon2id$synthetic$' || id FROM tt.app_user;
 INSERT INTO tt.user_mfa (user_id, totp_secret_enc, enrolled_at) VALUES
