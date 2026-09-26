@@ -12,6 +12,9 @@ BEGIN
   -- NOLOGIN and never granted to a runtime role, so it is reachable only via those functions
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'tt_definer') THEN
     CREATE ROLE tt_definer NOLOGIN BYPASSRLS; END IF;
+  -- the auth module's own connection pool: the only role that may run pre-login functions
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'tt_auth') THEN
+    CREATE ROLE tt_auth LOGIN NOBYPASSRLS NOSUPERUSER NOCREATEDB NOCREATEROLE; END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'tt_reporting') THEN
     CREATE ROLE tt_reporting LOGIN NOBYPASSRLS NOSUPERUSER NOCREATEDB NOCREATEROLE; END IF;
 END $$;

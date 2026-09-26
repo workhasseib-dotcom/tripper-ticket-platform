@@ -1,6 +1,6 @@
 -- Test fixtures + assertion helpers (superuser). Synthetic data only.
 CREATE SCHEMA tt_test;
-GRANT USAGE ON SCHEMA tt_test TO tt_app, tt_worker, tt_reporting;
+GRANT USAGE ON SCHEMA tt_test TO tt_app, tt_worker, tt_reporting, tt_auth;
 
 -- expect_fail: run SQL in a subtransaction; the test fails if it does NOT raise an error
 -- whose message matches p_pattern (ILIKE). Runs with the caller's privileges.
@@ -23,31 +23,42 @@ BEGIN
   IF p_ok IS NOT TRUE THEN RAISE EXCEPTION 'FAIL  %', p_label; END IF;
   RAISE NOTICE 'PASS  %', p_label;
 END $$;
-GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA tt_test TO tt_app, tt_worker, tt_reporting;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA tt_test TO tt_app, tt_worker, tt_reporting, tt_auth;
 
 -- entities
 INSERT INTO tt.business_entity (id, code) VALUES
   ('aaaaaaaa-0000-0000-0000-000000000001', 'TRIPPER'),
   ('bbbbbbbb-0000-0000-0000-000000000002', 'OTHER');
+INSERT INTO tt.business_entity (id, code, status) VALUES ('cccccccc-0000-0000-0000-000000000003', 'SUSPENDED-CO', 'SUSPENDED');
 -- users: fin1 (requester), fin2 (approver) in A; bob in B; dis (disabled) in A
 INSERT INTO tt.app_user (id, email, status) VALUES
   ('a0000000-0000-0000-0000-00000000f001', 'fin1@a.test', 'ACTIVE'),
   ('a0000000-0000-0000-0000-00000000f002', 'fin2@a.test', 'ACTIVE'),
   ('b0000000-0000-0000-0000-00000000b001', 'bob@b.test',  'ACTIVE'),
-  ('a0000000-0000-0000-0000-00000000d001', 'dis@a.test',  'DISABLED');
-INSERT INTO tt.membership (id, business_entity_id, user_id, status) SELECT id, business_entity_id::uuid, user_id::uuid, 'INVITED' FROM (VALUES
+  ('a0000000-0000-0000-0000-00000000d001', 'dis@a.test',  'DISABLED'),
+  ('a0000000-0000-0000-0000-00000000f003', 'fin3@a.test', 'ACTIVE'),
+  ('c0000000-0000-0000-0000-00000000c001', 'cat@c.test',  'ACTIVE');
+INSERT INTO tt.membership (id, business_entity_id, user_id, status, is_privileged) SELECT id, business_entity_id::uuid, user_id::uuid, 'INVITED', user_id::uuid = 'a0000000-0000-0000-0000-00000000f002' FROM (VALUES
   (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-00000000f001'),
   (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-00000000f002'),
   (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-00000000d001'),
-  (gen_random_uuid(), 'bbbbbbbb-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-00000000b001')
+  (gen_random_uuid(), 'bbbbbbbb-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-00000000b001'),
+  (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-00000000f003'),
+  (gen_random_uuid(), 'cccccccc-0000-0000-0000-000000000003', 'c0000000-0000-0000-0000-00000000c001')
 ) v(id, business_entity_id, user_id);
-UPDATE tt.membership SET status = 'ACTIVE';   -- invite accepted
+UPDATE tt.membership SET status = 'ACTIVE';   -- invites accepted
+UPDATE tt.membership SET status = 'SUSPENDED' WHERE user_id = 'a0000000-0000-0000-0000-00000000f003';
+-- fin2 holds a privileged membership (approver) and has MFA; fin1 is not privileged
+INSERT INTO tt.user_credential (user_id, password_hash) SELECT id, 'argon2id$synthetic$' || id FROM tt.app_user;
+INSERT INTO tt.user_mfa (user_id, totp_secret_enc, enrolled_at) VALUES
+  ('a0000000-0000-0000-0000-00000000f002', '\x00', now());
 INSERT INTO tt.session (id, token_hash, user_id, business_entity_id, expires_at, revoked_at) VALUES
   (gen_random_uuid(), 'tok-fin1', 'a0000000-0000-0000-0000-00000000f001', 'aaaaaaaa-0000-0000-0000-000000000001', now() + interval '1 hour', NULL),
   (gen_random_uuid(), 'tok-revoked', 'a0000000-0000-0000-0000-00000000f001', 'aaaaaaaa-0000-0000-0000-000000000001', now() + interval '1 hour', now()),
   (gen_random_uuid(), 'tok-expired', 'a0000000-0000-0000-0000-00000000f001', 'aaaaaaaa-0000-0000-0000-000000000001', now() - interval '1 minute', NULL),
   (gen_random_uuid(), 'tok-disabled', 'a0000000-0000-0000-0000-00000000d001', 'aaaaaaaa-0000-0000-0000-000000000001', now() + interval '1 hour', NULL),
-  (gen_random_uuid(), 'tok-bob', 'b0000000-0000-0000-0000-00000000b001', 'bbbbbbbb-0000-0000-0000-000000000002', now() + interval '1 hour', NULL);
+  (gen_random_uuid(), 'tok-bob', 'b0000000-0000-0000-0000-00000000b001', 'bbbbbbbb-0000-0000-0000-000000000002', now() + interval '1 hour', NULL),
+  (gen_random_uuid(), 'tok-susp-entity', 'c0000000-0000-0000-0000-00000000c001', 'cccccccc-0000-0000-0000-000000000003', now() + interval '1 hour', NULL);
 -- bookings: A1 (money tests), A2 (concurrency), A3 (rollback), B1 (other tenant)
 INSERT INTO tt.booking (id, business_entity_id, sell_currency, collected_amount_minor) VALUES
   ('a1000000-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000001', 'EUR', 60000),

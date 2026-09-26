@@ -34,7 +34,7 @@ Status: **PROPOSED — pending Security Gate.**
 | Backups | Encrypted; off-host but **within the approved EU Frankfurt region only** (OD-01) — database, WAL, replicas, object storage and their replicas; restore tested; erasure tombstones replayed on restore (RECOVERY.md §4) |
 | Data residency (OD-01) | Every processor and sink (hosting, backups, logs, traces, error tracking, email/messaging in MVP 2) must process and store production personal data in the EU Frankfurt region; a CI/config test asserts configured regions/endpoints |
 | Database trust boundary | RLS and actor binding use per-transaction settings (`SET LOCAL` / `set_config(…, true)`) set by the server from the authenticated session. They defend against application bugs, **not** against SQL injection or a compromised app server (which could set them). Defences for those: parameterised queries only, no dynamic SQL from input, least-privilege roles, connection-pool reset between requests (tested) |
-| Database timeouts | `statement_timeout`, `lock_timeout`, `idle_in_transaction_session_timeout` passed as connection parameters; CI asserts runtime roles carry no persisted role settings; changes to `pg_db_role_setting` alert |
+| Database timeouts & role settings | `statement_timeout`, `lock_timeout`, `idle_in_transaction_session_timeout` and `search_path` passed as connection parameters. PostgreSQL cannot stop a role from persisting its own settings (`ALTER ROLE … SET`), so: a dedicated cluster per environment, CI asserts no persisted role settings, and a **scheduled production monitor pages on-call** when `pg_db_role_setting` changes |
 
 ## 3. PII classification
 

@@ -62,7 +62,7 @@ SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.v_refund_reconciliation),
 
 -- M5 duplicate reversal -------------------------------------------------------------------
 SET app.user_id = :FIN1;
-SELECT tt_test.check(tt.request('reversal', :BK, :'ref1', NULL, NULL, 'replay', 'rv-1') = :'rv1',
+SELECT tt_test.check(tt.request('reversal', :BK, :'ref1', NULL, NULL, 'refund 1 bounced back', 'rv-1') = :'rv1',
        'M5 idempotent replay (same key) returns the same request');
 SET app.user_id = :FIN2;
 SELECT tt_test.expect_fail(format('SELECT tt.approve_and_execute(%L)', :'rv1'),
@@ -103,7 +103,7 @@ SELECT tt_test.expect_fail(format($q$INSERT INTO tt.payment_record (id,business_
   500,'EUR',%L,%L,%L)$q$, :A, :BK, :'rqs', :FIN1, :FIN2),
   '%approved_by must be the session user%', 'M7 refund row with a spoofed approver is refused');
 SELECT tt_test.expect_fail(format($q$UPDATE tt.finance_request SET amount_minor = 999999 WHERE id=%L$q$, :'rqs'),
-  '%immutable%', 'M7 changing a pending request amount is refused');
+  '%permission denied%', 'M7 changing a pending request amount is refused (column-level grant; trigger is the second layer)');
 
 -- M8 supplier payouts can never touch customer cash ---------------------------------------------
 SELECT tt_test.expect_fail(format($q$INSERT INTO tt.payment_record (id,business_entity_id,booking_id,kind,direction,
@@ -237,4 +237,33 @@ SELECT tt_test.expect_fail(format($q$UPDATE tt.booking SET sell_currency = 'JPY'
 SELECT tt_test.expect_fail('SELECT tt.claim_request(gen_random_uuid())', '%not approved or already executed%',
   'M19 claiming a non-approved request fails');
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.reconcile_refunds()), 'M20 reconciliation (fail-closed function) clean');
+
+-- M21–M24: executed_at can only be set by the executing write (money re-review N1)
+SET app.user_id = :FIN1;
+SELECT tt.request('refund', :BK, NULL, 100, 'EUR', 'claim attack', 'rf-claim') AS rqc \gset
+SET app.user_id = :FIN2;
+UPDATE tt.finance_request SET status='APPROVED', decided_by=:FIN2, decided_at='1999-01-01' WHERE id=:'rqc';
+SELECT tt_test.check((SELECT decided_at > now() - interval '1 minute' FROM tt.finance_request WHERE id=:'rqc'),
+       'M21 decided_at is server time (a backdated value is ignored)');
+SELECT tt_test.expect_fail(format($q$UPDATE tt.finance_request SET executed_at='2000-01-01' WHERE id=%L$q$, :'rqc'),
+       '%set only by the executing%', 'M21 executed_at cannot be set by a direct UPDATE');
+SET app.user_id = :FIN1;
+SELECT tt_test.expect_fail(format($q$SELECT tt.claim_request(%L)$q$, :'rqc'),
+       '%set only by the executing%', 'M21 the requester cannot mark an approved request executed via claim_request');
+SELECT tt_test.check((SELECT executed_at IS NULL FROM tt.finance_request WHERE id=:'rqc'), 'M21 request still unexecuted after the attacks');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,amount_minor,amount_currency,
+  direction,posted_by,finance_request_id) VALUES (gen_random_uuid(),%L,%L,'supplier_cost',100,'EUR','credit',%L,%L)$q$, :A, :BK, :FIN1, :'rqc'),
+       '%never cite a finance_request%', 'M22 a system posting cannot squat an approved request id');
+SELECT tt_test.expect_fail(format($q$UPDATE tt.finance_request SET decided_by=%L WHERE id=%L$q$, :FIN2, :'rqs'),
+       '%only together with the status%', 'M23 decision columns cannot be pre-filled on a pending request');
+SELECT tt_test.check((SELECT count(*) FROM tt.audit_event WHERE resource_id = :'rqc' AND action = 'finance_request.approved') = 1,
+       'M24 approvals are audited');
+SELECT tt_test.check((SELECT count(*) FROM tt.audit_event WHERE resource_id = :'rv1' AND action = 'finance_request.execute') = 1,
+       'M24 executions are audited');
+-- M25 a suspended member cannot approve
+SET app.user_id = :FIN1;
+SELECT tt.request('refund', :BK, NULL, 100, 'EUR', 'suspended approver', 'rf-susp') AS rqsu \gset
+SET app.user_id = 'a0000000-0000-0000-0000-00000000f003';
+SELECT tt_test.expect_fail(format($q$UPDATE tt.finance_request SET status='APPROVED', decided_by='a0000000-0000-0000-0000-00000000f003' WHERE id=%L$q$, :'rqsu'),
+       '%not an active member%', 'M25 a SUSPENDED member cannot approve');
 

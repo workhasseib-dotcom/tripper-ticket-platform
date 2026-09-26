@@ -33,7 +33,8 @@ records PASS in `docs/decisions/reviews/`. Durations are estimates, not commitme
    floats — property tests), UUIDv7, `Result`/error types, clock abstraction, state
    machine helper with transition history, outbox writer, idempotency store, audit writer.
 5. `db`: migration runner (forward-only, checksummed), roles (`tt_owner`, `tt_app`,
-   `tt_worker`, `tt_reporting` — runtime roles without BYPASSRLS), `business_entity`, reference tables (currency,
+   `tt_worker`, `tt_reporting`, `tt_auth` — runtime roles without BYPASSRLS; plus
+   `tt_definer` NOLOGIN BYPASSRLS owning only the definer functions), `business_entity`, reference tables (currency,
    country, language), RLS helper + first negative test.
 6. `apps/web`: health/readiness endpoints, security headers, request-ID middleware,
    structured logging with redaction; brand tokens wired to the supplied SVGs.

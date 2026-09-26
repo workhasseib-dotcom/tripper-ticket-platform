@@ -150,7 +150,9 @@ never supplier cost by default.
   any role holding a commercial-authority, `auth.*`, `finance.*`, `*.approve`, `*.verify`,
   export, `pii.restricted.*`, `documents.file.restricted.view` or `audit.log.view`
   permission. With the current matrix this is OWNER, ADMIN, FINANCE, CONTRACTING,
-  RESERVATIONS, MARKETING_DIRECTOR, SALES_MANAGER, PARTNER_MANAGER and OPERATIONS. A CI
+  RESERVATIONS, MARKETING_DIRECTOR, SALES_MANAGER, PARTNER_MANAGER, OPERATIONS **and
+  SALES** (SALES holds `pii.restricted.view` on its own records — see the owner advisory in
+  DECISION-LOG). A CI
   test derives the list from `role_permission` and fails if the MFA policy disagrees.
 - A privileged role granted to a user without MFA has **no effect** until MFA is enrolled.
   `switch_entity` into an entity where the user's membership is privileged requires an

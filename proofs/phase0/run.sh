@@ -20,7 +20,7 @@ trap cleanup EXIT
 
 $SUPER "createdb $DB"
 superf "$DB" 00_roles.sql
-super "$DB" "ALTER ROLE tt_app PASSWORD '$PW'; ALTER ROLE tt_worker PASSWORD '$PW'; GRANT CREATE ON DATABASE $DB TO tt_owner; REVOKE ALL ON DATABASE $DB FROM PUBLIC; GRANT CONNECT ON DATABASE $DB TO tt_app, tt_worker, tt_reporting;"
+super "$DB" "ALTER ROLE tt_app PASSWORD '$PW'; ALTER ROLE tt_worker PASSWORD '$PW'; ALTER ROLE tt_auth PASSWORD '$PW'; GRANT CREATE ON DATABASE $DB TO tt_owner; REVOKE ALL ON DATABASE $DB FROM PUBLIC; GRANT CONNECT ON DATABASE $DB TO tt_app, tt_worker, tt_reporting, tt_auth;"
 superf "$DB" 01_schema.sql
 superf "$DB" 02_seed.sql
 
@@ -99,6 +99,8 @@ rm -f /tmp/c[123456][ab]*.$$
 
 echo "== database security (tt_app) =="
 as tt_app -f tests/20_security.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'
+echo "== pre-login path (tt_auth) =="
+as tt_auth -f tests/25_auth.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'
 echo "== background-job authorization (tt_worker) =="
 as tt_worker -f tests/30_worker.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'
 echo "== owner-level immutability (tt_owner) =="

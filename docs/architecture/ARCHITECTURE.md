@@ -122,6 +122,21 @@ packages/<module>/src/
 - **Definer functions** (the only pre-entity read paths) are owned by `tt_definer`, a
   NOLOGIN role with BYPASSRLS that is granted to no one and holds column-level SELECT only
   on the columns those functions read; each has a pinned `search_path`.
+- **Pre-login path (`tt_auth`).** The auth module uses its own connection pool and login
+  role `tt_auth` (NOBYPASSRLS, no table grants). Only `tt_auth` may execute:
+  `auth_lookup(email)` (exact match on the normalised e-mail; returns id, status,
+  password hash, MFA-enrolled), `verify_mfa_material(user_id)`,
+  `redeem_auth_token(token_hash, purpose)` (single use, expiry), `record_login_attempt`,
+  `rate_limit_take(key)`, `create_session(user, entity, token_hash, ttl, mfa_verified)`
+  and `switch_entity`. `create_session`/`switch_entity` refuse a privileged membership
+  without verified MFA and record `mfa_verified_at`; re-authentication sets `reauth_at`.
+  `tt_app` has **no** privileges on credential tables and cannot mint sessions. Other
+  definers: `resolve_session(token_hash)` (tt_app; returns MFA/re-auth times),
+  `list_memberships(token_hash)`, `resolve_public_code`, `write_pre_entity_audit`,
+  `revoke_my_sessions`, `invite_member(email)`.
+- **Accepted residual:** `touch_booking` / `UPDATE(cash_seq)` let app code bump the cash
+  sequence of bookings in its own entity; this only serializes or aborts that entity's
+  own cash writes (fails safe) and is not a tenant-escape or money path.
 - **Function privileges:** PostgreSQL grants EXECUTE on new functions to PUBLIC by
   default. Migrations revoke it (`REVOKE EXECUTE ON ALL FUNCTIONS … FROM PUBLIC` plus
   `ALTER DEFAULT PRIVILEGES … REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC`) and grant each

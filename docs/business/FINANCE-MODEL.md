@@ -154,7 +154,9 @@ races) — recorded runs in `docs/decisions/reviews/`.
   adjustments/reversals (`financial_entry.approved_by` ≠ `posted_by`, **always**, no
   threshold). **MVP 1 has no direct-refund path**: every refund is an approved request
   (OD-05, fail-closed). Items awaiting approval live in `finance_request`; ledger and
-  payment rows are inserted on approval.
+  payment rows are inserted on execution (in the approval transaction via
+  `approve_and_execute`, or later by the executing write). An APPROVED request that is not
+  yet executed is a visible state; `executed_at` is set only by that executing write.
 - Period close (monthly, `financial_period`): entries dated in a closed period cannot be
   posted; corrections go to the open period.
 - Daily reconciliation job per booking line, by revenue model: NET_RATE_MARKUP /

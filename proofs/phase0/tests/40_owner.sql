@@ -23,4 +23,22 @@ EXCEPTION WHEN raise_exception THEN
   IF SQLERRM LIKE 'append-only%' THEN RAISE NOTICE 'PASS  O3 owner TRUNCATE of audit_event rejected by trigger';
   ELSE RAISE; END IF;
 END $$;
+DO $$ BEGIN
+  UPDATE tt.booking SET sell_currency = 'JPY' WHERE id = 'a1000000-0000-0000-0000-000000000001';
+  RAISE EXCEPTION 'FAIL  O4 owner changed booking sell currency';
+EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM LIKE '%immutable%' THEN RAISE NOTICE 'PASS  O4 booking sell currency immutable even for the owner (trigger)';
+  ELSE RAISE; END IF;
+END $$;
+DO $$ DECLARE t text; BEGIN
+  FOREACH t IN ARRAY ARRAY['finance_request','payment_record','financial_entry'] LOOP
+    BEGIN
+      EXECUTE format('TRUNCATE tt.%I CASCADE', t);
+      RAISE EXCEPTION 'FAIL  O5 owner truncated %', t;
+    EXCEPTION WHEN raise_exception THEN
+      IF SQLERRM LIKE 'append-only table ' || t || ':%' THEN RAISE NOTICE 'PASS  O5 owner TRUNCATE of % rejected by its own trigger', t;
+      ELSE RAISE; END IF;
+    END;
+  END LOOP;
+END $$;
 RESET ROLE;

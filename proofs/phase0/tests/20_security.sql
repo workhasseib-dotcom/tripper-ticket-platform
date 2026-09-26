@@ -48,20 +48,28 @@ SELECT tt_test.expect_fail(format($q$UPDATE tt.session SET revoked_at = NULL WHE
   '%can only be revoked%', 'S7 a revoked session cannot be un-revoked');
 SELECT tt_test.expect_fail('LOCK TABLE tt.session IN ACCESS EXCLUSIVE MODE', '%permission denied%',
   'S7 the app cannot lock the session table (platform-wide outage)');
-SELECT tt_test.check(tt.create_session(:FIN1, :A, repeat('h', 64), interval '8 hours') IS NOT NULL,
-  'S7 create_session mints a session for an active member');
-SELECT tt_test.expect_fail(format($q$SELECT tt.create_session(%L, %L, repeat('x',64), interval '8 hours')$q$, :FIN1, :B),
-  '%no active membership%', 'S7 create_session refuses an entity the user does not belong to');
-SELECT tt_test.expect_fail(format($q$SELECT tt.create_session('a0000000-0000-0000-0000-00000000d001', %L, repeat('y',64), interval '8 hours')$q$, :A),
-  '%no active membership%', 'S7 create_session refuses a disabled user');
+SELECT tt_test.expect_fail(format($q$SELECT tt.create_session(%L, %L, repeat('h',64), interval '8 hours', false)$q$, :FIN1, :A),
+  '%permission denied%', 'S7 general app code cannot mint sessions via create_session (auth pool only)');
+SELECT tt_test.expect_fail('SELECT * FROM tt.user_credential', '%permission denied%', 'S7 the app can never read password hashes');
+SELECT tt_test.expect_fail('SELECT * FROM tt.user_mfa', '%permission denied%', 'S7 the app can never read MFA material');
+SELECT tt_test.expect_fail($q$SELECT * FROM tt.auth_lookup('fin1@a.test')$q$, '%permission denied%', 'S7 the app cannot call auth_lookup');
+SELECT tt_test.expect_fail('LOCK TABLE tt.finance_request IN ACCESS EXCLUSIVE MODE', '%permission denied%',
+  'S7 the app cannot lock finance_request (cross-entity outage)');
+
 -- S8 membership integrity
 SELECT tt_test.expect_fail(format($q$UPDATE tt.membership SET user_id = %L WHERE user_id = %L$q$, :BOB, :FIN1),
   '%permission denied%', 'S8 a membership cannot be re-pointed to another user');
 SELECT tt_test.expect_fail(format($q$INSERT INTO tt.membership (id,business_entity_id,user_id,status) VALUES (gen_random_uuid(),%L,%L,'ACTIVE')$q$, :A, :BOB),
   '%created INVITED%', 'S8 memberships cannot be created ACTIVE (invite flow only)');
+INSERT INTO tt.membership (id,business_entity_id,user_id,status) VALUES ('d0000000-0000-0000-0000-0000000000d1', :A, :BOB, 'INVITED');
+SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.app_user WHERE id = :BOB),
+  'S8 a bare INVITED row does not reveal the invitee''s account (e-mail)');
+UPDATE tt.membership SET status = 'REVOKED' WHERE id = 'd0000000-0000-0000-0000-0000000000d1';
+SELECT tt_test.expect_fail($q$UPDATE tt.membership SET status = 'ACTIVE' WHERE id = 'd0000000-0000-0000-0000-0000000000d1'$q$,
+  '%not allowed%', 'S8 a REVOKED membership can never be reactivated');
 -- S9 global user table is not a cross-tenant directory
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.app_user WHERE id = :BOB), 'S9 users of other entities are invisible');
-SELECT tt_test.check((SELECT count(*) FROM tt.app_user) = 3, 'S9 only same-entity users are visible');
+SELECT tt_test.check((SELECT count(*) FROM tt.app_user) = 4, 'S9 only same-entity users are visible (active/suspended members)');
 
 -- S4 pre-entity session resolution (SECURITY DEFINER, pinned search_path) ---------------------
 RESET app.business_entity_id; RESET app.user_id;
@@ -70,6 +78,7 @@ SELECT tt_test.check((SELECT count(*) FROM tt.resolve_session('tok-revoked')) = 
 SELECT tt_test.check((SELECT count(*) FROM tt.resolve_session('tok-expired')) = 0, 'S4 expired session does not resolve');
 SELECT tt_test.check((SELECT count(*) FROM tt.resolve_session('tok-disabled')) = 0, 'S4 disabled user''s session does not resolve');
 SELECT tt_test.check((SELECT count(*) FROM tt.resolve_session('%')) = 0, 'S4 wildcard token does not match anything');
+SELECT tt_test.check((SELECT count(*) FROM tt.resolve_session('tok-susp-entity')) = 0, 'S4 a session in a SUSPENDED entity does not resolve');
 SELECT tt_test.check((SELECT proconfig::text LIKE '%search_path=pg_catalog, tt%' FROM pg_proc WHERE proname = 'resolve_session'),
        'S4 definer function has a pinned search_path');
 
@@ -84,7 +93,10 @@ SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity
        '%row-level security%', 'S5 cannot write pre-entity (NULL) audit events directly');
 SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type)
   VALUES (%L,'a0000000-0000-0000-0000-00000000f002','forged','x')$q$, :A),
-       '%audit actor must be the session user%', 'S5 cannot forge the actor of an audit event');
+       '%audit actor must be the (non-null) session user%', 'S5 cannot forge the actor of an audit event');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type)
+  VALUES (%L, NULL, 'system-looking', 'x')$q$, :A),
+       '%non-null%', 'S5 the app cannot write actor-less ("system") audit events');
 
 -- S6 schema / privilege escalation -------------------------------------------------------------
 SELECT tt_test.expect_fail('ALTER TABLE tt.payment_record DISABLE ROW LEVEL SECURITY', '%must be owner%', 'S6 cannot disable RLS');
@@ -97,8 +109,8 @@ SELECT tt_test.check((SELECT NOT rolcanlogin FROM pg_roles WHERE rolname = 'tt_d
                  AND NOT EXISTS (SELECT 1 FROM pg_auth_members m JOIN pg_roles r ON r.oid = m.roleid WHERE r.rolname = 'tt_definer'),
        'S6 the BYPASSRLS definer role cannot log in and is granted to nobody');
 SELECT tt_test.check((SELECT array_agg(proname::text ORDER BY proname) FROM pg_proc p JOIN pg_roles r ON r.oid = p.proowner
-                      WHERE r.rolname = 'tt_definer') = ARRAY['create_session','resolve_session'],
-       'S6 the definer role owns exactly create_session and resolve_session');
+                      WHERE r.rolname = 'tt_definer') = ARRAY['auth_lookup','create_session','resolve_session'],
+       'S6 the definer role owns exactly auth_lookup, create_session and resolve_session');
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
                       WHERE n.nspname = 'tt' AND NOT coalesce(p.proconfig::text LIKE '%search_path=%', false)),
        'S6 every function (incl. triggers) has a pinned search_path');
@@ -107,7 +119,7 @@ SELECT tt_test.check(NOT has_database_privilege('tt_app', current_database(), 'T
                  AND NOT EXISTS (SELECT 1 FROM pg_namespace WHERE has_schema_privilege('tt_app', oid, 'CREATE')),
        'S6 the app role cannot create temp objects, schemas or objects in any schema');
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM pg_db_role_setting s JOIN pg_roles r ON r.oid = s.setrole
-                      WHERE r.rolname IN ('tt_app','tt_worker','tt_reporting')),
+                      WHERE r.rolname IN ('tt_app','tt_worker','tt_reporting','tt_auth')),
        'S6 runtime roles carry no persisted role-level settings (monitored in CI)');
 SELECT tt_test.check((SELECT NOT rolbypassrls AND NOT rolsuper FROM pg_roles WHERE rolname = 'tt_app')
                  AND (SELECT NOT rolbypassrls AND NOT rolsuper FROM pg_roles WHERE rolname = 'tt_worker')

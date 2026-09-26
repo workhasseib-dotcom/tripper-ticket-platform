@@ -61,6 +61,12 @@ both the sell price and the margin percentage lets SALES derive supplier cost to
 one basis point. OD-04 stands as accepted; if cost must stay truly hidden, SALES would see
 a margin band (e.g. "below floor / on target / above target") instead of an exact percentage.
 
+**Advisory for OD-09 (raised by the G2 security re-review, owner to reconfirm):** MFA is
+mandatory for privileged roles, and "privileged" is derived from permissions. Because
+SALES can view restricted PII on its own records (`pii.restricted.view`, own scope), SALES
+is privileged under that rule and therefore needs MFA. Alternatives: accept MFA for SALES
+(recommended — it handles passport-level data), or remove restricted-PII access from SALES.
+
 ## Log of events
 
 - 2026-09-26 — Phase 0 documentation drafted on branch `docs/phase-0-foundation`. Created
@@ -123,4 +129,7 @@ a margin band (e.g. "below floor / on target / above target") instead of an exac
   binding tests, MFA scope). Records: `reviews/G2-money-06b8f75.md`,
   `reviews/G2-security-06b8f75.md`. All fixed on `phase0/money-fix`; proofs 119/119;
   awaiting independent re-review.
+- 2026-09-26 — Re-reviews of `7403f63`: money **BLOCK** (1: forgeable `executed_at`),
+  security **BLOCK** (0 critical; 1: pre-login path). Record: `reviews/G2-rereview-7403f63.md`.
+  Fixed on `phase0/money-fix-2`; proofs 149/149; 7/7 new-control mutants caught.
 

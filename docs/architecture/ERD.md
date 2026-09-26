@@ -12,8 +12,11 @@ are specified in [STATE-MACHINES.md](STATE-MACHINES.md).
    tables** — has `business_entity_id uuid NOT NULL → business_entity`, shown as `be_id`.
    Where a column list below does not print it, it is still required. Entity RLS policy
    applies to all of them (ARCHITECTURE §5).
-   **Global (non-tenant) exceptions — the complete list:** `business_entity`, `user`,
-   `user_credential`, `user_mfa`, `auth_token`, `login_attempt`, `rate_limit_bucket`,
+   **Global (non-tenant) exceptions — the complete list:** `business_entity`, `user`
+   (global, but RLS-visible only to itself and to users sharing an ACTIVE/SUSPENDED
+   membership in the current entity), the **credential tables** `user_credential`,
+   `user_mfa`, `auth_token`, `login_attempt`, `rate_limit_bucket` (no grants to any
+   runtime role; reachable only through `tt_auth` definer functions),
    `role`, `permission`, `role_permission`, reference tables in §2 marked *global*, and
    the job-queue schema (`pgboss.*`, accessible to `tt_worker` only; each job payload
    carries its entity, taken from the outbox or scheduler row, never from a caller).
@@ -60,8 +63,14 @@ auth_token      (id, user_id → user, purpose reset|invite|mfa_reset|email_veri
 login_attempt   (id, email_hmac, ip_hmac, succeeded bool, occurred_at)  -- keyed HMAC
 rate_limit_bucket (key pk, tokens int, refilled_at)
 session         (id, token_hash, user_id, business_entity_id, created_at, expires_at,
-                 idle_expires_at, last_seen_at, ip_hash, user_agent_hash, revoked_at)
+                 idle_expires_at, last_seen_at, ip_hmac, user_agent_hmac, revoked_at,
+                 mfa_verified_at null, reauth_at null)
+                 -- rows created only by create_session / switch_entity (tt_auth);
+                 --   tt_app: column SELECT without hashes, UPDATE(revoked_at) NULL→time only
 membership      (id, user_id → user, be_id, status)          -- UNIQUE(user_id, be_id)
+                 -- status machine: INVITED → ACTIVE ⇄ SUSPENDED → REVOKED (terminal);
+                 --   user/entity immutable; created INVITED via invite_member (definer);
+                 --   tt_app: UPDATE(status) only
 role            (id, code, name, is_system, is_commercial_authority bool)
 permission      (code pk, description, ai_allowed bool default false)
 role_permission (role_id → role, permission_code → permission, scope own|team|all,
@@ -472,8 +481,14 @@ finance_request (id, be_id, kind adjustment|reversal|refund|payout, booking_id n
                  decided_by null, decided_at null, executed_at null)
                  -- created PENDING only, requested_by = session user with an ACTIVE
                  --   membership (trigger); approver ≠ requester, = session user, ACTIVE
-                 --   member; executed_at set once by the executing write (claim).
-                 -- idempotency replay must carry the identical payload, else refused.
+                 --   member (both re-checked at execution); decided_at = server time.
+                 -- executed_at is set ONLY by the executing payment/ledger write in the
+                 --   same statement (trigger-depth check) and is audited; a direct
+                 --   UPDATE or standalone claim is refused. APPROVED-but-not-executed is a
+                 --   valid, visible state ("approved, awaiting execution").
+                 -- tt_app has column-level UPDATE (status, decided_by, decided_at,
+                 --   executed_at) only — no table lock, no DELETE.
+                 -- idempotency replay must carry the identical payload (incl. reason).
                  -- prepared-but-unapproved items live here (payout covers supplier
                  --   settlements and partner/affiliate payouts — the latter MVP 2); changes only via its
                  --   status transition (STATE-MACHINES §8), immutable once decided.

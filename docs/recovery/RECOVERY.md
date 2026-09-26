@@ -46,7 +46,10 @@ Update this file at the end of every working session and at every gate.
 - Erasure survives restore (OD-13): per-subject data keys are wrapped by an EU key-management
   key; an append-only **erasure tombstone log** (subject id, key destroyed at, records
   redacted) is replayed by the restore runbook before the restored system reopens, so a
-  restore never resurrects erased personal data.
+  restore never resurrects erased personal data. The tombstone log and the key-destruction
+  records live **outside the database restore scope** (EU key-management audit log plus a
+  separate append-only store in Frankfurt), so restoring an older database backup can
+  neither bring back a destroyed key nor lose later tombstones.
 - Secrets: secret manager with documented rotation; break-glass procedure stored offline.
 - Restore drill: monthly on staging; mandatory before MVP 1 release (DEFINITION-OF-DONE §3).
 - Runbooks live in `docs/runbooks/` (restore, secret rotation, incident response,
