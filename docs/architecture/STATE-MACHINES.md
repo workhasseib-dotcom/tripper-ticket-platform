@@ -150,8 +150,9 @@ days] → COMPLETED [check_out passed, job]`;
 re-evaluated per §4]`; any state before `COMPLETED → CANCELLED [reason; in the same transaction every
 REQUESTED/CONFIRMED line → CANCELLED via the booking_line transition in §8 (both charges
 recorded per line) and FINANCE-MODEL §3 "Booking line cancelled" entries posted]`;
-`HOTEL_CONFIRMED|PAYMENT_PENDING|PAID_OR_CREDIT|VOUCHERED|PRE_ARRIVAL → CANCELLED [system:
-the last live line was cancelled individually]`. A line cancellation after PAID_OR_CREDIT
+`REQUESTED|HOTEL_CONFIRMED|PAYMENT_PENDING|PAID_OR_CREDIT|VOUCHERED|PRE_ARRIVAL →
+CANCELLED [system: the last live line was cancelled individually and no line is
+DECLINED]` (with a DECLINED line the HOTEL_DECLINED rule applies). A line cancellation after PAID_OR_CREDIT
 recomputes the collected amount (which keeps the cancelled line's customer charge);
 only net received − collected amount is refundable, through FINANCE (refund policy).
 
@@ -191,9 +192,11 @@ PERFORMANCE_REVIEW → LEARNING`; `REVIEW → PRODUCTION [changes]`; `SCHEDULED 
 **booking_line.status** — `REQUESTED → CONFIRMED [supplier_confirmation_ref]` ·
 `REQUESTED → DECLINED [reason]` · `DECLINED → CANCELLED [client agreed to proceed without
 it; both charges set to 0 by the system]` · `REQUESTED|CONFIRMED → CANCELLED [reason, or
-booking CANCELLED; customer and supplier cancellation charges recorded by a human from
-the offer's cancellation terms (0 allowed, audited); finance reversal + charge entries per
-FINANCE-MODEL §3]` · `CONFIRMED → COMPLETED [booking COMPLETED]`.
+booking CANCELLED; charges recorded by a human (0 allowed, audited) from the offer's
+cancellation terms, or for service/fee lines from the terms stated on the quote line; for
+commissionable lines the human enters the supplier charge and the trigger computes the
+customer charge; allotment_usage rows of the line are released; finance reversal +
+charge entries per FINANCE-MODEL §3]` · `CONFIRMED → COMPLETED [booking COMPLETED]`.
 Both charges are NOT NULL whenever a line is CANCELLED (CHECK).
 
 **lead_attribution.status** — `SOURCE_PENDING → ATTRIBUTED [touchpoint linked]` ·
@@ -213,13 +216,17 @@ accepted] {finance.period.close}`; `CLOSED → OPEN [OWNER, reason, re-auth]`.
 **approval_policy.status** — `DRAFT {policy.approval.propose} → ACTIVE [re-auth]
 {policy.approval.manage} → RETIRED`. **Record scope resolution:** market = the
 hotel_request's market (quotes/offers) or lead's market; partner = opportunity.partner_id
-(quotes) or hotel.partner_id (offers); product = the product-category code (`hotel`,
-`package`, `transfer`, `activity`, `mice`, `service` — the same vocabulary as
-`inquiry.kind` and `product_category`); campaign = the booking/lead first-touch campaign.
+(quotes) or hotel.partner_id (offers); product = `product_category` code(s) of the
+record — hotel lines/offers → `hotel`, service lines → `service`, others from the
+inquiry kind; a quote option spanning several categories is evaluated against each and
+the strictest result applies; campaign = the booking/lead first-touch campaign.
+**Refunds/payouts** use the booking's scope: market of its hotel_request (or lead),
+partner of its opportunity, first-touch campaign of its attribution snapshot.
 Precedence: the most specific scope wins (campaign/partner > product > market > entity);
 when policies of equal specificity both apply (e.g. campaign and partner), the
 **strictest** applies — highest margin floor, lowest four-eyes/refund/payout threshold.
-`scope_ref` is validated by trigger to reference an existing row of the same entity.
+`scope_ref` validation (trigger): NULL for `entity`; a `product_category.code` for
+`product`; otherwise an existing market/partner/campaign row of the same entity.
 
 **Fail-closed defaults when no ACTIVE policy applies to the record's scope** (a policy
 ACTIVE for another market/product/partner does not count): offer four-eyes → required;

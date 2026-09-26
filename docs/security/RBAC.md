@@ -107,7 +107,7 @@ action-only permissions, A = granted.
 | finance.fx.manage | A | — | — | — | — | — | — | — | — | A | — | — | — |
 | finance.period.close | A | — | — | — | — | — | — | — | — | A | — | — | — |
 | finance.payout.approve | A | — | — | — | — | — | — | — | — | — | — | — | — |
-| finance.refund.approve (payment_record out; approver ≠ recorder) | A⁴ | — | — | — | — | — | — | — | — | A⁴ | — | — | — |
+| finance.refund.approve (payment_record out requiring four-eyes; approver ≠ recorder; re-auth) | A⁴ | — | — | — | — | — | — | — | — | — | — | — | — |
 | **Files & PII** |||||||||||||
 | documents.file.restricted.view | A | A | — | — | A | — | A | A | A | A | — | — | — |
 | pii.restricted.view | A | A | — | — | A | O | — | A | A | — | — | — | — |
@@ -136,7 +136,7 @@ default).
 | Partner agreement | PARTNER_MANAGER proposes; FINANCE or OWNER reviews terms; OWNER approves; approver ≠ proposer (OWNER does not hold `propose`) |
 | Contract rates | Rate activation approver ≠ rate entrant |
 | Approval policies | FINANCE/ADMIN/OWNER propose; OWNER activates (re-auth, audited). A policy change never relaxes a control already required on an existing record (four-eyes flags are monotonic); stricter policies apply at the next evaluation |
-| Payout / settlement / refund above threshold | FINANCE prepares, OWNER approves |
+| Payout / settlement / refund requiring four-eyes (above threshold, or any refund when no refund policy applies) | FINANCE prepares/records, OWNER approves (`finance.payout.approve` / `finance.refund.approve`); approver ≠ recorder |
 | Role assignment | Audited; self-elevation impossible; commercial roles need OWNER approval |
 
 ## 5. Authentication requirements
@@ -145,4 +145,5 @@ default).
   MARKETING_DIRECTOR, SALES_MANAGER; all users if OD-09 = yes.
 - Session idle timeout 30 min for OWNER/ADMIN/FINANCE, 8 h otherwise (configurable);
   absolute lifetime 7 days. Re-authentication for role assignment, credential reset,
-  payout approval, exports, floor exceptions and approval-policy activation.
+  payout approval, refund approval, exports, floor exceptions and approval-policy
+  activation.

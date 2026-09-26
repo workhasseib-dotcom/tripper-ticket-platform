@@ -56,7 +56,8 @@ commissionable bookings from being counted as full revenue.
 |---|---|
 | Booking confirmed | per revenue-model table above |
 | Booking attributed to partner/affiliate | partner_payable / affiliate_payable per agreement terms (pending until eligibility) |
-| Booking line cancelled | Reverse the line's entries, then: **net-rate / service lines** → `gross_revenue` = customer charge, `supplier_cost` = supplier charge (with `due_on`). **Commissionable `collected_by_us`** → `supplier_payable` = supplier charge (with `due_on`); customer charge = supplier charge converted (trigger), so the cash we retain equals what we owe the hotel. **Commissionable `pay_at_hotel`** → nothing (hotel collects directly). Commission on cancellation charges is **not earned in MVP 1** (no such flag exists; revisit in MVP 2) |
+| Booking line cancelled | Reverse the line's entries, then: **net-rate / service / fee lines** (fee lines post no
+supplier cost) → `gross_revenue` = customer charge, `supplier_cost` = supplier charge (with `due_on`). **Commissionable `collected_by_us`** → `supplier_payable` = supplier charge (with `due_on`); customer charge = supplier charge converted (trigger), so the cash we retain equals what we owe the hotel. **Commissionable `pay_at_hotel`** → nothing (hotel collects directly). Commission on cancellation charges is **not earned in MVP 1** (no such flag exists; revisit in MVP 2) |
 | Refund issued | refund entry linked to payment_record |
 | Settlement paid | settlement entry clearing payables |
 
@@ -85,15 +86,18 @@ a later decision (OD-02) through a PCI-compliant hosted provider.
 
 ## 6. Controls
 
-- Four-eyes on payouts, refunds above threshold (all refunds if no ACTIVE refund policy applies to the scope),
-  and manual adjustments/reversals (`financial_entry.approved_by` ≠ `posted_by`).
+- Four-eyes on payouts, refunds above threshold (all refunds if no ACTIVE refund policy
+  applies to the booking's scope) — recorded by FINANCE, **approved by OWNER**
+  (`finance.payout.approve` / `finance.refund.approve`, re-auth) — and on manual
+  adjustments/reversals (`financial_entry.approved_by` ≠ `posted_by`). Refunds below an
+  ACTIVE refund-policy threshold need no second approver.
 - Period close (monthly, `financial_period`): entries dated in a closed period cannot be
   posted; corrections go to the open period.
 - Daily reconciliation job per booking line, by revenue model: NET_RATE_MARKUP /
   SERVICE_MARGIN → `gross_revenue` = line sell and `supplier_cost` = line cost;
   BOOKING_COMMISSION → `commission_receivable` = cost × `commission_bp` (cost currency)
   and memo = sell; fee models → `gross_revenue` = fee. Cancelled lines: net of reversals,
-  net-rate/service → `gross_revenue` = customer charge and `supplier_cost` = supplier
+  net-rate/service/fee → `gross_revenue` = customer charge and `supplier_cost` = supplier
   charge; commissionable collected → `supplier_payable` = supplier charge and no
   commission. Mismatches raise an alert.
 - **Revenue model of a booking line** is derived, never typed: hotel line from a
@@ -102,7 +106,9 @@ a later decision (OD-02) through a PCI-compliant hosted provider.
   revenue model.
 - **Collected amount** = Σ sell of the booking's `collected_by_us` lines in REQUESTED /
   CONFIRMED / COMPLETED + Σ `cancellation_charge_minor` of its CANCELLED `collected_by_us`
-  lines (DECLINED and `pay_at_hotel` lines excluded), recomputed whenever a line changes.
+  lines (DECLINED and `pay_at_hotel` lines excluded) − Σ approved goodwill/dispute
+  `adjustment` entries linked to the booking; recomputed whenever a line or adjustment
+  changes (so a goodwill refund never shows as money still owed).
 - **Refundable excess** = net received − collected amount (only if positive); refunded
   via a `payment_record` (out) with refund approval. Goodwill or dispute refunds above the
   excess are recorded as a four-eyes `adjustment` entry plus an approved refund record.

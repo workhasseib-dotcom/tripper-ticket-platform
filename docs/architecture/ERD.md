@@ -96,6 +96,8 @@ language        (code pk, name, direction ltr|rtl)                        -- glo
 partner_type    (code pk, name)                                           -- global, seeded
 revenue_model   (code pk, name)                                           -- global, seeded
 board_basis     (code pk, name)                                           -- global
+product_category (code pk, name)   -- global, fixed: hotel, package, transfer, activity,
+                                   --   mice, service
 channel         (id, be_id, code, name, kind paid|owned|earned|partner, status)
 public_form     (id, be_id, form_key UNIQUE GLOBALLY, name, allowed_origins text[],
                  default_market_id null, default_channel_id null, status)
@@ -215,7 +217,7 @@ lead            (id, be_id, ref, customer_id null, contact_id, market_id,
 opportunity     (id, be_id, ref, lead_id null, customer_id, partner_id null, title,
                  stage, expected_value_minor, expected_value_currency, expected_close_on,
                  lost_reason_id null, owner_user_id)
-inquiry         (id, be_id, opportunity_id, kind hotel|package|transfer|activity|mice,
+inquiry         (id, be_id, opportunity_id, kind → product_category (not `service`),
                  details jsonb, status)          -- hotel inquiries are realized as hotel_request
 task            (id, be_id, subject_type, subject_id, title, due_at, assignee_user_id,
                  status, priority)
@@ -264,7 +266,8 @@ contract_rate   (id, be_id, contract_id, room_type_id, board_code, season_from,
                  --   WHERE status = 'ACTIVE'
 allotment       (id, be_id, contract_id, room_type_id, date_from, date_to, rooms,
                  release_days)
-allotment_usage (id, be_id, allotment_id, booking_line_id, stay_date, rooms)
+allotment_usage (id, be_id, allotment_id, booking_line_id, stay_date, rooms,
+                 released_at null)   -- released when the booking line is CANCELLED/DECLINED
 stop_sale       (id, be_id, hotel_id, room_type_id null, date_from, date_to, reason,
                  source, entered_by)                 -- sole source of date-bounded stops
 ```
@@ -358,8 +361,9 @@ booking_line    (id, be_id, booking_id, quote_line_id, kind, hotel_id null,
                  --   contract_id, commission_bp copied from the locked supplier_offer
                  -- trigger: quote_line_id belongs to booking.quote_option_id
                  -- CHECK (status <> 'CANCELLED' OR both charges NOT NULL); set by a human
-                 --   from the offer's cancellation terms (audited), 0 on DECLINED → CANCELLED
-                 -- trigger (commissionable lines): cancellation_charge_minor =
+                 --   (offer's terms, or quote-line terms for service/fee lines; audited);
+                 --   0 on DECLINED → CANCELLED
+                 -- trigger (commissionable lines): computes cancellation_charge_minor =
                  --   supplier_cancellation_charge_minor converted at the line's fx_snapshot
                  -- CHECK (collection_mode = 'collected_by_us'
                  --        OR revenue_model_code = 'BOOKING_COMMISSION')
@@ -389,8 +393,9 @@ payment_record  (id, be_id, booking_id, direction in|out, method, amount_minor,
                  amount_currency, received_on, reference [C], recorded_by,
                  approved_by null)   -- no card data
                  -- MVP 1: CHECK amount_currency = booking sell currency (trigger);
-                 -- direction out (refund) requires approved_by ≠ recorded_by when the
-                 --   applicable refund policy (or fail-closed default) demands four-eyes
+                 -- direction out (refund) requires approved_by (OWNER,
+                 --   finance.refund.approve) ≠ recorded_by when the applicable refund
+                 --   policy (or fail-closed default) demands four-eyes
 ```
 
 ## 13. Documents & AI

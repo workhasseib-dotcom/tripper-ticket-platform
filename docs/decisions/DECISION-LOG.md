@@ -77,3 +77,6 @@ them explicitly. Reviews are stored in `docs/decisions/reviews/`.
 - 2026-09-26 — Review round 6 on `a07ee61` (sixth reviewer): **BLOCK** — 2 new BLOCK
   (commissionable cancellation payable, booking-cancel cascade), 8 NOTE. Record:
   `reviews/G1-round6-a07ee61.md`. All fixed; awaiting round 7.
+- 2026-09-26 — Review round 7 on `2acbba0` (seventh reviewer): **BLOCK** — 1 new BLOCK
+  (refund approval authority contradiction), 8 NOTE. Record: `reviews/G1-round7-2acbba0.md`.
+  Fixed (refund approval OWNER-only when four-eyes applies); awaiting round 8.
