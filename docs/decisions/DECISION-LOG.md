@@ -103,3 +103,5 @@ them explicitly. Reviews are stored in `docs/decisions/reviews/`.
 - 2026-09-26 — Phase 0 closeout: scoped review of `0d42cbf` **BLOCK** (reversed payables
   still payable; no payout cap). Record: `reviews/G1-scoped-0d42cbf.md`. Fix prepared on
   `fix/g1-payable-reversal`; requires independent re-review before merge.
+- 2026-09-26 — Fix branch re-reviews: `e2e7f1c` BLOCK → `f34a524` BLOCK → `d844f44`
+  **PASS** (four different reviewers). Four NOTEs carried to G2 (see review record).

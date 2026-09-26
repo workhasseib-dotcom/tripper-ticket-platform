@@ -30,3 +30,13 @@ MVP-SCOPE risk list. (Binding inserted rows to request payload noted for code re
 NOTEs applied: wording of payables as revenue-model rows + MVP 1 no-settlement statement;
 refund/payout enforcement triggers; RBAC footnote ⁷; MVP 1 payouts supplier-only;
 finance_request guard split into bullets.
+
+Re-review of `d844f44` (fourth independent reviewer): **PASS** — Checks 1–4 PASS, no BLOCK.
+Open NOTEs carried to the G2 Security Gate / Batch 1 trigger review (not yet applied):
+1. Reversing a `refund` financial_entry does not reverse its `payment_record`; define a
+   compensating path or forbid refund-entry reversal in MVP 1 (pre-existing gap).
+2. Copy the `supplier_recovery` currency trigger, cap and sign/direction into ERD §12 and
+   the STATE-MACHINES §8 guard list.
+3. Explicit trigger: a settlement's currency = its target payable's currency.
+4. Unify the partner/affiliate outstanding wording (FINANCE vs ERD) and state supplier
+   row "current outstanding".
