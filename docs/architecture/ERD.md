@@ -267,7 +267,8 @@ contract_rate   (id, be_id, contract_id, room_type_id, board_code, season_from,
 allotment       (id, be_id, contract_id, room_type_id, date_from, date_to, rooms,
                  release_days)
 allotment_usage (id, be_id, allotment_id, booking_line_id, stay_date, rooms,
-                 released_at null)   -- released when the booking line is CANCELLED/DECLINED
+                 released_at null)   -- created when a contract-sourced booking_line
+                                     -- becomes CONFIRMED; released when it is CANCELLED
 stop_sale       (id, be_id, hotel_id, room_type_id null, date_from, date_to, reason,
                  source, entered_by)                 -- sole source of date-bounded stops
 ```
@@ -322,7 +323,8 @@ quote_option    (id, be_id, quote_id, label, total_sell_minor, total_cost_in_sel
 quote_line      (id, be_id, quote_id, quote_option_id, kind hotel|service|fee,
                  supplier_offer_id null, partner_agreement_id null, description,
                  cost_minor, cost_currency, sell_minor, sell_currency, fx_snapshot_id null,
-                 cost_in_sell_minor, margin_bp,
+                 cost_in_sell_minor, margin_bp, cancellation_terms jsonb null,
+                 -- required for service/fee lines (hotel lines use the offer's terms)
                  collection_mode collected_by_us|pay_at_hotel)
                  -- FKs (quote_option_id, be_id), (quote_id, be_id); option belongs to quote
                  -- CHECK (kind <> 'hotel' OR supplier_offer_id IS NOT NULL)
@@ -384,8 +386,12 @@ financial_entry (id, be_id, booking_id null, booking_line_id null, payment_recor
                  amount_minor CHECK (> 0), amount_currency, direction debit|credit,
                  counterparty_type, counterparty_id, occurred_on, due_on null,
                  settles_entry_id null, reversal_of null UNIQUE, posted_by,
-                 approved_by null)   -- approved_by ≠ posted_by required for manual
+                 approved_by null,   -- approved_by ≠ posted_by required for manual
                                      -- adjustments/reversals (four-eyes)
+                 adjustment_reason null goodwill|dispute|fx|correction)
+                 -- CHECK ((entry_type = 'adjustment') = (adjustment_reason IS NOT NULL))
+                 -- trigger: goodwill/dispute adjustments with booking_id must be in the
+                 --   booking sell currency
                  -- settlement entries point at the payable they settle (composite FK);
                  -- OPEN|PARTIAL|SETTLED is DERIVED from the sum of settling entries
                  -- UPDATE/DELETE revoked from app role + trigger rejecting them

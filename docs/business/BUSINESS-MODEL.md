@@ -48,7 +48,7 @@ Per booking (and aggregated per campaign, market, partner, persona):
 
 ```
 gross_booking_value = sum(selling price of booking lines)       (GBV, reported separately)
-revenue             = gross_revenue entries + commission_receivable entries (FINANCE-MODEL §3)
+revenue             = gross_revenue + commission_receivable − customer concessions (FINANCE-MODEL §3)
 supplier_cost       = supplier_cost entries (net-rate and service lines)
 gross_margin        = revenue − supplier_cost
 partner_payable     = commissions owed to distributing partners

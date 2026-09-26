@@ -189,7 +189,8 @@ PERFORMANCE_REVIEW → LEARNING`; `REVIEW → PRODUCTION [changes]`; `SCHEDULED 
 
 ## 8. Additional status columns
 
-**booking_line.status** — `REQUESTED → CONFIRMED [supplier_confirmation_ref]` ·
+**booking_line.status** — `REQUESTED → CONFIRMED [supplier_confirmation_ref; for
+contract-sourced lines allotment_usage rows are created]` ·
 `REQUESTED → DECLINED [reason]` · `DECLINED → CANCELLED [client agreed to proceed without
 it; both charges set to 0 by the system]` · `REQUESTED|CONFIRMED → CANCELLED [reason, or
 booking CANCELLED; charges recorded by a human (0 allowed, audited) from the offer's
@@ -217,11 +218,15 @@ accepted] {finance.period.close}`; `CLOSED → OPEN [OWNER, reason, re-auth]`.
 {policy.approval.manage} → RETIRED`. **Record scope resolution:** market = the
 hotel_request's market (quotes/offers) or lead's market; partner = opportunity.partner_id
 (quotes) or hotel.partner_id (offers); product = `product_category` code(s) of the
-record — hotel lines/offers → `hotel`, service lines → `service`, others from the
-inquiry kind; a quote option spanning several categories is evaluated against each and
-the strictest result applies; campaign = the booking/lead first-touch campaign.
-**Refunds/payouts** use the booking's scope: market of its hotel_request (or lead),
-partner of its opportunity, first-touch campaign of its attribution snapshot.
+record — hotel lines/offers → `hotel`; service and fee lines → `service` in MVP 1
+(`package`, `transfer`, `activity`, `mice` product policies take effect in MVP 2 when
+those inventories exist); a quote option spanning several categories is evaluated against
+each and the strictest result applies; campaign = the booking/lead first-touch campaign.
+**Refunds/payouts/adjustments** use the booking's scope: market of its hotel_request (or
+lead), partner of its opportunity, first-touch campaign of its attribution snapshot, and
+the product categories of its lines (strictest applies). If a threshold's currency differs
+from the amount's currency and no recorded `fx_snapshot` converts it, four-eyes is
+required (fail-closed), as for offers.
 Precedence: the most specific scope wins (campaign/partner > product > market > entity);
 when policies of equal specificity both apply (e.g. campaign and partner), the
 **strictest** applies — highest margin floor, lowest four-eyes/refund/payout threshold.

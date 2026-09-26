@@ -106,7 +106,7 @@ action-only permissions, A = granted.
 | finance.payment.record | A | — | — | — | — | — | — | — | — | A | — | — | — |
 | finance.fx.manage | A | — | — | — | — | — | — | — | — | A | — | — | — |
 | finance.period.close | A | — | — | — | — | — | — | — | — | A | — | — | — |
-| finance.payout.approve | A | — | — | — | — | — | — | — | — | — | — | — | — |
+| finance.payout.approve | A⁴ | — | — | — | — | — | — | — | — | — | — | — | — |
 | finance.refund.approve (payment_record out requiring four-eyes; approver ≠ recorder; re-auth) | A⁴ | — | — | — | — | — | — | — | — | — | — | — | — |
 | **Files & PII** |||||||||||||
 | documents.file.restricted.view | A | A | — | — | A | — | A | A | A | A | — | — | — |
@@ -117,8 +117,9 @@ OWNER/ADMIN role; otherwise OWNER + re-authentication.
 ² ADMIN cannot assign OWNER/ADMIN; commercial-authority roles require OWNER approval.
 ³ VIEWER sees aggregate KPIs only, no record drill-down into PII.
 ⁴ Four-eyes: approver/verifier/poster ≠ entrant for the same record. **No role, including
-OWNER, is exempt** (applies to contract approval, offer verification when
-`four_eyes_required`, finance adjustments).
+OWNER, is exempt** (applies to contract approval, rate activation, offer verification
+when `four_eyes_required`, finance adjustments/reversals, refund approval, payout
+approval, credit approval).
 ⁵ Within the OWNER-approved `campaign_budget_envelope`; above it OWNER only.
 ⁶ OWNER may activate a policy they created (re-auth, audited) so a single-OWNER entity is
 not blocked; activation by a different OWNER is recommended where one exists.

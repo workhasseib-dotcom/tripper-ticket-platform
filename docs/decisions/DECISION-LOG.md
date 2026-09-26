@@ -80,3 +80,6 @@ them explicitly. Reviews are stored in `docs/decisions/reviews/`.
 - 2026-09-26 — Review round 7 on `2acbba0` (seventh reviewer): **BLOCK** — 1 new BLOCK
   (refund approval authority contradiction), 8 NOTE. Record: `reviews/G1-round7-2acbba0.md`.
   Fixed (refund approval OWNER-only when four-eyes applies); awaiting round 8.
+- 2026-09-26 — Review round 8 on `c0a7346` (eighth reviewer): **BLOCK** — 1 new BLOCK
+  (goodwill adjustments not identifiable), 8 NOTE. Record: `reviews/G1-round8-c0a7346.md`.
+  Fixed (`adjustment_reason`, "customer concessions" definition); awaiting round 9.
