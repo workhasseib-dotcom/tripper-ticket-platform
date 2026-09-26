@@ -65,3 +65,31 @@ DO $$ BEGIN
   RAISE NOTICE 'PASS  O7 audit occurred_at is forced to server time (even with full INSERT)';
 END $$;
 RESET ROLE;
+-- O8 invitations are accepted only by a usable account into an ACTIVE entity (accept_invite runs as tt_definer)
+RESET ROLE;
+INSERT INTO tt.membership (id, business_entity_id, user_id, status) VALUES
+  ('e8000000-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-00000000d001', 'INVITED'),
+  ('e8000000-0000-0000-0000-000000000002', 'cccccccc-0000-0000-0000-000000000003', 'e0000000-0000-0000-0000-00000000e001', 'INVITED');
+SELECT tt_test.expect_fail($q$SELECT tt.accept_invite('e8000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-00000000d001')$q$,
+       '%no pending invitation%', 'O8 a DISABLED user cannot accept an invitation');
+SELECT tt_test.expect_fail($q$SELECT tt.accept_invite('e8000000-0000-0000-0000-000000000002', 'e0000000-0000-0000-0000-00000000e001')$q$,
+       '%no pending invitation%', 'O8 an invitation into a SUSPENDED entity cannot be accepted');
+-- O9 finance_request and membership immutability hold for the owner too (the app's column grants
+--    would mask these triggers; here they are proven on their own)
+SET ROLE tt_owner;
+SET app.business_entity_id = 'aaaaaaaa-0000-0000-0000-000000000001';
+SET app.user_id = 'a0000000-0000-0000-0000-00000000f002';
+SELECT tt_test.expect_fail('DELETE FROM tt.finance_request', '%cannot be deleted%', 'O9 owner cannot delete finance requests');
+SELECT tt_test.expect_fail($q$UPDATE tt.finance_request SET id = gen_random_uuid() WHERE id = (SELECT min(id::text)::uuid FROM tt.finance_request)$q$,
+       '%id is immutable%', 'O9 owner cannot re-key a finance request');
+SELECT tt_test.expect_fail($q$UPDATE tt.finance_request SET amount_minor = amount_minor + 1 WHERE id = (SELECT min(id::text)::uuid FROM tt.finance_request WHERE amount_minor IS NOT NULL)$q$,
+       '%content is immutable%', 'O9 owner cannot change a request''s amount');
+SELECT tt_test.expect_fail($q$INSERT INTO tt.membership (id, business_entity_id, user_id, status) VALUES (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-00000000e001', 'ACTIVE')$q$,
+       '%created INVITED%', 'O9 a membership can never be created ACTIVE (owner included)');
+SELECT tt_test.expect_fail($q$UPDATE tt.membership SET is_privileged = true WHERE user_id = 'a0000000-0000-0000-0000-00000000f001' AND business_entity_id = 'aaaaaaaa-0000-0000-0000-000000000001'$q$,
+       '%immutable here%', 'O9 membership privilege / user / entity cannot be changed in place (owner included)');
+SELECT tt_test.expect_fail($q$INSERT INTO tt.membership (id, business_entity_id, user_id, status) VALUES (gen_random_uuid(), 'bbbbbbbb-0000-0000-0000-000000000002', 'e0000000-0000-0000-0000-00000000e001', 'INVITED')$q$,
+       '%row-level security%', 'O9 RLS WITH CHECK: no membership row for another entity (owner under FORCE RLS)');
+SELECT tt_test.expect_fail($q$INSERT INTO tt.session (id, token_hash, user_id, business_entity_id, expires_at) VALUES (gen_random_uuid(), 'o9', 'b0000000-0000-0000-0000-00000000b001', 'bbbbbbbb-0000-0000-0000-000000000002', now() + interval '1 hour')$q$,
+       '%row-level security%', 'O9 RLS WITH CHECK: no session row for another entity (owner under FORCE RLS)');
+RESET ROLE;

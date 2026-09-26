@@ -126,6 +126,8 @@ echo "== background-job authorization (tt_worker) =="
 as tt_worker -f tests/30_worker.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'
 echo "== owner-level immutability (tt_owner) =="
 superf "$DB" tests/40_owner.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'
+echo "== CHECK constraints, each on its own (superuser, triggers off) =="
+superf "$DB" tests/45_constraints.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'
 echo "== reconciliation detects injected faults (superuser injects, tt_worker detects) =="
 superf "$DB" tests/50_fault_inject.sql
 as tt_worker -f tests/55_detect.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'

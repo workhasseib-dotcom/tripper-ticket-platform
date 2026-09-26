@@ -64,6 +64,7 @@ SELECT tt_test.check(true, 'E6 the invitee accepts their own invitation');
 SELECT tt_test.expect_fail(format($q$SELECT tt.accept_invite(%L, %L)$q$, :INV, :FIN1),
        '%no pending invitation%', 'E6 an invitation cannot be accepted twice');
 SELECT tt_test.expect_fail($q$SELECT tt.record_reauth('nope')$q$, '%no live session%', 'A6 re-auth needs a live session');
+SELECT tt_test.expect_fail($q$SELECT tt.record_reauth(NULL)$q$, '%token required%', 'A6 re-auth with a NULL token is refused');
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
                       WHERE n.nspname = 'tt' AND c.relkind IN ('r','v','p')
                         AND (has_table_privilege('tt_auth', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')

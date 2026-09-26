@@ -98,6 +98,9 @@ SELECT tt_test.expect_fail_any($q$SELECT tt.invite_member('e0000000-0000-0000-00
 SET app.business_entity_id = :A;
 SET app.business_entity_id = :B; SET app.user_id = :BOB;
 SELECT tt.invite_member(:FIN1) AS inv_b \gset
+SELECT tt_test.expect_fail(format($q$SELECT tt.invite_member(%L)$q$, :BOB), '%duplicate key%',
+  'S8 an existing member cannot be invited again (one membership per user and entity)');
+INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type) VALUES (:B, :BOB, 'app.test.entity_b', 'x');
 SELECT tt_test.check((SELECT status FROM tt.membership WHERE id = :'inv_b') = 'INVITED', 'E6 fixture: bob invites fin1 into entity B (pending)');
 SET app.business_entity_id = :A; SET app.user_id = :FIN1;
 SELECT tt_test.expect_fail($q$SELECT tt.record_reauth('x')$q$, '%permission denied%', 'S7 the app cannot record re-authentication');
@@ -169,6 +172,18 @@ SELECT tt_test.check(bool_and(has_function_privilege('tt_app', f, 'EXECUTE') AND
                           AND NOT has_function_privilege('tt_reporting', f, 'EXECUTE') AND NOT has_function_privilege('tt_auth', f, 'EXECUTE')),
        'S6 exact EXECUTE on the owner definers: tt_app and tt_worker only (not reporting, not auth)')
   FROM unnest(ARRAY['tt.reconcile_refunds()','tt.reconcile_executions()','tt.cash_risks()']) f;
+SELECT tt_test.check((SELECT array_agg(p.proname || ':' || (SELECT string_agg(x, ',' ORDER BY x) FROM unnest(p.proacl::text[]) x) ORDER BY p.proname)
+                      FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'tt' AND p.prosecdef)
+  = ARRAY['accept_invite:tt_auth=X/tt_definer,tt_definer=X/tt_definer',
+          'auth_lookup:tt_auth=X/tt_definer,tt_definer=X/tt_definer',
+          'cash_risks:tt_app=X/tt_owner,tt_owner=X/tt_owner,tt_worker=X/tt_owner',
+          'create_session:tt_auth=X/tt_definer,tt_definer=X/tt_definer',
+          'invite_member:tt_app=X/tt_definer,tt_definer=X/tt_definer',
+          'reconcile_executions:tt_app=X/tt_owner,tt_owner=X/tt_owner,tt_worker=X/tt_owner',
+          'reconcile_refunds:tt_app=X/tt_owner,tt_owner=X/tt_owner,tt_worker=X/tt_owner',
+          'record_reauth:tt_auth=X/tt_definer,tt_definer=X/tt_definer',
+          'resolve_session:tt_app=X/tt_definer,tt_definer=X/tt_definer'],
+       'S6 every SECURITY DEFINER function has exactly its reviewed EXECUTE grants (ACL equality)');
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
                       WHERE n.nspname = 'tt' AND NOT coalesce(p.proconfig::text LIKE '%search_path=%', false)),
        'S6 every function (incl. triggers) has a pinned search_path');
@@ -185,7 +200,7 @@ SELECT tt_test.check((SELECT NOT rolbypassrls AND NOT rolsuper FROM pg_roles WHE
        'S6 no runtime role is superuser or BYPASSRLS');
 SELECT tt_test.check((SELECT bool_and(relforcerowsecurity) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
                       WHERE n.nspname = 'tt' AND c.relname IN ('booking','finance_request','payment_record','financial_entry',
-                      'audit_event','membership','session')),
+                      'audit_event','membership','session','app_user')),
        'S6 RLS is FORCED on every tenant table (applies to the owner too)');
 
 -- S10 actor checks honour user, membership AND entity status (security confirmation notes 1, 4)
@@ -212,3 +227,8 @@ SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity
        '%permission denied%', 'S11 the app cannot backdate audit events');
 SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type) VALUES (%L, %L, %L, 'x')$q$, :A, :FIN1, 'app.test.' || repeat('x', 200)),
        '%too long%', 'S11 oversized audit action refused');
+
+-- S12 audit rows of another entity are invisible
+SET app.business_entity_id = :A; SET app.user_id = :FIN1;
+SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.audit_event WHERE action = 'app.test.entity_b' OR business_entity_id <> :A),
+       'S12 entity A never reads entity B''s audit events');

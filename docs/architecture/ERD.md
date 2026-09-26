@@ -509,7 +509,13 @@ finance_request (id, be_id, kind adjustment|reversal|refund|payout, booking_id n
                  --   request. A request executes at most once (trigger).
                  -- kind 'reversal' targets EITHER a payment_record (target_payment_id —
                  --   the only way to reverse a customer payment or refund) OR a
-                 --   non-refund financial_entry (target_entry_id).
+                 --   non-refund financial_entry (target_entry_id; a refund ledger row as
+                 --   target is refused at request creation — it reverses only through its
+                 --   payment). Every reversal copies the full original (kind/entry type,
+                 --   booking, amount, currency) with the opposite direction and never
+                 --   targets a reversal. System reversals of system postings (no request)
+                 --   are refused in the Phase-0 proof; Batch 1 implements that ERD rule
+                 --   deliberately, with its own tests.
                  -- OD-05: no refund threshold policy is configured, so every refund goes
                  --   through a request (fail-closed).
 payment_record  (id, be_id, booking_id, kind customer_payment|customer_refund,

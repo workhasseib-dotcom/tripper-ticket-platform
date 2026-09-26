@@ -13,5 +13,13 @@ PGSUPER="sudo -u postgres" ./proofs/phase0/run.sh
 Groups: M (money), C (concurrency, two real sessions), S (database security, as `tt_app`),
 A (pre-login path, as `tt_auth`), E (invitation / re-auth binding), W (background jobs, as
 `tt_worker`), O (owner-level immutability), F (reconciliation detects injected faults:
-superuser injects, `tt_worker` detects). Mutation checks
+superuser injects, `tt_worker` detects).
+K / U / R (every CHECK constraint, UNIQUE constraint / unique index and user/entity foreign
+key proven on its own: superuser, triggers off where a guard would mask it).
+
+Coverage method: besides targeted mutants, two systematic sweeps disable, one at a time,
+every `RAISE`, every CHECK, every UNIQUE / unique index, every foreign key, every
+`FORCE ROW LEVEL SECURITY` and every policy expression, and run the whole suite for each.
+Every survivor either gets its own test or is recorded as equivalent (with the reason) in
+the latest review record under `docs/decisions/reviews/`. Mutation checks
 (breaking a rule must fail the suite) are recorded in the G2 review record.

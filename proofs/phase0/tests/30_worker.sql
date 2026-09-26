@@ -38,3 +38,6 @@ SELECT tt_test.expect_fail('SELECT * FROM tt.cash_risks()', '%requires an entity
 SELECT tt_test.expect_fail('SELECT * FROM tt.v_request_execution_mismatch', '%permission denied%',
        'W8 jobs cannot read the raw execution view (must use the fail-closed function)');
 
+SET app.business_entity_id = '99999999-0000-0000-0000-000000000009';
+SELECT tt_test.expect_fail('SELECT * FROM ' || f, '%unknown entity%', 'W11 ' || f || ' refuses a non-existent entity (never an empty "clean")')
+  FROM unnest(ARRAY['tt.reconcile_refunds()','tt.reconcile_executions()','tt.cash_risks()']) f;

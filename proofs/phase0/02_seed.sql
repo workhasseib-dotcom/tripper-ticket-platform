@@ -1,6 +1,6 @@
 -- Test fixtures + assertion helpers (superuser). Synthetic data only.
 CREATE SCHEMA tt_test;
-GRANT USAGE ON SCHEMA tt_test TO tt_app, tt_worker, tt_reporting, tt_auth;
+GRANT USAGE ON SCHEMA tt_test TO tt_app, tt_worker, tt_reporting, tt_auth, tt_owner;
 
 -- expect_fail: run SQL in a subtransaction; the test fails if it does NOT raise an error
 -- whose message matches p_pattern (ILIKE). Runs with the caller's privileges.
@@ -37,19 +37,19 @@ BEGIN
   END;
   RAISE EXCEPTION 'FAIL  %: statement succeeded but must be rejected: %', p_label, p_sql;
 END $$;
-GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA tt_test TO tt_app, tt_worker, tt_reporting, tt_auth;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA tt_test TO tt_app, tt_worker, tt_reporting, tt_auth, tt_owner;
 
 -- entities
 INSERT INTO tt.business_entity (id, code) VALUES
   ('aaaaaaaa-0000-0000-0000-000000000001', 'TRIPPER'),
   ('bbbbbbbb-0000-0000-0000-000000000002', 'OTHER');
-INSERT INTO tt.business_entity (id, code, status) VALUES ('cccccccc-0000-0000-0000-000000000003', 'SUSPENDED-CO', 'SUSPENDED');
+INSERT INTO tt.business_entity (id, code) VALUES ('cccccccc-0000-0000-0000-000000000003', 'SUSPENDED-CO');   -- suspended below, after its invite is accepted
 -- users: fin1 (requester), fin2 (approver) in A; bob in B; dis (disabled) in A
 INSERT INTO tt.app_user (id, email, status) VALUES
   ('a0000000-0000-0000-0000-00000000f001', 'fin1@a.test', 'ACTIVE'),
   ('a0000000-0000-0000-0000-00000000f002', 'fin2@a.test', 'ACTIVE'),
   ('b0000000-0000-0000-0000-00000000b001', 'bob@b.test',  'ACTIVE'),
-  ('a0000000-0000-0000-0000-00000000d001', 'dis@a.test',  'DISABLED'),
+  ('a0000000-0000-0000-0000-00000000d001', 'dis@a.test',  'ACTIVE'),    -- disabled below, after accepting
   ('a0000000-0000-0000-0000-00000000f003', 'fin3@a.test', 'ACTIVE'),
   ('a0000000-0000-0000-0000-00000000f004', 'pri@a.test',  'ACTIVE'),
   ('c0000000-0000-0000-0000-00000000c001', 'cat@c.test',  'ACTIVE'),
@@ -64,6 +64,9 @@ INSERT INTO tt.membership (id, business_entity_id, user_id, status, is_privilege
   (gen_random_uuid(), 'cccccccc-0000-0000-0000-000000000003', 'c0000000-0000-0000-0000-00000000c001')
 ) v(id, business_entity_id, user_id);
 DO $$ BEGIN PERFORM tt.accept_invite(id, user_id) FROM tt.membership; END $$;   -- invites accepted (the only INVITED→ACTIVE path)
+-- lifecycle after acceptance: one user is disabled, one entity is suspended
+UPDATE tt.app_user SET status = 'DISABLED' WHERE id = 'a0000000-0000-0000-0000-00000000d001';
+UPDATE tt.business_entity SET status = 'SUSPENDED' WHERE id = 'cccccccc-0000-0000-0000-000000000003';
 UPDATE tt.membership SET status = 'SUSPENDED' WHERE user_id = 'a0000000-0000-0000-0000-00000000f003';
 -- fin2 holds a privileged membership (approver) and has MFA; fin1 is not privileged
 INSERT INTO tt.user_credential (user_id, password_hash) SELECT id, 'argon2id$synthetic$' || id FROM tt.app_user;

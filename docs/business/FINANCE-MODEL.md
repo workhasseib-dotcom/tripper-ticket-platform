@@ -129,6 +129,8 @@ hosted provider.
    therefore cannot jointly exceed the refundable excess and one approval cannot execute
    twice **at any isolation level**: under READ COMMITTED the second writer waits and
    re-checks; under REPEATABLE READ / SERIALIZABLE it fails with a serialization error.
+   Callers retry serialization failures (bounded, idempotent), so a real fact such as a
+   chargeback racing a refund is recorded on retry, never dropped.
    Each request is additionally claimed exactly once (`finance_request.executed_at`).
    Requests are created PENDING by the session user only; approver ≠ requester, both
    ACTIVE members of the entity.
@@ -152,7 +154,10 @@ hosted provider.
    ledger row and vice versa, so swapped amounts with equal totals are caught), **and**
    executed requests ↔ executing rows, kind-, amount- and booking-aware (each executed
    request has exactly one payment/ledger row of its own kind, amount and booking citing
-   it, and vice versa; a receipt citing any request is reported).
+   it, and vice versa; a receipt citing any request is reported). A reversal row must also
+   have the exact shape of its target (same kind / entry type, booking, amount and
+   currency, opposite direction, target not itself a reversal). The functions refuse an
+   unknown entity instead of returning an empty report (F9, F10, W11).
 10. **Trust boundary.** Four-eyes and actor binding rely on the per-transaction user id set
    by the server from the authenticated session. They stop faulty code paths, not a
    compromised application pool (which could claim any user id); see SECURITY-MODEL §2 and

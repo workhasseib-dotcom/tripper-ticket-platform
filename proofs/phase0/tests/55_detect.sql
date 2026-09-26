@@ -14,6 +14,10 @@ SELECT tt_test.check((SELECT count(*) FROM tt.reconcile_executions() WHERE reque
        'F7 execution reconciliation detects a refund executed for a different amount than approved');
 SELECT tt_test.check((SELECT count(*) FROM tt.reconcile_executions() WHERE request_id = 'f8000000-0000-0000-0000-000000000008') = 1,
        'F8 execution reconciliation detects a refund paid from a different booking than approved');
+SELECT tt_test.check((SELECT count(*) FROM tt.reconcile_executions() WHERE request_id = 'f9c00000-0000-0000-0000-000000000009') = 1,
+       'F9 execution reconciliation detects a payment reversal of the wrong kind (shape-aware)');
+SELECT tt_test.check((SELECT count(*) FROM tt.reconcile_executions() WHERE request_id = 'f1c00000-0000-0000-0000-00000000000a') = 1,
+       'F10 execution reconciliation detects a ledger reversal in the same direction (shape-aware)');
 SET app.business_entity_id = 'bbbbbbbb-0000-0000-0000-000000000002';
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.reconcile_executions()) AND NOT EXISTS (SELECT 1 FROM tt.reconcile_refunds()),
        'F4 entity B''s reconciliation never sees entity A''s faults (RLS applies inside the definer)');

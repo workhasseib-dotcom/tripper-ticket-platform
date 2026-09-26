@@ -293,8 +293,6 @@ BEGIN
        OR NEW.finance_request_id IS DISTINCT FROM pr.finance_request_id THEN
       RAISE EXCEPTION 'refund ledger row must mirror its payment_record exactly'; END IF;
   END IF;
-  IF NEW.entry_type = 'refund' AND pg_trigger_depth() < 2 THEN
-    RAISE EXCEPTION 'refund ledger rows are derived from payment_record only (no direct insert or reversal)'; END IF;
   IF NEW.payment_record_id IS NOT NULL AND NEW.entry_type <> 'refund' THEN
     RAISE EXCEPTION 'only refund entries may reference a payment_record'; END IF;
   IF NEW.reversal_of IS NOT NULL THEN
@@ -390,6 +388,9 @@ BEGIN
     RAISE EXCEPTION 'requested_by must be the session user'; END IF;
   IF NOT tt.is_active_member(NEW.requested_by, NEW.business_entity_id) THEN
     RAISE EXCEPTION 'requester is not an active member of this business entity'; END IF;
+  IF NEW.target_entry_id IS NOT NULL
+     AND EXISTS (SELECT 1 FROM tt.financial_entry WHERE id = NEW.target_entry_id AND entry_type = 'refund') THEN
+    RAISE EXCEPTION 'refund ledger rows are reversed only through their payment (target the payment_record)'; END IF;
   RETURN NEW;
 END $$;
 CREATE TRIGGER finance_request_insert_guard BEFORE INSERT ON tt.finance_request
@@ -496,9 +497,15 @@ WITH exec AS (
     (SELECT count(*) FROM tt.payment_record p WHERE p.finance_request_id = r.id AND p.booking_id = r.booking_id AND (
         (r.kind = 'refund'   AND p.kind = 'customer_refund' AND p.reverses_payment_id IS NULL
                              AND p.amount_minor = r.amount_minor AND p.amount_currency = r.amount_currency)
-     OR (r.kind = 'reversal' AND r.target_payment_id IS NOT NULL AND p.reverses_payment_id = r.target_payment_id)))
+     OR (r.kind = 'reversal' AND r.target_payment_id IS NOT NULL AND p.reverses_payment_id = r.target_payment_id
+         AND EXISTS (SELECT 1 FROM tt.payment_record o WHERE o.id = p.reverses_payment_id AND o.reverses_payment_id IS NULL
+                       AND (o.kind, o.booking_id, o.amount_minor, o.amount_currency) = (p.kind, p.booking_id, p.amount_minor, p.amount_currency)
+                       AND o.direction <> p.direction))))
   + (SELECT count(*) FROM tt.financial_entry e WHERE e.finance_request_id = r.id AND e.entry_type <> 'refund' AND e.booking_id = r.booking_id AND (
-        (r.kind = 'reversal' AND r.target_entry_id IS NOT NULL AND e.reversal_of = r.target_entry_id)
+        (r.kind = 'reversal' AND r.target_entry_id IS NOT NULL AND e.reversal_of = r.target_entry_id
+         AND EXISTS (SELECT 1 FROM tt.financial_entry o WHERE o.id = e.reversal_of AND o.reversal_of IS NULL AND o.entry_type <> 'refund'
+                       AND (o.entry_type, o.booking_id, o.amount_minor, o.amount_currency) = (e.entry_type, e.booking_id, e.amount_minor, e.amount_currency)
+                       AND o.direction <> e.direction))
      OR (r.kind = 'payout'     AND e.entry_type = 'settlement' AND e.reversal_of IS NULL
                                AND e.amount_minor = r.amount_minor AND e.amount_currency = r.amount_currency)
      OR (r.kind = 'adjustment' AND e.entry_type = 'adjustment' AND e.reversal_of IS NULL
@@ -517,6 +524,8 @@ CREATE FUNCTION tt.reconcile_executions() RETURNS SETOF tt.v_request_execution_m
 BEGIN
   IF tt.current_entity() IS NULL THEN
     RAISE EXCEPTION 'reconciliation requires an entity context (jobs iterate entities)'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM tt.business_entity WHERE id = tt.current_entity()) THEN
+    RAISE EXCEPTION 'reconciliation for an unknown entity'; END IF;
   RETURN QUERY SELECT * FROM tt.v_request_execution_mismatch;
 END $$;
 
@@ -525,6 +534,8 @@ CREATE FUNCTION tt.reconcile_refunds() RETURNS SETOF tt.v_refund_reconciliation 
 BEGIN
   IF tt.current_entity() IS NULL THEN
     RAISE EXCEPTION 'reconciliation requires an entity context (jobs iterate entities)'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM tt.business_entity WHERE id = tt.current_entity()) THEN
+    RAISE EXCEPTION 'reconciliation for an unknown entity'; END IF;
   RETURN QUERY SELECT * FROM tt.v_refund_reconciliation;
 END $$;
 -- cash risks: negative net received (e.g. a chargeback after refunds) is a fact, surfaced
@@ -538,6 +549,8 @@ CREATE FUNCTION tt.cash_risks() RETURNS SETOF tt.v_cash_risks LANGUAGE plpgsql S
 BEGIN
   IF tt.current_entity() IS NULL THEN
     RAISE EXCEPTION 'cash risk report requires an entity context (jobs iterate entities)'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM tt.business_entity WHERE id = tt.current_entity()) THEN
+    RAISE EXCEPTION 'cash risk report for an unknown entity'; END IF;
   RETURN QUERY SELECT * FROM tt.v_cash_risks;
 END $$;
 
@@ -715,7 +728,10 @@ CREATE FUNCTION tt.accept_invite(p_membership uuid, p_user uuid) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, tt AS $$
 BEGIN
   IF p_membership IS NULL OR p_user IS NULL THEN RAISE EXCEPTION 'arguments required'; END IF;
-  UPDATE tt.membership SET status = 'ACTIVE' WHERE id = p_membership AND user_id = p_user AND status = 'INVITED';
+  UPDATE tt.membership m SET status = 'ACTIVE'
+   WHERE m.id = p_membership AND m.user_id = p_user AND m.status = 'INVITED'
+     AND EXISTS (SELECT 1 FROM tt.app_user u WHERE u.id = p_user AND u.status NOT IN ('DISABLED','LOCKED'))
+     AND EXISTS (SELECT 1 FROM tt.business_entity e WHERE e.id = m.business_entity_id AND e.status = 'ACTIVE');
   IF NOT FOUND THEN RAISE EXCEPTION 'no pending invitation for this user'; END IF;
 END $$;
 -- invite_member: the ONLY way to create a membership (INVITED, current entity, never privileged)

@@ -130,7 +130,8 @@ packages/<module>/src/
   `redeem_auth_token(token_hash, purpose)` (single use, expiry), `record_login_attempt`,
   `rate_limit_take(key)`, `create_session(user, entity, token_hash, ttl, mfa_verified)`
   `switch_entity`, `record_reauth(token_hash)` (forward-only, server time) and
-  `accept_invite(membership, user)` (the only INVITED→ACTIVE path, bound to the invitee).
+  `accept_invite(membership, user)` (the only INVITED→ACTIVE path, bound to the invitee;
+  refused for a DISABLED/LOCKED account or an entity that is no longer ACTIVE).
   `create_session`/`switch_entity` **fail closed**: every argument is required (a NULL
   never grants a session), "MFA verified" is refused for a user without enrolled MFA, a
   privileged membership needs `mfa_verified = true`, the **real** expiry (`now() + ttl`,
@@ -165,7 +166,8 @@ packages/<module>/src/
 - **SECURITY DEFINER set is closed:** the six pre-entity/auth functions owned by
   `tt_definer` plus `reconcile_refunds()`, `reconcile_executions()` and `cash_risks()`
   owned by the schema owner (no BYPASSRLS; FORCE RLS applies), executable by `tt_app` and
-  `tt_worker` only. CI fails on any other definer or grant. *Batch 1:* move these three to
+  `tt_worker` only. CI asserts ACL equality for every definer, so it fails on any other
+  definer or any extra grant. *Batch 1:* move these three to
   a dedicated NOLOGIN, NOBYPASSRLS reconciliation owner holding SELECT on the money
   tables only (the schema owner can also read credential tables, so today their safety
   rests on their reviewed bodies; from G3 CI must pin every definer body by hash).

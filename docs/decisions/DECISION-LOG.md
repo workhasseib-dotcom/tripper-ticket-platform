@@ -156,4 +156,9 @@ is privileged under that rule and therefore needs MFA. Alternatives: accept MFA 
   row-level reconciliation layer. Final confirmation of both gates pending.
 - 2026-09-26 — Batch 1 carry-over (accepted): dedicated reconciliation owner role and CI
   body-hash pinning for every SECURITY DEFINER function.
+- 2026-09-26 — Confirmation reviews of `4ecd4dc`: security **PASS** (0 critical, 0 block),
+  money **BLOCK** (NB-3: reversal-copy fields other than amount untested). Record:
+  `reviews/G2-confirm-4ecd4dc.md`. Fixed on `phase0/money-fix-7`, plus two systematic
+  coverage sweeps (every RAISE, CHECK, UNIQUE, FK, FORCE RLS and policy disabled one at a
+  time): all survivors now tested or recorded as equivalent with the reason; proofs 358/358.
 
