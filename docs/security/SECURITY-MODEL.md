@@ -75,7 +75,13 @@ Health/readiness endpoints; job failure dashboards and dead-letter queue alerts;
 on auth anomalies (lockout spikes), RLS denials, outbox backlog, backup failure, and
 reconciliation mismatches.
 
-## 7. Security gate checklist (must pass before feature work beyond foundations)
+## 7. Security gate checklist
+
+Evidence: database-layer controls are proven by `proofs/phase0/run.sh` (adversarial,
+real PostgreSQL); application-layer controls are specified as mandatory adversarial
+acceptance tests per gate in [SECURITY-TEST-PLAN.md](SECURITY-TEST-PLAN.md).
+
+ (must pass before feature work beyond foundations)
 
 1. Threat model reviewed (this document).
 2. Auth, session, CSRF, RBAC, RLS designs reviewed by an independent reviewer.

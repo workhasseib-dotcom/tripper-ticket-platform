@@ -1,0 +1,54 @@
+-- Test fixtures + assertion helpers (superuser). Synthetic data only.
+CREATE SCHEMA tt_test;
+GRANT USAGE ON SCHEMA tt_test TO tt_app, tt_worker, tt_reporting;
+
+-- expect_fail: run SQL in a subtransaction; the test fails if it does NOT raise an error
+-- whose message matches p_pattern (ILIKE). Runs with the caller's privileges.
+CREATE FUNCTION tt_test.expect_fail(p_sql text, p_pattern text, p_label text) RETURNS void
+LANGUAGE plpgsql AS $$
+BEGIN
+  BEGIN
+    EXECUTE p_sql;
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM ILIKE p_pattern THEN
+      RAISE NOTICE 'PASS  %  (rejected: %)', p_label, SQLERRM; RETURN;
+    END IF;
+    RAISE EXCEPTION 'FAIL  %: wrong error "%" (expected like "%")', p_label, SQLERRM, p_pattern;
+  END;
+  RAISE EXCEPTION 'FAIL  %: statement succeeded but must be rejected: %', p_label, p_sql;
+END $$;
+
+CREATE FUNCTION tt_test.check(p_ok boolean, p_label text) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  IF p_ok IS NOT TRUE THEN RAISE EXCEPTION 'FAIL  %', p_label; END IF;
+  RAISE NOTICE 'PASS  %', p_label;
+END $$;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA tt_test TO tt_app, tt_worker, tt_reporting;
+
+-- entities
+INSERT INTO tt.business_entity (id, code) VALUES
+  ('aaaaaaaa-0000-0000-0000-000000000001', 'TRIPPER'),
+  ('bbbbbbbb-0000-0000-0000-000000000002', 'OTHER');
+-- users: fin1 (requester), fin2 (approver) in A; bob in B; dis (disabled) in A
+INSERT INTO tt.app_user (id, email, status) VALUES
+  ('a0000000-0000-0000-0000-00000000f001', 'fin1@a.test', 'ACTIVE'),
+  ('a0000000-0000-0000-0000-00000000f002', 'fin2@a.test', 'ACTIVE'),
+  ('b0000000-0000-0000-0000-00000000b001', 'bob@b.test',  'ACTIVE'),
+  ('a0000000-0000-0000-0000-00000000d001', 'dis@a.test',  'DISABLED');
+INSERT INTO tt.membership (id, business_entity_id, user_id) VALUES
+  (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-00000000f001'),
+  (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-00000000f002'),
+  (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-00000000d001'),
+  (gen_random_uuid(), 'bbbbbbbb-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-00000000b001');
+INSERT INTO tt.session (id, token_hash, user_id, business_entity_id, expires_at, revoked_at) VALUES
+  (gen_random_uuid(), 'tok-fin1', 'a0000000-0000-0000-0000-00000000f001', 'aaaaaaaa-0000-0000-0000-000000000001', now() + interval '1 hour', NULL),
+  (gen_random_uuid(), 'tok-revoked', 'a0000000-0000-0000-0000-00000000f001', 'aaaaaaaa-0000-0000-0000-000000000001', now() + interval '1 hour', now()),
+  (gen_random_uuid(), 'tok-expired', 'a0000000-0000-0000-0000-00000000f001', 'aaaaaaaa-0000-0000-0000-000000000001', now() - interval '1 minute', NULL),
+  (gen_random_uuid(), 'tok-disabled', 'a0000000-0000-0000-0000-00000000d001', 'aaaaaaaa-0000-0000-0000-000000000001', now() + interval '1 hour', NULL),
+  (gen_random_uuid(), 'tok-bob', 'b0000000-0000-0000-0000-00000000b001', 'bbbbbbbb-0000-0000-0000-000000000002', now() + interval '1 hour', NULL);
+-- bookings: A1 (money tests), A2 (concurrency), A3 (rollback), B1 (other tenant)
+INSERT INTO tt.booking (id, business_entity_id, sell_currency, collected_amount_minor) VALUES
+  ('a1000000-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000001', 'EUR', 60000),
+  ('a2000000-0000-0000-0000-000000000002', 'aaaaaaaa-0000-0000-0000-000000000001', 'EUR', 0),
+  ('a3000000-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000001', 'EUR', 0),
+  ('b1000000-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000002', 'EUR', 0);

@@ -1,0 +1,32 @@
+# Security Test Plan
+
+Two layers:
+
+1. **Database layer — proven now** by `proofs/phase0/run.sh` against a real PostgreSQL 16:
+   tenant isolation and fail-closed RLS, composite-FK tenant-escape prevention, IDOR at the
+   database level, the dual membership/session policy, the pre-entity definer function,
+   audit and ledger immutability (even for the table owner), privilege escalation attempts,
+   PUBLIC function execution, background-job scoping and least privilege, and the full
+   money-integrity model (FINANCE-MODEL §5). Batch 1 turns these proofs into the permanent
+   CI integration suite (Testcontainers) against the real migrations.
+2. **Application layer — cannot exist before the application.** The adversarial tests
+   below are **mandatory acceptance criteria**: the named gate cannot pass without them
+   green in CI. Each is a negative test (the attack must fail).
+
+| Area | Required adversarial tests | Gate |
+|---|---|---|
+| Migrations = proofs | Every rule proven in `proofs/phase0` re-proven against the real migrations; CI fails if any function is PUBLIC-executable, any runtime role has BYPASSRLS, or any tenant table lacks FORCE RLS or `business_entity_id` | G3 |
+| Secret handling | gitleaks pre-commit + CI on full history; `.env*` never tracked; app refuses to start with missing or placeholder secrets; secrets never appear in logs (log-capture test) | G3 |
+| Logging / redaction | Structured-log test injects email, phone, token, cookie, passport-like values and Authorization headers; the captured output contains none of them; error-tracking payloads scrubbed | G3 |
+| Input validation | Unknown keys rejected; oversized bodies rejected (413); type confusion (numbers as strings, floats in money fields, negative amounts) rejected; money never parsed as float (property tests) | G3 |
+| Security headers | CSP with nonce, HSTS, `frame-ancestors 'none'`, `nosniff`, referrer policy present on every route (snapshot test) | G3 |
+| Session security | `__Host-` cookie with Secure/HttpOnly/SameSite; fixation (token rotates at login and privilege change); idle and absolute expiry; revoked, expired and disabled-user sessions rejected; logout revokes server-side; token stored hashed only | G4 |
+| MFA boundaries (OD-09) | Privileged roles cannot reach any route without MFA; MFA cannot be skipped by calling the API directly; recovery codes single-use; MFA reset by ADMIN limited per RBAC note ¹; re-auth required for role assignment, refund/payout approval, exports, policy activation | G4 |
+| CSRF | Every state-changing route rejects missing or invalid tokens and cross-origin Origin/Referer; public lead endpoint is the only CSRF-exempt route and is rate-limited + idempotent | G4 |
+| Rate limiting | Login and password-reset brute force → lockout with backoff, no user enumeration (identical responses and timing envelope); public lead form and `/t/<code>` limited per IP and per form | G4 |
+| RBAC / IDOR (API) | For every route × role: allowed roles succeed, others get 403; object IDs from another entity return 404; field-level filtering hides supplier cost from SALES (OD-04), partner terms, restricted PII | G4 |
+| Financial approval boundaries (API) | Self-approval, approval by a non-OWNER for refunds/payouts, approval without re-auth, replay of an approved request, and approval of a request from another entity all fail at the API | G4 / G7 |
+| Private file access | No public bucket ACLs; signed URLs short-lived and single-object; cross-entity file id → 404; restricted files need permission on the linked subject; infected or unscanned files never served; content-type sniffing blocked | G4 / G5 |
+| PII classification | CI fails when a new column matching PII patterns lacks a classification in the PII registry; restricted fields encrypted; crypto-shredding erasure test: after key destruction the personal fields are unreadable while financial facts reconcile | G4 |
+| Background jobs | Jobs run as `tt_worker`, per entity; a job payload naming another entity cannot read or write it; retries are idempotent; dead-letter visible | G3 |
+| Backup / restore (OD-01) | Backups encrypted and stored only in the approved EU (Frankfurt) region; a restore drill on staging meets RPO ≤ 15 min / RTO ≤ 4 h; restored data passes the reconciliation views and RLS proofs | G3 (setup) / G11 (drill) |

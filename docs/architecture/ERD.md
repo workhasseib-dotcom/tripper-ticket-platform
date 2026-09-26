@@ -419,8 +419,14 @@ financial_entry (id, be_id, booking_id null, booking_line_id null, payment_recor
                  --   partner_payable, affiliate_payable) AND reversal_of IS NULL.
                  --   Reversal rows are never payables and carry no due_on.
                  -- OUTSTANDING(partner/affiliate payable) = amount − Σ effective
-                 --   settlements of it; a payable with a reversal row is REVERSED and
-                 --   excluded from open/overdue payables and payouts.
+                 --   settlements of it, or 0 if it has a reversal row (status REVERSED,
+                 --   excluded from open/overdue payables and payouts).
+                 -- OUTSTANDING(supplier payable row) = amount − Σ effective settlements
+                 --   of it; payouts are capped by min(this, SUPPLIER LINE BALANCE).
+                 -- trigger: a settlement's currency = its target payable's currency.
+                 -- trigger: supplier_recovery adjustments: currency = the line's cost
+                 --   currency; direction credit (reduces what the supplier owes back);
+                 --   amount ≤ −(current SUPPLIER LINE BALANCE) at decision time.
                  -- Supplier payables (supplier_cost, supplier_payable): status comes from
                  --   the SUPPLIER LINE BALANCE (FINANCE-MODEL §3), not per row.
                  --   OPEN|PARTIAL|SETTLED|REVERSED is DERIVED, never stored.
@@ -445,6 +451,7 @@ financial_entry (id, be_id, booking_id null, booking_line_id null, payment_recor
                  --   cancellation both lock the booking row first (same lock order)
                  -- append-only: UPDATE/DELETE revoked from runtime roles + trigger
 finance_request (id, be_id, kind adjustment|reversal|refund|payout, booking_id null,
+                 target_payment_id null, target_entry_id null, idempotency_key,
                  payload jsonb (validated; amounts as minor-unit strings), reason,
                  status PENDING|APPROVED|REJECTED|CANCELLED, requested_by,
                  decided_by null, decided_at null)
@@ -453,18 +460,31 @@ finance_request (id, be_id, kind adjustment|reversal|refund|payout, booking_id n
                  --   status transition (STATE-MACHINES §8), immutable once decided.
                  -- On APPROVED the ledger / payment_record row is inserted with
                  --   posted_by|recorded_by = requested_by and approved_by = decided_by.
-                 -- Only refunds under an applicable ACTIVE refund threshold skip the
-                 --   request and are recorded directly.
-payment_record  (id, be_id, booking_id, direction in|out, method, amount_minor,
-                 amount_currency, received_on, reference_enc bytea [C] (per-subject
-                 key; crypto-shreddable), recorded_by,
-                 approved_by null, finance_request_id null)   -- no card data
-                 -- trigger: direction out requires finance_request_id of kind 'refund'
-                 --   (or a direct refund under an applicable threshold)
-                 -- MVP 1: CHECK amount_currency = booking sell currency (trigger);
-                 -- direction out (refund) requires approved_by (OWNER,
-                 --   finance.refund.approve) ≠ recorded_by when the applicable refund
-                 --   policy (or fail-closed default) demands four-eyes
+                 -- UNIQUE (be_id, idempotency_key): a replayed create returns the same
+                 --   request. A request executes at most once (trigger).
+                 -- kind 'reversal' targets EITHER a payment_record (target_payment_id —
+                 --   the only way to reverse a customer payment or refund) OR a
+                 --   non-refund financial_entry (target_entry_id).
+                 -- OD-05: no refund threshold policy is configured, so every refund goes
+                 --   through a request (fail-closed).
+payment_record  (id, be_id, booking_id, kind customer_payment|customer_refund,
+                 direction in|out, method, amount_minor, amount_currency, received_on,
+                 reference_enc bytea [C] (per-subject key; crypto-shreddable),
+                 reverses_payment_id null UNIQUE, finance_request_id null,
+                 recorded_by, approved_by null, created_at)   -- no card data
+                 -- THE authority for customer cash (FINANCE-MODEL §5). Append-only.
+                 -- originals: customer_payment ⇒ in, customer_refund ⇒ out; a REVERSAL
+                 --   row (reverses_payment_id NOT NULL) copies booking, kind, full amount
+                 --   and currency of its original with the opposite direction (trigger);
+                 --   UNIQUE(reverses_payment_id) ⇒ at most one reversal; a reversal can
+                 --   never be reversed. Supplier payouts can never be payment_records.
+                 -- every row except an original customer_payment requires an APPROVED
+                 --   four-eyes finance_request (refund, or reversal with
+                 --   target_payment_id), executed once; approved_by = session user.
+                 -- each refund row (original or reversal) derives exactly one refund
+                 --   financial_entry in the same transaction; refund ledger rows cannot be
+                 --   inserted or reversed any other way (trigger depth check).
+                 -- MVP 1: amount_currency = booking sell currency (trigger).
 ```
 
 ## 13. Documents & AI

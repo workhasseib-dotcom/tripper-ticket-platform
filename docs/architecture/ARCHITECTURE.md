@@ -115,6 +115,13 @@ packages/<module>/src/
   login/entity-switcher calls `list_memberships(user_id)`. `session` and `membership` use
   the dual policy in ERD §0.2 (read own rows or current-entity rows; write current-entity
   rows only). Everything else runs after `SET LOCAL app.business_entity_id`.
+- **Definer functions** (the only pre-entity read paths) are owned by `tt_definer`, a
+  NOLOGIN role with BYPASSRLS that is granted to no one and holds column-level SELECT only
+  on the columns those functions read; each has a pinned `search_path`.
+- **Function privileges:** PostgreSQL grants EXECUTE on new functions to PUBLIC by
+  default. Migrations revoke it (`REVOKE EXECUTE ON ALL FUNCTIONS … FROM PUBLIC` plus
+  `ALTER DEFAULT PRIVILEGES … REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC`) and grant each
+  function to the runtime role that needs it. CI asserts no function is PUBLIC-executable.
 - **Contexts without a user session:**
   - *Public endpoints* (`/t/<code>` redirect, public lead form): tracking-link and promo
     codes are **globally unique**; the lead form carries a public, per-entity form key.

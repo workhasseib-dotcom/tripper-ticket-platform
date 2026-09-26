@@ -30,7 +30,7 @@ entries plus a new entry; `adjustment_reason = 'correction'` is used only for le
 corrections that have no original entry to reverse (e.g. a bank charge). Refund entries reference their `payment_record`. Payables carry
 `due_on`; settlement entries reference the payable via `settles_entry_id`, and
 status is **derived** (never stored). Partner/affiliate payables: outstanding = amount −
-its reversal (if any) − Σ settlements; a reversed payable is REVERSED and excluded from
+Σ effective settlements, or 0 once reversed; a reversed payable is REVERSED and excluded from
 open/overdue payables and payouts. **Supplier payables** (`supplier_cost`,
 `supplier_payable`) are evaluated per booking line and supplier: **supplier line balance**
 = Σ amount of the line's effective (unreversed) supplier payables − Σ effective
@@ -95,11 +95,45 @@ accounting system (OD-03) is MVP 2.
   adjustments by FINANCE.
 - Reports declare the reporting currency and the FX snapshot date used.
 
-## 5. Payments
+## 5. Payments, refunds and reversals — one authoritative model
 
-MVP 1 records payment facts manually (`payment_record`: amount, method, reference, date).
-No card numbers, CVV or bank credentials are ever stored. Online payment integration is
-a later decision (OD-02) through a PCI-compliant hosted provider.
+MVP 1 records payment facts manually. No card numbers, CVV or bank credentials are ever
+stored. Online payment integration is a later decision (OD-02) through a PCI-compliant
+hosted provider.
+
+1. **`payment_record` is the single authority for customer cash.** Kinds:
+   `customer_payment` (money in) and `customer_refund` (money out). Supplier payouts are
+   **never** payment records — they are `settlement` ledger entries only (§3), so they
+   can never change a customer's received, refunded or net-received totals.
+2. **Refund ledger rows are derived, never authored.** Every `customer_refund` row —
+   original or reversal — creates exactly one `refund` `financial_entry` in the same
+   database transaction (trigger). Refund ledger rows cannot be inserted directly and
+   cannot be reversed in the ledger alone. Payment and ledger therefore reconcile by
+   construction, and `v_refund_reconciliation` (must always be empty) proves it daily.
+3. **Reversal = a new, append-only payment row.** A refund recorded in error, a refund
+   returned by the bank, or a bounced customer payment is reversed by inserting a
+   payment row with `reverses_payment_id` = the original: same booking, kind, full amount
+   and currency, opposite direction. Nothing is updated or deleted. A refund reversal
+   automatically writes the ledger reversal of the original refund entry.
+4. **One reversal, never a reversal of a reversal.** `UNIQUE(reverses_payment_id)` makes a
+   duplicate or concurrent second reversal fail; reversing a reversal is rejected. A
+   finance request executes at most once; replaying its idempotency key returns the same
+   request.
+5. **Four-eyes.** Every refund and every reversal (payment or refund) comes from an
+   APPROVED `finance_request` with approver ≠ requester; the approver recorded on the row
+   must be the session user (no spoofing). Only original customer payments are recorded
+   directly by FINANCE.
+6. **Serialization.** All writes that change a booking's cash take the booking row lock
+   first, so concurrent refunds cannot jointly exceed the refundable excess and
+   concurrent reversals cannot both execute.
+7. **Totals (all derived):** received = Σ customer_payment in − Σ their reversals;
+   refunded = Σ customer_refund out − Σ their reversals; **net received = Σ in − Σ out
+   over all payment rows** (reversals included, which nets them out exactly).
+
+Proof: `proofs/phase0/run.sh` (payment, refund, partial and multiple refunds, refund
+reversal, duplicate and concurrent reversal, bounced payment, rollback and failed-write
+atomicity, bypass and spoofing attempts, supplier-payout isolation) — see
+`docs/decisions/reviews/G2-*.md` for the recorded run.
 
 ## 6. Controls
 
@@ -140,8 +174,8 @@ a later decision (OD-02) through a PCI-compliant hosted provider.
 - **Refundable excess** = net received − collected amount (only if positive); refunded
   via a `payment_record` (out) with refund approval. Goodwill or dispute refunds above the
   excess are recorded as a four-eyes `adjustment` entry plus an approved refund record.
-- **Net received** = sum of `payment_record` direction `in` − sum of direction `out`
-  (refunds), all in the booking sell currency (MVP 1 accepts payment records only in the
+- **Net received** = Σ `payment_record` direction `in` − Σ direction `out` over all rows
+  including reversals (§5.7), all in the booking sell currency (MVP 1 accepts payment records only in the
   booking sell currency; foreign-currency receipts are recorded by FINANCE at the amount
   credited in the sell currency).
 - **Paid (MVP 1)** = net received ≥ collected amount. A booking with collected amount 0 is

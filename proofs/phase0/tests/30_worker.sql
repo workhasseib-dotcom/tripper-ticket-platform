@@ -1,0 +1,20 @@
+-- BACKGROUND-JOB AUTHORIZATION — runs as tt_worker.
+\set ON_ERROR_STOP 1
+\set A '''aaaaaaaa-0000-0000-0000-000000000001'''
+\set BKA '''a1000000-0000-0000-0000-000000000001'''
+RESET app.business_entity_id;
+SELECT tt_test.check((SELECT count(*) FROM tt.booking) = 0, 'W1 job without entity context sees nothing');
+SET app.business_entity_id = :A;
+SELECT tt_test.check((SELECT count(*) FROM tt.booking) > 0
+                 AND NOT EXISTS (SELECT 1 FROM tt.booking WHERE business_entity_id <> :A),
+       'W2 job scoped to one entity sees only that entity');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.payment_record (id,business_entity_id,booking_id,kind,direction,amount_minor,amount_currency,recorded_by)
+  VALUES (gen_random_uuid(),%L,%L,'customer_payment','in',1,'EUR',gen_random_uuid())$q$, :A, :BKA),
+  '%permission denied%', 'W3 worker cannot write customer cash (least privilege)');
+SELECT tt_test.expect_fail(format($q$SELECT tt.approve_and_execute(gen_random_uuid())$q$),
+  '%permission denied%', 'W4 worker cannot execute financial approvals');
+SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.v_refund_reconciliation), 'W5 reconciliation job (as worker) finds no mismatch');
+SELECT tt_test.check(NOT EXISTS (
+  SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+  WHERE n.nspname = 'tt' AND (p.proacl IS NULL OR p.proacl::text ~ '(^\{|,)=[A-Za-z]*X[A-Za-z]*/')),
+  'W6 no function in the app schema is executable by PUBLIC');

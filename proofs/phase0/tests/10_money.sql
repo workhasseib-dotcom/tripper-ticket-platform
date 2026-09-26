@@ -1,0 +1,186 @@
+-- MONEY INTEGRITY GATE — runs as tt_app (no BYPASSRLS). Amounts in EUR cents.
+\set ON_ERROR_STOP 1
+\set A '''aaaaaaaa-0000-0000-0000-000000000001'''
+\set FIN1 '''a0000000-0000-0000-0000-00000000f001'''
+\set FIN2 '''a0000000-0000-0000-0000-00000000f002'''
+\set BK '''a1000000-0000-0000-0000-000000000001'''
+SET app.business_entity_id = :A;
+SET app.user_id = :FIN1;
+SELECT tt_test.check(current_user = 'tt_app', 'M0 running as tt_app');
+
+-- M1 payment received ------------------------------------------------------------
+SELECT tt.record_customer_payment(:BK, 100000, 'EUR') AS pay1 \gset
+SELECT tt_test.check((SELECT received = 100000 AND refunded = 0 AND net_received = 100000
+                      FROM tt.v_booking_cash WHERE booking_id = :BK), 'M1 payment received: net 1000.00');
+SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.financial_entry WHERE booking_id = :BK),
+                     'M1 receipts create no ledger refund rows');
+SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.v_refund_reconciliation), 'M1 reconciliation clean');
+
+-- M2 refund (collected 600.00 → refundable 400.00) ------------------------------------
+SELECT tt.request('refund', :BK, NULL, 30000, 'EUR', 'client asked', 'rf-1') AS rq1 \gset
+SELECT tt_test.expect_fail(format('SELECT tt.approve_and_execute(%L)', :'rq1'),
+       '%four-eyes%', 'M2 self-approval of a refund is refused');
+SET app.user_id = :FIN2;
+SELECT tt.approve_and_execute(:'rq1') AS ref1 \gset
+SELECT tt_test.check((SELECT refunded = 30000 AND net_received = 70000 FROM tt.v_booking_cash WHERE booking_id = :BK),
+       'M2 refund 300.00: net received 700.00');
+SELECT tt_test.check((SELECT count(*) = 1 FROM tt.financial_entry WHERE payment_record_id = :'ref1'
+                      AND entry_type = 'refund' AND direction = 'debit' AND amount_minor = 30000),
+       'M2 exactly one derived ledger refund row');
+SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.v_refund_reconciliation), 'M2 reconciliation clean');
+
+-- M3 partial + multiple refunds and the cap -------------------------------------------
+SET app.user_id = :FIN1;
+SELECT tt.request('refund', :BK, NULL, 10000, 'EUR', 'partial 2', 'rf-2') AS rq2 \gset
+SET app.user_id = :FIN2;
+SELECT tt.approve_and_execute(:'rq2') AS ref2 \gset
+SELECT tt_test.check((SELECT refunded = 40000 AND net_received = 60000 FROM tt.v_booking_cash WHERE booking_id = :BK),
+       'M3 second partial refund 100.00: refunded 400.00, net 600.00');
+SET app.user_id = :FIN1;
+SELECT tt.request('refund', :BK, NULL, 1, 'EUR', 'over cap', 'rf-3') AS rq3 \gset
+SET app.user_id = :FIN2;
+SELECT tt_test.expect_fail(format('SELECT tt.approve_and_execute(%L)', :'rq3'),
+       '%exceeds refundable excess%', 'M3 refund beyond refundable excess is refused');
+SELECT tt_test.check((SELECT status = 'PENDING' FROM tt.finance_request WHERE id = :'rq3'),
+       'M3 failed approval rolled back (request still PENDING)');
+
+-- M4 refund reversal (refund 1 was recorded in error) ------------------------------------
+SET app.user_id = :FIN1;
+SELECT tt.request('reversal', :BK, :'ref1', NULL, NULL, 'refund 1 bounced back', 'rv-1') AS rv1 \gset
+SET app.user_id = :FIN2;
+SELECT tt.approve_and_execute(:'rv1') AS rev1 \gset
+SELECT tt_test.check((SELECT refunded = 10000 AND net_received = 90000 AND received = 100000
+                      FROM tt.v_booking_cash WHERE booking_id = :BK),
+       'M4 refund reversal restores net received (900.00) and refunded total (100.00)');
+SELECT tt_test.check((SELECT count(*) = 1 FROM tt.financial_entry e
+                      JOIN tt.financial_entry o ON o.id = e.reversal_of
+                      WHERE o.payment_record_id = :'ref1' AND e.payment_record_id = :'rev1'
+                        AND e.direction = 'credit' AND e.amount_minor = 30000),
+       'M4 ledger reversal row derived, linked to the original refund entry');
+SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.v_refund_reconciliation),
+       'M4 reconciliation clean after refund reversal');
+
+-- M5 duplicate reversal -------------------------------------------------------------------
+SET app.user_id = :FIN1;
+SELECT tt_test.check(tt.request('reversal', :BK, :'ref1', NULL, NULL, 'replay', 'rv-1') = :'rv1',
+       'M5 idempotent replay (same key) returns the same request');
+SET app.user_id = :FIN2;
+SELECT tt_test.expect_fail(format('SELECT tt.approve_and_execute(%L)', :'rv1'),
+       '%already APPROVED%', 'M5 re-approving an executed request is refused');
+SET app.user_id = :FIN1;
+SELECT tt.request('reversal', :BK, :'ref1', NULL, NULL, 'duplicate attempt', 'rv-1-dup') AS rvdup \gset
+SET app.user_id = :FIN2;
+SELECT tt_test.expect_fail(format('SELECT tt.approve_and_execute(%L)', :'rvdup'),
+       '%duplicate key%reverses_payment_id%', 'M5 second reversal of the same refund is refused');
+SELECT tt_test.check((SELECT count(*) = 1 FROM tt.payment_record WHERE reverses_payment_id = :'ref1'),
+       'M5 still exactly one reversal row');
+
+-- M6 reversal of a reversal ------------------------------------------------------------------
+SET app.user_id = :FIN1;
+SELECT tt.request('reversal', :BK, :'rev1', NULL, NULL, 'reverse the reversal', 'rv-rv') AS rvrv \gset
+SET app.user_id = :FIN2;
+SELECT tt_test.expect_fail(format('SELECT tt.approve_and_execute(%L)', :'rvrv'),
+       '%reversal can never be reversed%', 'M6 reversing a reversal is refused');
+
+-- M7 bypass attempts -------------------------------------------------------------------------
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,
+  amount_minor,amount_currency,direction,payment_record_id,posted_by) VALUES (gen_random_uuid(),%L,%L,'refund',
+  500,'EUR','debit',%L,%L)$q$, :A, :BK, :'ref2', :FIN2),
+  '%derived from payment_record only%', 'M7 direct ledger refund insert is refused');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,
+  amount_minor,amount_currency,direction,payment_record_id,reversal_of,posted_by) SELECT gen_random_uuid(),%L,%L,'refund',
+  amount_minor,'EUR','credit',%L,id,%L FROM tt.financial_entry WHERE payment_record_id=%L$q$, :A, :BK, :'ref2', :FIN2, :'ref2'),
+  '%derived from payment_record only%', 'M7 ledger-only reversal of a refund is refused');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.payment_record (id,business_entity_id,booking_id,kind,direction,
+  amount_minor,amount_currency,recorded_by,approved_by) VALUES (gen_random_uuid(),%L,%L,'customer_refund','out',100,'EUR',%L,%L)$q$,
+  :A, :BK, :FIN1, :FIN2), '%APPROVED finance_request%', 'M7 refund without an approved request is refused');
+SET app.user_id = :FIN1;
+SELECT tt.request('refund', :BK, NULL, 500, 'EUR', 'spoof', 'rf-spoof') AS rqs \gset
+SELECT tt_test.expect_fail(format($q$UPDATE tt.finance_request SET status='APPROVED', decided_by=%L WHERE id=%L$q$, :FIN2, :'rqs'),
+  '%decided_by must be the session user%', 'M7 approving as someone else (spoofed decided_by) is refused');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.payment_record (id,business_entity_id,booking_id,kind,direction,
+  amount_minor,amount_currency,finance_request_id,recorded_by,approved_by) VALUES (gen_random_uuid(),%L,%L,'customer_refund','out',
+  500,'EUR',%L,%L,%L)$q$, :A, :BK, :'rqs', :FIN1, :FIN2),
+  '%approved_by must be the session user%', 'M7 refund row with a spoofed approver is refused');
+SELECT tt_test.expect_fail(format($q$UPDATE tt.finance_request SET amount_minor = 999999 WHERE id=%L$q$, :'rqs'),
+  '%immutable%', 'M7 changing a pending request amount is refused');
+
+-- M8 supplier payouts can never touch customer cash ---------------------------------------------
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.payment_record (id,business_entity_id,booking_id,kind,direction,
+  amount_minor,amount_currency,recorded_by) VALUES (gen_random_uuid(),%L,%L,'supplier_payout','out',100,'EUR',%L)$q$, :A, :BK, :FIN1),
+  '%', 'M8 a payment_record row of kind supplier_payout is rejected');
+SELECT tt_test.check((SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conname = 'payment_record_kind_check')
+                     = 'CHECK ((kind = ANY (ARRAY[''customer_payment''::text, ''customer_refund''::text])))',
+       'M8 payment_record kinds are customer cash only (constraint definition)');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,
+  amount_minor,amount_currency,direction,payment_record_id,posted_by,approved_by,finance_request_id)
+  VALUES (gen_random_uuid(),%L,%L,'settlement',100,'EUR','credit',%L,%L,%L,%L)$q$, :A, :BK, :'pay1', :FIN1, :FIN2, :'rqs'),
+  '%only refund entries may reference a payment_record%', 'M8 a settlement cannot reference a customer payment_record');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,
+  amount_minor,amount_currency,direction,posted_by) VALUES (gen_random_uuid(),%L,%L,'settlement',100,'EUR','credit',%L)$q$, :A, :BK, :FIN1),
+  '%four-eyes%', 'M8 a settlement without four-eyes approval is refused');
+SET app.user_id = :FIN2;
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,
+  amount_minor,amount_currency,direction,posted_by,approved_by,finance_request_id)
+  VALUES (gen_random_uuid(),%L,%L,'settlement',100,'EUR','credit',%L,%L,%L)$q$, :A, :BK, :FIN1, :FIN2, :'rqs'),
+  '%matching APPROVED four-eyes%', 'M8 a settlement citing a pending/non-payout request is refused');
+SELECT net_received AS net_before FROM tt.v_booking_cash WHERE booking_id = :BK \gset
+SET app.user_id = :FIN1;
+SELECT tt.request('payout', :BK, NULL, 25000, 'EUR', 'pay hotel', 'po-1') AS po1 \gset
+SET app.user_id = :FIN2;
+UPDATE tt.finance_request SET status = 'APPROVED', decided_by = :FIN2, decided_at = now() WHERE id = :'po1';
+INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,amount_minor,amount_currency,direction,
+  posted_by,approved_by,finance_request_id)
+VALUES (gen_random_uuid(), :A, :BK, 'settlement', 25000, 'EUR', 'credit', :FIN1, :FIN2, :'po1');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,
+  amount_minor,amount_currency,direction,posted_by,approved_by,finance_request_id)
+  VALUES (gen_random_uuid(),%L,%L,'settlement',25000,'EUR','credit',%L,%L,%L)$q$, :A, :BK, :FIN1, :FIN2, :'po1'),
+  '%already executed%', 'M8 an approved payout request executes only once');
+SELECT tt_test.check((SELECT net_received = :net_before AND received = 100000 FROM tt.v_booking_cash WHERE booking_id = :BK),
+       'M8 an approved supplier settlement leaves customer received/refunded/net unchanged');
+
+-- M9 immutability ---------------------------------------------------------------------------------
+SELECT tt_test.expect_fail(format('UPDATE tt.payment_record SET amount_minor = 1 WHERE id = %L', :'pay1'),
+       '%permission denied%', 'M9 tt_app cannot UPDATE payment_record');
+SELECT tt_test.expect_fail(format('DELETE FROM tt.financial_entry WHERE payment_record_id = %L', :'ref1'),
+       '%permission denied%', 'M9 tt_app cannot DELETE ledger rows');
+SELECT tt_test.expect_fail(format('DELETE FROM tt.finance_request WHERE id = %L', :'rq1'),
+       '%permission denied%', 'M9 tt_app cannot DELETE finance requests');
+SELECT tt_test.expect_fail(format($q$UPDATE tt.finance_request SET status='REJECTED', decided_by=%L WHERE id=%L$q$, :FIN2, :'rq1'),
+       '%already decided%', 'M9 a decided request cannot be changed');
+
+-- M10 failed write / rollback ---------------------------------------------------------------------
+\set BK3 '''a3000000-0000-0000-0000-000000000003'''
+SET app.user_id = :FIN1;
+SELECT tt.record_customer_payment(:BK3, 5000, 'EUR') AS pay3 \gset
+SELECT count(*) AS n_pay_before FROM tt.payment_record \gset
+SELECT count(*) AS n_fe_before FROM tt.financial_entry \gset
+SELECT count(*) AS n_audit_before FROM tt.audit_event \gset
+BEGIN;
+SELECT tt.request('refund', :BK3, NULL, 2000, 'EUR', 'will roll back', 'rf-rb') AS rqrb \gset
+SET LOCAL app.user_id = :FIN2;
+SELECT tt.approve_and_execute(:'rqrb');
+ROLLBACK;   -- e.g. the connection or a later statement failed
+SELECT tt_test.check((SELECT count(*) FROM tt.payment_record) = :n_pay_before
+                 AND (SELECT count(*) FROM tt.financial_entry) = :n_fe_before
+                 AND (SELECT count(*) FROM tt.audit_event) = :n_audit_before
+                 AND NOT EXISTS (SELECT 1 FROM tt.finance_request WHERE idempotency_key = 'rf-rb'),
+       'M10 rolled-back refund leaves no payment, ledger, audit or request rows');
+SELECT tt_test.expect_fail(format($q$SELECT tt.record_customer_payment(%L, 100, 'USD')$q$, :BK3),
+       '%must equal booking sell currency%', 'M10 failing trigger (currency) aborts the whole write');
+SELECT tt_test.check((SELECT count(*) FROM tt.payment_record) = :n_pay_before
+                 AND (SELECT count(*) FROM tt.audit_event) = :n_audit_before,
+       'M10 no partial rows after a failed statement');
+
+-- M11 bounced customer payment (payment reversal) ---------------------------------------------------
+SELECT tt.request('reversal', :BK3, :'pay3', NULL, NULL, 'bank returned payment', 'rv-pay3') AS rvp \gset
+SET app.user_id = :FIN2;
+SELECT tt.approve_and_execute(:'rvp');
+SELECT tt_test.check((SELECT received = 0 AND refunded = 0 AND net_received = 0 FROM tt.v_booking_cash WHERE booking_id = :BK3),
+       'M11 payment reversal nets received to zero; no refund recorded');
+SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.financial_entry WHERE booking_id = :BK3),
+       'M11 payment reversal creates no ledger refund rows');
+SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.v_refund_reconciliation), 'M11 reconciliation clean');
+SELECT tt_test.check((SELECT count(*) FROM tt.audit_event WHERE action LIKE 'payment_record.%') =
+                     (SELECT count(*) FROM tt.payment_record),
+       'M12 every payment/refund/reversal is audited exactly once');

@@ -292,7 +292,10 @@ DISCARDED [output failed schema validation or rejected]` (system).
 - *Effects:* the ledger row is dated `occurred_on` = approval date if the original
   period is CLOSED. An approved `payout` inserts only `financial_entry` rows with
   `entry_type = 'settlement'` — never a `payment_record`. An approved `refund` inserts a
-  `payment_record` (direction `out`) plus its `refund` entry. Enforced by triggers:
+  `payment_record` (kind `customer_refund`, direction `out`); an approved `reversal` with
+  `target_payment_id` inserts the reversal `payment_record` (FINANCE-MODEL §5). The
+  derived `refund` ledger rows are written by trigger in the same transaction. Only
+  original customer payments are recorded without a request. Enforced by triggers:
   `payment_record` direction `out` requires `finance_request_id` of kind `refund` (or a
   direct under-threshold refund); `finance_request` kind `payout` may insert only
   `settlement` entries; CHECK `(entry_type = 'refund') = (payment_record_id IS NOT NULL)`.
