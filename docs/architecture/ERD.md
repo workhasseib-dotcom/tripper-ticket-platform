@@ -482,9 +482,13 @@ finance_request (id, be_id, kind adjustment|reversal|refund|payout, booking_id n
                  -- created PENDING only, requested_by = session user with an ACTIVE
                  --   membership (trigger); approver ≠ requester, = session user, ACTIVE
                  --   member (both re-checked at execution); decided_at = server time.
-                 -- executed_at is set ONLY by the executing payment/ledger write in the
-                 --   same statement (trigger-depth check) and is audited; a direct
-                 --   UPDATE or standalone claim is refused. APPROVED-but-not-executed is a
+                 -- executed_at is set ONLY by an AFTER INSERT ROW trigger of the executing
+                 --   payment/ledger row (so a skipped INSERT … ON CONFLICT DO NOTHING can
+                 --   never claim), trigger-depth checked, audited; a direct UPDATE or
+                 --   standalone claim is refused. v_request_execution_mismatch (executed
+                 --   requests ↔ executing rows) must always be empty.
+                 -- REJECTED / CANCELLED by ACTIVE members only; CANCELLED only by the
+                 --   requester. APPROVED-but-not-executed is a
                  --   valid, visible state ("approved, awaiting execution").
                  -- tt_app has column-level UPDATE (status, decided_by, decided_at,
                  --   executed_at) only — no table lock, no DELETE.

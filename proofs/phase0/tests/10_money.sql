@@ -267,3 +267,30 @@ SET app.user_id = 'a0000000-0000-0000-0000-00000000f003';
 SELECT tt_test.expect_fail(format($q$UPDATE tt.finance_request SET status='APPROVED', decided_by='a0000000-0000-0000-0000-00000000f003' WHERE id=%L$q$, :'rqsu'),
        '%not an active member%', 'M25 a SUSPENDED member cannot approve');
 
+-- M26 INSERT … ON CONFLICT DO NOTHING cannot forge execution (final money review B1)
+SET app.user_id = :FIN1;
+SELECT tt.request('refund', :BK3, NULL, 100, 'EUR', 'on-conflict attack', 'rf-oc') AS rqoc \gset
+SELECT tt.request('payout', :BK, NULL, 100, 'EUR', 'on-conflict payout', 'po-oc') AS pooc \gset
+SET app.user_id = :FIN2;
+UPDATE tt.finance_request SET status='APPROVED', decided_by=:FIN2 WHERE id IN (:'rqoc', :'pooc');
+SELECT tt.record_customer_payment(:BK3, 1000, 'EUR') AS pay3b \gset
+INSERT INTO tt.payment_record (id,business_entity_id,booking_id,kind,direction,amount_minor,amount_currency,finance_request_id,recorded_by,approved_by)
+VALUES (:'pay3b', :A, :BK3, 'customer_refund', 'out', 100, 'EUR', :'rqoc', :FIN1, :FIN2) ON CONFLICT DO NOTHING;
+INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,amount_minor,amount_currency,direction,posted_by,approved_by,finance_request_id)
+VALUES (:'settle1', :A, :BK, 'settlement', 100, 'EUR', 'credit', :FIN1, :FIN2, :'pooc') ON CONFLICT DO NOTHING;
+SELECT tt_test.check((SELECT bool_and(executed_at IS NULL) FROM tt.finance_request WHERE id IN (:'rqoc', :'pooc')),
+       'M26 a skipped ON CONFLICT insert does not mark the request executed');
+SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.audit_event WHERE resource_id IN (:'rqoc', :'pooc') AND action = 'finance_request.execute'),
+       'M26 no execution is audited for a skipped insert');
+INSERT INTO tt.payment_record (id,business_entity_id,booking_id,kind,direction,amount_minor,amount_currency,finance_request_id,recorded_by,approved_by)
+VALUES (gen_random_uuid(), :A, :BK3, 'customer_refund', 'out', 100, 'EUR', :'rqoc', :FIN1, :FIN2);
+SELECT tt_test.check((SELECT executed_at IS NOT NULL FROM tt.finance_request WHERE id = :'rqoc'),
+       'M26 the real execution then succeeds and is claimed');
+SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.v_request_execution_mismatch),
+       'M27 every executed request has exactly one executing row, and vice versa');
+SET app.user_id = :FIN1;
+SELECT tt.request('refund', :BK, NULL, 100, 'EUR', 'to be cancelled', 'rf-cancel') AS rqcx \gset
+SET app.user_id = :FIN2;
+SELECT tt_test.expect_fail(format($q$UPDATE tt.finance_request SET status='CANCELLED', decided_by=%L WHERE id=%L$q$, :FIN2, :'rqcx'),
+       '%only the requester can cancel%', 'M28 only the requester can cancel a request');
+

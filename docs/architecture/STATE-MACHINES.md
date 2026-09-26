@@ -275,14 +275,14 @@ DISCARDED [output failed schema validation or rejected]` (system).
 **spend_import_batch.status** — `VALIDATED → APPLIED | REJECTED {campaigns.spend.enter}`.
 
 **finance_request.status** — `PENDING → APPROVED` · `PENDING → REJECTED [reason]` ·
-`PENDING → CANCELLED [by requester]`.
+`PENDING → CANCELLED [by the requester only]` · REJECTED/CANCELLED by ACTIVE members only.
 - *Create permission:* adjustment/reversal `finance.entry.post`; refund/payout
   `finance.payment.record` (FINANCE prepares; see RBAC note ⁷).
 - *Approve permission:* adjustment/reversal `finance.entry.post`; refund
   `finance.refund.approve` (re-auth); payout `finance.payout.approve` (re-auth).
   Always `decided_by ≠ requested_by`.
-- *Guards, re-validated at decision time under a lock on the booking (payouts: on each
-  target payable):* refund ≤ current refundable excess (approved refunds are already
+- *Guards, re-validated **at execution** under the booking write-lock (payouts: on each
+  target payable); an approval itself moves no money:* refund ≤ current refundable excess (approved refunds are already
   recorded and are not subtracted again) and in the booking sell currency; existing
   concessions + the new one ≤ collected amount before concessions (never negative);
   **each payout settlement amount ≤ min(target payable's current outstanding, the

@@ -202,7 +202,8 @@ BEGIN
        (req.kind <> 'reversal' OR req.target_entry_id IS NOT NULL
         OR req.target_payment_id IS DISTINCT FROM NEW.reverses_payment_id) THEN
       RAISE EXCEPTION 'reversal must match its reversal request'; END IF;
-    PERFORM tt.claim_request(req.id);   -- at most one execution, across all tables
+    IF req.executed_at IS NOT NULL THEN   -- pre-check only; the claim happens AFTER the row is really inserted
+      RAISE EXCEPTION 'finance_request % is not approved or already executed', req.id; END IF;
   END IF;
 
   -- refund cap: a new original refund ≤ refundable excess (net received − collected amount)
@@ -223,6 +224,9 @@ CREATE TRIGGER payment_record_guard BEFORE INSERT ON tt.payment_record
 CREATE FUNCTION tt.payment_record_derive_ledger() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE orig_entry uuid;
 BEGIN
+  -- claim in an AFTER ROW trigger: fires only for rows actually inserted (never for
+  -- INSERT … ON CONFLICT DO NOTHING skips), so execution state cannot be forged
+  IF NEW.finance_request_id IS NOT NULL THEN PERFORM tt.claim_request(NEW.finance_request_id); END IF;
   IF NEW.kind = 'customer_refund' AND NEW.reverses_payment_id IS NULL THEN
     INSERT INTO tt.financial_entry (id, business_entity_id, booking_id, entry_type, amount_minor,
       amount_currency, direction, payment_record_id, finance_request_id, posted_by, approved_by)
@@ -297,12 +301,21 @@ BEGIN
     IF NEW.reversal_of IS NULL
        AND (req.amount_minor IS DISTINCT FROM NEW.amount_minor OR req.amount_currency IS DISTINCT FROM NEW.amount_currency) THEN
       RAISE EXCEPTION 'ledger row must match its request amount and currency exactly'; END IF;
-    PERFORM tt.claim_request(req.id);   -- at most one execution, across all tables
+    IF req.executed_at IS NOT NULL THEN   -- pre-check only; the claim happens AFTER the row is really inserted
+      RAISE EXCEPTION 'finance_request % is not approved or already executed', req.id; END IF;
   END IF;
   RETURN NEW;
 END $$;
 CREATE TRIGGER financial_entry_guard BEFORE INSERT ON tt.financial_entry
   FOR EACH ROW EXECUTE FUNCTION tt.financial_entry_guard();
+CREATE FUNCTION tt.financial_entry_claim() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.entry_type <> 'refund' AND NEW.finance_request_id IS NOT NULL THEN
+    PERFORM tt.claim_request(NEW.finance_request_id); END IF;
+  RETURN NULL;
+END $$;
+CREATE TRIGGER financial_entry_claim AFTER INSERT ON tt.financial_entry
+  FOR EACH ROW EXECUTE FUNCTION tt.financial_entry_claim();
 
 CREATE TRIGGER payment_record_immutable BEFORE UPDATE OR DELETE ON tt.payment_record
   FOR EACH ROW EXECUTE FUNCTION tt.reject_mutation();
@@ -368,8 +381,10 @@ BEGIN
   END IF;
   IF OLD.status <> 'PENDING' THEN RAISE EXCEPTION 'finance_request % is already decided', OLD.id; END IF;
   IF NEW.executed_at IS NOT NULL THEN RAISE EXCEPTION 'a request is executed only after approval'; END IF;
-  IF NEW.status = 'APPROVED' AND NOT tt.is_active_member(NEW.decided_by, NEW.business_entity_id) THEN
+  IF NEW.status <> OLD.status AND NOT tt.is_active_member(NEW.decided_by, NEW.business_entity_id) THEN
     RAISE EXCEPTION 'approver is not an active member of this business entity'; END IF;
+  IF NEW.status = 'CANCELLED' AND NEW.decided_by IS DISTINCT FROM OLD.requested_by THEN
+    RAISE EXCEPTION 'only the requester can cancel a request'; END IF;
   IF NEW.status <> OLD.status AND NEW.decided_by IS DISTINCT FROM tt.current_user_id() THEN
     RAISE EXCEPTION 'decided_by must be the session user'; END IF;
   IF NEW.status = 'APPROVED' AND (NEW.decided_by IS NULL OR NEW.decided_by = OLD.requested_by) THEN
@@ -420,6 +435,18 @@ CREATE UNIQUE INDEX payment_record_one_per_request ON tt.payment_record (finance
   WHERE finance_request_id IS NOT NULL;
 CREATE UNIQUE INDEX financial_entry_one_per_request ON tt.financial_entry (finance_request_id)
   WHERE finance_request_id IS NOT NULL;
+
+-- executed requests ↔ executing rows (must always be empty)
+CREATE VIEW tt.v_request_execution_mismatch WITH (security_invoker = true) AS
+SELECT r.id AS request_id, r.executed_at,
+       (SELECT count(*) FROM tt.payment_record p WHERE p.finance_request_id = r.id)
+     + (SELECT count(*) FROM tt.financial_entry e WHERE e.finance_request_id = r.id AND e.entry_type <> 'refund') AS rows
+FROM tt.finance_request r
+WHERE (r.executed_at IS NOT NULL) <> (
+        (SELECT count(*) FROM tt.payment_record p WHERE p.finance_request_id = r.id)
+      + (SELECT count(*) FROM tt.financial_entry e WHERE e.finance_request_id = r.id AND e.entry_type <> 'refund') = 1)
+   OR (SELECT count(*) FROM tt.payment_record p WHERE p.finance_request_id = r.id)
+    + (SELECT count(*) FROM tt.financial_entry e WHERE e.finance_request_id = r.id AND e.entry_type <> 'refund') > 1;
 
 -- reconciliation must fail CLOSED: without an entity context it raises instead of "clean"
 CREATE FUNCTION tt.reconcile_refunds() RETURNS SETOF tt.v_refund_reconciliation LANGUAGE plpgsql AS $$
@@ -676,7 +703,7 @@ GRANT SELECT, INSERT ON tt.finance_request TO tt_app;
 GRANT UPDATE (status, decided_by, decided_at, executed_at) ON tt.finance_request TO tt_app;  -- column-level: no LOCK, no DELETE
 GRANT SELECT, INSERT ON tt.payment_record, tt.financial_entry, tt.audit_event TO tt_app;  -- append-only
 GRANT USAGE ON SEQUENCE tt.audit_event_id_seq TO tt_app;
-GRANT SELECT ON tt.v_refund_reconciliation, tt.v_booking_cash, tt.v_cash_risks TO tt_app, tt_worker;
+GRANT SELECT ON tt.v_refund_reconciliation, tt.v_booking_cash, tt.v_cash_risks, tt.v_request_execution_mismatch TO tt_app, tt_worker;
 GRANT SELECT ON tt.booking, tt.payment_record, tt.financial_entry, tt.finance_request TO tt_worker;
 REVOKE ALL ON FUNCTION tt.resolve_session(text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION tt.resolve_session(text) TO tt_app;

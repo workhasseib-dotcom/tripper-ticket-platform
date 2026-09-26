@@ -139,7 +139,13 @@ hosted provider.
    the customer owes us, refundable excess is 0, and the booking appears as a
    "customer owes us" risk. Nothing is hidden or netted silently.
 9. **Reconciliation fails closed.** The daily reconciliation runs per entity and raises
-   if no entity context is set; it never reports "clean" by seeing nothing.
+   if no entity context is set; it never reports "clean" by seeing nothing. It checks
+   payment ↔ ledger refunds **and** executed requests ↔ executing rows (each executed
+   request has exactly one payment/ledger row citing it, and vice versa).
+10. **Trust boundary.** Four-eyes and actor binding rely on the per-transaction user id set
+   by the server from the authenticated session. They stop faulty code paths, not a
+   compromised application pool (which could claim any user id); see SECURITY-MODEL §2 and
+   the Batch 1 option to derive the actor from the session token inside the database.
 
 Proof: `proofs/phase0/run.sh` (payment, refund, partial and multiple refunds, refund
 reversal, duplicate and concurrent reversal, bounced payment, rollback and failed-write

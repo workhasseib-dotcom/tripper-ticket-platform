@@ -135,4 +135,7 @@ is privileged under that rule and therefore needs MFA. Alternatives: accept MFA 
 - 2026-09-26 — Final security review of `6a80a18`: **BLOCK** (0 critical; 1: fail-open MFA
   flag in `create_session`). Record: `reviews/G2-final-6a80a18.md`. Fixed on
   `phase0/money-fix-3`; proofs 168/168; confirmation review pending.
+- 2026-09-26 — Final money review of `6a80a18`: **BLOCK** (1: ON CONFLICT DO NOTHING could
+  forge execution). Record: `reviews/G2-money-final-6a80a18.md`. Fixed on
+  `phase0/money-fix-4` (claim in AFTER triggers); proofs 173/173; confirmation pending.
 
