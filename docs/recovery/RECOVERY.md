@@ -12,7 +12,7 @@ Update this file at the end of every working session and at every gate.
 | Gates closed | 0 / 14 |
 | G0 Initialization | Owner reports canonical repo at `D:\tripper-ticket-platform` with logos imported; **local evidence pending** (`scripts/verify-phase0.ps1`) |
 | G1 Architecture Gate | **Independent review PASS** (round 10 on `2190db7` + confirmations); OD-02…OD-08 answered 2026-09-26 |
-| G2 Security Gate | Owner decisions OD-01…OD-16 answered (2026-09-26). Money and security gates reviewed independently each round (records in `docs/decisions/reviews/`, history in DECISION-LOG). Security PASS on `899b81b`; money BLOCK on `899b81b` fixed on `phase0/money-fix-5`; confirmation of the final SHA pending |
+| G2 Security Gate | Owner decisions OD-01…OD-16 answered (2026-09-26). Money and security gates reviewed independently each round (records in `docs/decisions/reviews/`, history in DECISION-LOG). Security PASS on `899b81b` and `f15211d`; money BLOCK on `f15211d` (test gaps NB-1, poster status NB-2) fixed on `phase0/money-fix-6`; confirmation of the final SHA pending |
 | Production | Does not exist; nothing deployed |
 
 ## 2. Resume procedure (any new session)
@@ -25,13 +25,15 @@ Update this file at the end of every working session and at every gate.
 
 ## 3. Next safe action
 
-1. Import this repository to `D:\tripper-ticket-platform` (preserving Git history).
-2. Copy the official SVGs into `brand/logo/` byte-for-byte and create
-   `brand/MANIFEST.sha256`.
-3. Owner answers OD-01…OD-09, OD-13, OD-15, OD-16 (or accepts the safe defaults).
-4. Independent reviewer performs Architecture Gate and Security Gate review on the frozen
-   docs SHA.
-5. Only after both PASS: start Batch 1 (DELIVERY-ROADMAP §2).
+Owner decisions OD-01…OD-16 are answered and G1 has passed. Remaining for Phase 0:
+
+1. Independent money and security confirmation reviews PASS on the same frozen SHA
+   (see the latest record in `docs/decisions/reviews/`).
+2. Owner applies the Phase-0 patch series to `D:\tripper-ticket-platform` (history
+   preserved) and runs `scripts/verify-phase0.ps1 -ExpectedPhase0Commit <final SHA>`:
+   repository, logos byte-identical to the originals, `.gitattributes` binary rule,
+   `brand/MANIFEST.sha256`, owner decisions recorded, clean working tree.
+3. Only after both: start Batch 1 (DELIVERY-ROADMAP §2). No application code before.
 
 ## 4. Disaster recovery (target, from G3 onward)
 

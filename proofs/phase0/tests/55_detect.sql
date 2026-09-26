@@ -7,6 +7,13 @@ SELECT tt_test.check((SELECT count(*) FROM tt.reconcile_executions() WHERE reque
        'F2 execution reconciliation (worker) detects a refund request "executed" by a supplier settlement (kind-aware)');
 SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.reconcile_refunds() WHERE booking_id = 'a8000000-0000-0000-0000-000000000008'),
        'F3 refund reconciliation (worker) detects a refund payment without its ledger row');
+SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.reconcile_refunds() WHERE booking_id = 'ae000000-0000-0000-0000-00000000000e'
+                             AND problem = 'refund payment without exactly one mirroring ledger row'),
+       'F6 refund reconciliation matches rows, not only totals and counts (swapped ledger amounts)');
+SELECT tt_test.check((SELECT count(*) FROM tt.reconcile_executions() WHERE request_id = 'f7000000-0000-0000-0000-000000000007') = 1,
+       'F7 execution reconciliation detects a refund executed for a different amount than approved');
+SELECT tt_test.check((SELECT count(*) FROM tt.reconcile_executions() WHERE request_id = 'f8000000-0000-0000-0000-000000000008') = 1,
+       'F8 execution reconciliation detects a refund paid from a different booking than approved');
 SET app.business_entity_id = 'bbbbbbbb-0000-0000-0000-000000000002';
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.reconcile_executions()) AND NOT EXISTS (SELECT 1 FROM tt.reconcile_refunds()),
        'F4 entity B''s reconciliation never sees entity A''s faults (RLS applies inside the definer)');

@@ -149,4 +149,11 @@ is privileged under that rule and therefore needs MFA. Alternatives: accept MFA 
   four-eyes/serialization controls not pinned by tests). Record:
   `reviews/G2-confirm-899b81b.md`. All findings and notes fixed on `phase0/money-fix-5`;
   proofs 255/255; 21 mutants all caught. Final confirmation of both gates pending.
+- 2026-09-26 — Confirmation reviews of `f15211d`: security **PASS** (0 critical, 0 block;
+  6 notes), money **BLOCK** (NB-1 eight documented bindings without a test; NB-2 ledger
+  postings ignored actor status). Record: `reviews/G2-confirm-f15211d.md`. All fixed on
+  `phase0/money-fix-6`; proofs 285/285; 17 of 18 mutants caught, 1 masked by the new
+  row-level reconciliation layer. Final confirmation of both gates pending.
+- 2026-09-26 — Batch 1 carry-over (accepted): dedicated reconciliation owner role and CI
+  body-hash pinning for every SECURITY DEFINER function.
 

@@ -163,11 +163,19 @@ packages/<module>/src/
   grant each function to the runtime role that needs it. CI asserts no function is
   PUBLIC-executable, and that a function created later by the owner is not either.
 - **SECURITY DEFINER set is closed:** the six pre-entity/auth functions owned by
-  `tt_definer` plus `reconcile_refunds()` / `reconcile_executions()` owned by the schema
-  owner (no BYPASSRLS; FORCE RLS applies). CI fails on any other definer.
+  `tt_definer` plus `reconcile_refunds()`, `reconcile_executions()` and `cash_risks()`
+  owned by the schema owner (no BYPASSRLS; FORCE RLS applies), executable by `tt_app` and
+  `tt_worker` only. CI fails on any other definer or grant. *Batch 1:* move these three to
+  a dedicated NOLOGIN, NOBYPASSRLS reconciliation owner holding SELECT on the money
+  tables only (the schema owner can also read credential tables, so today their safety
+  rests on their reviewed bodies; from G3 CI must pin every definer body by hash).
 - **Actor checks honour every status:** "active member" means ACTIVE user, ACTIVE
-  membership **and** ACTIVE entity, so members of a suspended entity can record nothing,
-  request nothing and approve nothing.
+  membership **and** ACTIVE entity. At the database layer a disabled user, a suspended
+  member, a non-member or a member of a suspended entity can record no customer cash,
+  post no ledger row, open/approve/execute no finance request and change no membership.
+  Creating a booking or writing an `app.*` audit row is not re-checked in the database:
+  it is unreachable without a live session (`resolve_session` refuses all four cases) and
+  is covered by the G4 RBAC/API tests.
 - **Audit rows:** the app may insert only (entity, actor, action, resource); the id comes
   from the shared sequence and `occurred_at` is always server time (trigger), so audit
   events can be neither backdated nor used to pre-empt ids; names are ≤ 100 characters.

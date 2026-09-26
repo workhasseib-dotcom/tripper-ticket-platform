@@ -525,6 +525,9 @@ payment_record  (id, be_id, booking_id, kind customer_payment|customer_refund,
                  --   never be reversed. Supplier payouts can never be payment_records.
                  -- CHECK payment_record_request_citation: an original customer_payment
                  --   never cites a finance_request; every other row always does.
+                 -- CHECK approved_by IS NOT NULL ⇔ finance_request_id IS NOT NULL (also on
+                 --   financial_entry): no decorative approvers. created_at = server time.
+                 -- system ledger postings (no request): posted_by = session user, ACTIVE.
                  -- every row except an original customer_payment requires an APPROVED
                  --   four-eyes finance_request (refund, or reversal with
                  --   target_payment_id), executed once; approved_by = session user.

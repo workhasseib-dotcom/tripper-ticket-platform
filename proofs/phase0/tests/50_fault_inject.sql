@@ -23,4 +23,34 @@ INSERT INTO tt.payment_record (id, business_entity_id, booking_id, kind, directi
   finance_request_id, recorded_by, approved_by) VALUES
   (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a8000000-0000-0000-0000-000000000008', 'customer_refund', 'out', 300, 'EUR',
    'f3000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002');
+INSERT INTO tt.booking (id, business_entity_id, sell_currency) VALUES
+  ('ae000000-0000-0000-0000-00000000000e', 'aaaaaaaa-0000-0000-0000-000000000001', 'EUR');
+INSERT INTO tt.finance_request (id, business_entity_id, kind, booking_id, amount_minor, amount_currency, reason,
+  idempotency_key, status, requested_by, decided_by, decided_at, executed_at)
+SELECT r.id::uuid, 'aaaaaaaa-0000-0000-0000-000000000001', 'refund', r.bk::uuid, r.amt, 'EUR', r.reason, r.reason, 'APPROVED',
+       'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002', now(), now()
+FROM (VALUES
+  -- F6 two refunds (3.00 + 1.00) whose ledger rows carry swapped amounts: equal totals and counts, wrong rows
+  ('f6000000-0000-0000-0000-000000000006', 'ae000000-0000-0000-0000-00000000000e', 300, 'fault F6'),
+  ('f9000000-0000-0000-0000-000000000009', 'ae000000-0000-0000-0000-00000000000e', 100, 'fault F6b'),
+  -- F7 a 3.00 refund approval executed as a 2.00 refund (ledger mirrors the 2.00 correctly)
+  ('f7000000-0000-0000-0000-000000000007', 'a8000000-0000-0000-0000-000000000008', 300, 'fault F7'),
+  -- F8 a refund approved for booking a8 paid from booking ae (ledger mirrors it correctly)
+  ('f8000000-0000-0000-0000-000000000008', 'a8000000-0000-0000-0000-000000000008', 400, 'fault F8')) r(id, bk, amt, reason);
+INSERT INTO tt.payment_record (id, business_entity_id, booking_id, kind, direction, amount_minor, amount_currency,
+  finance_request_id, recorded_by, approved_by)
+SELECT p.id::uuid, 'aaaaaaaa-0000-0000-0000-000000000001', p.bk::uuid, 'customer_refund', 'out', p.amt, 'EUR', p.req::uuid,
+       'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002'
+FROM (VALUES ('f6a00000-0000-0000-0000-000000000006', 'ae000000-0000-0000-0000-00000000000e', 300, 'f6000000-0000-0000-0000-000000000006'),
+             ('f9a00000-0000-0000-0000-000000000009', 'ae000000-0000-0000-0000-00000000000e', 100, 'f9000000-0000-0000-0000-000000000009'),
+             ('f7a00000-0000-0000-0000-000000000007', 'a8000000-0000-0000-0000-000000000008', 200, 'f7000000-0000-0000-0000-000000000007'),
+             ('f8a00000-0000-0000-0000-000000000008', 'ae000000-0000-0000-0000-00000000000e', 400, 'f8000000-0000-0000-0000-000000000008')) p(id, bk, amt, req);
+INSERT INTO tt.financial_entry (id, business_entity_id, booking_id, entry_type, amount_minor, amount_currency, direction,
+  payment_record_id, finance_request_id, posted_by, approved_by)
+SELECT gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', e.bk::uuid, 'refund', e.amt, 'EUR', 'debit', e.pay::uuid, e.req::uuid,
+       'a0000000-0000-0000-0000-00000000f001', CASE WHEN e.req IS NULL THEN NULL ELSE 'a0000000-0000-0000-0000-00000000f002'::uuid END
+FROM (VALUES ('ae000000-0000-0000-0000-00000000000e', 100, 'f6a00000-0000-0000-0000-000000000006', 'f6000000-0000-0000-0000-000000000006'),
+             ('ae000000-0000-0000-0000-00000000000e', 300, 'f9a00000-0000-0000-0000-000000000009', 'f9000000-0000-0000-0000-000000000009'),
+             ('a8000000-0000-0000-0000-000000000008', 200, 'f7a00000-0000-0000-0000-000000000007', 'f7000000-0000-0000-0000-000000000007'),
+             ('ae000000-0000-0000-0000-00000000000e', 400, 'f8a00000-0000-0000-0000-000000000008', 'f8000000-0000-0000-0000-000000000008')) e(bk, amt, pay, req);
 RESET session_replication_role;

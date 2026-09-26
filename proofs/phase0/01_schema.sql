@@ -98,7 +98,9 @@ CREATE TABLE tt.payment_record (
          OR (kind = 'customer_refund'  AND direction = 'in')),
   -- an original receipt never cites a request; everything else always does
   CONSTRAINT payment_record_request_citation
-    CHECK ((kind = 'customer_payment' AND reverses_payment_id IS NULL) = (finance_request_id IS NULL)));
+    CHECK ((kind = 'customer_payment' AND reverses_payment_id IS NULL) = (finance_request_id IS NULL)),
+  -- an approver is named exactly when an approved request is cited (no decorative "approvers")
+  CONSTRAINT payment_record_approver_iff_request CHECK ((finance_request_id IS NULL) = (approved_by IS NULL)));
 
 CREATE TABLE tt.financial_entry (
   id uuid PRIMARY KEY, business_entity_id uuid NOT NULL,
@@ -116,7 +118,8 @@ CREATE TABLE tt.financial_entry (
   FOREIGN KEY (booking_id, business_entity_id) REFERENCES tt.booking (id, business_entity_id),
   FOREIGN KEY (payment_record_id, business_entity_id) REFERENCES tt.payment_record (id, business_entity_id),
   FOREIGN KEY (reversal_of, business_entity_id) REFERENCES tt.financial_entry (id, business_entity_id),
-  CHECK ((entry_type = 'refund') = (payment_record_id IS NOT NULL)));
+  CHECK ((entry_type = 'refund') = (payment_record_id IS NOT NULL)),
+  CONSTRAINT financial_entry_approver_iff_request CHECK ((finance_request_id IS NULL) = (approved_by IS NULL)));
 
 CREATE TABLE tt.audit_event (
   id bigserial PRIMARY KEY, business_entity_id uuid,
@@ -169,6 +172,7 @@ CREATE FUNCTION tt.payment_record_guard() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE orig tt.payment_record; req tt.finance_request; bk tt.booking;
         net bigint; refundable bigint;
 BEGIN
+  NEW.created_at := clock_timestamp();   -- server time, never caller-supplied
   IF NEW.kind NOT IN ('customer_payment','customer_refund') THEN
     RAISE EXCEPTION 'payment_record kind must be customer cash (supplier payouts are ledger settlements)'; END IF;
   IF NEW.kind = 'customer_payment' AND NEW.reverses_payment_id IS NULL AND NEW.finance_request_id IS NOT NULL THEN
@@ -275,9 +279,12 @@ BEGIN
     RAISE EXCEPTION 'system postings never cite a finance_request'; END IF;
   IF NEW.entry_type = 'refund' AND pg_trigger_depth() < 2 THEN
     RAISE EXCEPTION 'refund ledger rows are derived from payment_record only (no direct insert or reversal)'; END IF;
-  IF NEW.finance_request_id IS NULL AND NEW.entry_type <> 'refund'
-     AND NEW.posted_by IS DISTINCT FROM tt.current_user_id() THEN
-    RAISE EXCEPTION 'posted_by must be the session user'; END IF;
+  IF NEW.finance_request_id IS NULL AND NEW.entry_type <> 'refund' THEN
+    IF NEW.posted_by IS DISTINCT FROM tt.current_user_id() THEN
+      RAISE EXCEPTION 'posted_by must be the session user'; END IF;
+    IF NOT tt.is_active_member(NEW.posted_by, NEW.business_entity_id) THEN
+      RAISE EXCEPTION 'poster is not an active member of this business entity'; END IF;
+  END IF;
   IF NEW.entry_type = 'refund' THEN
     SELECT * INTO pr FROM tt.payment_record WHERE id = NEW.payment_record_id;
     IF pr.id IS NULL OR pr.kind <> 'customer_refund'
@@ -445,9 +452,25 @@ l AS (
          count(*) AS n
   FROM tt.financial_entry WHERE entry_type = 'refund' GROUP BY booking_id)
 SELECT coalesce(p.booking_id, l.booking_id) AS booking_id, p.refunded AS payment_refunded,
-       l.refunded AS ledger_refunded, p.n AS payment_rows, l.n AS ledger_rows
+       l.refunded AS ledger_refunded, p.n AS payment_rows, l.n AS ledger_rows, 'booking totals differ' AS problem
 FROM p FULL JOIN l USING (booking_id)
-WHERE coalesce(p.refunded,0) <> coalesce(l.refunded,0) OR coalesce(p.n,0) <> coalesce(l.n,0);
+WHERE coalesce(p.refunded,0) <> coalesce(l.refunded,0) OR coalesce(p.n,0) <> coalesce(l.n,0)
+UNION ALL   -- row level: every refund payment has exactly one mirroring ledger row
+SELECT p.booking_id, p.amount_minor, NULL, 1, NULL, 'refund payment without exactly one mirroring ledger row'
+FROM tt.payment_record p
+WHERE p.kind = 'customer_refund'
+  AND (SELECT count(*) FROM tt.financial_entry e
+       WHERE e.payment_record_id = p.id AND e.entry_type = 'refund' AND e.booking_id = p.booking_id
+         AND e.amount_minor = p.amount_minor AND e.amount_currency = p.amount_currency
+         AND e.direction = CASE p.direction WHEN 'out' THEN 'debit' ELSE 'credit' END) <> 1
+UNION ALL   -- and every refund ledger row mirrors a real refund payment (never an orphan or a duplicate)
+SELECT e.booking_id, NULL, e.amount_minor, NULL, 1, 'refund ledger row without a mirrored refund payment'
+FROM tt.financial_entry e
+WHERE e.entry_type = 'refund'
+  AND ((SELECT count(*) FROM tt.financial_entry d WHERE d.payment_record_id = e.payment_record_id AND d.entry_type = 'refund') <> 1
+       OR NOT EXISTS (SELECT 1 FROM tt.payment_record p WHERE p.id = e.payment_record_id AND p.kind = 'customer_refund'
+                        AND p.booking_id = e.booking_id AND p.amount_minor = e.amount_minor
+                        AND p.amount_currency = e.amount_currency));
 
 -- customer cash position per booking (supplier payouts can never appear here)
 CREATE VIEW tt.v_booking_cash WITH (security_invoker = true) AS
@@ -470,11 +493,11 @@ WITH exec AS (
   SELECT r.id, r.executed_at,
     (SELECT count(*) FROM tt.payment_record p WHERE p.finance_request_id = r.id)
   + (SELECT count(*) FROM tt.financial_entry e WHERE e.finance_request_id = r.id AND e.entry_type <> 'refund') AS n_rows,
-    (SELECT count(*) FROM tt.payment_record p WHERE p.finance_request_id = r.id AND (
+    (SELECT count(*) FROM tt.payment_record p WHERE p.finance_request_id = r.id AND p.booking_id = r.booking_id AND (
         (r.kind = 'refund'   AND p.kind = 'customer_refund' AND p.reverses_payment_id IS NULL
                              AND p.amount_minor = r.amount_minor AND p.amount_currency = r.amount_currency)
      OR (r.kind = 'reversal' AND r.target_payment_id IS NOT NULL AND p.reverses_payment_id = r.target_payment_id)))
-  + (SELECT count(*) FROM tt.financial_entry e WHERE e.finance_request_id = r.id AND e.entry_type <> 'refund' AND (
+  + (SELECT count(*) FROM tt.financial_entry e WHERE e.finance_request_id = r.id AND e.entry_type <> 'refund' AND e.booking_id = r.booking_id AND (
         (r.kind = 'reversal' AND r.target_entry_id IS NOT NULL AND e.reversal_of = r.target_entry_id)
      OR (r.kind = 'payout'     AND e.entry_type = 'settlement' AND e.reversal_of IS NULL
                                AND e.amount_minor = r.amount_minor AND e.amount_currency = r.amount_currency)
@@ -510,6 +533,13 @@ CREATE VIEW tt.v_cash_risks WITH (security_invoker = true) AS
 SELECT booking_id, business_entity_id, received, refunded, net_received,
        CASE WHEN net_received < 0 THEN 'CUSTOMER_OWES' END AS risk
 FROM tt.v_booking_cash WHERE net_received < 0;
+-- jobs read cash risks only through this fail-closed function ("no risk" must never mean "no context")
+CREATE FUNCTION tt.cash_risks() RETURNS SETOF tt.v_cash_risks LANGUAGE plpgsql SECURITY DEFINER AS $$
+BEGIN
+  IF tt.current_entity() IS NULL THEN
+    RAISE EXCEPTION 'cash risk report requires an entity context (jobs iterate entities)'; END IF;
+  RETURN QUERY SELECT * FROM tt.v_cash_risks;
+END $$;
 
 -- ---------- application operations (SECURITY INVOKER: RLS applies) --------------------
 CREATE FUNCTION tt.record_customer_payment(p_booking uuid, p_amount bigint, p_currency char(3))
@@ -767,7 +797,7 @@ GRANT SELECT ON tt.audit_event TO tt_app;
 GRANT INSERT (business_entity_id, actor_user_id, action, resource_type, resource_id) ON tt.audit_event TO tt_app;
 GRANT USAGE ON SEQUENCE tt.audit_event_id_seq TO tt_app;
 GRANT SELECT ON tt.v_refund_reconciliation, tt.v_booking_cash, tt.v_cash_risks TO tt_app;
-GRANT SELECT ON tt.v_booking_cash, tt.v_cash_risks TO tt_worker;   -- reconciliation only via reconcile_*() (fail closed)
+-- tt_worker reads no cash view directly: reconciliation and cash risks only via the fail-closed functions
 GRANT SELECT ON tt.v_request_execution_mismatch TO tt_app;   -- jobs use reconcile_executions() (fail closed)
 GRANT SELECT ON tt.booking, tt.payment_record, tt.financial_entry, tt.finance_request TO tt_worker;
 REVOKE ALL ON FUNCTION tt.resolve_session(text) FROM PUBLIC;
@@ -778,6 +808,7 @@ GRANT EXECUTE ON FUNCTION tt.record_customer_payment(uuid,bigint,char), tt.reque
 GRANT EXECUTE ON FUNCTION tt.current_entity(), tt.current_user_id(), tt.reconcile_refunds() TO tt_worker;
 GRANT EXECUTE ON FUNCTION tt.reconcile_refunds(), tt.reconcile_executions() TO tt_app;
 GRANT EXECUTE ON FUNCTION tt.reconcile_executions() TO tt_worker;
+GRANT EXECUTE ON FUNCTION tt.cash_risks() TO tt_app, tt_worker;
 RESET ROLE;
 
 -- pre-entity lookup runs as tt_definer (BYPASSRLS) with the narrowest possible grants

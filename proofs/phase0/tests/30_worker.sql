@@ -17,6 +17,13 @@ SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.reconcile_refunds()), 'W5 refu
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.reconcile_executions()), 'W9 execution reconciliation job (as worker, with entity) runs and finds no mismatch');
 SELECT tt_test.expect_fail('SELECT * FROM tt.v_refund_reconciliation', '%permission denied%',
        'W9 the worker cannot read the raw refund view (it would look clean without an entity)');
+SELECT tt_test.check((SELECT count(*) FROM tt.cash_risks()) >= 0, 'W10 cash-risk job (as worker, with entity) runs');
+SELECT tt_test.expect_fail('SELECT * FROM tt.v_cash_risks', '%permission denied%',
+       'W10 the worker cannot read the raw cash-risk view (it would read "no risk" without an entity)');
+SELECT tt_test.expect_fail('SELECT * FROM tt.v_booking_cash', '%permission denied%', 'W10 the worker cannot read the raw cash view');
+SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM unnest(ARRAY['tt.v_refund_reconciliation','tt.v_request_execution_mismatch','tt.v_booking_cash','tt.v_cash_risks']) v
+                                 WHERE has_table_privilege('tt_worker', v, 'SELECT')),
+       'W10 the worker holds no SELECT grant on any reconciliation or cash view (functions only)');
 SELECT tt_test.check(NOT EXISTS (
   SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
   WHERE n.nspname = 'tt' AND (p.proacl IS NULL OR p.proacl::text ~ '(^\{|,)=[A-Za-z]*X[A-Za-z]*/')),
@@ -26,6 +33,8 @@ SELECT tt_test.expect_fail('SELECT * FROM tt.reconcile_refunds()', '%requires an
        'W7 reconciliation without entity context fails closed (never reports "clean")');
 SELECT tt_test.expect_fail('SELECT * FROM tt.reconcile_executions()', '%requires an entity context%',
        'W8 execution reconciliation without entity context fails closed');
+SELECT tt_test.expect_fail('SELECT * FROM tt.cash_risks()', '%requires an entity context%',
+       'W10 cash-risk report without entity context fails closed (never "no risk")');
 SELECT tt_test.expect_fail('SELECT * FROM tt.v_request_execution_mismatch', '%permission denied%',
        'W8 jobs cannot read the raw execution view (must use the fail-closed function)');
 

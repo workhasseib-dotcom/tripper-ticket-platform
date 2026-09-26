@@ -161,10 +161,14 @@ SELECT tt_test.check((SELECT array_agg(proname::text ORDER BY proname) FROM pg_p
 SELECT tt_test.check((SELECT array_agg(r.rolname || ':' || p.proname ORDER BY p.proname) FROM pg_proc p
                       JOIN pg_namespace n ON n.oid = p.pronamespace JOIN pg_roles r ON r.oid = p.proowner
                       WHERE n.nspname = 'tt' AND p.prosecdef)
-                     = ARRAY['tt_definer:accept_invite','tt_definer:auth_lookup','tt_definer:create_session','tt_definer:invite_member',
+                     = ARRAY['tt_definer:accept_invite','tt_definer:auth_lookup','tt_owner:cash_risks','tt_definer:create_session','tt_definer:invite_member',
                              'tt_owner:reconcile_executions','tt_owner:reconcile_refunds','tt_definer:record_reauth','tt_definer:resolve_session']
                  AND (SELECT NOT rolbypassrls FROM pg_roles WHERE rolname = 'tt_owner'),
-       'S6 SECURITY DEFINER set is exactly the reviewed eight; the two owned by tt_owner run without BYPASSRLS (FORCE RLS applies)');
+       'S6 SECURITY DEFINER set is exactly the reviewed nine; the three owned by tt_owner run without BYPASSRLS (FORCE RLS applies)');
+SELECT tt_test.check(bool_and(has_function_privilege('tt_app', f, 'EXECUTE') AND has_function_privilege('tt_worker', f, 'EXECUTE')
+                          AND NOT has_function_privilege('tt_reporting', f, 'EXECUTE') AND NOT has_function_privilege('tt_auth', f, 'EXECUTE')),
+       'S6 exact EXECUTE on the owner definers: tt_app and tt_worker only (not reporting, not auth)')
+  FROM unnest(ARRAY['tt.reconcile_refunds()','tt.reconcile_executions()','tt.cash_risks()']) f;
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
                       WHERE n.nspname = 'tt' AND NOT coalesce(p.proconfig::text LIKE '%search_path=%', false)),
        'S6 every function (incl. triggers) has a pinned search_path');

@@ -138,7 +138,8 @@ hosted provider.
 8. **Chargebacks after refunds.** Reversing a customer payment is never capped (a
    chargeback is a fact). If refunds were already made, net received becomes negative:
    the customer owes us, refundable excess is 0, and the booking appears as a
-   "customer owes us" risk. Nothing is hidden or netted silently.
+   "customer owes us" risk (`tt.cash_risks()`, fail-closed like reconciliation). Nothing
+   is hidden or netted silently. Proof M36.
 9. **Reconciliation fails closed.** The daily reconciliation runs per entity through
    `tt.reconcile_refunds()` and `tt.reconcile_executions()`, which raise if no entity
    context is set; it never reports "clean" by seeing nothing. The job role (`tt_worker`)
@@ -146,10 +147,12 @@ hosted provider.
    functions run as the schema owner, which has no BYPASSRLS, and every table forces RLS,
    so one entity's job never sees another entity's rows. Proven by fault injection: an
    executed request without its row, a cross-kind execution and a refund without its
-   ledger row are each detected by the worker (F1–F5). It checks payment ↔ ledger refunds **and**
-   executed requests ↔ executing rows, kind-aware (each executed request has exactly one
-   payment/ledger row of its own kind citing it, and vice versa; a receipt citing any
-   request is reported).
+   ledger row are each detected by the worker (F1–F8). It checks payment ↔ ledger refunds
+   by booking totals **and row by row** (every refund payment has exactly one mirroring
+   ledger row and vice versa, so swapped amounts with equal totals are caught), **and**
+   executed requests ↔ executing rows, kind-, amount- and booking-aware (each executed
+   request has exactly one payment/ledger row of its own kind, amount and booking citing
+   it, and vice versa; a receipt citing any request is reported).
 10. **Trust boundary.** Four-eyes and actor binding rely on the per-transaction user id set
    by the server from the authenticated session. They stop faulty code paths, not a
    compromised application pool (which could claim any user id); see SECURITY-MODEL §2 and
