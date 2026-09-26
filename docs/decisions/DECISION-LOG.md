@@ -38,7 +38,7 @@ them explicitly. Reviews are stored in `docs/decisions/reviews/`.
 | OD-02 | Online payment provider (later) | MVP 2 | Manual payment facts only |
 | OD-03 | Accounting system for export | MVP 2 | CSV export |
 | OD-04 | Final RBAC matrix; may SALES see supplier cost? | G1 | SALES sees sell price + margin % only, not cost |
-| OD-05 | Approval thresholds: offer four-eyes amount, margin floor exceptions, payout/refund limits, commission eligibility rule | G1 | Four-eyes on all offers; commission eligible after travel completion + payment |
+| OD-05 | Approval thresholds: offer four-eyes amount, margin floor exceptions, refund limits (payouts/settlements are always four-eyes), commission eligibility rule | G1 | Four-eyes on all offers; commission eligible after travel completion + payment |
 | OD-06 | Lead qualification criteria | G1 | Criteria in CRM-SALES §2 |
 | OD-07 | Attribution lookback window | G1 | 90 days |
 | OD-08 | UI languages at MVP 1 | G1 | English + Arabic (RTL) |
@@ -92,3 +92,7 @@ them explicitly. Reviews are stored in `docs/decisions/reviews/`.
   regressions in ERD, `finance_request` state machine, manual-entry definition,
   payouts/settlements always four-eyes); confirmation review of that diff required before
   the gate is recorded as closed.
+- 2026-09-26 — Scoped confirmation review of `2190db7..af6bc99`: **PASS**, 5 NOTE —
+  applied (MVP-SCOPE settlement wording, payout policy leftovers, payouts never create
+  payment_records, refund/concession cap wording, enforceable system-reversal rule).
+  G1 technical review complete; formal close awaits owner acceptance of OD-02…OD-08.

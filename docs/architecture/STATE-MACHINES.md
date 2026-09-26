@@ -228,10 +228,10 @@ record — hotel lines/offers → `hotel`; service and fee lines → `service` i
 (`package`, `transfer`, `activity`, `mice` product policies take effect in MVP 2 when
 those inventories exist); a quote option spanning several categories is evaluated against
 each and the strictest result applies; campaign = the booking/lead first-touch campaign.
-**Refunds/payouts** use the booking's scope: market of its hotel_request (or
+**Refunds** use the booking's scope: market of its hotel_request (or
 lead), partner of its opportunity, first-touch campaign of its attribution snapshot, and
-the product categories of its lines (strictest applies). A payout settling payables of
-several bookings is evaluated per booking and the strictest result applies. If a threshold's currency differs
+the product categories of its lines (strictest applies). Payouts and settlements have no
+policy: always four-eyes. If a threshold's currency differs
 from the amount's currency and no `fx_snapshot` of the entity with base = amount currency
 and quote = threshold currency dated on or before the evaluation date exists (the latest
 such snapshot is used), four-eyes is required
@@ -244,8 +244,8 @@ when policies of equal specificity both apply (e.g. campaign and partner), the
 
 **Fail-closed defaults when no ACTIVE policy applies to the record's scope** (a policy
 ACTIVE for another market/product/partner does not count): offer four-eyes → required;
-margin floor → every quote option needs `approve_below_floor`; refund/payout →
-four-eyes always; manual adjustments/reversals → four-eyes always (no policy can relax
+margin floor → every quote option needs `approve_below_floor`; refund → four-eyes
+always; payouts/settlements → four-eyes always (unconditionally); manual adjustments/reversals → four-eyes always (no policy can relax
 this); credit → not available without ACTIVE `credit_terms`. Tests must cover a
 scoped policy with an out-of-scope record. (Deposits are not part of MVP 1: full payment
 or credit is required before voucher — OD-18.)
@@ -276,9 +276,14 @@ DISCARDED [output failed schema validation or rejected]` (system).
 
 **finance_request.status** — `PENDING → APPROVED [decided_by ≠ requested_by; re-validated
 at decision time under a lock on the booking: a refund ≤ the current refundable excess
-minus other APPROVED-but-unpaid refunds, currency = booking sell currency; a concession
-≤ the booking's collected amount before concessions (collected amount never negative);
+(approved refunds are already recorded, so they are not subtracted again), currency =
+booking sell currency; existing concessions + the new one ≤ the booking's collected
+amount before concessions (collected amount never negative). Direct refunds under an
+applicable threshold take the same lock and cap;
 the ledger row is dated `occurred_on` = approval date if the original period is CLOSED]
-{adjustment/reversal: finance.entry.post · refund: finance.refund.approve (re-auth) ·
-payout: finance.payout.approve (re-auth)}` · `PENDING → REJECTED [reason]` ·
+{create: adjustment/reversal finance.entry.post, refund/payout finance.payment.record ·
+approve: adjustment/reversal finance.entry.post, refund finance.refund.approve (re-auth),
+payout finance.payout.approve (re-auth)}`. An approved `payout` inserts only
+`financial_entry` settlement rows — never a `payment_record` (payment_record `out` means a
+customer refund) · `PENDING → REJECTED [reason]` ·
 `PENDING → CANCELLED [by requester]`.

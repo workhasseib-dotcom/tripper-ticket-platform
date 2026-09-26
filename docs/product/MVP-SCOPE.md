@@ -32,13 +32,13 @@ expiring offers, stop-sales on booked dates, unattributed leads, overdue payable
 
 Every KPI has a written definition (ATTRIBUTION-MODEL §5) and a drill-down to records.
 "Commission Payable" in MVP 1 is computed from approved agreements and confirmed bookings;
-payout workflow is MVP 2.
+supplier settlement recording (four-eyes, via `finance_request`) is MVP 1; the partner/affiliate payout workflow is MVP 2.
 
 ## 2. MVP 2
 
 Affiliates, influencers, referrals (programs, payouts), corporate accounts, MICE projects,
 lifecycle marketing, landing pages, email/WhatsApp adapter layer (with consent and
-approval), finance & commissions workflows (eligibility, payouts, settlements,
+approval), finance & commissions workflows (eligibility, partner/affiliate payouts,
 accounting export).
 
 ## 3. MVP 3
