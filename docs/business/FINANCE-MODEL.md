@@ -26,7 +26,8 @@ affiliate_payable, partner_payable, settlements, refunds, adjustments.
 
 `financial_entry` is **append-only** (UPDATE/DELETE revoked from runtime roles and
 rejected by trigger; `amount_minor > 0`; `reversal_of` unique). Corrections are reversal
-entries plus a new entry. Refund entries reference their `payment_record`. Payables carry
+entries plus a new entry; `adjustment_reason = 'correction'` is used only for ledger
+corrections that have no original entry to reverse (e.g. a bank charge). Refund entries reference their `payment_record`. Payables carry
 `due_on`; settlement entries reference the payable via `settles_entry_id`, and
 OPEN/PARTIAL/SETTLED is **derived** from their sum (never stored), which feeds the
 dashboard "overdue payables" risk.
@@ -89,8 +90,10 @@ a later decision (OD-02) through a PCI-compliant hosted provider.
 - Four-eyes on payouts, refunds above threshold (all refunds if no ACTIVE refund policy
   applies to the booking's scope) — recorded by FINANCE, **approved by OWNER**
   (`finance.payout.approve` / `finance.refund.approve`, re-auth) — and on manual
-  adjustments/reversals (`financial_entry.approved_by` ≠ `posted_by`). Refunds below an
-  ACTIVE refund-policy threshold need no second approver.
+  adjustments/reversals (`financial_entry.approved_by` ≠ `posted_by`, **always**, no
+  threshold). Refunds below an ACTIVE refund-policy threshold need no second approver.
+  Items awaiting approval live in `finance_request`; ledger rows are inserted on
+  approval.
 - Period close (monthly, `financial_period`): entries dated in a closed period cannot be
   posted; corrections go to the open period.
 - Daily reconciliation job per booking line, by revenue model: NET_RATE_MARKUP /
@@ -109,10 +112,12 @@ a later decision (OD-02) through a PCI-compliant hosted provider.
   lines (DECLINED and `pay_at_hotel` lines excluded) − **customer concessions**;
   recomputed whenever a line or concession changes.
 - **Customer concessions** = Σ `financial_entry` where `entry_type = 'adjustment'` AND
-  `adjustment_reason IN ('goodwill','dispute')` AND `booking_id` = the booking AND the
-  entry is effective (approved when four-eyes applied, otherwise posted), signed by
-  `direction` (debit = concession to the customer), net of reversals via `reversal_of`,
-  in the booking sell currency (trigger-enforced). `fx` and `correction` adjustments
+  `adjustment_reason IN ('goodwill','dispute')` AND `booking_id` = the booking, each
+  signed by its own `direction` (debit = concession to the customer; a reversal copies
+  the reason and has the opposite direction, so it is netted exactly once), in the
+  booking sell currency (trigger-enforced). Every such entry carries `approved_by` ≠
+  `posted_by` — it is inserted only when its `finance_request` is APPROVED; no
+  threshold relaxes this. `fx` and `correction` adjustments
   **never** affect the collected amount. A goodwill refund therefore never shows as
   money still owed.
 - **Refundable excess** = net received − collected amount (only if positive); refunded

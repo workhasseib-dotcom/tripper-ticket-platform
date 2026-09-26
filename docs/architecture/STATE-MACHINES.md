@@ -190,7 +190,11 @@ PERFORMANCE_REVIEW → LEARNING`; `REVIEW → PRODUCTION [changes]`; `SCHEDULED 
 ## 8. Additional status columns
 
 **booking_line.status** — `REQUESTED → CONFIRMED [supplier_confirmation_ref; for
-contract-sourced lines allotment_usage rows are created]` ·
+contract-sourced lines allotment_usage rows are created — room type from
+`supplier_offer_rate_basis → contract_rate.room_type_id`, rooms from the request's
+`hotel_request_room` count, one row per stay date; exceeding `allotment.rooms` does not
+block confirmation (the hotel's written confirmation is authoritative) but raises a
+contracting alert]` ·
 `REQUESTED → DECLINED [reason]` · `DECLINED → CANCELLED [client agreed to proceed without
 it; both charges set to 0 by the system]` · `REQUESTED|CONFIRMED → CANCELLED [reason, or
 booking CANCELLED; charges recorded by a human (0 allowed, audited) from the offer's
@@ -222,11 +226,13 @@ record — hotel lines/offers → `hotel`; service and fee lines → `service` i
 (`package`, `transfer`, `activity`, `mice` product policies take effect in MVP 2 when
 those inventories exist); a quote option spanning several categories is evaluated against
 each and the strictest result applies; campaign = the booking/lead first-touch campaign.
-**Refunds/payouts/adjustments** use the booking's scope: market of its hotel_request (or
+**Refunds/payouts** use the booking's scope: market of its hotel_request (or
 lead), partner of its opportunity, first-touch campaign of its attribution snapshot, and
-the product categories of its lines (strictest applies). If a threshold's currency differs
-from the amount's currency and no recorded `fx_snapshot` converts it, four-eyes is
-required (fail-closed), as for offers.
+the product categories of its lines (strictest applies). A payout settling payables of
+several bookings is evaluated per booking and the strictest result applies. If a threshold's currency differs
+from the amount's currency and no `fx_snapshot` of the entity for that pair dated on or
+before the evaluation date exists (the latest such snapshot is used), four-eyes is required
+(fail-closed), as for offers.
 Precedence: the most specific scope wins (campaign/partner > product > market > entity);
 when policies of equal specificity both apply (e.g. campaign and partner), the
 **strictest** applies — highest margin floor, lowest four-eyes/refund/payout threshold.
@@ -235,8 +241,9 @@ when policies of equal specificity both apply (e.g. campaign and partner), the
 
 **Fail-closed defaults when no ACTIVE policy applies to the record's scope** (a policy
 ACTIVE for another market/product/partner does not count): offer four-eyes → required;
-margin floor → every quote option needs `approve_below_floor`; refund/payout/adjustment →
-four-eyes always; credit → not available without ACTIVE `credit_terms`. Tests must cover a
+margin floor → every quote option needs `approve_below_floor`; refund/payout →
+four-eyes always; manual adjustments/reversals → four-eyes always (no policy can relax
+this); credit → not available without ACTIVE `credit_terms`. Tests must cover a
 scoped policy with an out-of-scope record. (Deposits are not part of MVP 1: full payment
 or credit is required before voucher — OD-18.)
 

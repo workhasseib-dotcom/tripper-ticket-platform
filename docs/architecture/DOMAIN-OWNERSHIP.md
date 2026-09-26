@@ -33,7 +33,7 @@ systems (two places that both "own" a price, a status or a customer).
 | `attribution` | Visitors, sessions, touchpoints, tracking links, promo/referral codes, `lead_attribution` (lead source + UNATTRIBUTED status), attribution records | Lead lifecycle |
 | `affiliates` (MVP 2) | Affiliate programs, tracking assignments, payout calculation inputs | Payments |
 | `corporate` (MVP 2) | Corporate accounts, travel policies, events/MICE projects | Hotel data |
-| `finance` | Financial entries, commissions, payables, settlements, refunds, adjustments, FX snapshots, credit terms, financial periods | Selling price decisions |
+| `finance` | Financial entries, commissions, payables, settlements, refunds, adjustments, FX snapshots, credit terms, financial periods, finance requests (pending approvals) | Selling price decisions |
 | `documents` | File objects, storage keys, classifications, access grants | Business meaning of files |
 | `analytics` | Read models, KPI definitions, snapshots | Any source truth (read-only) |
 | `ai` | Prompts, AI runs, AI suggestions and their review state | Any commercial value |

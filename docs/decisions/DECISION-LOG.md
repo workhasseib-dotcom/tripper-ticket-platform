@@ -83,3 +83,7 @@ them explicitly. Reviews are stored in `docs/decisions/reviews/`.
 - 2026-09-26 — Review round 8 on `c0a7346` (eighth reviewer): **BLOCK** — 1 new BLOCK
   (goodwill adjustments not identifiable), 8 NOTE. Record: `reviews/G1-round8-c0a7346.md`.
   Fixed (`adjustment_reason`, "customer concessions" definition); awaiting round 9.
+- 2026-09-26 — Review round 9 on `bd82fd2` (ninth reviewer): **BLOCK** — 1 new BLOCK
+  (adjustment four-eyes contradiction), 8 NOTE. Record: `reviews/G1-round9-bd82fd2.md`.
+  Fixed: manual adjustments always four-eyes; `finance_request` holds pending items;
+  awaiting round 10.

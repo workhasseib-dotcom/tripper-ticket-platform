@@ -137,6 +137,7 @@ default).
 | Partner agreement | PARTNER_MANAGER proposes; FINANCE or OWNER reviews terms; OWNER approves; approver ≠ proposer (OWNER does not hold `propose`) |
 | Contract rates | Rate activation approver ≠ rate entrant |
 | Approval policies | FINANCE/ADMIN/OWNER propose; OWNER activates (re-auth, audited). A policy change never relaxes a control already required on an existing record (four-eyes flags are monotonic); stricter policies apply at the next evaluation |
+| Manual financial adjustment / reversal (incl. goodwill, dispute) | approver ≠ poster, **always** (no threshold) |
 | Payout / settlement / refund requiring four-eyes (above threshold, or any refund when no refund policy applies) | FINANCE prepares/records, OWNER approves (`finance.payout.approve` / `finance.refund.approve`); approver ≠ recorder |
 | Role assignment | Audited; self-elevation impossible; commercial roles need OWNER approval |
 
