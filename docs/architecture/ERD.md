@@ -85,7 +85,10 @@ status_history  (id, be_id, subject_type, subject_id, from_status, to_status,
 audit_event     (id, be_id null, actor_user_id, actor_type, action, resource_type,
                  resource_id, before jsonb redacted, after jsonb redacted, request_id,
                  ip_hmac, occurred_at)                          -- append-only
-                 -- actor_user_id = session user (trigger); before/after = field names
+                 -- actor_user_id = session user (trigger); app-written actions must match
+                 --   app.<module>.<verb> ([a-z_]); every other name is reserved for the
+                 --   fixed list of database-emitted events (trigger depth ≥ 2)
+                 -- before/after = field names
                  --   + non-PII values only (SECURITY-MODEL §5); TRUNCATE blocked
 outbox_event    (id, be_id, event_type, event_version, payload jsonb, occurred_at,
                  published_at null, attempts)
@@ -485,8 +488,10 @@ finance_request (id, be_id, kind adjustment|reversal|refund|payout, booking_id n
                  -- executed_at is set ONLY by an AFTER INSERT ROW trigger of the executing
                  --   payment/ledger row (so a skipped INSERT … ON CONFLICT DO NOTHING can
                  --   never claim), trigger-depth checked, audited; a direct UPDATE or
-                 --   standalone claim is refused. v_request_execution_mismatch (executed
-                 --   requests ↔ executing rows) must always be empty.
+                 --   standalone claim is refused; the claim is bound to the request's
+                 --   kind and target. tt.reconcile_executions() (executed requests ↔
+                 --   executing rows, kind-aware; raises without entity context) must
+                 --   always return nothing.
                  -- REJECTED / CANCELLED by ACTIVE members only; CANCELLED only by the
                  --   requester. APPROVED-but-not-executed is a
                  --   valid, visible state ("approved, awaiting execution").
@@ -516,6 +521,8 @@ payment_record  (id, be_id, booking_id, kind customer_payment|customer_refund,
                  --   and currency of its original with the opposite direction (trigger);
                  --   UNIQUE(reverses_payment_id) ⇒ at most one reversal; a reversal can
                  --   never be reversed. Supplier payouts can never be payment_records.
+                 -- CHECK payment_record_request_citation: an original customer_payment
+                 --   never cites a finance_request; every other row always does.
                  -- every row except an original customer_payment requires an APPROVED
                  --   four-eyes finance_request (refund, or reversal with
                  --   target_payment_id), executed once; approved_by = session user.

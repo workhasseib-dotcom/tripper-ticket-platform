@@ -45,7 +45,24 @@ SELECT tt_test.expect_fail(format($q$SELECT tt.create_session(%L, %L, repeat('a'
        '%64 lower-case hex%', 'A5 short token hash refused');
 SELECT tt_test.expect_fail(format($q$SELECT tt.create_session(%L, %L, repeat('Z', 64), interval '8 hours', false)$q$, :FIN1, :A),
        '%64 lower-case hex%', 'A5 non-hex token hash refused');
+-- B-2: the cap applies to the REAL expiry (a month compares as 30 days in interval arithmetic)
+SELECT tt_test.expect_fail(format($q$SELECT tt.create_session(%L, %L, encode(sha256('t2'::bytea),'hex'), interval '1000 years -359993 days', false)$q$, :FIN1, :A),
+       '%invalid session lifetime%', 'A5 mixed-unit lifetime that compares as 7 days but expires in ~14 years is refused');
+SELECT tt_test.expect_fail(format($q$SELECT tt.create_session(%L, %L, encode(sha256('t3'::bytea),'hex'), interval '7 days 1 second', false)$q$, :FIN1, :A),
+       '%invalid session lifetime%', 'A5 lifetime just over 7 days refused');
+SELECT tt_test.check(tt.create_session(:FIN1, :A, encode(sha256('t4'::bytea),'hex'), interval '7 days', false) IS NOT NULL,
+       'A5 exactly 7 days is accepted (boundary)');
 SELECT tt.record_reauth(encode(sha256('h'::bytea),'hex'));
+SELECT tt_test.expect_fail(format($q$SELECT tt.record_reauth(%L)$q$, t), '%no live session%', 'E7 re-auth refused for ' || t)
+  FROM unnest(ARRAY['tok-revoked','tok-expired','tok-disabled','tok-susp-entity']) t;
+-- E6 invitation acceptance is bound to the invitee
+SELECT tt_test.expect_fail(format($q$SELECT tt.accept_invite(%L, %L)$q$, :INV, 'b0000000-0000-0000-0000-00000000b001'),
+       '%no pending invitation for this user%', 'E6 another user cannot accept someone else''s invitation');
+SELECT tt_test.expect_fail(format($q$SELECT tt.accept_invite(%L, NULL)$q$, :INV), '%arguments required%', 'E6 accept_invite needs the invitee');
+SELECT tt.accept_invite(:INV, :FIN1);
+SELECT tt_test.check(true, 'E6 the invitee accepts their own invitation');
+SELECT tt_test.expect_fail(format($q$SELECT tt.accept_invite(%L, %L)$q$, :INV, :FIN1),
+       '%no pending invitation%', 'E6 an invitation cannot be accepted twice');
 SELECT tt_test.expect_fail($q$SELECT tt.record_reauth('nope')$q$, '%no live session%', 'A6 re-auth needs a live session');
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
                       WHERE n.nspname = 'tt' AND c.relkind IN ('r','v','p')

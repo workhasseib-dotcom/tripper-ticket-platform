@@ -133,10 +133,15 @@ packages/<module>/src/
   `accept_invite(membership, user)` (the only INVITED→ACTIVE path, bound to the invitee).
   `create_session`/`switch_entity` **fail closed**: every argument is required (a NULL
   never grants a session), "MFA verified" is refused for a user without enrolled MFA, a
-  privileged membership needs `mfa_verified = true`, lifetime 0 < ttl ≤ 7 days, token hash
+  privileged membership needs `mfa_verified = true`, the **real** expiry (`now() + ttl`,
+  so month/day mixes cannot slip past an interval comparison) is in (now, now + 7 days], token hash
   exactly 64 lower-case hex. Privilege is derived inside the definer from `role_permission`,
-  never from an app-writable flag. Memberships are created only by `invite_member`
-  (INVITED, never privileged); a user can never change their own membership status.
+  never from an app-writable flag. Memberships are created only by
+  `invite_member(user_id)` (tt_app; INVITED, never privileged, current entity must be
+  ACTIVE, inviter must be an ACTIVE member; the auth module resolves the invitee's e-mail
+  to a user id via `auth_lookup` so the app never gets a cross-tenant directory); a
+  membership status change needs a non-null actor who is an ACTIVE member and never the
+  member themself; `record_reauth` works only on a session `resolve_session` accepts.
   `tt_app` has **no** privileges on credential tables and cannot mint sessions. A CI
   boundary rule allows only `packages/auth/infra` to import the `tt_auth` pool or read its
   DSN. *Batch 1 option (recommended):* derive `current_user_id()` inside the database
@@ -144,7 +149,10 @@ packages/<module>/src/
   app-supplied setting. Other
   definers: `resolve_session(token_hash)` (tt_app; returns MFA/re-auth times),
   `list_memberships(token_hash)`, `resolve_public_code`, `write_pre_entity_audit`,
-  `revoke_my_sessions`, `invite_member(email)`.
+  `revoke_my_sessions`, `invite_member(user_id)`.
+- **Audit namespace:** application code writes only `app.<module>.<verb>` actions
+  (lower-case, `[a-z_]`); all other names are reserved for the fixed list of
+  database-emitted events, so look-alikes (case, spaces, zero-width characters) are refused.
 - **Accepted residual:** `touch_booking` / `UPDATE(cash_seq)` let app code bump the cash
   sequence of bookings in its own entity; this only serializes or aborts that entity's
   own cash writes (fails safe) and is not a tenant-escape or money path.

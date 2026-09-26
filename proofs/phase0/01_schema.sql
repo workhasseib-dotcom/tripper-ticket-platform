@@ -95,7 +95,10 @@ CREATE TABLE tt.payment_record (
          OR (kind = 'customer_refund'  AND direction = 'out')),
   CHECK (reverses_payment_id IS NULL
          OR (kind = 'customer_payment' AND direction = 'out')
-         OR (kind = 'customer_refund'  AND direction = 'in')));
+         OR (kind = 'customer_refund'  AND direction = 'in')),
+  -- an original receipt never cites a request; everything else always does
+  CONSTRAINT payment_record_request_citation
+    CHECK ((kind = 'customer_payment' AND reverses_payment_id IS NULL) = (finance_request_id IS NULL)));
 
 CREATE TABLE tt.financial_entry (
   id uuid PRIMARY KEY, business_entity_id uuid NOT NULL,
@@ -132,11 +135,16 @@ CREATE TRIGGER booking_guard BEFORE UPDATE ON tt.booking FOR EACH ROW EXECUTE FU
 -- Atomically claim an APPROVED request for execution. Concurrent claimers block on the row;
 -- under READ COMMITTED the loser re-checks and finds executed_at set, under REPEATABLE READ /
 -- SERIALIZABLE the loser gets a serialization failure. Either way: at most one execution.
-CREATE FUNCTION tt.claim_request(p_id uuid) RETURNS tt.finance_request LANGUAGE plpgsql AS $$
+CREATE FUNCTION tt.claim_request(p_id uuid, p_kind text, p_target_payment uuid, p_target_entry uuid)
+RETURNS tt.finance_request LANGUAGE plpgsql AS $$
 DECLARE r tt.finance_request;
 BEGIN
+  -- the claim must match the request's kind and target exactly
   UPDATE tt.finance_request SET executed_at = clock_timestamp()
    WHERE id = p_id AND status = 'APPROVED' AND executed_at IS NULL
+     AND kind = p_kind
+     AND target_payment_id IS NOT DISTINCT FROM p_target_payment
+     AND target_entry_id IS NOT DISTINCT FROM p_target_entry
   RETURNING * INTO r;
   IF r.id IS NULL THEN RAISE EXCEPTION 'finance_request % is not approved or already executed', p_id; END IF;
   RETURN r;
@@ -162,6 +170,8 @@ DECLARE orig tt.payment_record; req tt.finance_request; bk tt.booking;
 BEGIN
   IF NEW.kind NOT IN ('customer_payment','customer_refund') THEN
     RAISE EXCEPTION 'payment_record kind must be customer cash (supplier payouts are ledger settlements)'; END IF;
+  IF NEW.kind = 'customer_payment' AND NEW.reverses_payment_id IS NULL AND NEW.finance_request_id IS NOT NULL THEN
+    RAISE EXCEPTION 'receipts never cite a finance_request'; END IF;
   bk := tt.touch_booking(NEW.booking_id);   -- lock order: booking first; serializes at any isolation level
   IF NEW.amount_currency <> bk.sell_currency THEN
     RAISE EXCEPTION 'payment currency % must equal booking sell currency %', NEW.amount_currency, bk.sell_currency; END IF;
@@ -226,7 +236,11 @@ DECLARE orig_entry uuid;
 BEGIN
   -- claim in an AFTER ROW trigger: fires only for rows actually inserted (never for
   -- INSERT … ON CONFLICT DO NOTHING skips), so execution state cannot be forged
-  IF NEW.finance_request_id IS NOT NULL THEN PERFORM tt.claim_request(NEW.finance_request_id); END IF;
+  IF NEW.kind = 'customer_refund' AND NEW.reverses_payment_id IS NULL THEN
+    PERFORM tt.claim_request(NEW.finance_request_id, 'refund', NULL, NULL);
+  ELSIF NEW.reverses_payment_id IS NOT NULL THEN
+    PERFORM tt.claim_request(NEW.finance_request_id, 'reversal', NEW.reverses_payment_id, NULL);
+  END IF;   -- original receipts cite no request (CHECK) and claim nothing
   IF NEW.kind = 'customer_refund' AND NEW.reverses_payment_id IS NULL THEN
     INSERT INTO tt.financial_entry (id, business_entity_id, booking_id, entry_type, amount_minor,
       amount_currency, direction, payment_record_id, finance_request_id, posted_by, approved_by)
@@ -310,8 +324,13 @@ CREATE TRIGGER financial_entry_guard BEFORE INSERT ON tt.financial_entry
   FOR EACH ROW EXECUTE FUNCTION tt.financial_entry_guard();
 CREATE FUNCTION tt.financial_entry_claim() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-  IF NEW.entry_type <> 'refund' AND NEW.finance_request_id IS NOT NULL THEN
-    PERFORM tt.claim_request(NEW.finance_request_id); END IF;
+  IF NEW.reversal_of IS NOT NULL AND NEW.entry_type <> 'refund' THEN
+    PERFORM tt.claim_request(NEW.finance_request_id, 'reversal', NULL, NEW.reversal_of);
+  ELSIF NEW.entry_type = 'settlement' THEN
+    PERFORM tt.claim_request(NEW.finance_request_id, 'payout', NULL, NULL);
+  ELSIF NEW.entry_type = 'adjustment' THEN
+    PERFORM tt.claim_request(NEW.finance_request_id, 'adjustment', NULL, NULL);
+  END IF;
   RETURN NULL;
 END $$;
 CREATE TRIGGER financial_entry_claim AFTER INSERT ON tt.financial_entry
@@ -327,8 +346,11 @@ CREATE FUNCTION tt.audit_actor_guard() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF NEW.actor_user_id IS NULL OR NEW.actor_user_id IS DISTINCT FROM tt.current_user_id() THEN
     RAISE EXCEPTION 'audit actor must be the (non-null) session user'; END IF;
-  IF pg_trigger_depth() < 2 AND (NEW.action LIKE 'payment_record.%' OR NEW.action LIKE 'finance_request.%') THEN
-    RAISE EXCEPTION 'audit action % is reserved for database-emitted events', NEW.action; END IF;
+  IF pg_trigger_depth() < 2 AND NEW.action !~ '^app\.[a-z_]+\.[a-z_]+$' THEN
+    RAISE EXCEPTION 'audit action % is reserved for database-emitted events (app actions: app.<module>.<verb>)', NEW.action; END IF;
+  IF pg_trigger_depth() >= 2 AND NEW.action NOT IN ('payment_record.create','payment_record.reverse',
+       'finance_request.approved','finance_request.rejected','finance_request.cancelled','finance_request.execute') THEN
+    RAISE EXCEPTION 'unknown database-emitted audit action %', NEW.action; END IF;
   RETURN NEW;
 END $$;
 CREATE TRIGGER audit_actor_guard BEFORE INSERT ON tt.audit_event
@@ -438,15 +460,34 @@ CREATE UNIQUE INDEX financial_entry_one_per_request ON tt.financial_entry (finan
 
 -- executed requests ↔ executing rows (must always be empty)
 CREATE VIEW tt.v_request_execution_mismatch WITH (security_invoker = true) AS
-SELECT r.id AS request_id, r.executed_at,
-       (SELECT count(*) FROM tt.payment_record p WHERE p.finance_request_id = r.id)
-     + (SELECT count(*) FROM tt.financial_entry e WHERE e.finance_request_id = r.id AND e.entry_type <> 'refund') AS rows
-FROM tt.finance_request r
-WHERE (r.executed_at IS NOT NULL) <> (
-        (SELECT count(*) FROM tt.payment_record p WHERE p.finance_request_id = r.id)
-      + (SELECT count(*) FROM tt.financial_entry e WHERE e.finance_request_id = r.id AND e.entry_type <> 'refund') = 1)
-   OR (SELECT count(*) FROM tt.payment_record p WHERE p.finance_request_id = r.id)
-    + (SELECT count(*) FROM tt.financial_entry e WHERE e.finance_request_id = r.id AND e.entry_type <> 'refund') > 1;
+WITH exec AS (
+  SELECT r.id, r.executed_at,
+    (SELECT count(*) FROM tt.payment_record p WHERE p.finance_request_id = r.id)
+  + (SELECT count(*) FROM tt.financial_entry e WHERE e.finance_request_id = r.id AND e.entry_type <> 'refund') AS n_rows,
+    (SELECT count(*) FROM tt.payment_record p WHERE p.finance_request_id = r.id AND (
+        (r.kind = 'refund'   AND p.kind = 'customer_refund' AND p.reverses_payment_id IS NULL
+                             AND p.amount_minor = r.amount_minor AND p.amount_currency = r.amount_currency)
+     OR (r.kind = 'reversal' AND r.target_payment_id IS NOT NULL AND p.reverses_payment_id = r.target_payment_id)))
+  + (SELECT count(*) FROM tt.financial_entry e WHERE e.finance_request_id = r.id AND e.entry_type <> 'refund' AND (
+        (r.kind = 'reversal' AND r.target_entry_id IS NOT NULL AND e.reversal_of = r.target_entry_id)
+     OR (r.kind = 'payout'     AND e.entry_type = 'settlement' AND e.reversal_of IS NULL
+                               AND e.amount_minor = r.amount_minor AND e.amount_currency = r.amount_currency)
+     OR (r.kind = 'adjustment' AND e.entry_type = 'adjustment' AND e.reversal_of IS NULL
+                               AND e.amount_minor = r.amount_minor AND e.amount_currency = r.amount_currency))) AS n_matching
+  FROM tt.finance_request r)
+SELECT id AS request_id, executed_at, n_rows, n_matching, 'request/row mismatch' AS problem FROM exec
+WHERE (executed_at IS NOT NULL AND NOT (n_rows = 1 AND n_matching = 1))
+   OR (executed_at IS NULL AND n_rows > 0)
+UNION ALL
+SELECT p.finance_request_id, NULL, 1, 0, 'receipt cites a request' FROM tt.payment_record p
+WHERE p.kind = 'customer_payment' AND p.reverses_payment_id IS NULL AND p.finance_request_id IS NOT NULL;
+
+CREATE FUNCTION tt.reconcile_executions() RETURNS SETOF tt.v_request_execution_mismatch LANGUAGE plpgsql AS $$
+BEGIN
+  IF tt.current_entity() IS NULL THEN
+    RAISE EXCEPTION 'reconciliation requires an entity context (jobs iterate entities)'; END IF;
+  RETURN QUERY SELECT * FROM tt.v_request_execution_mismatch;
+END $$;
 
 -- reconciliation must fail CLOSED: without an entity context it raises instead of "clean"
 CREATE FUNCTION tt.reconcile_refunds() RETURNS SETOF tt.v_refund_reconciliation LANGUAGE plpgsql AS $$
@@ -581,8 +622,12 @@ BEGIN
   IF TG_OP = 'UPDATE' AND OLD.status = 'INVITED' AND NEW.status = 'ACTIVE' AND current_user <> 'tt_definer' THEN
     RAISE EXCEPTION 'invitations are accepted only by the invitee (accept_invite)'; END IF;
   IF TG_OP = 'UPDATE' AND NEW.status <> OLD.status AND current_user <> 'tt_definer'
-     AND NEW.user_id = tt.current_user_id() THEN
-    RAISE EXCEPTION 'a user cannot change the status of their own membership'; END IF;
+     AND current_user IN ('tt_app','tt_worker','tt_auth','tt_reporting') THEN
+    IF tt.current_user_id() IS NULL OR NEW.user_id = tt.current_user_id() THEN
+      RAISE EXCEPTION 'a user cannot change the status of their own membership (actor required)'; END IF;
+    IF NOT tt.is_active_member(tt.current_user_id(), NEW.business_entity_id) THEN
+      RAISE EXCEPTION 'actor is not an active member of this entity'; END IF;
+  END IF;
   RETURN NEW;
 END $$;
 CREATE TRIGGER membership_guard BEFORE INSERT OR UPDATE ON tt.membership
@@ -592,7 +637,7 @@ CREATE TRIGGER membership_guard BEFORE INSERT OR UPDATE ON tt.membership
 CREATE FUNCTION tt.create_session(p_user uuid, p_entity uuid, p_token_hash text, p_ttl interval,
                                   p_mfa_verified boolean)
 RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, tt AS $$
-DECLARE sid uuid := gen_random_uuid();
+DECLARE sid uuid := gen_random_uuid(); exp timestamptz;
 BEGIN
   -- fail CLOSED on any missing argument (a JS undefined/null must never grant a session)
   IF p_user IS NULL OR p_entity IS NULL OR p_token_hash IS NULL OR p_ttl IS NULL OR p_mfa_verified IS NULL THEN
@@ -602,7 +647,10 @@ BEGIN
   IF EXISTS (SELECT 1 FROM tt.membership WHERE user_id = p_user AND business_entity_id = p_entity AND is_privileged)
      AND p_mfa_verified IS NOT TRUE THEN
     RAISE EXCEPTION 'privileged membership requires verified MFA'; END IF;
-  IF p_ttl > interval '7 days' OR p_ttl <= interval '0' THEN RAISE EXCEPTION 'invalid session lifetime'; END IF;
+  -- bound the REAL expiry (interval comparison treats a month as 30 days, so mixed
+  -- intervals like '1000 years -359993 days' would slip through a p_ttl comparison)
+  exp := now() + p_ttl;
+  IF exp <= now() OR exp - now() > interval '7 days' THEN RAISE EXCEPTION 'invalid session lifetime'; END IF;
   IF p_token_hash !~ '^[0-9a-f]{64}$' THEN RAISE EXCEPTION 'token hash must be 64 lower-case hex characters'; END IF;
   IF NOT EXISTS (SELECT 1 FROM tt.membership m JOIN tt.app_user u ON u.id = m.user_id
                  JOIN tt.business_entity e ON e.id = m.business_entity_id
@@ -610,7 +658,7 @@ BEGIN
                    AND m.status = 'ACTIVE' AND u.status = 'ACTIVE' AND e.status = 'ACTIVE') THEN
     RAISE EXCEPTION 'no active membership'; END IF;
   INSERT INTO tt.session (id, token_hash, user_id, business_entity_id, expires_at, mfa_verified_at)
-  VALUES (sid, p_token_hash, p_user, p_entity, now() + p_ttl, CASE WHEN p_mfa_verified THEN now() END);
+  VALUES (sid, p_token_hash, p_user, p_entity, exp, CASE WHEN p_mfa_verified THEN now() END);
   RETURN sid;
 END $$;
 
@@ -619,8 +667,9 @@ CREATE FUNCTION tt.record_reauth(p_token_hash text) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, tt AS $$
 BEGIN
   IF p_token_hash IS NULL THEN RAISE EXCEPTION 'token required'; END IF;
-  UPDATE tt.session SET reauth_at = clock_timestamp()
-   WHERE token_hash = p_token_hash AND revoked_at IS NULL AND expires_at > now();
+  UPDATE tt.session s SET reauth_at = clock_timestamp()
+   WHERE s.token_hash = p_token_hash AND s.revoked_at IS NULL AND s.expires_at > now()
+     AND EXISTS (SELECT 1 FROM tt.resolve_session(p_token_hash));   -- same liveness as resolve_session
   IF NOT FOUND THEN RAISE EXCEPTION 'no live session'; END IF;
 END $$;
 -- accept_invite: the ONLY INVITED→ACTIVE path; bound to the invitee (tt_auth, after token redemption)
@@ -638,6 +687,8 @@ DECLARE mid uuid := gen_random_uuid(); ent uuid := tt.current_entity(); me uuid 
 BEGIN
   IF ent IS NULL OR me IS NULL OR p_user IS NULL THEN RAISE EXCEPTION 'entity and user context required'; END IF;
   IF NOT tt.is_active_member(me, ent) THEN RAISE EXCEPTION 'inviter is not an active member'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM tt.business_entity WHERE id = ent AND status = 'ACTIVE') THEN
+    RAISE EXCEPTION 'entity is not active'; END IF;
   INSERT INTO tt.membership (id, business_entity_id, user_id, status, is_privileged)
   VALUES (mid, ent, p_user, 'INVITED', false);
   RETURN mid;
@@ -703,15 +754,17 @@ GRANT SELECT, INSERT ON tt.finance_request TO tt_app;
 GRANT UPDATE (status, decided_by, decided_at, executed_at) ON tt.finance_request TO tt_app;  -- column-level: no LOCK, no DELETE
 GRANT SELECT, INSERT ON tt.payment_record, tt.financial_entry, tt.audit_event TO tt_app;  -- append-only
 GRANT USAGE ON SEQUENCE tt.audit_event_id_seq TO tt_app;
-GRANT SELECT ON tt.v_refund_reconciliation, tt.v_booking_cash, tt.v_cash_risks, tt.v_request_execution_mismatch TO tt_app, tt_worker;
+GRANT SELECT ON tt.v_refund_reconciliation, tt.v_booking_cash, tt.v_cash_risks TO tt_app, tt_worker;
+GRANT SELECT ON tt.v_request_execution_mismatch TO tt_app;   -- jobs use reconcile_executions() (fail closed)
 GRANT SELECT ON tt.booking, tt.payment_record, tt.financial_entry, tt.finance_request TO tt_worker;
 REVOKE ALL ON FUNCTION tt.resolve_session(text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION tt.resolve_session(text) TO tt_app;
 GRANT EXECUTE ON FUNCTION tt.record_customer_payment(uuid,bigint,char), tt.request(text,uuid,uuid,bigint,char,text,text),
   tt.approve_and_execute(uuid), tt.current_entity(), tt.current_user_id(),
-  tt.claim_request(uuid), tt.is_active_member(uuid, uuid), tt.touch_booking(uuid) TO tt_app;
+  tt.claim_request(uuid, text, uuid, uuid), tt.is_active_member(uuid, uuid), tt.touch_booking(uuid) TO tt_app;
 GRANT EXECUTE ON FUNCTION tt.current_entity(), tt.current_user_id(), tt.reconcile_refunds() TO tt_worker;
-GRANT EXECUTE ON FUNCTION tt.reconcile_refunds() TO tt_app;
+GRANT EXECUTE ON FUNCTION tt.reconcile_refunds(), tt.reconcile_executions() TO tt_app;
+GRANT EXECUTE ON FUNCTION tt.reconcile_executions() TO tt_worker;
 RESET ROLE;
 
 -- pre-entity lookup runs as tt_definer (BYPASSRLS) with the narrowest possible grants
@@ -729,6 +782,7 @@ GRANT INSERT ON tt.membership TO tt_definer;
 GRANT UPDATE (status) ON tt.membership TO tt_definer;
 GRANT UPDATE (reauth_at) ON tt.session TO tt_definer;
 GRANT EXECUTE ON FUNCTION tt.current_entity(), tt.current_user_id(), tt.is_active_member(uuid, uuid) TO tt_definer;
+GRANT SELECT (id, status) ON tt.business_entity TO tt_definer;
 ALTER FUNCTION tt.record_reauth(text) OWNER TO tt_definer;
 ALTER FUNCTION tt.accept_invite(uuid, uuid) OWNER TO tt_definer;
 ALTER FUNCTION tt.invite_member(uuid) OWNER TO tt_definer;

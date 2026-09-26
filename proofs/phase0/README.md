@@ -11,5 +11,6 @@ PGSUPER="sudo -u postgres" ./proofs/phase0/run.sh
 ```
 
 Groups: M (money), C (concurrency, two real sessions), S (database security, as `tt_app`),
-W (background jobs, as `tt_worker`), O (owner-level immutability). Mutation checks
+A (pre-login path, as `tt_auth`), E (invitation / re-auth binding), W (background jobs, as
+`tt_worker`), O (owner-level immutability). Mutation checks
 (breaking a rule must fail the suite) are recorded in the G2 review record.

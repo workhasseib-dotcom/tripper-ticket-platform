@@ -138,4 +138,10 @@ is privileged under that rule and therefore needs MFA. Alternatives: accept MFA 
 - 2026-09-26 — Final money review of `6a80a18`: **BLOCK** (1: ON CONFLICT DO NOTHING could
   forge execution). Record: `reviews/G2-money-final-6a80a18.md`. Fixed on
   `phase0/money-fix-4` (claim in AFTER triggers); proofs 173/173; confirmation pending.
+- 2026-09-26 — Confirmation reviews: money `216af47` **BLOCK** (N1 receipt could cite and
+  "execute" a request; N2 execution reconciliation fail-open without entity), security
+  `f66e62c` **BLOCK** (B-2 session cap bypass via mixed intervals; E6–E8 untested
+  controls). Record: `reviews/G2-confirm-216af47-f66e62c.md`. Fixed on
+  `phase0/money-fix-4`; proofs 215/215; 9 mutants (7 caught, 2 masked by the other
+  independent kind layer, both-removed caught). Fresh confirmation reviews pending.
 

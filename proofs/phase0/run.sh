@@ -100,7 +100,9 @@ rm -f /tmp/c[123456][ab]*.$$
 echo "== database security (tt_app) =="
 as tt_app -f tests/20_security.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'
 echo "== pre-login path (tt_auth) =="
-as tt_auth -f tests/25_auth.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'
+INV=$($SUPER "psql -X -At -d $DB -c \"SELECT id FROM tt.membership WHERE status='INVITED' AND business_entity_id='bbbbbbbb-0000-0000-0000-000000000002'\"")
+[ -n "$INV" ] || { echo "FAIL  E6 fixture missing"; exit 1; }
+as tt_auth -v INV="'$INV'" -f tests/25_auth.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'
 echo "== background-job authorization (tt_worker) =="
 as tt_worker -f tests/30_worker.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'
 echo "== owner-level immutability (tt_owner) =="

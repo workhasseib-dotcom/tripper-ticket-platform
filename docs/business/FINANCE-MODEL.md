@@ -122,7 +122,8 @@ hosted provider.
 5. **Four-eyes.** Every refund and every reversal (payment or refund) comes from an
    APPROVED `finance_request` with approver ≠ requester; the approver recorded on the row
    must be the session user (no spoofing). Only original customer payments are recorded
-   directly by FINANCE.
+   directly by FINANCE, and such a receipt can never cite a request (CHECK), so it can
+   never mark a refund or payout request as executed.
 6. **Serialization.** Every write that changes a booking's cash first **updates** the
    booking row (`cash_seq = cash_seq + 1`), not merely locks it. Concurrent refunds
    therefore cannot jointly exceed the refundable excess and one approval cannot execute
@@ -138,10 +139,13 @@ hosted provider.
    chargeback is a fact). If refunds were already made, net received becomes negative:
    the customer owes us, refundable excess is 0, and the booking appears as a
    "customer owes us" risk. Nothing is hidden or netted silently.
-9. **Reconciliation fails closed.** The daily reconciliation runs per entity and raises
-   if no entity context is set; it never reports "clean" by seeing nothing. It checks
-   payment ↔ ledger refunds **and** executed requests ↔ executing rows (each executed
-   request has exactly one payment/ledger row citing it, and vice versa).
+9. **Reconciliation fails closed.** The daily reconciliation runs per entity through
+   `tt.reconcile_refunds()` and `tt.reconcile_executions()`, which raise if no entity
+   context is set; it never reports "clean" by seeing nothing (the underlying views are
+   not readable by the worker directly). It checks payment ↔ ledger refunds **and**
+   executed requests ↔ executing rows, kind-aware (each executed request has exactly one
+   payment/ledger row of its own kind citing it, and vice versa; a receipt citing any
+   request is reported).
 10. **Trust boundary.** Four-eyes and actor binding rely on the per-transaction user id set
    by the server from the authenticated session. They stop faulty code paths, not a
    compromised application pool (which could claim any user id); see SECURITY-MODEL §2 and

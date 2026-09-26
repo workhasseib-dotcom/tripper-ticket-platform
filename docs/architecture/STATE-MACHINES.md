@@ -295,10 +295,14 @@ DISCARDED [output failed schema validation or rejected]` (system).
   `payment_record` (kind `customer_refund`, direction `out`); an approved `reversal` with
   `target_payment_id` inserts the reversal `payment_record` (FINANCE-MODEL §5). The
   derived `refund` ledger rows are written by trigger in the same transaction. Only
-  original customer payments are recorded without a request. Enforced by triggers:
+  original customer payments are recorded without a request — and can never cite one
+  (CHECK `payment_record_request_citation`), so a receipt can never "execute" a
+  refund or payout request. Enforced by triggers:
   an original `customer_refund` requires an executed request of kind `refund` with the
   same amount and currency; every reversal row requires kind `reversal` with
   `target_payment_id = reverses_payment_id` (payment rows) or `target_entry_id =
   reversal_of` (ledger rows); `finance_request` kind `payout` may insert only
   `settlement` entries of exactly the approved amount and currency; each request is
-  claimed once (`executed_at`); CHECK `(entry_type = 'refund') = (payment_record_id IS NOT NULL)`.
+  claimed once (`executed_at`), by an AFTER-insert trigger whose claim is bound to the
+  request's kind and target (a row of one kind can never execute a request of another —
+  two independent layers, proof M31); CHECK `(entry_type = 'refund') = (payment_record_id IS NOT NULL)`.

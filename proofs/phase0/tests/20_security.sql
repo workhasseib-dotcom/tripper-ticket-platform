@@ -77,6 +77,25 @@ SELECT tt_test.expect_fail(format($q$UPDATE tt.membership SET status='SUSPENDED'
 UPDATE tt.membership SET status = 'REVOKED' WHERE id = :'inv2';
 SELECT tt_test.expect_fail(format($q$UPDATE tt.membership SET status = 'SUSPENDED' WHERE user_id = %L$q$, :FIN1),
   '%own membership%', 'S8 a user cannot change the status of their own membership');
+SET app.user_id = 'a0000000-0000-0000-0000-00000000f003';   -- fin3: SUSPENDED member of A
+SELECT tt_test.expect_fail($q$SELECT tt.invite_member('e0000000-0000-0000-0000-00000000e001')$q$,
+  '%inviter is not an active member%', 'E8 a suspended member cannot invite');
+SET app.user_id = 'a0000000-0000-0000-0000-00000000d001';   -- dis: DISABLED user with an ACTIVE membership
+SELECT tt_test.expect_fail($q$SELECT tt.invite_member('e0000000-0000-0000-0000-00000000e001')$q$,
+  '%inviter is not an active member%', 'E8 a disabled user cannot invite');
+RESET app.user_id;
+SELECT tt_test.expect_fail($q$SELECT tt.invite_member('e0000000-0000-0000-0000-00000000e001')$q$,
+  '%context required%', 'E8 invite without an actor is refused');
+SELECT tt_test.expect_fail(format($q$UPDATE tt.membership SET status = 'SUSPENDED' WHERE user_id = %L$q$, :FIN1),
+  '%actor required%', 'E8 membership status cannot be changed without an actor (empty user context)');
+SET app.business_entity_id = 'cccccccc-0000-0000-0000-000000000003'; SET app.user_id = 'c0000000-0000-0000-0000-00000000c001';
+SELECT tt_test.expect_fail($q$SELECT tt.invite_member('e0000000-0000-0000-0000-00000000e001')$q$,
+  '%entity is not active%', 'E8 no invitations into a SUSPENDED entity');
+SET app.business_entity_id = :A;
+SET app.business_entity_id = :B; SET app.user_id = :BOB;
+SELECT tt.invite_member(:FIN1) AS inv_b \gset
+SELECT tt_test.check((SELECT status FROM tt.membership WHERE id = :'inv_b') = 'INVITED', 'E6 fixture: bob invites fin1 into entity B (pending)');
+SET app.business_entity_id = :A; SET app.user_id = :FIN1;
 SELECT tt_test.expect_fail($q$SELECT tt.record_reauth('x')$q$, '%permission denied%', 'S7 the app cannot record re-authentication');
 SELECT tt_test.expect_fail(format($q$UPDATE tt.session SET revoked_at = now() - interval '1 day', reauth_at = now() WHERE user_id = %L$q$, :FIN1),
   '%permission denied%', 'S7 the app cannot set reauth_at');
@@ -102,16 +121,24 @@ SET app.business_entity_id = :A; SET app.user_id = :FIN1;
 SELECT tt_test.expect_fail('UPDATE tt.audit_event SET action = ''x''', '%permission denied%', 'S5 audit rows cannot be updated');
 SELECT tt_test.expect_fail('DELETE FROM tt.audit_event', '%permission denied%', 'S5 audit rows cannot be deleted');
 SELECT tt_test.expect_fail('TRUNCATE tt.audit_event', '%permission denied%', 'S5 audit table cannot be truncated');
-SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type) VALUES (%L,%L,'forged','x')$q$, :B, :FIN1),
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type) VALUES (%L,%L,'app.test.forged','x')$q$, :B, :FIN1),
        '%row-level security%', 'S5 cannot forge audit events for another entity');
-SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type) VALUES (NULL,%L,'forged','x')$q$, :FIN1),
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type) VALUES (NULL,%L,'app.test.forged','x')$q$, :FIN1),
        '%row-level security%', 'S5 cannot write pre-entity (NULL) audit events directly');
 SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type)
-  VALUES (%L,'a0000000-0000-0000-0000-00000000f002','forged','x')$q$, :A),
+  VALUES (%L,'a0000000-0000-0000-0000-00000000f002','app.test.forged','x')$q$, :A),
        '%audit actor must be the (non-null) session user%', 'S5 cannot forge the actor of an audit event');
 SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type)
-  VALUES (%L, NULL, 'system-looking', 'x')$q$, :A),
+  VALUES (%L, NULL, 'app.test.system_looking', 'x')$q$, :A),
        '%non-null%', 'S5 the app cannot write actor-less ("system") audit events');
+-- S5 reserved namespace: only app.<module>.<verb> is writable by the app; look-alikes refused
+INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type) VALUES (:A, :FIN1, 'app.test.accepted', 'x');
+SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.audit_event WHERE action = 'app.test.accepted' AND actor_user_id = :FIN1),
+       'S5 the app writes its own app.<module>.<verb> audit events');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type) VALUES (%L,%L,%L,'x')$q$, :A, :FIN1, a),
+       '%reserved for database-emitted events%', 'S5 look-alike reserved action refused: ' || quote_literal(a))
+  FROM unnest(ARRAY['Finance_Request.execute', ' finance_request.execute', 'finance_request.execute ', 'payment_record.reverse',
+                    'app.X.y', 'app.a.b' || E'\n', 'app.a', 'app.a.b.c', 'xapp.a.b', 'app.a.b;finance_request.execute', 'app.a.b' || U&'\200B', U&'finance\200Brequest.execute', '']) a;
 
 -- S6 schema / privilege escalation -------------------------------------------------------------
 SELECT tt_test.expect_fail('ALTER TABLE tt.payment_record DISABLE ROW LEVEL SECURITY', '%must be owner%', 'S6 cannot disable RLS');

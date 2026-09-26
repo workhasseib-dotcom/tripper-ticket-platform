@@ -234,7 +234,7 @@ SELECT tt_test.expect_fail(format($q$INSERT INTO tt.financial_entry (id,business
   '%match its request amount and currency%', 'M17 a payout for 0.01 EUR cannot execute as 9,999.99 USD');
 SELECT tt_test.expect_fail(format($q$UPDATE tt.booking SET sell_currency = 'JPY' WHERE id = %L$q$, :BK),
   '%permission denied%', 'M18 booking sell currency / amounts are not app-updatable');
-SELECT tt_test.expect_fail('SELECT tt.claim_request(gen_random_uuid())', '%not approved or already executed%',
+SELECT tt_test.expect_fail('SELECT tt.claim_request(gen_random_uuid(), ''refund'', NULL, NULL)', '%not approved or already executed%',
   'M19 claiming a non-approved request fails');
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.reconcile_refunds()), 'M20 reconciliation (fail-closed function) clean');
 
@@ -248,7 +248,7 @@ SELECT tt_test.check((SELECT decided_at > now() - interval '1 minute' FROM tt.fi
 SELECT tt_test.expect_fail(format($q$UPDATE tt.finance_request SET executed_at='2000-01-01' WHERE id=%L$q$, :'rqc'),
        '%set only by the executing%', 'M21 executed_at cannot be set by a direct UPDATE');
 SET app.user_id = :FIN1;
-SELECT tt_test.expect_fail(format($q$SELECT tt.claim_request(%L)$q$, :'rqc'),
+SELECT tt_test.expect_fail(format($q$SELECT tt.claim_request(%L, 'refund', NULL, NULL)$q$, :'rqc'),
        '%set only by the executing%', 'M21 the requester cannot mark an approved request executed via claim_request');
 SELECT tt_test.check((SELECT executed_at IS NULL FROM tt.finance_request WHERE id=:'rqc'), 'M21 request still unexecuted after the attacks');
 SELECT tt_test.expect_fail(format($q$INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,amount_minor,amount_currency,
@@ -294,3 +294,41 @@ SET app.user_id = :FIN2;
 SELECT tt_test.expect_fail(format($q$UPDATE tt.finance_request SET status='CANCELLED', decided_by=%L WHERE id=%L$q$, :FIN2, :'rqcx'),
        '%only the requester can cancel%', 'M28 only the requester can cancel a request');
 
+-- M29 a receipt can never cite (and so never claim) a request (money confirmation N1)
+SET app.user_id = :FIN1;
+SELECT tt.request('refund', :BK, NULL, 100, 'EUR', 'receipt attack', 'rf-rcpt') AS rqr \gset
+SELECT tt.request('payout', :BK, NULL, 100, 'EUR', 'receipt attack payout', 'po-rcpt') AS por \gset
+SET app.user_id = :FIN2;
+UPDATE tt.finance_request SET status='APPROVED', decided_by=:FIN2 WHERE id IN (:'rqr', :'por');
+SET app.user_id = :FIN1;
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.payment_record (id,business_entity_id,booking_id,kind,direction,amount_minor,
+  amount_currency,finance_request_id,recorded_by) VALUES (gen_random_uuid(),%L,%L,'customer_payment','in',1,'EUR',%L,%L)$q$, :A, :BK, :'rqr', :FIN1),
+  '%receipts never cite a finance_request%', 'M29 a receipt citing an approved refund request is refused');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.payment_record (id,business_entity_id,booking_id,kind,direction,amount_minor,
+  amount_currency,finance_request_id,recorded_by) VALUES (gen_random_uuid(),%L,%L,'customer_payment','in',1,'EUR',%L,%L)$q$, :A, :BK, :'por', :FIN1),
+  '%receipts never cite a finance_request%', 'M29 a receipt citing an approved payout request is refused');
+SELECT tt_test.check((SELECT bool_and(executed_at IS NULL) FROM tt.finance_request WHERE id IN (:'rqr', :'por')),
+  'M29 both requests remain unexecuted');
+SELECT tt_test.check((SELECT pg_get_constraintdef(oid) LIKE '%finance_request_id IS NULL%' FROM pg_constraint
+                      WHERE conname = 'payment_record_request_citation'), 'M29 CHECK: receipts never cite a request');
+SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.reconcile_executions()), 'M30 kind-aware execution reconciliation clean');
+
+
+-- M31 a request of one kind can never be executed by a row of another kind (two independent layers:
+--     the BEFORE guard's kind match and the AFTER claim's kind binding; mutation-tested separately)
+SET app.user_id = :FIN1;
+SELECT tt.request('payout', :BK, NULL, 100, 'EUR', 'cross-kind payout', 'po-xk') AS poxk \gset
+SELECT tt.request('refund', :BK, NULL, 100, 'EUR', 'cross-kind refund', 'rf-xk') AS rfxk \gset
+SET app.user_id = :FIN2;
+UPDATE tt.finance_request SET status='APPROVED', decided_by=:FIN2 WHERE id IN (:'poxk', :'rfxk');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.payment_record (id,business_entity_id,booking_id,kind,direction,amount_minor,
+  amount_currency,finance_request_id,recorded_by,approved_by) VALUES (gen_random_uuid(),%L,%L,'customer_refund','out',100,'EUR',%L,%L,%L)$q$,
+  :A, :BK, :'poxk', :FIN1, :FIN2), '%', 'M31 a customer refund cannot execute an approved PAYOUT request');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,amount_minor,amount_currency,
+  direction,posted_by,approved_by,finance_request_id) VALUES (gen_random_uuid(),%L,%L,'settlement',100,'EUR','credit',%L,%L,%L)$q$,
+  :A, :BK, :FIN1, :FIN2, :'rfxk'), '%', 'M31 a supplier settlement cannot execute an approved REFUND request');
+SELECT tt_test.check((SELECT bool_and(executed_at IS NULL) FROM tt.finance_request WHERE id IN (:'poxk', :'rfxk'))
+                 AND NOT EXISTS (SELECT 1 FROM tt.payment_record WHERE finance_request_id IN (:'poxk', :'rfxk'))
+                 AND NOT EXISTS (SELECT 1 FROM tt.financial_entry WHERE finance_request_id IN (:'poxk', :'rfxk')),
+       'M31 both requests remain unexecuted and nothing was written');
+SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.reconcile_executions()), 'M31 execution reconciliation still clean');

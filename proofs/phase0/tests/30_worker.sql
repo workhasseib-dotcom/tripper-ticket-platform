@@ -21,4 +21,8 @@ SELECT tt_test.check(NOT EXISTS (
 RESET app.business_entity_id;
 SELECT tt_test.expect_fail('SELECT * FROM tt.reconcile_refunds()', '%requires an entity context%',
        'W7 reconciliation without entity context fails closed (never reports "clean")');
+SELECT tt_test.expect_fail('SELECT * FROM tt.reconcile_executions()', '%requires an entity context%',
+       'W8 execution reconciliation without entity context fails closed');
+SELECT tt_test.expect_fail('SELECT * FROM tt.v_request_execution_mismatch', '%permission denied%',
+       'W8 jobs cannot read the raw execution view (must use the fail-closed function)');
 
