@@ -163,7 +163,7 @@ SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.audit_event WHERE action = 'app.te
 SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type) VALUES (%L,%L,%L,'x')$q$, :A, :FIN1, a),
        '%reserved for database-emitted events%', 'S5 look-alike reserved action refused: ' || quote_literal(a))
   FROM unnest(ARRAY['Finance_Request.execute', ' finance_request.execute', 'finance_request.execute ', 'payment_record.reverse',
-                    'app.X.y', 'app.a.b' || E'\n', 'app.a', 'app.a.b.c', 'xapp.a.b', 'app.a.b;finance_request.execute', 'app.a.b' || U&'\200B', U&'finance\200Brequest.execute', '']) a;
+                    'app.X.y', 'app.a.b' || E'\n', 'app.a', 'app.a.b.c', 'xapp.a.b', 'app.a.b;finance_request.execute', 'payment_record.create', 'finance_request.approved', 'finance_request.rejected', 'finance_request.cancelled', 'app.a.b' || U&'\200B', U&'finance\200Brequest.execute', '']) a;
 
 -- S6 schema / privilege escalation -------------------------------------------------------------
 SELECT tt_test.expect_fail('ALTER TABLE tt.payment_record DISABLE ROW LEVEL SECURITY', '%must be owner%', 'S6 cannot disable RLS');
@@ -251,7 +251,7 @@ SELECT tt_test.check((WITH r(role) AS (VALUES ('tt_app'),('tt_worker'),('tt_repo
           'tt_definer SELECT app_user.email,app_user.id,app_user.status,business_entity.id,business_entity.status,membership.business_entity_id,membership.id,membership.is_privileged,membership.status,membership.user_id,session.business_entity_id,session.expires_at,session.id,session.mfa_verified_at,session.reauth_at,session.revoked_at,session.token_hash,session.user_id,user_credential.password_hash,user_credential.user_id,user_mfa.user_id',
           'tt_definer UPDATE membership.status,session.reauth_at',
           'tt_worker SELECT booking,business_entity,finance_request,financial_entry,payment_record'],
-       'S6 the complete privilege map of every runtime and definer role (tables, views, columns, sequences) equals the reviewed map');
+       'S6 the complete privilege map of every runtime and definer role (tables, views, matviews, partitions, foreign tables, columns, sequences) equals the reviewed map');
 
 SELECT tt_test.check((SELECT string_agg(c.relname || '.' || a.attname, ',' ORDER BY c.relname, a.attname)
                       FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -271,11 +271,29 @@ SELECT tt_test.check(bool_and(NOT has_database_privilege(r, current_database(), 
                           AND NOT EXISTS (SELECT 1 FROM pg_namespace WHERE has_schema_privilege(r, oid, 'CREATE'))),
        'S6 no runtime role can create temp objects, schemas or objects in any schema')
   FROM unnest(ARRAY['tt_app','tt_worker','tt_reporting','tt_auth']) r;
-SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM pg_auth_members m JOIN pg_roles r ON r.oid IN (m.member, m.roleid)
+SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM pg_auth_members m JOIN pg_roles r ON r.oid = m.member
                                  WHERE r.rolname IN ('tt_app','tt_worker','tt_reporting','tt_auth','tt_definer','tt_owner'))
+                 AND NOT EXISTS (SELECT 1 FROM pg_auth_members m JOIN pg_roles r ON r.oid = m.roleid
+                                 WHERE r.rolname IN ('tt_app','tt_worker','tt_reporting','tt_auth','tt_definer','tt_owner')
+                                   AND (m.inherit_option OR m.set_option))
                  AND (SELECT bool_and(rolinherit AND NOT rolcreaterole AND NOT rolcreatedb AND NOT rolreplication AND NOT rolsuper AND NOT rolbypassrls)
-                      FROM pg_roles WHERE rolname IN ('tt_app','tt_worker','tt_reporting','tt_auth')),
-       'S6 no role membership involves a tt role (no SET ROLE path between pools) and runtime roles carry no special attributes');
+                      FROM pg_roles WHERE rolname IN ('tt_app','tt_worker','tt_reporting','tt_auth'))
+                 AND (SELECT NOT rolcanlogin AND NOT rolsuper AND NOT rolbypassrls AND NOT rolcreaterole FROM pg_roles WHERE rolname = 'tt_owner')
+                 AND (SELECT NOT rolcanlogin AND NOT rolsuper AND NOT rolcreaterole FROM pg_roles WHERE rolname = 'tt_definer'),
+       'S6 no tt role is a member of any role; a tt role may only be administered (admin-only, no INHERIT/SET) by a non-tt bootstrap admin; role attributes pinned (owner and definer: NOLOGIN, no superuser)');
+SELECT tt_test.check(
+      NOT EXISTS (SELECT 1 FROM pg_parameter_acl p, aclexplode(p.paracl) a
+                  WHERE a.grantee = 0 OR a.grantee IN (SELECT oid FROM pg_roles WHERE rolname IN ('tt_app','tt_worker','tt_reporting','tt_auth','tt_definer','tt_owner')))
+  AND NOT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace, aclexplode(p.proacl) a
+                  WHERE n.nspname NOT IN ('tt','tt_test')
+                    AND (a.grantee = 0 OR a.grantee IN (SELECT oid FROM pg_roles WHERE rolname IN ('tt_app','tt_worker','tt_reporting','tt_auth','tt_definer'))))
+  AND NOT EXISTS (SELECT 1 FROM pg_largeobject_metadata l, aclexplode(l.lomacl) a
+                  WHERE a.grantee = 0 OR a.grantee IN (SELECT oid FROM pg_roles WHERE rolname IN ('tt_app','tt_worker','tt_reporting','tt_auth')))
+  AND (SELECT array_agg(DISTINCT n.nspname::text ORDER BY n.nspname::text) FROM pg_namespace n, unnest(ARRAY['tt_app','tt_worker','tt_reporting','tt_auth']) r
+       WHERE has_schema_privilege(r, n.oid, 'USAGE') AND n.nspname NOT LIKE 'pg\_%') = ARRAY['information_schema','public','tt','tt_test']
+  AND NOT EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public')
+  AND NOT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public'),
+  'S6x no parameter privilege (e.g. SET session_replication_role), catalog-function EXECUTE, large-object or other-schema object reaches a runtime role');
 SELECT tt_test.check(NOT EXISTS (
          SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'tt' AND c.relacl::text ~ '=[a-zA-Z]*\*'
          UNION ALL SELECT 1 FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -283,9 +301,28 @@ SELECT tt_test.check(NOT EXISTS (
          UNION ALL SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'tt' AND p.proacl::text ~ '=[a-zA-Z]*\*'
          UNION ALL SELECT 1 FROM pg_namespace WHERE nspname = 'tt' AND nspacl::text ~ '=[a-zA-Z]*\*'),
        'S6 no privilege on any tt object is held WITH GRANT OPTION');
-SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM pg_db_role_setting s JOIN pg_roles r ON r.oid = s.setrole
-                      WHERE r.rolname IN ('tt_app','tt_worker','tt_reporting','tt_auth')),
-       'S6 runtime roles carry no persisted role-level settings (monitored in CI)');
+SELECT tt_test.check((SELECT pg_get_userbyid(nspowner) FROM pg_namespace WHERE nspname = 'tt') = 'tt_owner'
+                 AND NOT EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'tt' AND pg_get_userbyid(c.relowner) <> 'tt_owner')
+                 AND NOT EXISTS (SELECT 1 FROM pg_type t JOIN pg_namespace n ON n.oid = t.typnamespace WHERE n.nspname = 'tt' AND pg_get_userbyid(t.typowner) <> 'tt_owner')
+                 AND (SELECT array_agg(p.proname::text ORDER BY p.proname) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                      WHERE n.nspname = 'tt' AND pg_get_userbyid(p.proowner) <> 'tt_owner')
+                     = ARRAY['accept_invite','auth_lookup','create_session','invite_member','record_reauth','resolve_session'],
+       'S6 ownership map: the schema and every table, view, sequence and type are owned by tt_owner; only the six reviewed definers by tt_definer');
+SELECT tt_test.check(NOT EXISTS (
+         SELECT 1 FROM pg_class WHERE pg_get_userbyid(relowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
+         UNION ALL SELECT 1 FROM pg_proc WHERE pg_get_userbyid(proowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
+         UNION ALL SELECT 1 FROM pg_namespace WHERE pg_get_userbyid(nspowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
+         UNION ALL SELECT 1 FROM pg_type WHERE pg_get_userbyid(typowner) IN ('tt_app','tt_worker','tt_reporting','tt_auth')
+         UNION ALL SELECT 1 FROM pg_largeobject_metadata
+         UNION ALL SELECT 1 FROM pg_database WHERE pg_get_userbyid(datdba) IN ('tt_app','tt_worker','tt_reporting','tt_auth','tt_definer')),
+       'S6 runtime roles own nothing anywhere in the database (no owner path around triggers or RLS); no large objects exist');
+SELECT tt_test.check((SELECT array_agg(pg_get_userbyid(defaclrole) || ':' || defaclnamespace::text || ':' || defaclobjtype::text || ':' || defaclacl::text) FROM pg_default_acl)
+                     = ARRAY['tt_owner:0:f:{tt_owner=X/tt_owner}'],
+       'S6 default privileges: exactly one global rule (tt_owner functions are not PUBLIC-executable); none grants anything to anyone');
+SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM pg_db_role_setting s
+                      WHERE (s.setrole = 0 OR s.setrole IN (SELECT oid FROM pg_roles WHERE rolname IN ('tt_app','tt_worker','tt_reporting','tt_auth','tt_owner','tt_definer')))
+                        AND (s.setdatabase = 0 OR s.setdatabase = (SELECT oid FROM pg_database WHERE datname = current_database()))),
+       'S6 no persisted setting applies to a tt role or to this database (role, database, ALTER ROLE ALL)');
 SELECT tt_test.check((SELECT NOT rolbypassrls AND NOT rolsuper FROM pg_roles WHERE rolname = 'tt_app')
                  AND (SELECT NOT rolbypassrls AND NOT rolsuper FROM pg_roles WHERE rolname = 'tt_worker')
                  AND (SELECT NOT rolbypassrls AND NOT rolsuper FROM pg_roles WHERE rolname = 'tt_reporting'),
@@ -321,6 +358,8 @@ SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity
        '%too long%', 'S11 oversized audit action refused');
 SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type) VALUES (%L, %L, %L, 'x')$q$, :A, :FIN1, 'app.test.' || repeat('x', 92)),
        '%too long%', 'S11 an action of 101 characters is refused (the bound is exactly 100)');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type) VALUES (%L, %L, 'app.test.x', %L)$q$, :A, :FIN1, repeat('r', 101)),
+       '%too long%', 'S11 a resource type of 101 characters is refused');
 INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type) VALUES (:A, :FIN1, 'app.test.' || repeat('x', 91), repeat('r', 100));
 SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.audit_event WHERE length(action) = 100 AND length(resource_type) = 100),
        'S11 an action and resource type of exactly 100 characters are accepted (inclusive bound)');

@@ -942,3 +942,31 @@ SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.financial_entry e JOIN tt.paym
                                  WHERE e.entry_type = 'refund' AND (e.posted_by IS DISTINCT FROM r.requested_by OR e.approved_by IS DISTINCT FROM r.decided_by))
                  AND EXISTS (SELECT 1 FROM tt.financial_entry WHERE entry_type = 'refund'),
        'M2b every derived refund ledger row names the request''s requester as poster and its approver as approver');
+
+-- M57 a refund must be in the booking's sell currency; a payment is charged back at most once -------------
+SET app.user_id = :FIN1;
+SELECT tt.request('refund', 'a4500000-0000-0000-0000-000000000045', NULL, 100, 'JPY', 'm57 jpy', 'rf-57') AS r57 \gset
+SELECT tt.request('reversal', :BK9, :'pay9', NULL, NULL, 'second chargeback', 'cb-57') AS cb57 \gset
+SET app.user_id = :FIN2;
+SELECT tt_test.expect_fail(format('SELECT tt.approve_and_execute(%L)', :'r57'),
+  '%must equal booking sell currency%', 'M57 a JPY refund on an EUR booking is refused (approve_and_execute)');
+SELECT tt_test.check((SELECT status = 'PENDING' FROM tt.finance_request WHERE id = :'r57'), 'M57 ... and the refused approval rolled back');
+UPDATE tt.finance_request SET status='APPROVED', decided_by=:FIN2 WHERE id = :'r57';
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.payment_record (id,business_entity_id,booking_id,kind,direction,amount_minor,amount_currency,finance_request_id,recorded_by,approved_by)
+  VALUES (gen_random_uuid(),%L,%L,'customer_refund','out',100,'JPY',%L,%L,%L)$q$, :A, 'a4500000-0000-0000-0000-000000000045', :'r57', :FIN1, :FIN2),
+  '%must equal booking sell currency%', 'M57 a JPY refund on an EUR booking is refused (direct insert)');
+SELECT tt_test.expect_fail(format('SELECT tt.approve_and_execute(%L)', :'cb57'),
+  '%duplicate key%reverses_payment_id%', 'M57 a customer payment is charged back at most once (second approval via approve_and_execute)');
+SELECT tt_test.check((SELECT net_received = -60000 FROM tt.v_booking_cash WHERE booking_id = :BK9), 'M57 net received unchanged');
+
+-- M36b the cash-risk threshold at exactly -0.01
+SET app.user_id = :FIN1;
+INSERT INTO tt.booking (id, business_entity_id, sell_currency) VALUES ('a3600000-0000-0000-0000-000000000036', :A, 'EUR');
+SELECT tt.record_customer_payment('a3600000-0000-0000-0000-000000000036', 100, 'EUR') AS pay36 \gset
+SELECT tt.request('refund', 'a3600000-0000-0000-0000-000000000036', NULL, 1, 'EUR', 'm36b', 'rf-36b') AS r36 \gset
+SELECT tt.request('reversal', 'a3600000-0000-0000-0000-000000000036', :'pay36', NULL, NULL, 'm36b cb', 'cb-36b') AS c36 \gset
+SET app.user_id = :FIN2;
+SELECT tt.approve_and_execute(:'r36') AS x36 \gset
+SELECT tt.approve_and_execute(:'c36') AS y36 \gset
+SELECT tt_test.check((SELECT net_received = -1 AND risk = 'CUSTOMER_OWES' FROM tt.cash_risks() WHERE booking_id = 'a3600000-0000-0000-0000-000000000036'),
+       'M36b net received of exactly -0.01 is reported as CUSTOMER_OWES');

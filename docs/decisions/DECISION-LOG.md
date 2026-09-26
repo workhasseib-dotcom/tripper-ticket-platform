@@ -181,4 +181,9 @@ is privileged under that rule and therefore needs MFA. Alternatives: accept MFA 
   security **BLOCK** (role memberships outside the privilege map). No code defect. Record:
   `reviews/G2-confirm-c2861c0.md`. Fixed on `phase0/money-fix-10`; every reviewer mutant with an
   effect now caught; proofs 508/508.
+- 2026-09-26 — Confirmation reviews of `dfaad40`: money **BLOCK** (rules proven per kind only),
+  security **BLOCK** (parameter / catalog-function / other-schema privilege paths). No code
+  defect. Record: `reviews/G2-confirm-dfaad40.md`. Fixed on `phase0/money-fix-11`: an execution
+  matrix runs every rule for every executable kind; execution-time four-eyes proven on its own;
+  catalog-wide privilege and ownership checks; proofs 722/722.
 

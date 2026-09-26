@@ -27,6 +27,9 @@ superf "$DB" 02_seed.sql
 echo "== money integrity (tt_app) =="
 as tt_app -f tests/10_money.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'
 
+echo "== execution matrix: every rule x every kind (tt_app) =="
+superf "$DB" tests/14_matrix_lib.sql
+as tt_app -f tests/15_matrix.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'
 echo "== concurrency (two real sessions, tt_app) =="
 A=aaaaaaaa-0000-0000-0000-000000000001; F1=a0000000-0000-0000-0000-00000000f001; F2=a0000000-0000-0000-0000-00000000f002
 BK=a2000000-0000-0000-0000-000000000002
@@ -130,6 +133,9 @@ echo "== owner-level immutability (tt_owner) =="
 superf "$DB" tests/40_owner.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'
 echo "== CHECK constraints, each on its own (superuser, triggers off) =="
 superf "$DB" tests/45_constraints.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'
+echo "== execution-time four-eyes on its own (superuser injects self-approved requests, tt_app executes) =="
+superf "$DB" tests/60_four_eyes_inject.sql
+as tt_app -f tests/65_four_eyes_exec.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'
 echo "== reconciliation detects injected faults (superuser injects, tt_worker detects) =="
 superf "$DB" tests/50_fault_inject.sql
 as tt_worker -f tests/55_detect.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'
