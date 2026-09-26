@@ -287,8 +287,8 @@ DISCARDED [output failed schema validation or rejected]` (system).
   concessions + the new one ≤ collected amount before concessions (never negative);
   **each payout settlement amount ≤ min(target payable's current outstanding, the
   line's supplier line balance)** (both computed from effective rows only), target must be an unreversed payable, and in MVP 1 only
-  supplier payables; the booking row is locked first, then the payable row. Direct
-  refunds under an applicable threshold take the same lock and cap.
+  supplier payables; the booking row is written first (`cash_seq`), then the payable
+  row. MVP 1 has no direct (unapproved) refund path.
 - *Effects:* the ledger row is dated `occurred_on` = approval date if the original
   period is CLOSED. An approved `payout` inserts only `financial_entry` rows with
   `entry_type = 'settlement'` — never a `payment_record`. An approved `refund` inserts a
@@ -296,6 +296,9 @@ DISCARDED [output failed schema validation or rejected]` (system).
   `target_payment_id` inserts the reversal `payment_record` (FINANCE-MODEL §5). The
   derived `refund` ledger rows are written by trigger in the same transaction. Only
   original customer payments are recorded without a request. Enforced by triggers:
-  `payment_record` direction `out` requires `finance_request_id` of kind `refund` (or a
-  direct under-threshold refund); `finance_request` kind `payout` may insert only
-  `settlement` entries; CHECK `(entry_type = 'refund') = (payment_record_id IS NOT NULL)`.
+  an original `customer_refund` requires an executed request of kind `refund` with the
+  same amount and currency; every reversal row requires kind `reversal` with
+  `target_payment_id = reverses_payment_id` (payment rows) or `target_entry_id =
+  reversal_of` (ledger rows); `finance_request` kind `payout` may insert only
+  `settlement` entries of exactly the approved amount and currency; each request is
+  claimed once (`executed_at`); CHECK `(entry_type = 'refund') = (payment_record_id IS NOT NULL)`.

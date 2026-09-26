@@ -18,3 +18,7 @@ SELECT tt_test.check(NOT EXISTS (
   SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
   WHERE n.nspname = 'tt' AND (p.proacl IS NULL OR p.proacl::text ~ '(^\{|,)=[A-Za-z]*X[A-Za-z]*/')),
   'W6 no function in the app schema is executable by PUBLIC');
+RESET app.business_entity_id;
+SELECT tt_test.expect_fail('SELECT * FROM tt.reconcile_refunds()', '%requires an entity context%',
+       'W7 reconciliation without entity context fails closed (never reports "clean")');
+

@@ -123,17 +123,28 @@ hosted provider.
    APPROVED `finance_request` with approver ≠ requester; the approver recorded on the row
    must be the session user (no spoofing). Only original customer payments are recorded
    directly by FINANCE.
-6. **Serialization.** All writes that change a booking's cash take the booking row lock
-   first, so concurrent refunds cannot jointly exceed the refundable excess and
-   concurrent reversals cannot both execute.
+6. **Serialization.** Every write that changes a booking's cash first **updates** the
+   booking row (`cash_seq = cash_seq + 1`), not merely locks it. Concurrent refunds
+   therefore cannot jointly exceed the refundable excess and one approval cannot execute
+   twice **at any isolation level**: under READ COMMITTED the second writer waits and
+   re-checks; under REPEATABLE READ / SERIALIZABLE it fails with a serialization error.
+   Each request is additionally claimed exactly once (`finance_request.executed_at`).
+   Requests are created PENDING by the session user only; approver ≠ requester, both
+   ACTIVE members of the entity.
 7. **Totals (all derived):** received = Σ customer_payment in − Σ their reversals;
    refunded = Σ customer_refund out − Σ their reversals; **net received = Σ in − Σ out
    over all payment rows** (reversals included, which nets them out exactly).
+8. **Chargebacks after refunds.** Reversing a customer payment is never capped (a
+   chargeback is a fact). If refunds were already made, net received becomes negative:
+   the customer owes us, refundable excess is 0, and the booking appears as a
+   "customer owes us" risk. Nothing is hidden or netted silently.
+9. **Reconciliation fails closed.** The daily reconciliation runs per entity and raises
+   if no entity context is set; it never reports "clean" by seeing nothing.
 
 Proof: `proofs/phase0/run.sh` (payment, refund, partial and multiple refunds, refund
 reversal, duplicate and concurrent reversal, bounced payment, rollback and failed-write
-atomicity, bypass and spoofing attempts, supplier-payout isolation) — see
-`docs/decisions/reviews/G2-*.md` for the recorded run.
+atomicity, bypass and spoofing attempts, supplier-payout isolation, isolation-level
+races) — recorded runs in `docs/decisions/reviews/`.
 
 ## 6. Controls
 
@@ -141,9 +152,9 @@ atomicity, bypass and spoofing attempts, supplier-payout isolation) — see
   applies to the booking's scope) — recorded by FINANCE, **approved by OWNER**
   (`finance.payout.approve` / `finance.refund.approve`, re-auth) — and on manual
   adjustments/reversals (`financial_entry.approved_by` ≠ `posted_by`, **always**, no
-  threshold). Refunds below an ACTIVE refund-policy threshold need no second approver.
-  Items awaiting approval live in `finance_request`; ledger rows are inserted on
-  approval.
+  threshold). **MVP 1 has no direct-refund path**: every refund is an approved request
+  (OD-05, fail-closed). Items awaiting approval live in `finance_request`; ledger and
+  payment rows are inserted on approval.
 - Period close (monthly, `financial_period`): entries dated in a closed period cannot be
   posted; corrections go to the open period.
 - Daily reconciliation job per booking line, by revenue model: NET_RATE_MARKUP /

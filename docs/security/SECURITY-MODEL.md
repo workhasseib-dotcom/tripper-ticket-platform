@@ -17,7 +17,7 @@ Status: **PROPOSED — pending Security Gate.**
 
 | Area | Control |
 |---|---|
-| Authentication | Tables: `auth_token` (reset/invite/MFA-reset, hashed, single use, short expiry), `login_attempt`, `rate_limit_bucket` (ERD §1). Argon2id (memory-hard params reviewed at gate), breached-password check (k-anonymity) where available, TOTP MFA (mandatory for privileged roles), lockout with exponential backoff, no user enumeration in responses |
+| Authentication | Tables: `auth_token` (reset/invite/MFA-reset, hashed, single use, short expiry), `login_attempt`, `rate_limit_bucket` (ERD §1). Argon2id (memory-hard params reviewed at gate), breached-password check (k-anonymity) where available, TOTP MFA (mandatory for privileged roles), progressive delay with exponential backoff and bot challenge (no hard lockout an attacker could trigger against a victim), no user enumeration in responses |
 | Sessions | Random 256-bit token, stored hashed; `HttpOnly; Secure; SameSite=Lax` cookie with `__Host-` prefix; rotation on login/privilege change; idle + absolute timeouts; server-side revocation |
 | CSRF | SameSite cookies **plus** synchronizer/double-submit token on all state-changing requests; Origin/Referer check |
 | Authorization | RBAC with granular permissions in application services; field-level filtering of cost/terms/restricted PII; RLS by `business_entity_id` as defense in depth |
@@ -31,7 +31,10 @@ Status: **PROPOSED — pending Security Gate.**
 | Public endpoints | Lead form: CSRF-exempt by design (no session), protected by per-IP/per-form rate limits, bot challenge, honeypot, idempotency key, strict schema; `/t/<code>` redirects only to allow-listed domains |
 | Account administration | Entity ADMINs manage memberships only; credential/MFA reset for users with memberships outside the admin's entities or holding OWNER/ADMIN requires OWNER + re-auth (RBAC §3 note ¹) |
 | Dependencies | Lockfile, `pnpm audit` + OSV scanning in CI, Renovate with review, no postinstall scripts from unknown packages |
-| Backups | Encrypted, off-host, restore tested (RECOVERY.md) |
+| Backups | Encrypted; off-host but **within the approved EU Frankfurt region only** (OD-01) — database, WAL, replicas, object storage and their replicas; restore tested; erasure tombstones replayed on restore (RECOVERY.md §4) |
+| Data residency (OD-01) | Every processor and sink (hosting, backups, logs, traces, error tracking, email/messaging in MVP 2) must process and store production personal data in the EU Frankfurt region; a CI/config test asserts configured regions/endpoints |
+| Database trust boundary | RLS and actor binding use per-transaction settings (`SET LOCAL` / `set_config(…, true)`) set by the server from the authenticated session. They defend against application bugs, **not** against SQL injection or a compromised app server (which could set them). Defences for those: parameterised queries only, no dynamic SQL from input, least-privilege roles, connection-pool reset between requests (tested) |
+| Database timeouts | `statement_timeout`, `lock_timeout`, `idle_in_transaction_session_timeout` passed as connection parameters; CI asserts runtime roles carry no persisted role settings; changes to `pg_db_role_setting` alert |
 
 ## 3. PII classification
 
@@ -61,11 +64,22 @@ classified.
   retention for financial records (OD-13, accepted: retention periods are
   policy-controlled configuration, never hard-coded; nothing is purged blindly).
 - **Erasure vs immutable records.** Append-only tables (`financial_entry`,
-  `payment_record`, `audit_event`, `status_history`) store **no plaintext personal
-  data**: they reference people by ID, and any personal field they must carry (e.g.
-  `payment_record.reference`) is envelope-encrypted with a per-data-subject key.
-  Erasure = redact mutable records + destroy that subject's key (crypto-shredding);
-  financial and audit facts (amounts, dates, IDs, actors) remain intact and reconcilable.
+  `payment_record`, `finance_request` once decided, `audit_event`, `status_history`,
+  `login_attempt`) store **no plaintext personal data**:
+  - people are referenced by ID only;
+  - `reason` fields are **reason codes**; any free text is envelope-encrypted with the
+    subject's key (or kept in a mutable, redactable note table);
+  - `audit_event.before/after` hold field names and non-PII values only; confidential or
+    restricted values are omitted or encrypted per subject;
+  - `email_hash` / `ip_hash` are **HMAC** with a rotatable, destroyable key (plain hashes
+    of IPv4 addresses or emails are reversible);
+  - any personal field that must be kept (e.g. `payment_record.reference_enc`) is
+    envelope-encrypted with a per-data-subject key.
+  Erasure = redact mutable records + destroy that subject's key (crypto-shredding) + write
+  an erasure tombstone. Financial and audit facts (amounts, dates, IDs, actors) remain
+  intact and reconcilable. Keys are wrapped by an EU key-management key; tombstones are
+  replayed after any restore (RECOVERY.md §4). CI fails if an append-only table gains an
+  unregistered `text`/`jsonb` column.
 - Data residency (OD-01, accepted): EU / Frankfurt; no production personal data outside
   the approved EU region without a new owner decision.
 

@@ -16,4 +16,11 @@ EXCEPTION WHEN raise_exception THEN
   IF SQLERRM LIKE 'append-only%' THEN RAISE NOTICE 'PASS  O2 owner DELETE of financial_entry rejected by trigger';
   ELSE RAISE; END IF;
 END $$;
+DO $$ BEGIN
+  TRUNCATE tt.audit_event;
+  RAISE EXCEPTION 'FAIL  O3 owner truncate succeeded';
+EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM LIKE 'append-only%' THEN RAISE NOTICE 'PASS  O3 owner TRUNCATE of audit_event rejected by trigger';
+  ELSE RAISE; END IF;
+END $$;
 RESET ROLE;

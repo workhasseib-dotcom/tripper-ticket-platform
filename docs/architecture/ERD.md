@@ -14,7 +14,9 @@ are specified in [STATE-MACHINES.md](STATE-MACHINES.md).
    applies to all of them (ARCHITECTURE §5).
    **Global (non-tenant) exceptions — the complete list:** `business_entity`, `user`,
    `user_credential`, `user_mfa`, `auth_token`, `login_attempt`, `rate_limit_bucket`,
-   `role`, `permission`, `role_permission`, and reference tables in §2 marked *global*.
+   `role`, `permission`, `role_permission`, reference tables in §2 marked *global*, and
+   the job-queue schema (`pgboss.*`, accessible to `tt_worker` only; each job payload
+   carries its entity, taken from the outbox or scheduler row, never from a caller).
    **Dual-policy tables:** `session` and `membership` carry `business_entity_id NOT NULL`.
    SELECT policy: `user_id = app.user_id OR business_entity_id = app.business_entity_id`;
    INSERT/UPDATE/DELETE policy: `business_entity_id = app.business_entity_id` only (so an
@@ -55,7 +57,7 @@ user_credential (user_id → user, password_hash argon2id, password_changed_at)
 user_mfa        (user_id → user, totp_secret_encrypted, recovery_codes_hashed[])
 auth_token      (id, user_id → user, purpose reset|invite|mfa_reset|email_verify,
                  token_hash, expires_at, used_at null, created_by)
-login_attempt   (id, email_hash, ip_hash, succeeded bool, occurred_at)
+login_attempt   (id, email_hmac, ip_hmac, succeeded bool, occurred_at)  -- keyed HMAC
 rate_limit_bucket (key pk, tokens int, refilled_at)
 session         (id, token_hash, user_id, business_entity_id, created_at, expires_at,
                  idle_expires_at, last_seen_at, ip_hash, user_agent_hash, revoked_at)
@@ -69,10 +71,13 @@ membership_role (be_id, membership_id, role_id → role, granted_by, approved_by
 team            (id, be_id, name)
 team_member     (be_id, team_id, membership_id)  -- FKs (team_id, be_id), (membership_id, be_id)
 status_history  (id, be_id, subject_type, subject_id, from_status, to_status,
-                 actor_user_id null, actor_type user|system|ai, reason, occurred_at)
+                 actor_user_id null, actor_type user|system|ai, reason_code,
+                 reason_note_enc bytea null, occurred_at)   -- no plaintext free text
 audit_event     (id, be_id null, actor_user_id, actor_type, action, resource_type,
                  resource_id, before jsonb redacted, after jsonb redacted, request_id,
-                 ip_hash, occurred_at)                          -- append-only
+                 ip_hmac, occurred_at)                          -- append-only
+                 -- actor_user_id = session user (trigger); before/after = field names
+                 --   + non-PII values only (SECURITY-MODEL §5); TRUNCATE blocked
 outbox_event    (id, be_id, event_type, event_version, payload jsonb, occurred_at,
                  published_at null, attempts)
 idempotency_key (key, be_id, request_hash, response jsonb, created_at)
@@ -312,7 +317,8 @@ offer_field_provenance (be_id, supplier_offer_id, field, source ai|human, ai_val
 
 ```
 quote           (id, be_id, ref, opportunity_id, hotel_request_id null, customer_id,
-                 status, valid_until, sell_currency, accepted_option_id null,
+                 status, valid_until, sell_currency (immutable once the quote is
+                 ACCEPTED; booking.sell_currency immutable — trigger), accepted_option_id null,
                  approved_by, approved_at, supersedes_id null)
                  -- trigger: accepted_option_id belongs to this quote; set on SENT → ACCEPTED
 quote_option    (id, be_id, quote_id, label, total_sell_minor, total_cost_in_sell_minor,
@@ -409,9 +415,14 @@ financial_entry (id, be_id, booking_id null, booking_line_id null, payment_recor
                  --        OR booking_line_id IS NOT NULL)
                  -- trigger: goodwill/dispute adjustments in the booking sell currency
                  -- a reversal copies entry_type, adjustment_reason, the FULL amount,
-                 --   currency, counterparty, booking/line ids, settles_entry_id and
-                 --   payment_record_id of the reversed row, with the opposite direction
-                 --   (trigger); partial reversals do not exist
+                 --   currency, counterparty, booking/line ids and settles_entry_id of the
+                 --   reversed row, with the opposite direction (trigger); partial
+                 --   reversals do not exist.
+                 -- EXCEPT refund entries: each refund payment_record row (original or
+                 --   reversal) has exactly one ledger row carrying its OWN
+                 --   payment_record_id; a refund-reversal ledger row's reversal_of = the
+                 --   original refund entry. Refund ledger rows are only ever written by
+                 --   the payment_record trigger (FINANCE-MODEL §5).
                  -- EFFECTIVE row = row with reversal_of IS NULL and no reversal row.
                  --   All sums below use effective rows only.
                  -- settlement entries point at the payable they settle (composite FK)
@@ -441,11 +452,15 @@ financial_entry (id, be_id, booking_id null, booking_line_id null, payment_recor
                  --     request of kind 'payout' with approved_by ≠ posted_by
                  --   * partner_payable / affiliate_payable require booking_line_id of a
                  --     line in status CONFIRMED at insert
-                 -- Manual reversal of a settlement or refund row: only via an APPROVED
-                 --   four-eyes finance_request of kind 'reversal' (finance.entry.post),
-                 --   under the same booking-then-row lock order.
+                 -- Manual reversal of a settlement (or other non-refund row): only via
+                 --   an APPROVED four-eyes finance_request of kind 'reversal' whose
+                 --   target_entry_id = reversal_of (finance.entry.post), under the same
+                 --   booking-then-row lock order. Refund rows are reversed only by
+                 --   reversing their payment_record.
+                 -- Manual rows must equal their request's amount and currency; each
+                 --   request is claimed exactly once (finance_request.executed_at) and a
+                 --   partial UNIQUE index on finance_request_id backs this up.
                  -- CHECK ((entry_type = 'refund') = (payment_record_id IS NOT NULL))
-                 --   (reversals copy payment_record_id, so they satisfy it)
                  -- concurrency: the settlement and reversal triggers take SELECT … FOR
                  --   UPDATE on the referenced payable row; payout approval and line
                  --   cancellation both lock the booking row first (same lock order)
@@ -454,7 +469,11 @@ finance_request (id, be_id, kind adjustment|reversal|refund|payout, booking_id n
                  target_payment_id null, target_entry_id null, idempotency_key,
                  payload jsonb (validated; amounts as minor-unit strings), reason,
                  status PENDING|APPROVED|REJECTED|CANCELLED, requested_by,
-                 decided_by null, decided_at null)
+                 decided_by null, decided_at null, executed_at null)
+                 -- created PENDING only, requested_by = session user with an ACTIVE
+                 --   membership (trigger); approver ≠ requester, = session user, ACTIVE
+                 --   member; executed_at set once by the executing write (claim).
+                 -- idempotency replay must carry the identical payload, else refused.
                  -- prepared-but-unapproved items live here (payout covers supplier
                  --   settlements and partner/affiliate payouts — the latter MVP 2); changes only via its
                  --   status transition (STATE-MACHINES §8), immutable once decided.

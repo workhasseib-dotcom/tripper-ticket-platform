@@ -35,11 +35,13 @@ INSERT INTO tt.app_user (id, email, status) VALUES
   ('a0000000-0000-0000-0000-00000000f002', 'fin2@a.test', 'ACTIVE'),
   ('b0000000-0000-0000-0000-00000000b001', 'bob@b.test',  'ACTIVE'),
   ('a0000000-0000-0000-0000-00000000d001', 'dis@a.test',  'DISABLED');
-INSERT INTO tt.membership (id, business_entity_id, user_id) VALUES
+INSERT INTO tt.membership (id, business_entity_id, user_id, status) SELECT id, business_entity_id::uuid, user_id::uuid, 'INVITED' FROM (VALUES
   (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-00000000f001'),
   (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-00000000f002'),
   (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-00000000d001'),
-  (gen_random_uuid(), 'bbbbbbbb-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-00000000b001');
+  (gen_random_uuid(), 'bbbbbbbb-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-00000000b001')
+) v(id, business_entity_id, user_id);
+UPDATE tt.membership SET status = 'ACTIVE';   -- invite accepted
 INSERT INTO tt.session (id, token_hash, user_id, business_entity_id, expires_at, revoked_at) VALUES
   (gen_random_uuid(), 'tok-fin1', 'a0000000-0000-0000-0000-00000000f001', 'aaaaaaaa-0000-0000-0000-000000000001', now() + interval '1 hour', NULL),
   (gen_random_uuid(), 'tok-revoked', 'a0000000-0000-0000-0000-00000000f001', 'aaaaaaaa-0000-0000-0000-000000000001', now() + interval '1 hour', now()),
@@ -51,4 +53,6 @@ INSERT INTO tt.booking (id, business_entity_id, sell_currency, collected_amount_
   ('a1000000-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000001', 'EUR', 60000),
   ('a2000000-0000-0000-0000-000000000002', 'aaaaaaaa-0000-0000-0000-000000000001', 'EUR', 0),
   ('a3000000-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000001', 'EUR', 0),
+  ('a4000000-0000-0000-0000-000000000004', 'aaaaaaaa-0000-0000-0000-000000000001', 'EUR', 0),
+  ('a5000000-0000-0000-0000-000000000005', 'aaaaaaaa-0000-0000-0000-000000000001', 'EUR', 0),
   ('b1000000-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000002', 'EUR', 0);

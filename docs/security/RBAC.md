@@ -145,9 +145,16 @@ never supplier cost by default.
 
 ## 5. Authentication requirements
 
-- MFA (TOTP) **mandatory** for OWNER, ADMIN, FINANCE, CONTRACTING, RESERVATIONS,
-  MARKETING_DIRECTOR, SALES_MANAGER (OD-09 accepted: privileged roles only; no SSO in
-  MVP 1).
+- MFA (TOTP) is **mandatory for every privileged membership** (OD-09 accepted: privileged
+  roles only; no SSO in MVP 1). *Privileged* is derived from permissions, not role names:
+  any role holding a commercial-authority, `auth.*`, `finance.*`, `*.approve`, `*.verify`,
+  export, `pii.restricted.*`, `documents.file.restricted.view` or `audit.log.view`
+  permission. With the current matrix this is OWNER, ADMIN, FINANCE, CONTRACTING,
+  RESERVATIONS, MARKETING_DIRECTOR, SALES_MANAGER, PARTNER_MANAGER and OPERATIONS. A CI
+  test derives the list from `role_permission` and fails if the MFA policy disagrees.
+- A privileged role granted to a user without MFA has **no effect** until MFA is enrolled.
+  `switch_entity` into an entity where the user's membership is privileged requires an
+  MFA-verified session.
 - Session idle timeout 30 min for OWNER/ADMIN/FINANCE, 8 h otherwise (configurable);
   absolute lifetime 7 days. Re-authentication for role assignment, credential reset,
   payout approval, refund approval, exports, floor exceptions and approval-policy

@@ -108,7 +108,7 @@ SELECT tt_test.expect_fail(format($q$UPDATE tt.finance_request SET amount_minor 
 -- M8 supplier payouts can never touch customer cash ---------------------------------------------
 SELECT tt_test.expect_fail(format($q$INSERT INTO tt.payment_record (id,business_entity_id,booking_id,kind,direction,
   amount_minor,amount_currency,recorded_by) VALUES (gen_random_uuid(),%L,%L,'supplier_payout','out',100,'EUR',%L)$q$, :A, :BK, :FIN1),
-  '%', 'M8 a payment_record row of kind supplier_payout is rejected');
+  '%must be customer cash%', 'M8 a payment_record row of kind supplier_payout is rejected');
 SELECT tt_test.check((SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conname = 'payment_record_kind_check')
                      = 'CHECK ((kind = ANY (ARRAY[''customer_payment''::text, ''customer_refund''::text])))',
        'M8 payment_record kinds are customer cash only (constraint definition)');
@@ -184,3 +184,57 @@ SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.v_refund_reconciliation), 'M11
 SELECT tt_test.check((SELECT count(*) FROM tt.audit_event WHERE action LIKE 'payment_record.%') =
                      (SELECT count(*) FROM tt.payment_record),
        'M12 every payment/refund/reversal is audited exactly once');
+
+-- M13–M17: attacks from the independent money review --------------------------------------------
+SET app.user_id = :FIN1;
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.finance_request (id,business_entity_id,kind,booking_id,amount_minor,
+  amount_currency,reason,idempotency_key,requested_by) VALUES (gen_random_uuid(),%L,'refund',%L,100,'EUR','x','spoof-rq',%L)$q$,
+  :A, :BK, :FIN2), '%requested_by must be the session user%', 'M13 creating a request in someone else''s name is refused');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.finance_request (id,business_entity_id,kind,booking_id,amount_minor,
+  amount_currency,reason,idempotency_key,requested_by,status,decided_by) VALUES (gen_random_uuid(),%L,'refund',%L,100,'EUR','x',
+  'pre-approved',%L,'APPROVED',%L)$q$, :A, :BK, :FIN1, :FIN1),
+  '%must be created PENDING%', 'M13 creating an already-approved request is refused');
+SET app.user_id = 'b0000000-0000-0000-0000-00000000b001';
+SELECT tt_test.expect_fail(format($q$SELECT tt.request('refund', %L, NULL, 100, 'EUR', 'x', 'non-member')$q$, :BK),
+  '%not an active member%', 'M13 a non-member cannot open requests in this entity');
+SET app.user_id = :FIN1;
+SELECT tt_test.expect_fail(format($q$SELECT tt.request('reversal', %L, %L, NULL, NULL, 'replay other payload', 'rf-1')$q$, :BK, :'ref2'),
+  '%different payload%', 'M14 reusing an idempotency key with a different payload is refused');
+-- M15 an executed payment-reversal approval cannot be reused on another table / target
+SET app.user_id = :FIN2;
+SELECT id AS settle1 FROM tt.financial_entry WHERE finance_request_id = :'po1' \gset
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,amount_minor,
+  amount_currency,direction,reversal_of,posted_by,approved_by,finance_request_id)
+  VALUES (gen_random_uuid(),%L,%L,'settlement',25000,'EUR','debit',%L,%L,%L,%L)$q$, :A, :BK, :'settle1', :FIN1, :FIN2, :'rv1'),
+  '%must target exactly the entry%', 'M15 a payment-reversal approval cannot reverse a ledger settlement');
+-- M16 a ledger reversal needs its own approval naming exactly that entry, and executes once
+SET app.user_id = :FIN1;
+INSERT INTO tt.finance_request (id,business_entity_id,kind,booking_id,target_entry_id,reason,idempotency_key,requested_by)
+VALUES ('c0000000-0000-0000-0000-00000000e001', :A, 'reversal', :BK, :'settle1', 'settlement to wrong hotel', 'rv-settle-1', :FIN1);
+SET app.user_id = :FIN2;
+UPDATE tt.finance_request SET status='APPROVED', decided_by=:FIN2, decided_at=now() WHERE id='c0000000-0000-0000-0000-00000000e001';
+INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,amount_minor,amount_currency,direction,reversal_of,
+  posted_by,approved_by,finance_request_id)
+VALUES (gen_random_uuid(), :A, :BK, 'settlement', 25000, 'EUR', 'debit', :'settle1', :FIN1, :FIN2, 'c0000000-0000-0000-0000-00000000e001');
+SELECT tt_test.check((SELECT executed_at IS NOT NULL FROM tt.finance_request WHERE id='c0000000-0000-0000-0000-00000000e001'),
+       'M16 an approved ledger reversal executes and is marked executed');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.payment_record (id,business_entity_id,booking_id,kind,
+  direction,amount_minor,amount_currency,reverses_payment_id,finance_request_id,recorded_by,approved_by)
+  VALUES (gen_random_uuid(),%L,%L,'customer_payment','out',100000,'EUR',%L,%L,%L,%L)$q$, :A, :BK, :'pay1',
+  'c0000000-0000-0000-0000-00000000e001', :FIN1, :FIN2),
+  '%reversal must match its reversal request%', 'M16 the same approval cannot also reverse a customer payment');
+-- M17 payout rows are bound to the approved amount and currency
+SET app.user_id = :FIN1;
+SELECT tt.request('payout', :BK, NULL, 1, 'EUR', 'tiny approval', 'po-tiny') AS potiny \gset
+SET app.user_id = :FIN2;
+UPDATE tt.finance_request SET status='APPROVED', decided_by=:FIN2, decided_at=now() WHERE id=:'potiny';
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,amount_minor,
+  amount_currency,direction,posted_by,approved_by,finance_request_id)
+  VALUES (gen_random_uuid(),%L,%L,'settlement',999999,'USD','credit',%L,%L,%L)$q$, :A, :BK, :FIN1, :FIN2, :'potiny'),
+  '%match its request amount and currency%', 'M17 a payout for 0.01 EUR cannot execute as 9,999.99 USD');
+SELECT tt_test.expect_fail(format($q$UPDATE tt.booking SET sell_currency = 'JPY' WHERE id = %L$q$, :BK),
+  '%permission denied%', 'M18 booking sell currency / amounts are not app-updatable');
+SELECT tt_test.expect_fail('SELECT tt.claim_request(gen_random_uuid())', '%not approved or already executed%',
+  'M19 claiming a non-approved request fails');
+SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.reconcile_refunds()), 'M20 reconciliation (fail-closed function) clean');
+

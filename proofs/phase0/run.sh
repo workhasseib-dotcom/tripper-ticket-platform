@@ -13,6 +13,8 @@ super() { $SUPER "psql -X -q -v ON_ERROR_STOP=1 -d $1 -c \"$2\""; }
 superf() { $SUPER "psql -X -q -v ON_ERROR_STOP=1 -d $1" < "$2"; }
 as() { PGPASSWORD=$PW psql -X -q -h "$HOST" -U "$1" -d "$DB" -v ON_ERROR_STOP=1 "${@:2}"; }
 
+# roles are cluster-wide: serialize runs so a parallel run cannot reset passwords mid-run
+exec 9>/tmp/tt_proof.lock; flock 9
 cleanup() { $SUPER "dropdb --if-exists $DB" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 
@@ -64,9 +66,36 @@ N=$(q $F1 "SELECT count(*) FROM tt.payment_record WHERE finance_request_id='$R3'
 if [ "$(cat /tmp/c3a.rc.$$)" = 0 ] && [ "$(cat /tmp/c3b.rc.$$)" != 0 ] && grep -q "already APPROVED" /tmp/c3b.$$ && [ "$N" = 1 ]; then
   echo "PASS  C3 double approval of one request executes once"
 else echo "FAIL  C3 (rcA=$(cat /tmp/c3a.rc.$$) rcB=$(cat /tmp/c3b.rc.$$) rows=$N)"; exit 1; fi
+# C5: stricter isolation must not bypass the cap (one session REPEATABLE READ, one READ COMMITTED)
+BK4=a4000000-0000-0000-0000-000000000004
+q $F1 "SELECT tt.record_customer_payment('$BK4', 100000, 'EUR');" >/dev/null
+R5=$(q $F1 "SELECT tt.request('refund','$BK4',NULL,70000,'EUR','c5a','c5-rf-1');")
+R6=$(q $F1 "SELECT tt.request('refund','$BK4',NULL,70000,'EUR','c5b','c5-rf-2');")
+( set +e; as tt_app -c "$(ctx $F2) BEGIN ISOLATION LEVEL REPEATABLE READ; SELECT count(*) FROM tt.payment_record; SELECT pg_sleep(1.0); SELECT tt.approve_and_execute('$R5'); COMMIT;" >/tmp/c5a.$$ 2>&1; echo $? >/tmp/c5a.rc.$$ ) &
+sleep 0.3
+( set +e; as tt_app -c "$(ctx $F2) SELECT tt.approve_and_execute('$R6');" >/tmp/c5b.$$ 2>&1; echo $? >/tmp/c5b.rc.$$ ) &
+wait
+N=$(q $F1 "SELECT count(*) FROM tt.payment_record WHERE booking_id='$BK4' AND kind='customer_refund';")
+NET=$(q $F1 "SELECT net_received FROM tt.v_booking_cash WHERE booking_id='$BK4';")
+if [ "$N" = 1 ] && [ "$NET" = 30000 ] && [ "$(cat /tmp/c5a.rc.$$)" != 0 ]; then
+  echo "PASS  C5 REPEATABLE READ + READ COMMITTED refunds cannot exceed the cap ($(grep -o -m1 'could not serialize[^.]*\|exceeds refundable excess[^"]*' /tmp/c5a.$$))"
+else echo "FAIL  C5 (refunds=$N net=$NET rcA=$(cat /tmp/c5a.rc.$$) rcB=$(cat /tmp/c5b.rc.$$))"; cat /tmp/c5a.$$ /tmp/c5b.$$; exit 1; fi
+# C6: one approved request executed by two concurrent direct inserts, both REPEATABLE READ
+BK5=a5000000-0000-0000-0000-000000000005
+q $F1 "SELECT tt.record_customer_payment('$BK5', 100000, 'EUR');" >/dev/null
+R7=$(q $F1 "SELECT tt.request('refund','$BK5',NULL,60000,'EUR','c6','c6-rf-1');")
+q $F2 "UPDATE tt.finance_request SET status='APPROVED', decided_by='$F2', decided_at=now() WHERE id='$R7';" >/dev/null
+INS="INSERT INTO tt.payment_record (id,business_entity_id,booking_id,kind,direction,amount_minor,amount_currency,finance_request_id,recorded_by,approved_by) VALUES (gen_random_uuid(),'$A','$BK5','customer_refund','out',60000,'EUR','$R7','$F1','$F2');"
+( set +e; as tt_app -c "$(ctx $F2) BEGIN ISOLATION LEVEL REPEATABLE READ; SELECT 1; SELECT pg_sleep(1.0); $INS COMMIT;" >/tmp/c6a.$$ 2>&1; echo $? >/tmp/c6a.rc.$$ ) &
+sleep 0.3
+( set +e; as tt_app -c "$(ctx $F2) BEGIN ISOLATION LEVEL REPEATABLE READ; $INS COMMIT;" >/tmp/c6b.$$ 2>&1; echo $? >/tmp/c6b.rc.$$ ) &
+wait
+N=$(q $F1 "SELECT count(*) FROM tt.payment_record WHERE finance_request_id='$R7';")
+if [ "$N" = 1 ]; then echo "PASS  C6 one approved request executed twice concurrently (REPEATABLE READ) produces exactly one refund"
+else echo "FAIL  C6 (rows=$N)"; cat /tmp/c6a.$$ /tmp/c6b.$$; exit 1; fi
 RC=$(q $F1 "SELECT count(*) FROM tt.v_refund_reconciliation;")
 [ "$RC" = 0 ] && echo "PASS  C4 reconciliation clean after concurrent runs" || { echo "FAIL  C4 reconciliation $RC"; exit 1; }
-rm -f /tmp/c[123][ab]*.$$
+rm -f /tmp/c[123456][ab]*.$$
 
 echo "== database security (tt_app) =="
 as tt_app -f tests/20_security.sql 2>&1 | sed -n -E 's/^.*(NOTICE|ERROR):  //p'

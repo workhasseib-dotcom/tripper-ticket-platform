@@ -10,9 +10,9 @@ Update this file at the end of every working session and at every gate.
 | Branch | `docs/phase-0-foundation` (from `main` initial commit) |
 | Application code | None |
 | Gates closed | 0 / 14 |
-| G0 Initialization | Partial: repo + docs created; **brand assets not imported**; repo not yet at `D:\tripper-ticket-platform` |
-| G1 Architecture Gate | **Independent review PASS** (round 10 on `2190db7` + scoped confirmation of the notes follow-up). Formal close awaits owner acceptance of OD-02…OD-08 (answers or safe defaults) |
-| G2 Security Gate | Not passed — awaiting review + OD-01, OD-09, OD-13 |
+| G0 Initialization | Owner reports canonical repo at `D:\tripper-ticket-platform` with logos imported; **local evidence pending** (`scripts/verify-phase0.ps1`) |
+| G1 Architecture Gate | **Independent review PASS** (round 10 on `2190db7` + confirmations); OD-02…OD-08 answered 2026-09-26 |
+| G2 Security Gate | Owner decisions OD-01…OD-16 answered (2026-09-26). Independent review of `06b8f75`: BLOCK (2 critical, 4 block) — fixed on `phase0/money-fix`; re-review pending |
 | Production | Does not exist; nothing deployed |
 
 ## 2. Resume procedure (any new session)
@@ -35,9 +35,18 @@ Update this file at the end of every working session and at every gate.
 
 ## 4. Disaster recovery (target, from G3 onward)
 
-- PostgreSQL: daily encrypted base backup + continuous WAL archiving to off-host storage;
-  targets RPO ≤ 15 min, RTO ≤ 4 h (confirm with owner).
-- Object storage: versioned bucket with cross-region/off-host replication.
+- **Residency (OD-01): every copy of data stays in the approved EU Frankfurt region** —
+  primary database, replicas, base backups, WAL archive, object storage, bucket
+  replicas/versions, logs, traces, error tracking. "Off-host" means a separate account,
+  availability zone or provider **within Frankfurt**. Any secondary region requires a new
+  owner decision.
+- PostgreSQL: daily encrypted base backup + continuous WAL archiving to off-host storage
+  in Frankfurt; targets RPO ≤ 15 min, RTO ≤ 4 h (to confirm with owner).
+- Object storage: versioned bucket with off-host replication **within Frankfurt**.
+- Erasure survives restore (OD-13): per-subject data keys are wrapped by an EU key-management
+  key; an append-only **erasure tombstone log** (subject id, key destroyed at, records
+  redacted) is replayed by the restore runbook before the restored system reopens, so a
+  restore never resurrects erased personal data.
 - Secrets: secret manager with documented rotation; break-glass procedure stored offline.
 - Restore drill: monthly on staging; mandatory before MVP 1 release (DEFINITION-OF-DONE §3).
 - Runbooks live in `docs/runbooks/` (restore, secret rotation, incident response,

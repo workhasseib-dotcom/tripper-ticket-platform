@@ -56,6 +56,11 @@ them explicitly. Reviews are stored in `docs/decisions/reviews/`.
 Refunds (OD-05 scope): no refund threshold policy is configured, so the fail-closed default
 applies — every refund requires OWNER four-eyes approval.
 
+**Advisory for OD-04 (raised by the G2 security review, owner to reconfirm):** showing SALES
+both the sell price and the margin percentage lets SALES derive supplier cost to within
+one basis point. OD-04 stands as accepted; if cost must stay truly hidden, SALES would see
+a margin band (e.g. "below floor / on target / above target") instead of an exact percentage.
+
 ## Log of events
 
 - 2026-09-26 — Phase 0 documentation drafted on branch `docs/phase-0-foundation`. Created
@@ -108,3 +113,14 @@ applies — every refund requires OWNER four-eyes approval.
   `fix/g1-payable-reversal`; requires independent re-review before merge.
 - 2026-09-26 — Fix branch re-reviews: `e2e7f1c` BLOCK → `f34a524` BLOCK → `d844f44`
   **PASS** (four different reviewers). Four NOTEs carried to G2 (see review record).
+- 2026-09-26 — Owner decisions OD-01…OD-16 recorded (`16e76f4`). Money-integrity gate:
+  authoritative payment/refund reversal model + PostgreSQL proofs (`06b8f75`).
+- 2026-09-26 — Independent money review of `06b8f75`: **BLOCK** (four-eyes spoof via
+  request insert, request reuse / payout amount not bound, isolation-level double refund,
+  doc contradictions). Independent Security Gate review of `06b8f75`: **BLOCK** — 2
+  critical (C-1 one-person money movement; C-2 backup/bucket replication outside the EU
+  region), 4 block (session/membership grants, erasure vs append-only/restore, missing
+  binding tests, MFA scope). Records: `reviews/G2-money-06b8f75.md`,
+  `reviews/G2-security-06b8f75.md`. All fixed on `phase0/money-fix`; proofs 119/119;
+  awaiting independent re-review.
+
