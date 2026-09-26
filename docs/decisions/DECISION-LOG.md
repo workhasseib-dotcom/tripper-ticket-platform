@@ -200,4 +200,15 @@ is privileged under that rule and therefore needs MFA. Alternatives: accept MFA 
   creation a reversal target that is not on the request's booking (today refused at execution,
   X rows); migration CI allows no `tt_test` schema; body-hash pinning also covers
   `session_guard` and `membership_guard`; payout cap and ledger booking write (F08) unchanged.
+- 2026-09-26 — Confirmation reviews of `d8554fe`: money **PASS** (0 critical, 0 block; 179 of 209
+  mutants caught, every survivor masked by a tested layer, without effect, or Batch 1), security
+  **BLOCK** (BLOCK-S2: the non-null audit actor was untested with an entity context but no user).
+  No code defect. Record: `reviews/G2-confirm-d8554fe.md`. Fixed on `phase0/money-fix-14` (S5b),
+  plus the money note (F24: reconciliation tells payout from adjustment) and the cheap security
+  notes (schema ACL pinned; sequence USAGE outside `tt` checked); proofs 882/882.
+- 2026-09-26 — Carry-over (accepted, from the `d8554fe` security review): how system jobs name
+  their audit actor (Batch 1 decision; today no actor-less row can be written); production
+  monitor also covers `pg_default_acl` rows and large objects (or `lo_*` EXECUTE revoked from
+  PUBLIC where the platform allows); G4 RBAC row names explicit negative tests for colleague
+  membership changes and session revocation.
 

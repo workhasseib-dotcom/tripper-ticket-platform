@@ -171,6 +171,15 @@ SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity
 SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type)
   VALUES (%L, NULL, 'app.test.system_looking', 'x')$q$, :A),
        '%non-null%', 'S5 the app cannot write actor-less ("system") audit events');
+-- S5b entity context but no user (public endpoints, background jobs): still no actor-less audit row (security confirmation BLOCK-S2)
+RESET app.user_id;
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type)
+  VALUES (%L, NULL, 'app.public.lead_created', 'lead')$q$, :A),
+       '%non-null%', 'S5b entity context without a user (public endpoint / job): an actor-less audit event is refused');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type)
+  VALUES (%L, %L, 'app.public.lead_created', 'lead')$q$, :A, :FIN1),
+       '%non-null%', 'S5b entity context without a user: an audit event naming any actor is refused');
+SET app.user_id = :FIN1;
 -- S5 reserved namespace: only app.<module>.<verb> is writable by the app; look-alikes refused
 INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type) VALUES (:A, :FIN1, 'app.test.accepted', 'x');
 SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.audit_event WHERE action = 'app.test.accepted' AND actor_user_id = :FIN1),
@@ -325,7 +334,8 @@ SELECT tt_test.check(
 SELECT tt_test.check(
   NOT EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace, unnest(ARRAY['tt_app','tt_worker','tt_reporting','tt_auth']) r
     WHERE n.nspname <> 'tt' AND c.relkind IN ('r','v','m','p','f','S')
-      AND has_any_column_privilege(r, c.oid, 'SELECT,INSERT,UPDATE,REFERENCES')
+      AND (has_any_column_privilege(r, c.oid, 'SELECT,INSERT,UPDATE,REFERENCES')
+           OR (c.relkind = 'S' AND has_sequence_privilege(r, c.oid, 'USAGE,SELECT,UPDATE')))
       AND (c.oid >= 16384 OR NOT has_any_column_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,REFERENCES'))
       AND has_schema_privilege(r, c.relnamespace, 'USAGE'))
   AND (SELECT array_agg(c.relname::text ORDER BY c.relname) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -348,6 +358,11 @@ SELECT tt_test.check(NOT EXISTS (
          UNION ALL SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'tt' AND p.proacl::text ~ '=[a-zA-Z]*\*'
          UNION ALL SELECT 1 FROM pg_namespace WHERE nspname = 'tt' AND nspacl::text ~ '=[a-zA-Z]*\*'),
        'S6 no privilege on any tt object is held WITH GRANT OPTION');
+SELECT tt_test.check((SELECT array_agg(coalesce(pg_get_userbyid(nullif(a.grantee, 0)), 'PUBLIC') || ':' || a.privilege_type
+                                       ORDER BY coalesce(pg_get_userbyid(nullif(a.grantee, 0)), 'PUBLIC'), a.privilege_type)
+                      FROM pg_namespace n, aclexplode(n.nspacl) a WHERE n.nspname = 'tt')
+                     = ARRAY['tt_app:USAGE','tt_auth:USAGE','tt_definer:USAGE','tt_owner:CREATE','tt_owner:USAGE','tt_reporting:USAGE','tt_worker:USAGE'],
+       'S6 the app schema ACL is exactly USAGE for the pools and the definer role (+ owner); never PUBLIC');
 SELECT tt_test.check((SELECT pg_get_userbyid(nspowner) FROM pg_namespace WHERE nspname = 'tt') = 'tt_owner'
                  AND NOT EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'tt' AND pg_get_userbyid(c.relowner) <> 'tt_owner')
                  AND NOT EXISTS (SELECT 1 FROM pg_type t JOIN pg_namespace n ON n.oid = t.typnamespace WHERE n.nspname = 'tt' AND pg_get_userbyid(t.typowner) <> 'tt_owner')

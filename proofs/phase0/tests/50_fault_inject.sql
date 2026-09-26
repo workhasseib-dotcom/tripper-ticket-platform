@@ -167,4 +167,13 @@ INSERT INTO tt.payment_record (id, business_entity_id, booking_id, kind, directi
 INSERT INTO tt.financial_entry (id, business_entity_id, booking_id, entry_type, amount_minor, amount_currency, direction, reversal_of,
   finance_request_id, posted_by, approved_by) VALUES
   (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'ae000000-0000-0000-0000-00000000000e', 'supplier_cost', 2300, 'EUR', 'credit', 'f2300000-0000-0000-0000-0000000000e2', 'f23b0000-0000-0000-0000-000000000023', 'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002');
+-- F24 payout request executed by an adjustment row, and an adjustment request by a settlement row (kind-aware per ledger kind)
+INSERT INTO tt.booking (id, business_entity_id, sell_currency) VALUES ('f2400000-0000-0000-0000-0000000000b0', 'aaaaaaaa-0000-0000-0000-000000000001', 'EUR');
+INSERT INTO tt.finance_request (id, business_entity_id, kind, booking_id, amount_minor, amount_currency, reason, idempotency_key,
+  status, requested_by, decided_by, decided_at, executed_at) VALUES
+  ('f24a0000-0000-0000-0000-000000000024', 'aaaaaaaa-0000-0000-0000-000000000001', 'payout', 'f2400000-0000-0000-0000-0000000000b0', 500, 'EUR', 'fault F24a', 'fault-f24a', 'APPROVED', 'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002', now(), now()),
+  ('f24b0000-0000-0000-0000-000000000024', 'aaaaaaaa-0000-0000-0000-000000000001', 'adjustment', 'f2400000-0000-0000-0000-0000000000b0', 500, 'EUR', 'fault F24b', 'fault-f24b', 'APPROVED', 'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002', now(), now());
+INSERT INTO tt.financial_entry (id, business_entity_id, booking_id, entry_type, amount_minor, amount_currency, direction, finance_request_id, posted_by, approved_by) VALUES
+  (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'f2400000-0000-0000-0000-0000000000b0', 'adjustment', 500, 'EUR', 'debit', 'f24a0000-0000-0000-0000-000000000024', 'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002'),
+  (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'f2400000-0000-0000-0000-0000000000b0', 'settlement', 500, 'EUR', 'credit', 'f24b0000-0000-0000-0000-000000000024', 'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002');
 RESET session_replication_role;
