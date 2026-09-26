@@ -1,0 +1,39 @@
+# --- Secrets: never commit ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.asc
+id_rsa*
+id_ed25519*
+secrets/
+credentials*.json
+service-account*.json
+
+# --- Data: never commit customer or production data ---
+*.sql.gz
+*.dump
+*.backup
+*.bak
+exports/
+backups/
+customer-exports/
+*.csv
+!**/fixtures/**/*.csv
+
+# --- Build / tooling ---
+node_modules/
+.next/
+dist/
+build/
+coverage/
+.turbo/
+*.log
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
