@@ -12,6 +12,10 @@
   applied once at the line level, never on aggregates.
 - Arithmetic across currencies is a type error. Conversion only via an explicit
   `fx_snapshot` (rational: numerator/denominator bigints) recorded on the result.
+  Conversion accounts for the **different minor-unit exponents** of the two currencies
+  (e.g. KWD 3 → EUR 2): `target_minor = round(source_minor × num × 10^target_exp ÷ (den ×
+  10^source_exp))`, one rounding, half-even.
+- JSONB money uses `{"minor": "<integer string>", "currency": "XXX"}`.
 
 ## 2. Tracked quantities
 
@@ -20,12 +24,27 @@ affiliate_payable, partner_payable, settlements, refunds, adjustments.
 
 ## 3. Ledger approach
 
-`financial_entry` is **append-only**. Corrections are reversal entries (`reversal_of`)
-plus a new entry — never updates or deletes. Entries are created by domain events:
+`financial_entry` is **append-only** (UPDATE/DELETE revoked from runtime roles and
+rejected by trigger; `amount_minor > 0`; `reversal_of` unique). Corrections are reversal
+entries plus a new entry. Refund entries reference their `payment_record`. Payables carry
+`due_on` and `settlement_status`, which feed the dashboard "overdue payables" risk.
+Entries are created by domain events, per booking line, according to the line's
+`revenue_model_code`:
+
+| Revenue model of booking line | Entries on booking confirmed |
+|---|---|
+| `NET_RATE_MARKUP`, `SERVICE_MARGIN` | `gross_revenue` (sell) + `supplier_cost` (cost) |
+| `BOOKING_COMMISSION` (we sell at supplier's price and receive commission) | `commission_receivable` (commission) + `gross_booking_value_memo` (sell, memo only — **not** revenue) |
+| `AFFILIATE_MARGIN` | as NET_RATE_MARKUP, plus `affiliate_payable` |
+| `CORPORATE_SERVICE_FEE`, `CONTRACTING_REVENUE`, `DISTRIBUTION_REVENUE` | `gross_revenue` (fee) only |
+
+Reported **Revenue** = sum of `gross_revenue` + `commission_receivable`; **Gross margin** =
+Revenue − `supplier_cost`. Gross booking value (GBV) is reported separately. This prevents
+commissionable bookings from being counted as full revenue.
 
 | Event | Entries |
 |---|---|
-| Booking confirmed | gross_revenue (sell), supplier_cost (cost), commission_receivable (if commissionable) |
+| Booking confirmed | per revenue-model table above |
 | Booking attributed to partner/affiliate | partner_payable / affiliate_payable per agreement terms (pending until eligibility) |
 | Booking cancelled | reversals + cancellation fee entries per supplier policy |
 | Refund issued | refund entry linked to payment_record |
@@ -54,7 +73,7 @@ a later decision (OD-02) through a PCI-compliant hosted provider.
 ## 6. Controls
 
 - Four-eyes on payouts, refunds above threshold, manual adjustments.
-- Period close (monthly): entries dated in a closed period cannot be posted; corrections
-  go to the open period.
+- Period close (monthly, `financial_period`): entries dated in a closed period cannot be
+  posted; corrections go to the open period.
 - Daily reconciliation job: sum of booking-line sells = gross_revenue entries per booking;
   mismatches raise an alert.

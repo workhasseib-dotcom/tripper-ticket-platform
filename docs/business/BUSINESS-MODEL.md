@@ -61,14 +61,15 @@ aggregation uses an explicit, dated FX snapshot (FINANCE-MODEL §4).
 
 | Decision | Authority |
 |---|---|
-| Selling price / markup on a quote | SALES_MANAGER or RESERVATIONS within configured margin floor; exceptions by OWNER |
-| Supplier rate acceptance | CONTRACTING (contract) / RESERVATIONS (RFQ offer verification) |
-| Partner agreement terms | PARTNER_MANAGER proposes, OWNER/ADMIN approves |
-| Affiliate/partner commission rates | OWNER or FINANCE approves |
+| Selling price / markup on a quote | SALES drafts; SALES_MANAGER or RESERVATIONS approves within the margin floor (`bookings.quote.approve`); below floor OWNER only |
+| Supplier rate acceptance | CONTRACTING (contract, four-eyes) / RESERVATIONS or CONTRACTING (RFQ offer verification) |
+| Partner agreement terms | PARTNER_MANAGER proposes, OWNER approves |
+| Affiliate/partner commission rates | Part of the agreement: FINANCE reviews, OWNER approves |
 | Campaign budget | MARKETING_DIRECTOR proposes within envelope; OWNER approves envelope |
 | Payouts / settlements | FINANCE prepares, OWNER approves (four-eyes) |
 
-Exact thresholds are **owner decision OD-05**.
+Exact thresholds are **owner decision OD-05**, stored in `approval_policy`. Permission
+codes: RBAC §3.
 
 ## 6. Multi-business
 

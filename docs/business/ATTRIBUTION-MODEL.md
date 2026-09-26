@@ -38,7 +38,10 @@ position-based / data-driven models are MVP 3 and are computed from the same tou
 
 ## 3. Snapshots (immutability)
 
-- At lead creation: `attribution_record` rows are written and never recomputed silently.
+- At lead creation: the attribution module writes `lead_attribution` (status
+  `ATTRIBUTED` / `UNATTRIBUTED` / `SOURCE_PENDING`, first and last touchpoint) and
+  `attribution_record` rows; they are never recomputed silently. Touchpoints link to their
+  `web_session` (UTMs, click IDs, landing page) whether or not a consented `visitor` exists.
 - At booking creation: `booking.attribution_snapshot` stores the resolved first/last
   campaign, creative, channel, partner, market and persona. Later model changes create
   new computed views; they do not rewrite historical snapshots.
@@ -72,8 +75,10 @@ ROAS, marketing contribution**. Vanity metrics are diagnostic only.
 
 ## 6. Data quality rules
 
-- Unknown source is recorded as `UNATTRIBUTED`, never guessed.
-- A lead without any touchpoint is allowed (manual) but flagged for source completion.
-- Tracking-link and promo codes are unique per business entity; reuse across campaigns is
-  forbidden (new code per campaign/creative/partner combination).
+- Unknown source is recorded as `lead_attribution.status = UNATTRIBUTED`, never guessed.
+- A manual lead without touchpoint starts as `SOURCE_PENDING` and is flagged for source
+  completion.
+- Tracking-link and promo codes are **globally unique** (so public endpoints can resolve
+  the business entity, ARCHITECTURE §5); reuse across campaigns is forbidden.
+- Tracking-link target URLs must match an allow-listed domain (no open redirect).
 - Bot/internal traffic filtered by IP-hash allow/deny lists and user-agent heuristics.

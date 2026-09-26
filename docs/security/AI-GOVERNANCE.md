@@ -16,7 +16,7 @@
 | Forbidden | Enforcement |
 |---|---|
 | Invent or set prices, rates, markups, commissions | AI service has no write access to price-bearing tables; AI outputs cannot be referenced by quote lines unless human-verified |
-| Change commercial authority or approvals | AI actor type cannot hold approval permissions (`actor_type='ai'` rejected by `can()` for `*.approve`, `*.verify`) |
+| Change commercial authority or approvals | **Allow-list**: `can()` denies every permission to `actor_type='ai'` unless the permission is flagged `ai_allowed`. MVP allow-list: `ai.suggestion.create`, `rfq.offer.draft_unverified` (MVP 3), `content.draft.create` (MVP 3). A unit test iterates the whole permission table and fails if any approve/verify/publish/price/finance/auth permission is `ai_allowed`. AI can perform no state transition (STATE-MACHINES). |
 | Approve budgets | Same as above |
 | Publish campaigns/content without approval | Publish transition requires human actor + `content.item.approve` |
 | Send customer messages without configured approval | Outbound messages from AI drafts require human send or an explicitly configured, audited approval rule (MVP 2+) |

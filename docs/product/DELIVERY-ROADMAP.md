@@ -8,11 +8,11 @@ records PASS in `docs/decisions/reviews/`. Durations are estimates, not commitme
 | Gate | Name | Content |
 |---|---|---|
 | G0 | Initialization | Repo, safe ignores, docs architecture, brand assets imported + manifest |
-| G1 | Architecture Gate | 18 docs reviewed; owner decisions OD-01…OD-08 answered |
-| G2 | Security Gate | SECURITY-MODEL §7 checklist |
+| G1 | Architecture Gate | 18 docs + STATE-MACHINES reviewed; OD-02…OD-08 answered or safe default accepted |
+| G2 | Security Gate | SECURITY-MODEL §7 checklist incl. OD-01, OD-09, OD-13 |
 | G3 | Platform foundation (Batch 1) | Monorepo, CI, `core` (Money, ids, errors, state machine, outbox, audit), `db` (migrations, RLS helper), worker skeleton, files, observability baseline |
 | G4 | Auth / RBAC | Users, sessions, MFA, memberships, roles/permissions, RLS negative tests, admin UI, audit viewer |
-| G5 | Partner CRM + follow-ups | Partners, contacts, agreements, tasks/follow-ups, Today view |
+| G5 | CRM core + Partner CRM + follow-ups | Customers, contacts & consent, opportunities, partners, agreements, tasks/follow-ups, conversations, Today view |
 | G6 | Hotel master + contracting | Hotels, contracts, rates, stop-sales, expiry jobs |
 | G7 | RFQ + offer verification + quote/booking | Full hotel request → voucher flow |
 | G8 | Marketing strategy + campaigns | Markets, personas, briefs, campaigns, spend |

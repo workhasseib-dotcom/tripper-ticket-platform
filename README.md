@@ -21,7 +21,7 @@ shared code. See `docs/architecture/DOMAIN-OWNERSHIP.md` §1.
 |---|---|
 | Product | [PRODUCT-VISION](docs/product/PRODUCT-VISION.md) · [MVP-SCOPE](docs/product/MVP-SCOPE.md) · [DELIVERY-ROADMAP](docs/product/DELIVERY-ROADMAP.md) · [DEFINITION-OF-DONE](docs/product/DEFINITION-OF-DONE.md) · [MARKETING-OS](docs/product/MARKETING-OS.md) · [CRM-SALES](docs/product/CRM-SALES.md) · [HOTEL-CONTRACTING](docs/product/HOTEL-CONTRACTING.md) |
 | Business | [BUSINESS-MODEL](docs/business/BUSINESS-MODEL.md) · [FINANCE-MODEL](docs/business/FINANCE-MODEL.md) · [ATTRIBUTION-MODEL](docs/business/ATTRIBUTION-MODEL.md) |
-| Architecture | [ARCHITECTURE](docs/architecture/ARCHITECTURE.md) · [DOMAIN-OWNERSHIP](docs/architecture/DOMAIN-OWNERSHIP.md) · [ERD](docs/architecture/ERD.md) |
+| Architecture | [ARCHITECTURE](docs/architecture/ARCHITECTURE.md) · [DOMAIN-OWNERSHIP](docs/architecture/DOMAIN-OWNERSHIP.md) · [ERD](docs/architecture/ERD.md) · [STATE-MACHINES](docs/architecture/STATE-MACHINES.md) |
 | Security | [SECURITY-MODEL](docs/security/SECURITY-MODEL.md) · [RBAC](docs/security/RBAC.md) · [AI-GOVERNANCE](docs/security/AI-GOVERNANCE.md) |
 | Decisions | [DECISION-LOG](docs/decisions/DECISION-LOG.md) |
 | Recovery | [RECOVERY](docs/recovery/RECOVERY.md) |

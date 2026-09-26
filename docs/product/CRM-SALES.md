@@ -5,7 +5,7 @@
 | Entity | Purpose |
 |---|---|
 | Customer | A buyer: person (traveller) or company (corporate) |
-| Contact | A reachable person (for a customer, partner or hotel), with consent state |
+| Contact | A reachable person (for a customer, partner or hotel), with consent records. Owned by `crm` for all subjects |
 | Lead | An unqualified expression of interest with its source (attribution) |
 | Opportunity | A qualified sales pursuit with expected value and stage |
 | Inquiry | The concrete travel requirement within an opportunity (hotel, package, MICE…) |
@@ -31,7 +31,8 @@ entity → suggest merge; never auto-merge.
 `NEW → CONTACTED → QUALIFIED → PROPOSAL → NEGOTIATION → WON | LOST`
 
 - `PROPOSAL` requires at least one quote in `SENT`.
-- `WON` requires a booking in `CONFIRMED` or later.
+- `WON` requires a booking in `HOTEL_CONFIRMED` or later.
+- Full transitions: STATE-MACHINES §1.
 - `LOST` requires a lost reason (taxonomy: price, availability, timing, competitor,
   no response, other).
 - Stage history is kept for velocity and conversion reporting.

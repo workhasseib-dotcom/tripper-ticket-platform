@@ -11,7 +11,7 @@ Update this file at the end of every working session and at every gate.
 | Application code | None |
 | Gates closed | 0 / 14 |
 | G0 Initialization | Partial: repo + docs created; **brand assets not imported**; repo not yet at `D:\tripper-ticket-platform` |
-| G1 Architecture Gate | Not passed — awaiting independent review + OD-01…OD-08 |
+| G1 Architecture Gate | Not passed — review round 1 BLOCK (18 findings) fixed; awaiting re-review + OD-02…OD-08 |
 | G2 Security Gate | Not passed — awaiting review + OD-01, OD-09, OD-13 |
 | Production | Does not exist; nothing deployed |
 
@@ -28,7 +28,7 @@ Update this file at the end of every working session and at every gate.
 1. Import this repository to `D:\tripper-ticket-platform` (preserving Git history).
 2. Copy the official SVGs into `brand/logo/` byte-for-byte and create
    `brand/MANIFEST.sha256`.
-3. Owner answers OD-01…OD-09, OD-13, OD-15, OD-16.
+3. Owner answers OD-01…OD-09, OD-13, OD-15, OD-16 (or accepts the safe defaults).
 4. Independent reviewer performs Architecture Gate and Security Gate review on the frozen
    docs SHA.
 5. Only after both PASS: start Batch 1 (DELIVERY-ROADMAP §2).

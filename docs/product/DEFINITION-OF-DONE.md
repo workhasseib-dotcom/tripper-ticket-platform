@@ -37,10 +37,11 @@
 
 ## 4. Architecture Gate criteria (G1)
 
-- [ ] All 18 canonical documents exist, are mutually consistent, and name owners for
-      every fact (DOMAIN-OWNERSHIP).
+- [ ] All 18 canonical documents plus STATE-MACHINES.md exist, are mutually consistent,
+      and name owners for every fact (DOMAIN-OWNERSHIP).
 - [ ] ERD covers every MVP 1 acceptance item.
-- [ ] Every state machine specified with allowed transitions and guards.
+- [ ] Every state machine specified with allowed transitions and guards (STATE-MACHINES).
 - [ ] Money, tenancy, audit, outbox, AI-authority rules specified.
-- [ ] Owner decisions OD-01…OD-08 answered or explicitly deferred with a safe default.
+- [ ] Owner decisions OD-02…OD-08 answered or explicitly deferred with the safe default in
+      DECISION-LOG (OD-01 belongs to the Security Gate).
 - [ ] Independent reviewer PASS recorded.

@@ -96,15 +96,30 @@ packages/<module>/src/
 
 ## 5. Tenant (business entity) isolation
 
-- Every business table: `business_entity_id uuid NOT NULL` + FK + composite indexes led
-  by `business_entity_id`.
+- Every tenant table — **including child, join and history tables** — has
+  `business_entity_id uuid NOT NULL` + composite indexes led by it (ERD §0 lists the few
+  global exceptions).
+- **Same-tenant FKs:** parents carry `UNIQUE (id, business_entity_id)`; child FKs are
+  composite `(parent_id, business_entity_id)`, because PostgreSQL FK checks bypass RLS.
 - Application layer always scopes by the actor's active entity.
-- **Defense in depth:** PostgreSQL RLS policies on every business table:
-  `USING (business_entity_id = current_setting('app.business_entity_id')::uuid)`.
-  The app connects as a non-owner role without `BYPASSRLS`. Migrations run as a separate
-  owner role.
-- Cross-entity reporting (OWNER across entities) uses an explicit, audited reporting role
-  and read models — never by disabling RLS in request code.
+- **Defense in depth:** PostgreSQL RLS (`ENABLE` + `FORCE`) on every tenant table:
+  `USING / WITH CHECK (business_entity_id = current_setting('app.business_entity_id')::uuid)`.
+  An unset setting matches nothing (fail closed).
+- **Database roles:** `tt_owner` (migrations only), `tt_app` (web requests), `tt_worker`
+  (jobs), `tt_reporting` (cross-entity read models, OWNER dashboards only). **None of the
+  runtime roles has `BYPASSRLS`**, and no request or job path disables RLS.
+- **Contexts without a user session:**
+  - *Public endpoints* (`/t/<code>` redirect, public lead form): tracking-link and promo
+    codes are **globally unique**; the lead form carries a public, per-entity form key.
+    A narrow `SECURITY DEFINER` function (`resolve_public_code(code) → (id,
+    business_entity_id)`) returns only the entity, then the handler `SET LOCAL`s it.
+  - *Jobs:* each scheduled job enumerates active business entities (a global table) and
+    processes one entity per transaction with `SET LOCAL app.business_entity_id`,
+    `app.actor_type = 'system'`.
+  - *Outbox relay:* reads `outbox_event` per entity the same way; subscribers receive the
+    entity ID in the event envelope and open their own scoped transaction.
+- Cross-entity reporting (OWNER across entities) uses `tt_reporting` on read models —
+  never by disabling RLS in request code.
 
 ## 6. Data conventions
 
@@ -114,8 +129,9 @@ packages/<module>/src/
   recorded on the hotel.
 - Money: `amount_minor bigint` + `currency char(3)` column pairs; `CHECK` currency in the
   `currency` reference table. See FINANCE-MODEL.
-- Status: `text` + `CHECK` constraint listing allowed values + `<entity>_status_history`
-  table. Transitions validated by the domain state machine.
+- Status: `text` + `CHECK` constraint listing allowed values + generic `status_history`
+  table. Transitions validated by the domain state machine defined in
+  [STATE-MACHINES.md](STATE-MACHINES.md).
 - Soft delete only where business-justified (`archived_at`); hard deletes for erasure
   requests via a dedicated, audited privacy procedure.
 - Extensible taxonomies (markets, personas, channels, hooks, angles) are tables, not enums.

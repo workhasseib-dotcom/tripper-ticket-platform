@@ -23,6 +23,12 @@ them explicitly. Reviews are stored in `docs/decisions/reviews/`.
 | DEC-013 | 2026-09-26 | PROPOSED | `financial_entry` append-only; corrections by reversal | Auditability |
 | DEC-014 | 2026-09-26 | PROPOSED | AI is an actor type that can never hold approve/verify/publish/price permissions | AI advisory-only, enforced in code |
 | DEC-015 | 2026-09-26 | PROPOSED | Supplier offers (incl. contract-derived) must be human-VERIFIED before any quote line references them | No unverified commercial values reach clients |
+| DEC-016 | 2026-09-26 | PROPOSED | Same-tenant composite FKs + `business_entity_id` on every tenant table incl. children; no runtime DB role has BYPASSRLS; public codes globally unique, resolved via SECURITY DEFINER lookup | Architecture review R1 B1/B2 |
+| DEC-017 | 2026-09-26 | PROPOSED | Revenue recognised per booking-line `revenue_model_code`; commissionable bookings post commission only (GBV as memo) | Prevents revenue/margin double counting (R1 B4) |
+| DEC-018 | 2026-09-26 | PROPOSED | Verified offers lock when quoted; quote lines snapshot cost; corrections supersede | Single cost authority (R1 B5) |
+| DEC-019 | 2026-09-26 | PROPOSED | Four-eyes rules have no exceptions, including OWNER; commercial-authority role grants need OWNER approval | Separation of duties (R1 B7, N10) |
+| DEC-020 | 2026-09-26 | PROPOSED | AI permissions by allow-list (`permission.ai_allowed`), not deny-list | Closes AI-authority leaks (R1 B15) |
+| DEC-021 | 2026-09-26 | PROPOSED | `crm` owns all contacts; `attribution` owns lead source (`lead_attribution`); hotel status = derived + separate override | Remove duplicate authority (R1 B10, B11, B17) |
 
 ## Owner decisions required
 
@@ -52,3 +58,6 @@ them explicitly. Reviews are stored in `docs/decisions/reviews/`.
   folder); must be imported to `D:\tripper-ticket-platform`. Brand assets not yet
   imported. Architecture and Security gates NOT passed (no independent review yet;
   owner decisions open).
+- 2026-09-26 — Architecture review round 1 on `9564c17`: **BLOCK** (18 BLOCK, 10 NOTE) —
+  record in `reviews/G1-round1-9564c17.md`. All 18 BLOCKs fixed plus NOTEs 1–10 (partly);
+  added `docs/architecture/STATE-MACHINES.md`. Awaiting round 2 by a different reviewer.

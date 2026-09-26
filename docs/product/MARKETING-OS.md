@@ -26,7 +26,7 @@ Market → Segment → Persona → Product → Funnel Stage → Offer → Campai
 | 12 | Referral Engine | 2 | |
 | 13 | B2B Outreach | 1 (partner CRM sequences manual) → 2 | |
 | 14 | Experimentation / A-B | 1 (record variants + hypothesis) → 3 | |
-| 15 | Offer Strategy | 1 | Offers are approved records; never carry a price |
+| 15 | Offer Strategy | 1 | `marketing_offer` records with approval; never carry a price (distinct from supplier offers) |
 | 16 | Competitor Intelligence | 3 | |
 | 17 | Growth Analytics | 1 (core KPIs) → 3 | |
 | 18 | AI Growth Assistant | 3 | Advisory only (AI-GOVERNANCE) |
@@ -60,8 +60,9 @@ ROAS, margin floor, start/end dates, owner, approval status.
 Objectives: `AWARENESS`, `TRAFFIC`, `LEADS`, `QUALIFIED_LEADS`, `BOOKINGS`,
 `RETARGETING`, `RETENTION`, `REPEAT_BOOKING`, `B2B_ACQUISITION` (reference data).
 
-States: `DRAFT → SUBMITTED → APPROVED | CHANGES_REQUESTED → (SUBMITTED) ; APPROVED →
-RETIRED`. Editing an approved brief creates a new revision requiring re-approval.
+States and revision rules: STATE-MACHINES §7. Editing an approved brief creates a new
+revision (`brief_key`, `revision_no`) requiring re-approval; campaigns reference a specific
+approved revision. Channel mix is stored in `strategy_brief_channel`.
 
 **Invariant:** a campaign cannot move to `ACTIVE` unless its strategy brief is `APPROVED`
 and its budget is approved (DB check + domain rule + test).

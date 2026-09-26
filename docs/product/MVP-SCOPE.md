@@ -6,7 +6,7 @@
 |---|---|---|---|
 | 1 | Auth / RBAC | Login, MFA, sessions, memberships, 13 roles, permission checks, RLS, user admin | Cross-entity access impossible (tested); every role's matrix row tested |
 | 2 | Audit log | Append-only events for auth, permissions, transitions, commercial edits, exports | Audit viewer with filters; tamper attempts fail |
-| 3 | Partner CRM | Partners, roles, lifecycle, contacts, meetings, conversations, agreements (propose/approve), follow-ups | Partner can move through full lifecycle with history; terms hidden without permission |
+| 3 | CRM core + Partner CRM | Customers, contacts & consent, opportunities, conversations; partners, roles, lifecycle, meetings, agreements (propose/approve) | Partner can move through full lifecycle with history; terms hidden without permission; opportunities follow STATE-MACHINES §1 |
 | 4 | Hotel master | Hotels, room types, boards, market restrictions, contacts, notes, documents, commercial status | Status derived + override with audit |
 | 5 | Hotel contracting | Contract lifecycle, rates, allotments, stop-sales, expiry jobs | Overlapping rates rejected; expiry creates renewal task |
 | 6 | Multi-hotel RFQ | Request capture, matching, contract check, send (manual email/WhatsApp log + generated request PDF/email text), line tracking, deadlines | Request to 5 hotels tracked independently; deadlines expire lines |

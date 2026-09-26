@@ -17,17 +17,19 @@ Status: **PROPOSED — pending Security Gate.**
 
 | Area | Control |
 |---|---|
-| Authentication | Argon2id (memory-hard params reviewed at gate), breached-password check (k-anonymity) where available, TOTP MFA (mandatory for privileged roles), lockout with exponential backoff, no user enumeration in responses |
+| Authentication | Tables: `auth_token` (reset/invite/MFA-reset, hashed, single use, short expiry), `login_attempt`, `rate_limit_bucket` (ERD §1). Argon2id (memory-hard params reviewed at gate), breached-password check (k-anonymity) where available, TOTP MFA (mandatory for privileged roles), lockout with exponential backoff, no user enumeration in responses |
 | Sessions | Random 256-bit token, stored hashed; `HttpOnly; Secure; SameSite=Lax` cookie with `__Host-` prefix; rotation on login/privilege change; idle + absolute timeouts; server-side revocation |
 | CSRF | SameSite cookies **plus** synchronizer/double-submit token on all state-changing requests; Origin/Referer check |
 | Authorization | RBAC with granular permissions in application services; field-level filtering of cost/terms/restricted PII; RLS by `business_entity_id` as defense in depth |
 | Input validation | Zod schemas at every boundary; strict (unknown keys rejected); size limits; output encoding by React; no `dangerouslySetInnerHTML` without sanitizer |
 | Rate limiting | Per-IP and per-account for login, password reset, lead capture, tracking redirects; per-API-key for integrations; Postgres-backed token bucket at MVP 1 |
-| Files | Private bucket, no public ACLs; short-lived signed URLs after permission check; MIME sniffing + extension allow-list; size limits; malware scan before availability; SHA-256 recorded |
+| Files | Access = permission to view the linked subject **and** the file classification (signed contracts and raw offers are `restricted`, as they expose cost). Private bucket, no public ACLs; short-lived signed URLs after permission check; MIME sniffing + extension allow-list; size limits; malware scan before availability; SHA-256 recorded |
 | Secrets | Never in Git; loaded from environment/secret manager (OD-01); `.env.example` only; secret scanning in CI (gitleaks) + pre-commit hook; rotation runbook |
 | Transport & headers | HTTPS only, HSTS, strict CSP (nonces), `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`, `frame-ancestors 'none'` |
 | Idempotency | `Idempotency-Key` on create endpoints and webhooks; stored request hash + response |
-| Audit | Append-only `audit_event` for auth events, permission changes, status transitions, commercial changes, exports, file access to restricted files; DB role for app has INSERT-only on audit table |
+| Audit | Append-only `audit_event` for auth events, permission changes, status transitions, commercial changes, exports, file access to restricted files; runtime roles have INSERT + SELECT (for the viewer) but no UPDATE/DELETE, plus a rejecting trigger |
+| Public endpoints | Lead form: CSRF-exempt by design (no session), protected by per-IP/per-form rate limits, bot challenge, honeypot, idempotency key, strict schema; `/t/<code>` redirects only to allow-listed domains |
+| Account administration | Entity ADMINs manage memberships only; credential/MFA reset for users with memberships outside the admin's entities or holding OWNER/ADMIN requires OWNER + re-auth (RBAC §3 note ¹) |
 | Dependencies | Lockfile, `pnpm audit` + OSV scanning in CI, Renovate with review, no postinstall scripts from unknown packages |
 | Backups | Encrypted, off-host, restore tested (RECOVERY.md) |
 
@@ -53,8 +55,8 @@ classified.
 
 ## 5. Privacy operations
 
-- Consent recorded per contact and channel (marketing email, WhatsApp, analytics
-  cookies), with timestamp and source.
+- Consent recorded in `contact_consent` per contact and purpose (marketing email,
+  WhatsApp, analytics, transactional) with timestamp, source and withdrawal.
 - Data subject requests (access, erasure) via an audited procedure that respects legal
   retention for financial records (OD-13 retention periods).
 - Data residency / processor choices: OD-01.
@@ -72,4 +74,5 @@ reconciliation mismatches.
 3. RLS negative tests designed (cross-entity read/write must fail).
 4. Secret scanning + dependency scanning configured in CI.
 5. PII registry + redaction approach defined.
-6. Owner decisions OD-01 (hosting/residency) and OD-09 (MFA scope) answered.
+6. Owner decisions OD-01 (hosting/residency), OD-09 (MFA scope) and OD-13 (retention)
+   answered.
