@@ -30,28 +30,31 @@ them explicitly. Reviews are stored in `docs/decisions/reviews/`.
 | DEC-020 | 2026-09-26 | PROPOSED | AI permissions by allow-list (`permission.ai_allowed`), not deny-list | Closes AI-authority leaks (R1 B15) |
 | DEC-021 | 2026-09-26 | PROPOSED | `crm` owns all contacts; `attribution` owns lead source (`lead_attribution`); hotel status = derived + separate override | Remove duplicate authority (R1 B10, B11, B17) |
 
-## Owner decisions required
+## Owner decisions (answered by the owner on 2026-09-26)
 
-| ID | Question | Needed by | Safe default if deferred |
+| ID | Question | Owner decision | Status |
 |---|---|---|---|
-| OD-01 | Hosting provider, region, data residency (EU/UK/GCC customers) | G2 | None — must answer |
-| OD-02 | Online payment provider (later) | MVP 2 | Manual payment facts only |
-| OD-03 | Accounting system for export | MVP 2 | CSV export |
-| OD-04 | Final RBAC matrix; may SALES see supplier cost? | G1 | SALES sees sell price + margin % only, not cost |
-| OD-05 | Approval thresholds: offer four-eyes amount, margin floor exceptions, refund limits (payouts/settlements are always four-eyes), commission eligibility rule | G1 | Four-eyes on all offers; commission eligible after travel completion + payment |
-| OD-06 | Lead qualification criteria | G1 | Criteria in CRM-SALES §2 |
-| OD-07 | Attribution lookback window | G1 | 90 days |
-| OD-08 | UI languages at MVP 1 | G1 | English + Arabic (RTL) |
-| OD-09 | MFA for all users at MVP 1? SSO needed? | G2 | MFA mandatory for privileged roles; optional others |
-| OD-10 | Contract expiry notice (days) | G6 | 45 days |
-| OD-11 | Follow-up cadences; partner dormancy days | G5 | 2 / 5 / 10 days; dormant after 90 days |
-| OD-12 | Logo clear-space and minimum sizes | G3 (UI) | Use supplied files only, no layout rules invented |
-| OD-13 | Data retention periods (leads, financial records, files) | G2 | Keep financial records; ask before purging anything |
-| OD-14 | AI provider, region and data-processing terms | MVP 3 | No AI in MVP 1 |
-| OD-15 | Business entities to create (legal names, countries, base currencies) | G4 | One entity "Tripper Ticket" pending legal details |
-| OD-16 | Where the canonical Git remote lives (private GitHub repo name/org) | G0 | Local only at `D:\tripper-ticket-platform` |
-| OD-17 | Pre-arrival lead time (days before check-in) | G7 | 3 days |
-| OD-18 | Partial deposits (deposit % and balance due rules) | MVP 2 | Not in MVP 1: full payment or approved credit before voucher |
+| OD-01 | Hosting, region, data residency | EU hosting and data residency, **Frankfurt** region. Architecture stays provider-neutral. **No production personal data outside the approved EU region** without a future owner decision (applies to hosting, backups, logs, error tracking, email/messaging and any processor). | ACCEPTED |
+| OD-02 | Online payment provider | Manual payment recording for MVP 1. | ACCEPTED |
+| OD-03 | Accounting export | CSV accounting export. | ACCEPTED |
+| OD-04 | RBAC; may SALES see supplier cost? | SALES may see sell price and margin percentage; SALES may **not** see supplier cost by default. | ACCEPTED |
+| OD-05 | Approval thresholds, commission eligibility | Four-eyes approval for verified commercial offers. Partner/affiliate commission eligible only after (1) travel/service completed **and** (2) required customer payment confirmed. | ACCEPTED |
+| OD-06 | Lead qualification criteria | CRM-SALES §2 criteria accepted. | ACCEPTED |
+| OD-07 | Attribution lookback | 90 days. | ACCEPTED |
+| OD-08 | MVP 1 UI languages | English + Arabic (RTL). | ACCEPTED |
+| OD-09 | MFA / SSO | MFA mandatory for privileged roles; SSO not required for MVP 1. | ACCEPTED |
+| OD-10 | Contract expiry notice | 45 days. | ACCEPTED |
+| OD-11 | Follow-up cadence; dormancy | 2 / 5 / 10 days; partner dormant after 90 days. | ACCEPTED |
+| OD-12 | Logo usage | Supplied official logo assets only; no invented geometry, no redraw. | ACCEPTED |
+| OD-13 | Retention | Retain legally/financially required records; never purge blindly. Personal data must support erasure/redaction where permitted while preserving required financial/audit facts. Detailed retention periods are policy-controlled configuration, not invented in code. | ACCEPTED |
+| OD-14 | AI provider | No external AI provider in MVP 1. | ACCEPTED |
+| OD-15 | Business entities | One initial business entity: Tripper Ticket; architecture stays multi-business ready. | ACCEPTED |
+| OD-16 | Git remote | Private GitHub repository + canonical local working copy `D:\tripper-ticket-platform`. | ACCEPTED |
+| OD-17 | Pre-arrival lead time | Not yet answered — default 3 days; needed by G7. | OPEN (non-blocking for Batch 1) |
+| OD-18 | Partial deposits | Not yet answered — not in MVP 1 (full payment or approved credit). | OPEN (MVP 2) |
+
+Refunds (OD-05 scope): no refund threshold policy is configured, so the fail-closed default
+applies — every refund requires OWNER four-eyes approval.
 
 ## Log of events
 

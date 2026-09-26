@@ -456,7 +456,8 @@ finance_request (id, be_id, kind adjustment|reversal|refund|payout, booking_id n
                  -- Only refunds under an applicable ACTIVE refund threshold skip the
                  --   request and are recorded directly.
 payment_record  (id, be_id, booking_id, direction in|out, method, amount_minor,
-                 amount_currency, received_on, reference [C], recorded_by,
+                 amount_currency, received_on, reference_enc bytea [C] (per-subject
+                 key; crypto-shreddable), recorded_by,
                  approved_by null, finance_request_id null)   -- no card data
                  -- trigger: direction out requires finance_request_id of kind 'refund'
                  --   (or a direct refund under an applicable threshold)

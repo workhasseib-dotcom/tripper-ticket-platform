@@ -126,8 +126,8 @@ not blocked; activation by a different OWNER is recommended where one exists.
 ⁷ Preparing a payout request uses `finance.payment.record` although payouts never create
 a `payment_record`; approval is `finance.payout.approve` (OWNER).
 
-Final matrix = **owner decision OD-04** (notably: SALES does not see supplier cost by
-default).
+Matrix accepted with **OD-04** (2026-09-26): SALES sees sell price and margin percentage,
+never supplier cost by default.
 
 ## 4. Separation of duties
 
@@ -146,7 +146,8 @@ default).
 ## 5. Authentication requirements
 
 - MFA (TOTP) **mandatory** for OWNER, ADMIN, FINANCE, CONTRACTING, RESERVATIONS,
-  MARKETING_DIRECTOR, SALES_MANAGER; all users if OD-09 = yes.
+  MARKETING_DIRECTOR, SALES_MANAGER (OD-09 accepted: privileged roles only; no SSO in
+  MVP 1).
 - Session idle timeout 30 min for OWNER/ADMIN/FINANCE, 8 h otherwise (configurable);
   absolute lifetime 7 days. Re-authentication for role assignment, credential reset,
   payout approval, refund approval, exports, floor exceptions and approval-policy

@@ -58,8 +58,16 @@ classified.
 - Consent recorded in `contact_consent` per contact and purpose (marketing email,
   WhatsApp, analytics, transactional) with timestamp, source and withdrawal.
 - Data subject requests (access, erasure) via an audited procedure that respects legal
-  retention for financial records (OD-13 retention periods).
-- Data residency / processor choices: OD-01.
+  retention for financial records (OD-13, accepted: retention periods are
+  policy-controlled configuration, never hard-coded; nothing is purged blindly).
+- **Erasure vs immutable records.** Append-only tables (`financial_entry`,
+  `payment_record`, `audit_event`, `status_history`) store **no plaintext personal
+  data**: they reference people by ID, and any personal field they must carry (e.g.
+  `payment_record.reference`) is envelope-encrypted with a per-data-subject key.
+  Erasure = redact mutable records + destroy that subject's key (crypto-shredding);
+  financial and audit facts (amounts, dates, IDs, actors) remain intact and reconcilable.
+- Data residency (OD-01, accepted): EU / Frankfurt; no production personal data outside
+  the approved EU region without a new owner decision.
 
 ## 6. Failure observability
 

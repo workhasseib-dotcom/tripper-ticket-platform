@@ -46,8 +46,10 @@ later if a real scaling or ownership reason appears; not before (DEC-004).
 | Observability | Structured JSON logs (pino) with redaction, OpenTelemetry traces, health endpoints, error tracking | Failure observability requirement |
 | i18n | ICU messages; EN + AR (RTL) at MVP 1; more languages per market config | Market-driven languages (owner decision OD-08) |
 
-Hosting provider and region: **owner decision OD-01** (data residency matters for EU/UK
-and GCC customers).
+Hosting and region (OD-01, accepted): **EU, Frankfurt region**, provider-neutral
+(standard PostgreSQL, S3-compatible storage, OCI containers, no proprietary lock-in in
+domain code). No production personal data leaves the approved EU region — this includes
+backups, logs, traces, error tracking and future messaging processors.
 
 ## 3. Repository layout
 

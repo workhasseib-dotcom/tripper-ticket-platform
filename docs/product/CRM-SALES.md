@@ -18,7 +18,7 @@
 ## 2. Lead lifecycle
 
 `NEW → CONTACTED → QUALIFIED → CONVERTED` (creates/links an opportunity) or
-`DISQUALIFIED` (reason required). Qualification criteria (OD-06 to confirm): travel dates
+`DISQUALIFIED` (reason required). Qualification criteria (OD-06, accepted): travel dates
 or window, destination, party size, budget signal or partner context, reachable contact.
 Speed-to-lead: a follow-up is auto-created on lead capture, due within the SLA in
 `lead_sla_policy` (most specific of market+channel, market, channel, entity default).
