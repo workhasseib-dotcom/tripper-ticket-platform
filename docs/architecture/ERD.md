@@ -398,7 +398,10 @@ financial_entry (id, be_id, booking_id null, booking_line_id null, payment_recor
                  --   finance_request_id NULL and never have entry_type 'adjustment'.
                  --   Enforceable rule (trigger): a reversal with finance_request_id NULL
                  --   may only reverse a system-posted revenue-model row, never an
-                 --   adjustment, settlement or refund row.
+                 --   adjustment, settlement or refund row. Revenue-model row = entry_type
+                 --   IN (gross_revenue, supplier_cost, commission_receivable,
+                 --   gross_booking_value_memo, supplier_payable, partner_payable,
+                 --   affiliate_payable).
                  -- CHECK ((entry_type = 'adjustment') = (adjustment_reason IS NOT NULL))
                  -- CHECK (adjustment_reason NOT IN ('goodwill','dispute')
                  --        OR booking_id IS NOT NULL)

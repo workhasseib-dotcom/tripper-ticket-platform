@@ -96,3 +96,7 @@ them explicitly. Reviews are stored in `docs/decisions/reviews/`.
   applied (MVP-SCOPE settlement wording, payout policy leftovers, payouts never create
   payment_records, refund/concession cap wording, enforceable system-reversal rule).
   G1 technical review complete; formal close awaits owner acceptance of OD-02…OD-08.
+- 2026-09-26 — Final scoped check of `af6bc99..16dd077`: **PASS**, 3 NOTE. Record:
+  `reviews/G1-confirm-16dd077.md`. NOTE 1 applied (revenue-model row list; partner/affiliate
+  payables reversed on line cancellation) — to be re-read in the G2 Security Gate review.
+  NOTE 3 (restructure finance_request guard text) deferred as wording only.
