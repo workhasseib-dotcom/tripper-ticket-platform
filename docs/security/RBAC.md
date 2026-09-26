@@ -107,6 +107,7 @@ action-only permissions, A = granted.
 | finance.fx.manage | A | — | — | — | — | — | — | — | — | A | — | — | — |
 | finance.period.close | A | — | — | — | — | — | — | — | — | A | — | — | — |
 | finance.payout.approve | A | — | — | — | — | — | — | — | — | — | — | — | — |
+| finance.refund.approve (payment_record out; approver ≠ recorder) | A⁴ | — | — | — | — | — | — | — | — | A⁴ | — | — | — |
 | **Files & PII** |||||||||||||
 | documents.file.restricted.view | A | A | — | — | A | — | A | A | A | A | — | — | — |
 | pii.restricted.view | A | A | — | — | A | O | — | A | A | — | — | — | — |

@@ -56,7 +56,7 @@ commissionable bookings from being counted as full revenue.
 |---|---|
 | Booking confirmed | per revenue-model table above |
 | Booking attributed to partner/affiliate | partner_payable / affiliate_payable per agreement terms (pending until eligibility) |
-| Booking line cancelled | reverse the line's entries, then post `gross_revenue` = `cancellation_charge_minor` (customer charge) and `supplier_cost` = `supplier_cancellation_charge_minor` (net-rate/service lines); for commissionable lines post `commission_receivable` on the supplier charge only if the agreement/contract grants commission on cancellations, else nothing |
+| Booking line cancelled | Reverse the line's entries, then: **net-rate / service lines** → `gross_revenue` = customer charge, `supplier_cost` = supplier charge (with `due_on`). **Commissionable `collected_by_us`** → `supplier_payable` = supplier charge (with `due_on`); customer charge = supplier charge converted (trigger), so the cash we retain equals what we owe the hotel. **Commissionable `pay_at_hotel`** → nothing (hotel collects directly). Commission on cancellation charges is **not earned in MVP 1** (no such flag exists; revisit in MVP 2) |
 | Refund issued | refund entry linked to payment_record |
 | Settlement paid | settlement entry clearing payables |
 
@@ -92,15 +92,20 @@ a later decision (OD-02) through a PCI-compliant hosted provider.
 - Daily reconciliation job per booking line, by revenue model: NET_RATE_MARKUP /
   SERVICE_MARGIN → `gross_revenue` = line sell and `supplier_cost` = line cost;
   BOOKING_COMMISSION → `commission_receivable` = cost × `commission_bp` (cost currency)
-  and memo = sell; fee models → `gross_revenue` = fee. Mismatches raise an alert.
+  and memo = sell; fee models → `gross_revenue` = fee. Cancelled lines: net of reversals,
+  net-rate/service → `gross_revenue` = customer charge and `supplier_cost` = supplier
+  charge; commissionable collected → `supplier_payable` = supplier charge and no
+  commission. Mismatches raise an alert.
 - **Revenue model of a booking line** is derived, never typed: hotel line from a
   `commissionable` offer/contract → BOOKING_COMMISSION (commission_bp copied); `net` →
   NET_RATE_MARKUP; `service` lines → SERVICE_MARGIN; `fee` lines → the agreement's fee
   revenue model.
-- **Collected amount** = Σ sell of the booking's non-cancelled `collected_by_us` lines +
-  Σ `cancellation_charge_minor` of its cancelled `collected_by_us` lines (`pay_at_hotel`
-  lines excluded), recomputed whenever a line changes.
-- **Refundable excess** = net received − collected amount (only if positive).
+- **Collected amount** = Σ sell of the booking's `collected_by_us` lines in REQUESTED /
+  CONFIRMED / COMPLETED + Σ `cancellation_charge_minor` of its CANCELLED `collected_by_us`
+  lines (DECLINED and `pay_at_hotel` lines excluded), recomputed whenever a line changes.
+- **Refundable excess** = net received − collected amount (only if positive); refunded
+  via a `payment_record` (out) with refund approval. Goodwill or dispute refunds above the
+  excess are recorded as a four-eyes `adjustment` entry plus an approved refund record.
 - **Net received** = sum of `payment_record` direction `in` − sum of direction `out`
   (refunds), all in the booking sell currency (MVP 1 accepts payment records only in the
   booking sell currency; foreign-currency receipts are recorded by FINANCE at the amount

@@ -357,8 +357,10 @@ booking_line    (id, be_id, booking_id, quote_line_id, kind, hotel_id null,
                  -- cost/sell/fx/collection_mode copied from quote_line; hotel_id,
                  --   contract_id, commission_bp copied from the locked supplier_offer
                  -- trigger: quote_line_id belongs to booking.quote_option_id
-                 -- both charges required (set by a human from the offer's cancellation
-                 --   terms, audited) when status → CANCELLED after CONFIRMED
+                 -- CHECK (status <> 'CANCELLED' OR both charges NOT NULL); set by a human
+                 --   from the offer's cancellation terms (audited), 0 on DECLINED → CANCELLED
+                 -- trigger (commissionable lines): cancellation_charge_minor =
+                 --   supplier_cancellation_charge_minor converted at the line's fx_snapshot
                  -- CHECK (collection_mode = 'collected_by_us'
                  --        OR revenue_model_code = 'BOOKING_COMMISSION')
 booking_guest   (id, be_id, booking_id, full_name [R], is_child, age_at_travel [R])

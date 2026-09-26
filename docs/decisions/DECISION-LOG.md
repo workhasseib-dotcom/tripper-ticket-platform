@@ -74,3 +74,6 @@ them explicitly. Reviews are stored in `docs/decisions/reviews/`.
 - 2026-09-26 — Review round 5 on `5923b88` (fifth reviewer): **BLOCK** — 2 new BLOCK
   (cancellation charges, credit utilization), 8 NOTE. Record:
   `reviews/G1-round5-5923b88.md`. All fixed; awaiting round 6.
+- 2026-09-26 — Review round 6 on `a07ee61` (sixth reviewer): **BLOCK** — 2 new BLOCK
+  (commissionable cancellation payable, booking-cancel cascade), 8 NOTE. Record:
+  `reviews/G1-round6-a07ee61.md`. All fixed; awaiting round 7.

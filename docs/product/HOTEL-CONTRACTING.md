@@ -131,5 +131,6 @@ Client acceptance of a quote option creates the booking atomically (state machin
 STATE-MACHINES §6, incl. `HOTEL_DECLINED` which reopens the request). Steps: request to hotel →
 hotel confirmation number recorded → payment or credit terms recorded by FINANCE
 (`payment_record`, no card data) → voucher generated (PDF, private, branded with supplied
-logo) → pre-arrival checklist task → completed after check-out. Cancellations record
-the supplier cancellation policy outcome and create finance entries.
+logo) → pre-arrival checklist task → completed after check-out. Cancellations (line or
+whole booking) record customer and supplier cancellation charges per line and post the
+entries in FINANCE-MODEL §3 (STATE-MACHINES §6, §8).
