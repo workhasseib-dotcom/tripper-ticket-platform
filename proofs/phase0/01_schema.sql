@@ -22,7 +22,7 @@ CREATE TABLE tt.business_entity (
   id uuid PRIMARY KEY, code text UNIQUE NOT NULL,
   status text NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE','SUSPENDED')));
 CREATE TABLE tt.app_user (
-  id uuid PRIMARY KEY, email text UNIQUE NOT NULL,
+  id uuid PRIMARY KEY, email text UNIQUE NOT NULL CHECK (email = lower(email)),  -- stored normalised
   status text NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('INVITED','ACTIVE','DISABLED','LOCKED')));
 
 -- ---------- dual-policy tables (ERD §0.2) -------------------------------------
@@ -314,6 +314,8 @@ CREATE FUNCTION tt.audit_actor_guard() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF NEW.actor_user_id IS NULL OR NEW.actor_user_id IS DISTINCT FROM tt.current_user_id() THEN
     RAISE EXCEPTION 'audit actor must be the (non-null) session user'; END IF;
+  IF pg_trigger_depth() < 2 AND (NEW.action LIKE 'payment_record.%' OR NEW.action LIKE 'finance_request.%') THEN
+    RAISE EXCEPTION 'audit action % is reserved for database-emitted events', NEW.action; END IF;
   RETURN NEW;
 END $$;
 CREATE TRIGGER audit_actor_guard BEFORE INSERT ON tt.audit_event
@@ -523,6 +525,12 @@ ALTER TABLE tt.finance_request ADD FOREIGN KEY (target_entry_id, business_entity
 -- session: rows are created only by definer functions; the app may only revoke (NULL→time)
 CREATE FUNCTION tt.session_guard() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
+  IF current_user = 'tt_definer'
+     AND (NEW.id, NEW.token_hash, NEW.user_id, NEW.business_entity_id, NEW.expires_at, NEW.revoked_at, NEW.mfa_verified_at)
+         IS NOT DISTINCT FROM (OLD.id, OLD.token_hash, OLD.user_id, OLD.business_entity_id, OLD.expires_at, OLD.revoked_at, OLD.mfa_verified_at)
+     AND NEW.reauth_at IS NOT NULL AND (OLD.reauth_at IS NULL OR NEW.reauth_at > OLD.reauth_at) THEN
+    RETURN NEW;   -- record_reauth: forward-only
+  END IF;
   IF (NEW.id, NEW.token_hash, NEW.user_id, NEW.business_entity_id, NEW.expires_at, NEW.mfa_verified_at, NEW.reauth_at)
      IS DISTINCT FROM (OLD.id, OLD.token_hash, OLD.user_id, OLD.business_entity_id, OLD.expires_at, OLD.mfa_verified_at, OLD.reauth_at)
      OR OLD.revoked_at IS NOT NULL OR NEW.revoked_at IS NULL THEN
@@ -543,6 +551,11 @@ BEGIN
        (OLD.status = 'ACTIVE'    AND NEW.status IN ('SUSPENDED','REVOKED')) OR
        (OLD.status = 'SUSPENDED' AND NEW.status IN ('ACTIVE','REVOKED'))) THEN
     RAISE EXCEPTION 'membership transition % → % is not allowed', OLD.status, NEW.status; END IF;
+  IF TG_OP = 'UPDATE' AND OLD.status = 'INVITED' AND NEW.status = 'ACTIVE' AND current_user <> 'tt_definer' THEN
+    RAISE EXCEPTION 'invitations are accepted only by the invitee (accept_invite)'; END IF;
+  IF TG_OP = 'UPDATE' AND NEW.status <> OLD.status AND current_user <> 'tt_definer'
+     AND NEW.user_id = tt.current_user_id() THEN
+    RAISE EXCEPTION 'a user cannot change the status of their own membership'; END IF;
   RETURN NEW;
 END $$;
 CREATE TRIGGER membership_guard BEFORE INSERT OR UPDATE ON tt.membership
@@ -554,11 +567,16 @@ CREATE FUNCTION tt.create_session(p_user uuid, p_entity uuid, p_token_hash text,
 RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, tt AS $$
 DECLARE sid uuid := gen_random_uuid();
 BEGIN
+  -- fail CLOSED on any missing argument (a JS undefined/null must never grant a session)
+  IF p_user IS NULL OR p_entity IS NULL OR p_token_hash IS NULL OR p_ttl IS NULL OR p_mfa_verified IS NULL THEN
+    RAISE EXCEPTION 'create_session: all arguments are required'; END IF;
+  IF p_mfa_verified AND NOT EXISTS (SELECT 1 FROM tt.user_mfa WHERE user_id = p_user) THEN
+    RAISE EXCEPTION 'MFA cannot be verified for a user without enrolled MFA'; END IF;
   IF EXISTS (SELECT 1 FROM tt.membership WHERE user_id = p_user AND business_entity_id = p_entity AND is_privileged)
-     AND NOT (p_mfa_verified AND EXISTS (SELECT 1 FROM tt.user_mfa WHERE user_id = p_user)) THEN
+     AND p_mfa_verified IS NOT TRUE THEN
     RAISE EXCEPTION 'privileged membership requires verified MFA'; END IF;
   IF p_ttl > interval '7 days' OR p_ttl <= interval '0' THEN RAISE EXCEPTION 'invalid session lifetime'; END IF;
-  IF length(p_token_hash) < 43 THEN RAISE EXCEPTION 'token hash too short'; END IF;
+  IF p_token_hash !~ '^[0-9a-f]{64}$' THEN RAISE EXCEPTION 'token hash must be 64 lower-case hex characters'; END IF;
   IF NOT EXISTS (SELECT 1 FROM tt.membership m JOIN tt.app_user u ON u.id = m.user_id
                  JOIN tt.business_entity e ON e.id = m.business_entity_id
                  WHERE m.user_id = p_user AND m.business_entity_id = p_entity
@@ -567,6 +585,35 @@ BEGIN
   INSERT INTO tt.session (id, token_hash, user_id, business_entity_id, expires_at, mfa_verified_at)
   VALUES (sid, p_token_hash, p_user, p_entity, now() + p_ttl, CASE WHEN p_mfa_verified THEN now() END);
   RETURN sid;
+END $$;
+
+-- record_reauth: forward-only, server time (tt_auth only)
+CREATE FUNCTION tt.record_reauth(p_token_hash text) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, tt AS $$
+BEGIN
+  IF p_token_hash IS NULL THEN RAISE EXCEPTION 'token required'; END IF;
+  UPDATE tt.session SET reauth_at = clock_timestamp()
+   WHERE token_hash = p_token_hash AND revoked_at IS NULL AND expires_at > now();
+  IF NOT FOUND THEN RAISE EXCEPTION 'no live session'; END IF;
+END $$;
+-- accept_invite: the ONLY INVITED→ACTIVE path; bound to the invitee (tt_auth, after token redemption)
+CREATE FUNCTION tt.accept_invite(p_membership uuid, p_user uuid) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, tt AS $$
+BEGIN
+  IF p_membership IS NULL OR p_user IS NULL THEN RAISE EXCEPTION 'arguments required'; END IF;
+  UPDATE tt.membership SET status = 'ACTIVE' WHERE id = p_membership AND user_id = p_user AND status = 'INVITED';
+  IF NOT FOUND THEN RAISE EXCEPTION 'no pending invitation for this user'; END IF;
+END $$;
+-- invite_member: the ONLY way to create a membership (INVITED, current entity, never privileged)
+CREATE FUNCTION tt.invite_member(p_user uuid) RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, tt AS $$
+DECLARE mid uuid := gen_random_uuid(); ent uuid := tt.current_entity(); me uuid := tt.current_user_id();
+BEGIN
+  IF ent IS NULL OR me IS NULL OR p_user IS NULL THEN RAISE EXCEPTION 'entity and user context required'; END IF;
+  IF NOT tt.is_active_member(me, ent) THEN RAISE EXCEPTION 'inviter is not an active member'; END IF;
+  INSERT INTO tt.membership (id, business_entity_id, user_id, status, is_privileged)
+  VALUES (mid, ent, p_user, 'INVITED', false);
+  RETURN mid;
 END $$;
 
 -- auth_lookup: exact match on the normalised (lower-case) email; tt_auth only
@@ -621,7 +668,7 @@ GRANT SELECT ON tt.business_entity TO tt_app, tt_worker;
 GRANT SELECT (id, email, status) ON tt.app_user TO tt_app;       -- RLS: same entity or self
 GRANT SELECT, INSERT ON tt.booking TO tt_app;
 GRANT UPDATE (cash_seq) ON tt.booking TO tt_app;   -- sell currency / amounts are not app-updatable
-GRANT SELECT, INSERT ON tt.membership TO tt_app;
+GRANT SELECT ON tt.membership TO tt_app;             -- creation only via invite_member
 GRANT UPDATE (status) ON tt.membership TO tt_app;
 GRANT SELECT (id, user_id, business_entity_id, expires_at, revoked_at) ON tt.session TO tt_app;  -- never token/ip hash
 GRANT UPDATE (revoked_at) ON tt.session TO tt_app;
@@ -651,6 +698,16 @@ GRANT SELECT (id, status) ON tt.business_entity TO tt_definer;
 ALTER FUNCTION tt.resolve_session(text) OWNER TO tt_definer;
 GRANT INSERT ON tt.session TO tt_definer;
 GRANT SELECT (id, user_id, business_entity_id, status, is_privileged) ON tt.membership TO tt_definer;
+GRANT INSERT ON tt.membership TO tt_definer;
+GRANT UPDATE (status) ON tt.membership TO tt_definer;
+GRANT UPDATE (reauth_at) ON tt.session TO tt_definer;
+GRANT EXECUTE ON FUNCTION tt.current_entity(), tt.current_user_id(), tt.is_active_member(uuid, uuid) TO tt_definer;
+ALTER FUNCTION tt.record_reauth(text) OWNER TO tt_definer;
+ALTER FUNCTION tt.accept_invite(uuid, uuid) OWNER TO tt_definer;
+ALTER FUNCTION tt.invite_member(uuid) OWNER TO tt_definer;
+REVOKE ALL ON FUNCTION tt.record_reauth(text), tt.accept_invite(uuid, uuid), tt.invite_member(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION tt.record_reauth(text), tt.accept_invite(uuid, uuid) TO tt_auth;
+GRANT EXECUTE ON FUNCTION tt.invite_member(uuid) TO tt_app;
 ALTER FUNCTION tt.create_session(uuid, uuid, text, interval, boolean) OWNER TO tt_definer;
 ALTER FUNCTION tt.auth_lookup(text) OWNER TO tt_definer;
 REVOKE ALL ON FUNCTION tt.create_session(uuid, uuid, text, interval, boolean), tt.auth_lookup(text) FROM PUBLIC;

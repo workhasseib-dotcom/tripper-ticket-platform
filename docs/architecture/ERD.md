@@ -26,7 +26,7 @@ are specified in [STATE-MACHINES.md](STATE-MACHINES.md).
    entity ADMIN can invite/suspend/revoke and revoke sessions in their entity, and nobody
    can insert a membership into another entity). Before an entity is chosen they are read
    only through SECURITY DEFINER `resolve_session(token_hash)` and
-   `list_memberships(user_id)` (ARCHITECTURE §5).
+   `list_memberships(token_hash)` (ARCHITECTURE §5).
    **Nullable-entity table:** `audit_event.business_entity_id` is NULL only for pre-entity
    events (e.g. failed logins); they are written only through SECURITY DEFINER
    `write_pre_entity_audit(...)` and read only via `tt_reporting` with the explicit clause
@@ -54,7 +54,7 @@ are specified in [STATE-MACHINES.md](STATE-MACHINES.md).
 
 ```
 business_entity (id, code, legal_name, country_code, default_currency, timezone, status)
-user            (id, email citext unique [C], display_name, status, mfa_enabled,
+user            (id, email citext unique [C] (stored lower-case: CHECK email = lower(email)), display_name, status, mfa_enabled,
                  last_login_at, locked_until null)
 user_credential (user_id → user, password_hash argon2id, password_changed_at)
 user_mfa        (user_id → user, totp_secret_encrypted, recovery_codes_hashed[])

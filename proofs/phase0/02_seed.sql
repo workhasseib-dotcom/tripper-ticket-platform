@@ -37,16 +37,18 @@ INSERT INTO tt.app_user (id, email, status) VALUES
   ('b0000000-0000-0000-0000-00000000b001', 'bob@b.test',  'ACTIVE'),
   ('a0000000-0000-0000-0000-00000000d001', 'dis@a.test',  'DISABLED'),
   ('a0000000-0000-0000-0000-00000000f003', 'fin3@a.test', 'ACTIVE'),
+  ('a0000000-0000-0000-0000-00000000f004', 'pri@a.test',  'ACTIVE'),
   ('c0000000-0000-0000-0000-00000000c001', 'cat@c.test',  'ACTIVE');
-INSERT INTO tt.membership (id, business_entity_id, user_id, status, is_privileged) SELECT id, business_entity_id::uuid, user_id::uuid, 'INVITED', user_id::uuid = 'a0000000-0000-0000-0000-00000000f002' FROM (VALUES
+INSERT INTO tt.membership (id, business_entity_id, user_id, status, is_privileged) SELECT id, business_entity_id::uuid, user_id::uuid, 'INVITED', user_id::uuid IN ('a0000000-0000-0000-0000-00000000f002','a0000000-0000-0000-0000-00000000f004') FROM (VALUES
   (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-00000000f001'),
   (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-00000000f002'),
   (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-00000000d001'),
   (gen_random_uuid(), 'bbbbbbbb-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-00000000b001'),
   (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-00000000f003'),
+  (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-00000000f004'),
   (gen_random_uuid(), 'cccccccc-0000-0000-0000-000000000003', 'c0000000-0000-0000-0000-00000000c001')
 ) v(id, business_entity_id, user_id);
-UPDATE tt.membership SET status = 'ACTIVE';   -- invites accepted
+SELECT tt.accept_invite(id, user_id) FROM tt.membership;   -- invites accepted (the only INVITED→ACTIVE path)
 UPDATE tt.membership SET status = 'SUSPENDED' WHERE user_id = 'a0000000-0000-0000-0000-00000000f003';
 -- fin2 holds a privileged membership (approver) and has MFA; fin1 is not privileged
 INSERT INTO tt.user_credential (user_id, password_hash) SELECT id, 'argon2id$synthetic$' || id FROM tt.app_user;

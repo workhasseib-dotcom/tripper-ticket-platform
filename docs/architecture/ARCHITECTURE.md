@@ -111,8 +111,9 @@ packages/<module>/src/
   (jobs), `tt_reporting` (cross-entity read models, OWNER dashboards only). **None of the
   runtime roles has `BYPASSRLS`**, and no request or job path disables RLS.
 - **Authentication before an entity is chosen:** middleware calls the SECURITY DEFINER
-  function `resolve_session(token_hash)` (returns user, active entity, expiry only), and the
-  login/entity-switcher calls `list_memberships(user_id)`. `session` and `membership` use
+  function `resolve_session(token_hash)` (returns user, active entity, expiry,
+  `mfa_verified_at`, `reauth_at`), and the entity switcher calls
+  `list_memberships(token_hash)`. `session` and `membership` use
   the dual policy in ERD §0.2 (read own rows or current-entity rows; write current-entity
   rows only). Everything else runs after `SET LOCAL app.business_entity_id`.
 - **Session and membership writes:** the app role may only revoke sessions
@@ -128,9 +129,19 @@ packages/<module>/src/
   password hash, MFA-enrolled), `verify_mfa_material(user_id)`,
   `redeem_auth_token(token_hash, purpose)` (single use, expiry), `record_login_attempt`,
   `rate_limit_take(key)`, `create_session(user, entity, token_hash, ttl, mfa_verified)`
-  and `switch_entity`. `create_session`/`switch_entity` refuse a privileged membership
-  without verified MFA and record `mfa_verified_at`; re-authentication sets `reauth_at`.
-  `tt_app` has **no** privileges on credential tables and cannot mint sessions. Other
+  `switch_entity`, `record_reauth(token_hash)` (forward-only, server time) and
+  `accept_invite(membership, user)` (the only INVITED→ACTIVE path, bound to the invitee).
+  `create_session`/`switch_entity` **fail closed**: every argument is required (a NULL
+  never grants a session), "MFA verified" is refused for a user without enrolled MFA, a
+  privileged membership needs `mfa_verified = true`, lifetime 0 < ttl ≤ 7 days, token hash
+  exactly 64 lower-case hex. Privilege is derived inside the definer from `role_permission`,
+  never from an app-writable flag. Memberships are created only by `invite_member`
+  (INVITED, never privileged); a user can never change their own membership status.
+  `tt_app` has **no** privileges on credential tables and cannot mint sessions. A CI
+  boundary rule allows only `packages/auth/infra` to import the `tt_auth` pool or read its
+  DSN. *Batch 1 option (recommended):* derive `current_user_id()` inside the database
+  from the session token via a definer, so four-eyes and MFA checks do not depend on an
+  app-supplied setting. Other
   definers: `resolve_session(token_hash)` (tt_app; returns MFA/re-auth times),
   `list_memberships(token_hash)`, `resolve_public_code`, `write_pre_entity_audit`,
   `revoke_my_sessions`, `invite_member(email)`.

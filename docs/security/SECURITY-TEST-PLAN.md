@@ -36,4 +36,7 @@ Two layers:
 | OD-04 cost visibility | SALES never receives supplier cost through any channel: DTOs, exports (CSV/PDF), search, audit-viewer JSON, `booking_line.cost_*`, `supplier_cancellation_charge_minor`, error messages | G4 / G7 / G10 |
 | Database hardening (CI) | Runtime roles: no CREATE on any schema, no TEMP, no BYPASSRLS, no persisted role settings; every function (incl. triggers) has a pinned `search_path`; no PUBLIC-executable function; append-only tables have TRUNCATE-blocking triggers | G3 |
 | Connection pool | A request's `SET LOCAL` entity/user settings never leak to the next request on a pooled connection | G3 |
+| Privilege gained mid-session | A privileged role granted during a live session makes privileged routes refuse until MFA step-up or session rotation; `resolve_session` result is re-evaluated against current `role_permission` | G4 |
+| Auth pool boundary | CI module-boundary rule: only `packages/auth/infra` imports the `tt_auth` pool or reads its DSN; any other import fails the build | G3 |
+| Audit authenticity | Database-emitted audit actions (`payment_record.*`, `finance_request.*`) cannot be inserted by the app (proven S5); app-emitted actions use a separate namespace | G3 |
 | Four-eyes actor binding | Every `*_by` approval column (finance_request, credit_terms, contract/rate/offer approvals, membership_role.approved_by, approval_policy) is bound to the session user by trigger; requests are created PENDING by the session user; approver ≠ requester; both ACTIVE members | G4 / G6 / G7 |

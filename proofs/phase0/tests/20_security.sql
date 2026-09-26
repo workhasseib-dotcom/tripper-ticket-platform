@@ -31,7 +31,7 @@ SELECT tt_test.expect_fail(format($q$SELECT tt.request('refund', %L, NULL, 100, 
 SELECT tt_test.check((SELECT count(*) FROM tt.membership WHERE business_entity_id = :B AND user_id <> :FIN1) = 0,
        'S3 cannot read other entities'' memberships');
 SELECT tt_test.expect_fail(format($q$INSERT INTO tt.membership (id,business_entity_id,user_id,status) VALUES (gen_random_uuid(),%L,%L,'INVITED')$q$, :B, :FIN1),
-       '%row-level security%', 'S3 cannot grant oneself a membership in another entity');
+       '%permission denied%', 'S3 cannot insert memberships at all (invite_member only), let alone in another entity');
 SELECT tt_test.expect_fail('SELECT token_hash FROM tt.session', '%permission denied%',
        'S3 the app can never read session token hashes (any entity)');
 WITH u AS (UPDATE tt.session SET revoked_at = now() WHERE user_id = :BOB RETURNING 1)
@@ -60,16 +60,31 @@ SELECT tt_test.expect_fail('LOCK TABLE tt.finance_request IN ACCESS EXCLUSIVE MO
 SELECT tt_test.expect_fail(format($q$UPDATE tt.membership SET user_id = %L WHERE user_id = %L$q$, :BOB, :FIN1),
   '%permission denied%', 'S8 a membership cannot be re-pointed to another user');
 SELECT tt_test.expect_fail(format($q$INSERT INTO tt.membership (id,business_entity_id,user_id,status) VALUES (gen_random_uuid(),%L,%L,'ACTIVE')$q$, :A, :BOB),
-  '%created INVITED%', 'S8 memberships cannot be created ACTIVE (invite flow only)');
-INSERT INTO tt.membership (id,business_entity_id,user_id,status) VALUES ('d0000000-0000-0000-0000-0000000000d1', :A, :BOB, 'INVITED');
+  '%permission denied%', 'S8 memberships cannot be inserted directly (invite flow only)');
+SELECT tt.invite_member(:BOB) AS inv \gset
+SELECT tt_test.check((SELECT status = 'INVITED' AND NOT is_privileged FROM tt.membership WHERE id = :'inv'),
+  'S8 invite_member creates an INVITED, non-privileged membership in the current entity');
+SELECT tt_test.expect_fail(format($q$UPDATE tt.membership SET status='ACTIVE' WHERE id=%L$q$, :'inv'),
+  '%accepted only by the invitee%', 'S8 the app cannot activate an invitation on the invitee''s behalf');
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.app_user WHERE id = :BOB),
   'S8 a bare INVITED row does not reveal the invitee''s account (e-mail)');
-UPDATE tt.membership SET status = 'REVOKED' WHERE id = 'd0000000-0000-0000-0000-0000000000d1';
-SELECT tt_test.expect_fail($q$UPDATE tt.membership SET status = 'ACTIVE' WHERE id = 'd0000000-0000-0000-0000-0000000000d1'$q$,
+UPDATE tt.membership SET status = 'REVOKED' WHERE id = :'inv';
+SELECT tt_test.expect_fail(format($q$UPDATE tt.membership SET status = 'ACTIVE' WHERE id = %L$q$, :'inv'),
   '%not allowed%', 'S8 a REVOKED membership can never be reactivated');
+SELECT tt.invite_member('c0000000-0000-0000-0000-00000000c001') AS inv2 \gset
+SELECT tt_test.expect_fail(format($q$UPDATE tt.membership SET status='SUSPENDED' WHERE id=%L$q$, :'inv2'),
+  '%not allowed%', 'S8 an invitation cannot jump to SUSPENDED (state machine)');
+UPDATE tt.membership SET status = 'REVOKED' WHERE id = :'inv2';
+SELECT tt_test.expect_fail(format($q$UPDATE tt.membership SET status = 'SUSPENDED' WHERE user_id = %L$q$, :FIN1),
+  '%own membership%', 'S8 a user cannot change the status of their own membership');
+SELECT tt_test.expect_fail($q$SELECT tt.record_reauth('x')$q$, '%permission denied%', 'S7 the app cannot record re-authentication');
+SELECT tt_test.expect_fail(format($q$UPDATE tt.session SET revoked_at = now() - interval '1 day', reauth_at = now() WHERE user_id = %L$q$, :FIN1),
+  '%permission denied%', 'S7 the app cannot set reauth_at');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type) VALUES (%L,%L,'finance_request.execute','finance_request')$q$, :A, :FIN1),
+  '%reserved for database-emitted events%', 'S5 the app cannot forge database-emitted audit actions');
 -- S9 global user table is not a cross-tenant directory
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.app_user WHERE id = :BOB), 'S9 users of other entities are invisible');
-SELECT tt_test.check((SELECT count(*) FROM tt.app_user) = 4, 'S9 only same-entity users are visible (active/suspended members)');
+SELECT tt_test.check((SELECT count(*) FROM tt.app_user) = 5, 'S9 only same-entity users are visible (active/suspended members)');
 
 -- S4 pre-entity session resolution (SECURITY DEFINER, pinned search_path) ---------------------
 RESET app.business_entity_id; RESET app.user_id;
@@ -109,8 +124,8 @@ SELECT tt_test.check((SELECT NOT rolcanlogin FROM pg_roles WHERE rolname = 'tt_d
                  AND NOT EXISTS (SELECT 1 FROM pg_auth_members m JOIN pg_roles r ON r.oid = m.roleid WHERE r.rolname = 'tt_definer'),
        'S6 the BYPASSRLS definer role cannot log in and is granted to nobody');
 SELECT tt_test.check((SELECT array_agg(proname::text ORDER BY proname) FROM pg_proc p JOIN pg_roles r ON r.oid = p.proowner
-                      WHERE r.rolname = 'tt_definer') = ARRAY['auth_lookup','create_session','resolve_session'],
-       'S6 the definer role owns exactly auth_lookup, create_session and resolve_session');
+                      WHERE r.rolname = 'tt_definer') = ARRAY['accept_invite','auth_lookup','create_session','invite_member','record_reauth','resolve_session'],
+       'S6 the definer role owns exactly the six reviewed definer functions');
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
                       WHERE n.nspname = 'tt' AND NOT coalesce(p.proconfig::text LIKE '%search_path=%', false)),
        'S6 every function (incl. triggers) has a pinned search_path');

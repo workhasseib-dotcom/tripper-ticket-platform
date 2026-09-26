@@ -132,4 +132,7 @@ is privileged under that rule and therefore needs MFA. Alternatives: accept MFA 
 - 2026-09-26 — Re-reviews of `7403f63`: money **BLOCK** (1: forgeable `executed_at`),
   security **BLOCK** (0 critical; 1: pre-login path). Record: `reviews/G2-rereview-7403f63.md`.
   Fixed on `phase0/money-fix-2`; proofs 149/149; 7/7 new-control mutants caught.
+- 2026-09-26 — Final security review of `6a80a18`: **BLOCK** (0 critical; 1: fail-open MFA
+  flag in `create_session`). Record: `reviews/G2-final-6a80a18.md`. Fixed on
+  `phase0/money-fix-3`; proofs 168/168; confirmation review pending.
 
