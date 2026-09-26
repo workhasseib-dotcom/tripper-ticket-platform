@@ -23,8 +23,14 @@ are specified in [STATE-MACHINES.md](STATE-MACHINES.md).
    only through SECURITY DEFINER `resolve_session(token_hash)` and
    `list_memberships(user_id)` (ARCHITECTURE §5).
    **Nullable-entity table:** `audit_event.business_entity_id` is NULL only for pre-entity
-   events (e.g. failed logins); those rows are visible only via `tt_reporting` to users
-   holding `audit.log.view` in every entity (OWNER), never through `tt_app`.
+   events (e.g. failed logins); they are written only through SECURITY DEFINER
+   `write_pre_entity_audit(...)` and read only via `tt_reporting` with the explicit clause
+   `business_entity_id IS NULL AND current_setting('app.platform_audit') = 'on'`, set only
+   for users holding `audit.log.view` in every entity (OWNER); never through `tt_app`.
+   **Session writes:** entity switch = session rotation via SECURITY DEFINER
+   `switch_entity(token_hash, entity_id)` (revokes the old row, inserts a new one after
+   checking an ACTIVE membership); `revoke_my_sessions()` revokes all own sessions across
+   entities. Admin session lists use a view without `token_hash`/`ip_hash`.
 3. **Same-tenant FKs.** Every tenant parent has `UNIQUE (id, be_id)`; every tenant→tenant
    FK is composite: `(parent_id, be_id) → parent(id, be_id)`. A row can therefore never
    reference a row of another business entity, even though FK checks bypass RLS.
@@ -68,13 +74,13 @@ audit_event     (id, be_id null, actor_user_id, actor_type, action, resource_typ
 outbox_event    (id, be_id, event_type, event_version, payload jsonb, occurred_at,
                  published_at null, attempts)
 idempotency_key (key, be_id, request_hash, response jsonb, created_at)
-approval_policy (id, be_id, policy_type margin_floor|offer_four_eyes|refund|payout|deposit|
+approval_policy (id, be_id, policy_type margin_floor|offer_four_eyes|refund|payout|
                  adjustment|campaign_budget_envelope, scope_type entity|market|product|
                  partner|campaign, scope_id null, floor_bp null, threshold_minor null,
                  threshold_currency null, valid_from, valid_to null, status
                  DRAFT|ACTIVE|RETIRED, created_by, approved_by)
                  -- DRAFT by policy.approval.propose; activation by policy.approval.manage
-                 -- (OWNER, re-auth, audited). deposit: floor_bp = % of collected sell.
+                 -- (OWNER, re-auth, audited).
                  -- Fail-closed defaults when no ACTIVE policy: STATE-MACHINES §8.
 ```
 
@@ -281,6 +287,8 @@ supplier_offer  (id, be_id, hotel_request_line_id,
                  source manual|email|whatsapp|phone|pdf|contract|ai_parsed,
                  contract_id null, raw_document_file_id null, room_description,
                  board_code, rate_type net|commissionable, commission_bp null,
+                 collection_mode collected_by_us|pay_at_hotel,
+                 -- CHECK (collection_mode = 'collected_by_us' OR rate_type = 'commissionable')
                  total_cost_minor, total_cost_currency, tax_included bool,
                  tax_minor, supplements jsonb, cancellation jsonb, release_days,
                  payment_deadline, expires_at, status, four_eyes_required bool,
@@ -295,39 +303,48 @@ offer_field_provenance (be_id, supplier_offer_id, field, source ai|human, ai_val
 
 ```
 quote           (id, be_id, ref, opportunity_id, hotel_request_id null, customer_id,
-                 status, valid_until, sell_currency,
-                 total_sell_minor, total_cost_in_sell_minor, margin_minor,
-                 margin_floor_bp_applied, floor_exception_approved_by null,
-                 floor_exception_approved_at null, approved_by, approved_at,
-                 supersedes_id null)
-quote_line      (id, be_id, quote_id, option_label, kind hotel|service|fee,
-                 supplier_offer_id null,
-                 description, cost_minor, cost_currency, sell_minor, sell_currency,
-                 fx_snapshot_id null, cost_in_sell_minor, margin_bp)
+                 status, valid_until, sell_currency, accepted_option_id null,
+                 approved_by, approved_at, supersedes_id null)
+                 -- trigger: accepted_option_id belongs to this quote; set on SENT → ACCEPTED
+quote_option    (id, be_id, quote_id, label, total_sell_minor, total_cost_in_sell_minor,
+                 margin_minor, margin_floor_bp_applied, floor_exception_approved_by null,
+                 floor_exception_approved_at null, pay_at_hotel_total_minor)
+                 -- UNIQUE (quote_id, label); all amounts in quote.sell_currency;
+                 -- each option is one alternative the client may accept
+quote_line      (id, be_id, quote_id, quote_option_id, kind hotel|service|fee,
+                 supplier_offer_id null, partner_agreement_id null, description,
+                 cost_minor, cost_currency, sell_minor, sell_currency, fx_snapshot_id null,
+                 cost_in_sell_minor, margin_bp,
+                 collection_mode collected_by_us|pay_at_hotel)
+                 -- FKs (quote_option_id, be_id), (quote_id, be_id); option belongs to quote
                  -- CHECK (kind <> 'hotel' OR supplier_offer_id IS NOT NULL)
+                 -- CHECK (kind <> 'fee' OR partner_agreement_id IS NOT NULL)
                  -- CHECK (cost_currency = sell_currency OR fx_snapshot_id IS NOT NULL)
-                 -- trigger: fx_snapshot pair = (cost_currency → sell_currency);
-                 --   sell_currency = quote.sell_currency;
-                 --   supplier_offer belongs to a line of quote.hotel_request_id
+                 -- CHECK (kind = 'hotel' OR collection_mode = 'collected_by_us')
+                 -- trigger: fx pair = (cost_currency → sell_currency); sell_currency =
+                 --   quote.sell_currency; offer belongs to a line of quote.hotel_request_id;
+                 --   collection_mode = offer.collection_mode; for commissionable offers
+                 --   sell = cost converted (no markup)
                  -- cost_* and fx snapshotted from the VERIFIED offer at quote approval
-                 -- option_label groups alternatives (e.g. "A: Hotel X", "B: Hotel Y");
-                 -- lines with the same label are combined items of one option
-booking         (id, be_id, ref, quote_id, customer_id, partner_id null, lead_id null,
-                 status, cancel_reason null, attribution_snapshot jsonb,
-                 accepted_option_label null, deposit_required_minor null,
-                 deposit_required_currency null,
-                 credit_terms_id null, credit_requested_by null, credit_approved_by null,
-                 credit_approved_at null)
+booking         (id, be_id, ref, quote_id, quote_option_id NOT NULL, customer_id,
+                 partner_id null, lead_id null, status, cancel_reason null,
+                 attribution_snapshot jsonb, credit_terms_id null,
+                 credit_requested_by null, credit_approved_by null, credit_approved_at null)
+                 -- FK (quote_option_id, be_id) and = quote.accepted_option_id
 credit_terms    (id, be_id, counterparty_type customer|partner, counterparty_id,
                  limit_minor, limit_currency, payment_days, status DRAFT|ACTIVE|RETIRED,
                  requested_by, approved_by)            -- approver ≠ requester
 booking_line    (id, be_id, booking_id, quote_line_id, kind, hotel_id null,
-                 supplier_offer_id null, contract_id null, revenue_model_code,
-                 supplier_confirmation_ref, check_in, check_out,
+                 supplier_offer_id null, contract_id null, partner_agreement_id null,
+                 revenue_model_code CHECK IN (NET_RATE_MARKUP, BOOKING_COMMISSION,
+                 SERVICE_MARGIN, CORPORATE_SERVICE_FEE, CONTRACTING_REVENUE,
+                 DISTRIBUTION_REVENUE), supplier_confirmation_ref, check_in, check_out,
                  cost_minor, cost_currency, sell_minor, sell_currency,
                  fx_snapshot_id null, commission_bp null,
                  collection_mode collected_by_us|pay_at_hotel, status)
-                 -- all commercial values copied from quote_line / supplier_offer
+                 -- all commercial values copied from quote_line (snapshot)
+                 -- CHECK (collection_mode = 'collected_by_us'
+                 --        OR revenue_model_code = 'BOOKING_COMMISSION')
 booking_guest   (id, be_id, booking_id, full_name [R], is_child, age_at_travel [R])
 voucher         (id, be_id, booking_id, file_id, issued_at, issued_by)
 ```

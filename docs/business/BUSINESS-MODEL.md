@@ -26,7 +26,9 @@ distributor). Roles are a many-to-many relation, not a single column.
 
 ## 3. Revenue models
 
-Seeded reference data (`revenue_model`); each agreement or booking line references one:
+Seeded reference data (`revenue_model`). Agreements reference one; booking lines
+reference one of the **line models** (all except `AFFILIATE_MARGIN`, which is a reporting
+view — margin after affiliate payable; see FINANCE-MODEL §3):
 
 | Code | Meaning | Where the money comes from |
 |---|---|---|
@@ -45,9 +47,10 @@ Future (not built until core is stable): `WHITE_LABEL`, `API`, `SAAS`.
 Per booking (and aggregated per campaign, market, partner, persona):
 
 ```
-gross_revenue       = sum(selling price of booking lines)
-supplier_cost       = sum(verified supplier cost of booking lines)
-gross_margin        = gross_revenue − supplier_cost            (or commission earned)
+gross_booking_value = sum(selling price of booking lines)       (GBV, reported separately)
+revenue             = gross_revenue entries + commission_receivable entries (FINANCE-MODEL §3)
+supplier_cost       = supplier_cost entries (net-rate and service lines)
+gross_margin        = revenue − supplier_cost
 partner_payable     = commissions owed to distributing partners
 affiliate_payable   = commissions owed to affiliates/influencers/referrers
 net_contribution    = gross_margin − partner_payable − affiliate_payable

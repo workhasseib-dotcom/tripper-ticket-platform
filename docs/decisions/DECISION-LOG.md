@@ -51,7 +51,7 @@ them explicitly. Reviews are stored in `docs/decisions/reviews/`.
 | OD-15 | Business entities to create (legal names, countries, base currencies) | G4 | One entity "Tripper Ticket" pending legal details |
 | OD-16 | Where the canonical Git remote lives (private GitHub repo name/org) | G0 | Local only at `D:\tripper-ticket-platform` |
 | OD-17 | Pre-arrival lead time (days before check-in) | G7 | 3 days |
-| OD-18 | Deposit % for bookings we collect | G7 | Full payment (no deposit policy) |
+| OD-18 | Partial deposits (deposit % and balance due rules) | MVP 2 | Not in MVP 1: full payment or approved credit before voucher |
 
 ## Log of events
 
@@ -68,3 +68,6 @@ them explicitly. Reviews are stored in `docs/decisions/reviews/`.
   fixed; awaiting round 3 by a third reviewer.
 - 2026-09-26 — Review round 3 on `2a94af2` (third reviewer): **BLOCK** — 5 new BLOCK,
   8 NOTE. Record: `reviews/G1-round3-2a94af2.md`. All fixed; awaiting round 4.
+- 2026-09-26 — Review round 4 on `b5b4050` (fourth reviewer): **BLOCK** — 4 new BLOCK,
+  8 NOTE. Record: `reviews/G1-round4-b5b4050.md`. Fixed by simplification (no deposits in
+  MVP 1, `quote_option` table, collection mode at offer level, scope-aware fail-closed).

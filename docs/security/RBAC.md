@@ -144,4 +144,4 @@ default).
   MARKETING_DIRECTOR, SALES_MANAGER; all users if OD-09 = yes.
 - Session idle timeout 30 min for OWNER/ADMIN/FINANCE, 8 h otherwise (configurable);
   absolute lifetime 7 days. Re-authentication for role assignment, credential reset,
-  payout approval, exports and floor exceptions.
+  payout approval, exports, floor exceptions and approval-policy activation.

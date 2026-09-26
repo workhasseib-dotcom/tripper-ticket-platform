@@ -35,13 +35,17 @@ Entries are created by domain events, per booking line, according to the line's
 
 | Revenue model of booking line | Entries on booking confirmed |
 |---|---|
-| `NET_RATE_MARKUP`, `SERVICE_MARGIN` | `gross_revenue` (sell) + `supplier_cost` (cost, with `due_on` when `collected_by_us`) |
+| `NET_RATE_MARKUP`, `SERVICE_MARGIN` (always `collected_by_us`) | `gross_revenue` (sell) + `supplier_cost` (cost, with `due_on`) |
 | `BOOKING_COMMISSION` | `commission_receivable` = `cost_minor × commission_bp` in **cost currency** (cost = supplier **gross** price) + `gross_booking_value_memo` (memo, **not** revenue). If `collected_by_us`: also `supplier_payable` = gross − commission (commission settled by netting). If `pay_at_hotel`: the hotel pays our commission |
 | `CORPORATE_SERVICE_FEE`, `CONTRACTING_REVENUE`, `DISTRIBUTION_REVENUE` | `gross_revenue` (fee) only |
 | *any model* + booking attributed to an affiliate/partner with an ACTIVE agreement | additionally `affiliate_payable` / `partner_payable` per agreement (pending until eligible) |
 
 **Commissionable lines:** markup is forbidden (`sell = cost` converted at the line's FX
-snapshot); the line's quote margin = the commission. `AFFILIATE_MARGIN` is a reporting
+snapshot), enforced by the `quote_line` trigger using the offer's `rate_type`. Commission
+= half-even(`cost_minor × commission_bp ÷ 10000`) in cost currency. For these lines
+`cost_in_sell_minor` = (gross − commission) converted, so the option margin = the
+commission. `pay_at_hotel` is allowed **only** for commissionable lines (DB CHECK); the
+quote shows each option's pay-at-hotel total. `AFFILIATE_MARGIN` is a reporting
 view (margin after affiliate payable), not a line revenue model.
 
 Reported **Revenue** = sum of `gross_revenue` + `commission_receivable`; **Gross margin** =
@@ -81,7 +85,7 @@ a later decision (OD-02) through a PCI-compliant hosted provider.
 
 ## 6. Controls
 
-- Four-eyes on payouts, refunds above threshold (all refunds if no ACTIVE refund policy),
+- Four-eyes on payouts, refunds above threshold (all refunds if no ACTIVE refund policy applies to the scope),
   and manual adjustments/reversals (`financial_entry.approved_by` ≠ `posted_by`).
 - Period close (monthly, `financial_period`): entries dated in a closed period cannot be
   posted; corrections go to the open period.
@@ -93,13 +97,15 @@ a later decision (OD-02) through a PCI-compliant hosted provider.
   `commissionable` offer/contract → BOOKING_COMMISSION (commission_bp copied); `net` →
   NET_RATE_MARKUP; `service` lines → SERVICE_MARGIN; `fee` lines → the agreement's fee
   revenue model.
-- **Collected amount** = sum of sell of non-cancelled `collected_by_us` lines
-  (`pay_at_hotel` lines are excluded).
-- **Deposit**: at booking creation `deposit_required_minor` is snapshotted = collected
-  amount × `floor_bp` of the ACTIVE `deposit` policy (half-even, once); with no ACTIVE
-  deposit policy, deposit = full collected amount (fail-closed).
-- **Paid**: sum of incoming `payment_record` in the booking sell currency ≥
-  `deposit_required_minor` (or ≥ collected amount if no deposit applies); a booking whose
-  collected amount is 0 is paid trivially. **Credit** instead requires ACTIVE
-  `credit_terms` with sufficient remaining limit and booking credit approval
-  (`credit_approved_by` ≠ `credit_requested_by`).
+- **Collected amount** = sum of sell of the booking's non-cancelled `collected_by_us`
+  lines (`pay_at_hotel` lines are excluded), recomputed whenever a line changes.
+- **Net received** = sum of `payment_record` direction `in` − sum of direction `out`
+  (refunds), in the booking sell currency; payments in another currency are not counted
+  until FINANCE records them converted with an `fx_snapshot`.
+- **Paid (MVP 1)** = net received ≥ collected amount. A booking with collected amount 0 is
+  paid trivially. No partial deposits in MVP 1 (OD-18).
+- **Credit (instead of paid)**: ACTIVE `credit_terms` for the customer/partner in the
+  booking sell currency (a different `limit_currency` → credit not available in MVP 1),
+  and `limit_minor` − sum of collected amounts of that counterparty's other
+  non-COMPLETED, non-CANCELLED credit bookings ≥ this booking's collected amount; plus
+  booking credit approval (`credit_approved_by` ≠ `credit_requested_by`).

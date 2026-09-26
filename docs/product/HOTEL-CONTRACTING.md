@@ -106,8 +106,8 @@ release, payment deadline, expiry.
    corrects **each commercial field** (rate, currency, tax, cancellation, payment deadline,
    expiry) and marks the offer `VERIFIED` or `REJECTED` with a note.
 4. `four_eyes_required` is recomputed on every commercial-field edit and at verification
-   against the ACTIVE `offer_four_eyes` policy — **true if no such policy is ACTIVE**
-   (fail-closed) — and is **monotonic** (once true, never false). If the offer currency differs from the policy threshold currency and no
+   against the `offer_four_eyes` policy applicable to the offer's scope — **true if no
+   ACTIVE policy applies to that scope** (fail-closed) — and is **monotonic** (once true, never false). If the offer currency differs from the policy threshold currency and no
    recorded `fx_snapshot` converts it, four-eyes is required. When required, the verifier
    must differ from the entrant and from every user who edited a commercial field — no
    exceptions.
