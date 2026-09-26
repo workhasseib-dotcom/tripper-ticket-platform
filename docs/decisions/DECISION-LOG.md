@@ -17,7 +17,7 @@ them explicitly. Reviews are stored in `docs/decisions/reviews/`.
 | DEC-007 | 2026-09-26 | PROPOSED | Tenant isolation by `business_entity_id` in app layer **and** PostgreSQL RLS; app DB role without BYPASSRLS | Defense in depth |
 | DEC-008 | 2026-09-26 | PROPOSED | No separate warehouse in MVP 1; outbox events + daily snapshots prepare for it | Avoid premature infrastructure |
 | DEC-009 | 2026-09-26 | PROPOSED | First-party auth (Argon2id, hashed DB sessions, TOTP) instead of a hosted identity provider | Full control of RBAC/entity scoping; revisit if SSO needed (OD-09) |
-| DEC-010 | 2026-09-26 | PROPOSED | RFQ header status after `CLIENT_ACCEPTED` is a projection of the booking status | Single authority for booking state |
+| DEC-010 | 2026-09-26 | PROPOSED (rev. 2) | `hotel_request.request_status` is stored only for `NEW … VERIFIED` plus terminals `NO_AVAILABILITY` / `EXPIRED` / `CANCELLED`; from `SENT_TO_CLIENT` onward the pipeline status is derived from quote and booking (STATE-MACHINES §4) and never stored | Single authority for quote/booking state (review R1 B8, R2 N10) |
 | DEC-011 | 2026-09-26 | PROPOSED | pg-boss for background jobs | Transactional enqueue; no Redis in MVP |
 | DEC-012 | 2026-09-26 | PROPOSED | Drizzle for typed queries; forward-only hand-written SQL migrations | Reviewable SQL incl. RLS/triggers |
 | DEC-013 | 2026-09-26 | PROPOSED | `financial_entry` append-only; corrections by reversal | Auditability |
@@ -61,3 +61,6 @@ them explicitly. Reviews are stored in `docs/decisions/reviews/`.
 - 2026-09-26 — Architecture review round 1 on `9564c17`: **BLOCK** (18 BLOCK, 10 NOTE) —
   record in `reviews/G1-round1-9564c17.md`. All 18 BLOCKs fixed plus NOTEs 1–10 (partly);
   added `docs/architecture/STATE-MACHINES.md`. Awaiting round 2 by a different reviewer.
+- 2026-09-26 — Review round 2 on `ef3ea6b` (different reviewer): **BLOCK** — B1 and B3
+  residual, 10 new BLOCK (N1–N10), 8 NOTE. Record: `reviews/G1-round2-ef3ea6b.md`. All
+  fixed; awaiting round 3 by a third reviewer.

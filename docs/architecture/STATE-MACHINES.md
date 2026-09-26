@@ -15,7 +15,8 @@ QUALIFIED → DISQUALIFIED [reason]` · `DISQUALIFIED → CONTACTED [reopen reas
 
 **opportunity.stage** — `NEW → CONTACTED → QUALIFIED → PROPOSAL [≥1 quote SENT] →
 NEGOTIATION → WON [booking HOTEL_CONFIRMED or later]`; `PROPOSAL → WON` allowed; any
-non-terminal `→ LOST [lost_reason_id]`; `LOST → QUALIFIED [reopen, SALES_MANAGER]`.
+non-terminal `→ LOST [lost_reason_id]`; `LOST → QUALIFIED [reopen reason]
+{crm.opportunity.manage with scope all}`.
 
 **task.status** — `OPEN → DONE | CANCELLED [reason]`; `DONE → OPEN [reopen]`.
 
@@ -30,8 +31,9 @@ CONTRACTED [≥1 agreement ACTIVE] → ACTIVE [first booking or activity]`;
 [reason]`; `LOST → CONTACTED [reopen]`.
 
 **partner_agreement.status** — `DRAFT → PROPOSED {partners.agreement.propose}` ·
-`PROPOSED → APPROVED {partners.agreement.approve, approver ≠ proposer}` · `PROPOSED →
-REJECTED [reason]` · `REJECTED → DRAFT [revise]` · `APPROVED → ACTIVE [valid_from ≤ today,
+`PROPOSED → REVIEWED [terms checked] {partners.agreement.review}` · `REVIEWED → APPROVED
+{partners.agreement.approve, approver ≠ proposer}` · `PROPOSED|REVIEWED → REJECTED
+[reason]` · `REJECTED → DRAFT [revise]` · `APPROVED → ACTIVE [valid_from ≤ today,
 job]` · `ACTIVE → EXPIRED [valid_to passed, job]` · `APPROVED|ACTIVE → TERMINATED [reason,
 OWNER]`. Terms are immutable after APPROVED; changes create a new agreement with
 `supersedes_id`.
@@ -43,8 +45,9 @@ OWNER]`. Terms are immutable after APPROVED; changes create a new agreement with
 contract covers today; else `ON_REQUEST`.
 **hotel.override_status** — set `{hotels.status.override}` with reason, optional
 `override_until`; cleared manually or by job at `override_until`. Values `SUSPENDED` or
-`ON_REQUEST` only. Effective status = active override else derived. Date-bounded
-stop-sales exist only as `stop_sale` rows (owned by `contracting`).
+`ON_REQUEST` only. Effective status precedence: `SUSPENDED` override > derived `STOP_SALE` > `ON_REQUEST`
+override > derived status — an override can never hide a hotel-wide stop-sale.
+Date-bounded stop-sales exist only as `stop_sale` rows (owned by `contracting`).
 
 **contract.lifecycle** — `NOT_CONTACTED → CONTRACT_REQUESTED → NEGOTIATING →
 CONTRACT_RECEIVED → UNDER_REVIEW`; `UNDER_REVIEW → NEGOTIATING [changes requested]`;
@@ -54,22 +57,27 @@ job]`; `ACTIVE → EXPIRING [valid_to − OD-10 days, job; creates renewal task]
 `EXPIRING → EXPIRED [valid_to passed, job]`; `SIGNED|ACTIVE|EXPIRING → TERMINATED
 [terminated_reason] {contracting.contract.approve}`.
 
-**contract_rate.status** — `DRAFT → ACTIVE [validation: no overlap (exclusion constraint),
-currency = contract currency, rate > 0] {contracting.rate.manage}` · `ACTIVE → RETIRED`.
+**contract_rate.status** — created `DRAFT {contracting.rate.manage}` · `DRAFT → ACTIVE
+[contract SIGNED/ACTIVE/EXPIRING; no overlap (exclusion constraint); currency = contract
+currency; rate > 0; approver ≠ entrant] {contracting.rate.approve}` · `ACTIVE → RETIRED`.
+Rates added to an already ACTIVE contract follow the same four-eyes activation.
 
 ## 4. RFQ
 
 **hotel_request_line.status** — `MATCHED → SENT {rfq.request.manage} → WAITING →
 OFFER_RECEIVED | NO_AVAILABILITY | DECLINED`; `WAITING → EXPIRED [response_due_at passed,
-job]`; `MATCHED → SKIPPED [skip_reason]`.
+job]`; `MATCHED → SKIPPED [skip_reason]`; `OFFER_RECEIVED → DECLINED [hotel withdrew or
+declined the booking, system/human]`.
 
 **hotel_request.request_status (stored — pre-quote phase only)** —
 `NEW → HOTEL_MATCHED [≥1 line] → CONTRACT_CHECK → REQUEST_SENT [≥1 line SENT] →
 WAITING_HOTEL → OFFER_RECEIVED [≥1 offer] → INTERNAL_REVIEW → VERIFIED [≥1 offer
 VERIFIED and unexpired]`.
-Terminal: `NO_AVAILABILITY [all lines terminal without offer]`, `EXPIRED [deadline passed
-with no verified offer]`, `CANCELLED [reason]`. `VERIFIED → INTERNAL_REVIEW` if all
-verified offers expire.
+Terminal: `NO_AVAILABILITY [all lines terminal without a usable offer]`, `EXPIRED
+[deadline passed with no verified offer]`, `CANCELLED [reason]`.
+`VERIFIED → INTERNAL_REVIEW [system: no VERIFIED unexpired offer remains, for any reason —
+expiry, withdrawal, supersession]`; `INTERNAL_REVIEW → NO_AVAILABILITY [all lines
+terminal without usable offer]`.
 
 **RFQ display status (derived, never stored)** — the pipeline status users see:
 
@@ -97,7 +105,10 @@ verified offers expire.
 human; if four_eyes_required then verified_by ≠ entered_by] {rfq.offer.verify}` ·
 `UNVERIFIED → REJECTED [note]` · `UNVERIFIED|VERIFIED → EXPIRED [expires_at passed, job]` ·
 `VERIFIED → UNVERIFIED [commercial field edited; only while locked_at IS NULL]` ·
-`VERIFIED → SUPERSEDED [new offer with supersedes_id]`.
+`VERIFIED → SUPERSEDED [new offer with supersedes_id]` ·
+`VERIFIED → WITHDRAWN [booking HOTEL_DECLINED or hotel withdrew; system/human; allowed
+while locked — status-only]`. `REJECTED`, `EXPIRED`, `SUPERSEDED`, `WITHDRAWN` are
+terminal.
 **Lock:** when a quote referencing the offer leaves `DRAFT`, `locked_at` is set; a locked
 offer's commercial fields are immutable (trigger). Corrections create a new offer that
 supersedes it, which forces a new quote revision.
@@ -109,14 +120,20 @@ valid_until ≤ min(offer.expires_at); margin ≥ applicable margin_floor policy
 exception approved {bookings.quote.approve_below_floor}; fx_snapshot set if any cost
 currency ≠ sell currency] {bookings.quote.approve}` · `APPROVED → SENT` · `SENT →
 ACCEPTED | REJECTED` · `DRAFT|APPROVED|SENT → EXPIRED [valid_until passed, job]` ·
-`any non-terminal → SUPERSEDED [new quote with supersedes_id]`. Only one non-terminal
-quote per request at a time.
+`DRAFT|APPROVED|SENT → SUPERSEDED [new quote with supersedes_id]`.
+Terminal: `ACCEPTED`, `REJECTED`, `EXPIRED`, `SUPERSEDED`. Only one non-terminal quote
+per request at a time; after `HOTEL_DECLINED`, a new quote may be created for the same
+request (the ACCEPTED one stays as history).
 
 **booking.status** — `REQUESTED [created from ACCEPTED quote] → HOTEL_CONFIRMED
-[supplier_confirmation_ref on every line] → PAYMENT_PENDING → PAID_OR_CREDIT [payment
-record or approved credit terms] → VOUCHERED [voucher issued] → PRE_ARRIVAL [checklist
+[every non-cancelled line CONFIRMED] → PAYMENT_PENDING → PAID_OR_CREDIT [paid per
+FINANCE-MODEL §6 (sum of incoming payment_records in sell currency ≥ total sell or ≥
+required deposit), or ACTIVE credit_terms with sufficient limit and
+credit approval recorded {finance.credit.approve, approver ≠ requester}] → VOUCHERED
+[voucher issued {bookings.voucher.issue}] → PRE_ARRIVAL [checklist
 task created, job at check_in − N days] → COMPLETED [check_out passed, job]`;
-`REQUESTED → HOTEL_DECLINED [reason; offers superseded]`; any state before `COMPLETED →
+`REQUESTED → HOTEL_DECLINED [reason; declined lines' offers → WITHDRAWN, request lines →
+DECLINED, request re-evaluated per §4]`; any state before `COMPLETED →
 CANCELLED [reason; cancellation policy outcome recorded; finance reversal entries]`.
 
 ## 7. Marketing
@@ -132,7 +149,9 @@ one is approved, then becomes RETIRED.
 **campaign.status** — `DRAFT → PENDING_APPROVAL → APPROVED [brief revision APPROVED and
 budget_status APPROVED] → ACTIVE [starts_on reached or manual] ⇄ PAUSED → COMPLETED →
 REVIEWED [learning note]`; `PENDING_APPROVAL → REJECTED`; `APPROVED|ACTIVE|PAUSED →
-CANCELLED [reason]`. Budget approval `{campaigns.budget.approve}` within the OWNER
+CANCELLED [reason]`. When a new brief revision is approved, campaigns on the old
+revision are re-pointed to it (audited). If a brief is RETIRED without a replacement,
+its ACTIVE campaigns move to `PAUSED` (system) until re-pointed. Budget approval `{campaigns.budget.approve}` within the OWNER
 envelope (`approval_policy` type `campaign_budget_envelope`); above it OWNER only.
 
 **content_item.status** — `IDEA → STRATEGY_APPROVED [linked brief APPROVED] → BRIEF →
@@ -144,3 +163,45 @@ PERFORMANCE_REVIEW → LEARNING`; `REVIEW → PRODUCTION [changes]`; `SCHEDULED 
 **creative_asset.status** — `DRAFT → IN_REVIEW → APPROVED → ACTIVE → FATIGUED | RETIRED`.
 
 **experiment.status** — `DRAFT → RUNNING → CONCLUDED [result_summary]` / `ABANDONED`.
+
+## 8. Additional status columns
+
+**booking_line.status** — `REQUESTED → CONFIRMED [supplier_confirmation_ref]` ·
+`REQUESTED → DECLINED [reason]` · `REQUESTED|CONFIRMED → CANCELLED [reason; cancellation
+policy outcome; finance reversals]` · `CONFIRMED → COMPLETED [booking COMPLETED]`.
+
+**lead_attribution.status** — `SOURCE_PENDING → ATTRIBUTED [touchpoint linked]` ·
+`SOURCE_PENDING → UNATTRIBUTED [source unknowable, reason]` · `UNATTRIBUTED → ATTRIBUTED
+[late evidence, audited] {attribution.link.manage}`. System sets the initial status at
+capture.
+
+**campaign.budget_status** — `PENDING → APPROVED | REJECTED {campaigns.budget.approve}`;
+`APPROVED|REJECTED → PENDING [budget amount changed; re-approval required]`.
+
+**financial_period.status** — `OPEN → CLOSED [reconciliation clean or exceptions
+accepted] {finance.period.close}`; `CLOSED → OPEN [OWNER, reason, re-auth]`.
+
+**credit_terms.status**, **approval_policy.status** — `DRAFT → ACTIVE [approver ≠
+creator; approval_policy only by {policy.approval.manage}; credit_terms by
+{finance.credit.approve}] → RETIRED`. Approval policy precedence: the most specific scope
+wins (campaign/partner > product > market > entity); for margin floors, the **highest**
+applicable floor applies.
+
+**inquiry.status** — `OPEN → IN_PROGRESS [hotel_request or quote created] → CLOSED
+[opportunity WON/LOST]`; `OPEN|IN_PROGRESS → CANCELLED [reason]`.
+
+**user.status** — `INVITED → ACTIVE [invite accepted, MFA enrolled where mandatory] ⇄
+DISABLED {auth.credential.reset}`; `ACTIVE → LOCKED [failed logins, system] → ACTIVE
+[locked_until passed or admin unlock]`.
+**membership.status** — `INVITED → ACTIVE ⇄ SUSPENDED → REVOKED {auth.membership.manage}`.
+**business_entity.status** — `ACTIVE ⇄ SUSPENDED` (OWNER only).
+
+**tracking_link.status**, **promo_code.status**, **public_form.status**,
+**channel.status**, **market.status**, **persona.status**, **customer.status** —
+`ACTIVE ⇄ INACTIVE` by the module's manage permission; inactive codes/forms reject new
+touchpoints/leads (logged).
+
+**file_object.scan_status** — `pending → clean | infected` (system only); infected files
+are never served.
+
+**ai_suggestion.review_status** — `PENDING → ACCEPTED | REJECTED` (human only).

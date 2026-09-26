@@ -108,6 +108,10 @@ packages/<module>/src/
 - **Database roles:** `tt_owner` (migrations only), `tt_app` (web requests), `tt_worker`
   (jobs), `tt_reporting` (cross-entity read models, OWNER dashboards only). **None of the
   runtime roles has `BYPASSRLS`**, and no request or job path disables RLS.
+- **Authentication before an entity is chosen:** middleware calls the SECURITY DEFINER
+  function `resolve_session(token_hash)` (returns user, active entity, expiry only), and the
+  login/entity-switcher calls `list_memberships(user_id)`. `session` and `membership` use a
+  user-scoped RLS policy. Everything else runs after `SET LOCAL app.business_entity_id`.
 - **Contexts without a user session:**
   - *Public endpoints* (`/t/<code>` redirect, public lead form): tracking-link and promo
     codes are **globally unique**; the lead form carries a public, per-entity form key.
@@ -119,7 +123,9 @@ packages/<module>/src/
   - *Outbox relay:* reads `outbox_event` per entity the same way; subscribers receive the
     entity ID in the event envelope and open their own scoped transaction.
 - Cross-entity reporting (OWNER across entities) uses `tt_reporting` on read models —
-  never by disabling RLS in request code.
+  never by disabling RLS in request code. Read-model RLS policy: row visible when its
+  `business_entity_id` is in `current_setting('app.reporting_entities')`, which is set only
+  from the requesting user's memberships holding `dashboard.executive.view`.
 
 ## 6. Data conventions
 

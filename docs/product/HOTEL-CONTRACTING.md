@@ -18,8 +18,8 @@ offers, conversion, bookings, margin).
 
 `derived_status` is computed from the active contract and hotel-wide `stop_sale` rows;
 an authorized user may set a separate `override_status` (`SUSPENDED` or `ON_REQUEST`) with
-reason and optional expiry, which the recompute never overwrites. Effective status =
-active override else derived. Date-bounded stop-sales exist only as `stop_sale` records
+reason and optional expiry, which the recompute never overwrites. Effective-status
+precedence: SUSPENDED override > derived STOP_SALE > ON_REQUEST override > derived. Date-bounded stop-sales exist only as `stop_sale` records
 (owned by contracting). Full rules: STATE-MACHINES §3.
 
 ## 2. Contract lifecycle
@@ -85,7 +85,7 @@ Rules:
   verified like any other offer); others are sent as requests.
 - `OFFER_RECEIVED` when ≥1 line has an offer; `NO_AVAILABILITY` when all lines are
   terminal without offers.
-- `VERIFIED` requires ≥1 offer with `verification_status = VERIFIED` and not expired.
+- `VERIFIED` requires ≥1 offer with `status = VERIFIED` and not expired.
 - `SENT_TO_CLIENT` requires an approved quote built only from VERIFIED offers.
 - `FOLLOW_UP` automatically creates follow-up tasks (cadence OD-11).
 - Deadlines: `response_deadline` passing on waiting lines sets them `EXPIRED` and alerts
@@ -105,8 +105,12 @@ release, payment deadline, expiry.
 3. An authorized human (RESERVATIONS / CONTRACTING, `rfq.offer.verify`) confirms or
    corrects **each commercial field** (rate, currency, tax, cancellation, payment deadline,
    expiry) and marks the offer `VERIFIED` or `REJECTED` with a note.
-4. When `four_eyes_required` (threshold from `approval_policy`, OD-05; snapshotted at
-   entry), the verifier must differ from the entrant — no exceptions.
+4. `four_eyes_required` is recomputed on every commercial-field edit and at verification
+   against the ACTIVE `offer_four_eyes` policy, and is **monotonic** (once true, never
+   false). If the offer currency differs from the policy threshold currency and no
+   recorded `fx_snapshot` converts it, four-eyes is required. When required, the verifier
+   must differ from the entrant and from every user who edited a commercial field — no
+   exceptions.
 5. Only `VERIFIED`, unexpired offers can be referenced by a hotel quote line
    (`CHECK (kind <> 'hotel' OR supplier_offer_id IS NOT NULL)` + trigger checking status +
    domain rule + test). The quote's `valid_until` may not exceed the earliest referenced
@@ -114,6 +118,9 @@ release, payment deadline, expiry.
 6. Editing a commercial field of a VERIFIED offer resets it to `UNVERIFIED` **only while it
    is unlocked**. Once a non-DRAFT quote references it, the offer is locked (immutable by
    trigger); corrections create a new offer (`supersedes_id`) and a new quote revision.
+
+Offers carry `rate_type` (`net` / `commissionable`) and `commission_bp`, which determine the
+booking line's revenue model (FINANCE-MODEL §6).
 
 Offer sources: `manual`, `email`, `whatsapp`, `phone`, `pdf`, `contract` (linked to the
 contract rates used via `supplier_offer_rate_basis`), `ai_parsed` (MVP 3).

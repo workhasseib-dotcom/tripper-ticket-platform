@@ -8,13 +8,18 @@ are specified in [STATE-MACHINES.md](STATE-MACHINES.md).
 
 1. `id uuid pk` (UUIDv7); `created_at`, `created_by`, `updated_at`, `updated_by`,
    `version int` on mutable records.
-2. **Tenant scope.** Every table in §3–§13 — **including child, join and history tables**
-   — has `business_entity_id uuid NOT NULL → business_entity`, shown as `be_id`. It is
-   omitted from no table; where a column list below does not print it, it is still
-   required. RLS policy applies to all of them (ARCHITECTURE §5).
-   **Global (non-tenant) exceptions:** `business_entity`, `user`, `user_credential`,
-   `user_mfa`, `auth_token`, `login_attempt`, `rate_limit_bucket`, `role`, `permission`,
-   `role_permission`, reference tables in §2 marked *global*, `fx_snapshot`.
+2. **Tenant scope.** Every table in §1–§13 — **including child, join and history
+   tables** — has `business_entity_id uuid NOT NULL → business_entity`, shown as `be_id`.
+   Where a column list below does not print it, it is still required. Entity RLS policy
+   applies to all of them (ARCHITECTURE §5).
+   **Global (non-tenant) exceptions — the complete list:** `business_entity`, `user`,
+   `user_credential`, `user_mfa`, `auth_token`, `login_attempt`, `rate_limit_bucket`,
+   `role`, `permission`, `role_permission`, and reference tables in §2 marked *global*.
+   **User-scoped (not entity-scoped) tables:** `session` and `membership` carry
+   `business_entity_id` but use a *user* RLS policy (`user_id =
+   current_setting('app.user_id')`) and are read before an entity is chosen only through the
+   SECURITY DEFINER functions `resolve_session(token_hash)` and
+   `list_memberships(user_id)` (ARCHITECTURE §5).
 3. **Same-tenant FKs.** Every tenant parent has `UNIQUE (id, be_id)`; every tenant→tenant
    FK is composite: `(parent_id, be_id) → parent(id, be_id)`. A row can therefore never
    reference a row of another business entity, even though FK checks bypass RLS.
@@ -44,9 +49,12 @@ session         (id, token_hash, user_id, business_entity_id, created_at, expire
 membership      (id, user_id → user, be_id, status)          -- UNIQUE(user_id, be_id)
 role            (id, code, name, is_system, is_commercial_authority bool)
 permission      (code pk, description, ai_allowed bool default false)
-role_permission (role_id → role, permission_code → permission, scope own|team|all)
-membership_role (membership_id → membership, role_id → role, granted_by, approved_by null)
-team            (id, be_id, name) ; team_member (team_id, user_id)
+role_permission (role_id → role, permission_code → permission, scope own|team|all,
+                 access read|write)       -- read = view only; write implies read
+membership_role (be_id, membership_id, role_id → role, granted_by, approved_by null)
+                 -- FK (membership_id, be_id) → membership(id, be_id)
+team            (id, be_id, name)
+team_member     (be_id, team_id, membership_id)  -- FKs (team_id, be_id), (membership_id, be_id)
 status_history  (id, be_id, subject_type, subject_id, from_status, to_status,
                  actor_user_id null, actor_type user|system|ai, reason, occurred_at)
 audit_event     (id, be_id null, actor_user_id, actor_type, action, resource_type,
@@ -58,7 +66,9 @@ idempotency_key (key, be_id, request_hash, response jsonb, created_at)
 approval_policy (id, be_id, policy_type margin_floor|offer_four_eyes|refund|payout|
                  adjustment|campaign_budget_envelope, scope_type entity|market|product|
                  partner|campaign, scope_id null, floor_bp null, threshold_minor null,
-                 threshold_currency null, valid_from, valid_to null, approved_by)
+                 threshold_currency null, valid_from, valid_to null, status
+                 DRAFT|ACTIVE|RETIRED, created_by, approved_by)
+                 -- written only with policy.approval.manage (OWNER, re-auth, audited)
 ```
 
 ## 2. Reference data (tables, not enums)
@@ -70,7 +80,10 @@ language        (code pk, name, direction ltr|rtl)                        -- glo
 partner_type    (code pk, name)                                           -- global, seeded
 revenue_model   (code pk, name)                                           -- global, seeded
 board_basis     (code pk, name)                                           -- global
-channel         (id, be_id, code, name, kind paid|owned|earned|partner)
+channel         (id, be_id, code, name, kind paid|owned|earned|partner, status)
+public_form     (id, be_id, form_key UNIQUE GLOBALLY, name, allowed_origins text[],
+                 default_market_id null, default_channel_id null, status)
+lead_sla_policy (id, be_id, market_id null, channel_id null, first_response_minutes)
 destination     (id, be_id, name, country_code, parent_id → destination)
 lost_reason     (id, be_id, code, name)
 ```
@@ -214,7 +227,7 @@ hotel           (id, be_id, name, destination_id, address, geo, star_rating, cha
                  derived_status CONTRACTED|ON_REQUEST|STOP_SALE,
                  override_status null SUSPENDED|ON_REQUEST, override_reason,
                  override_by, override_at, override_until null)
-                 -- effective_status = coalesce(active override, derived_status)
+                 -- effective status precedence: STATE-MACHINES §3
 hotel_room_type (id, be_id, hotel_id, code, name, max_adults, max_children, max_occupancy)
 hotel_board     (be_id, hotel_id, board_code)
 hotel_market    (be_id, hotel_id, market_id, allowed bool, notes)  -- hotel-level restriction
@@ -257,7 +270,8 @@ hotel_request_line (id, be_id, hotel_request_id, hotel_id, status, skip_reason n
 supplier_offer  (id, be_id, hotel_request_line_id,
                  source manual|email|whatsapp|phone|pdf|contract|ai_parsed,
                  contract_id null, raw_document_file_id null, room_description,
-                 board_code, total_cost_minor, total_cost_currency, tax_included bool,
+                 board_code, rate_type net|commissionable, commission_bp null,
+                 total_cost_minor, total_cost_currency, tax_included bool,
                  tax_minor, supplements jsonb, cancellation jsonb, release_days,
                  payment_deadline, expires_at, status, four_eyes_required bool,
                  entered_by, verified_by, verified_at, verification_note,
@@ -271,22 +285,32 @@ offer_field_provenance (be_id, supplier_offer_id, field, source ai|human, ai_val
 
 ```
 quote           (id, be_id, ref, opportunity_id, hotel_request_id null, customer_id,
-                 status, valid_until, sell_currency, fx_snapshot_id null → fx_snapshot,
+                 status, valid_until, sell_currency,
                  total_sell_minor, total_cost_in_sell_minor, margin_minor,
                  margin_floor_bp_applied, floor_exception_approved_by null,
                  floor_exception_approved_at null, approved_by, approved_at,
                  supersedes_id null)
 quote_line      (id, be_id, quote_id, kind hotel|service, supplier_offer_id null,
                  description, cost_minor, cost_currency, sell_minor, sell_currency,
-                 cost_in_sell_minor, margin_bp)
+                 fx_snapshot_id null, cost_in_sell_minor, margin_bp)
                  -- CHECK (kind <> 'hotel' OR supplier_offer_id IS NOT NULL)
-                 -- cost_* snapshotted from the VERIFIED offer at quote approval
+                 -- CHECK (cost_currency = sell_currency OR fx_snapshot_id IS NOT NULL)
+                 -- trigger: fx_snapshot pair = (cost_currency → sell_currency);
+                 --   sell_currency = quote.sell_currency;
+                 --   supplier_offer belongs to a line of quote.hotel_request_id
+                 -- cost_* and fx snapshotted from the VERIFIED offer at quote approval
 booking         (id, be_id, ref, quote_id, customer_id, partner_id null, lead_id null,
-                 status, cancel_reason null, attribution_snapshot jsonb)
+                 status, cancel_reason null, attribution_snapshot jsonb,
+                 credit_terms_id null, credit_approved_by null, credit_approved_at null)
+credit_terms    (id, be_id, counterparty_type customer|partner, counterparty_id,
+                 limit_minor, limit_currency, payment_days, status DRAFT|ACTIVE|RETIRED,
+                 requested_by, approved_by)            -- approver ≠ requester
 booking_line    (id, be_id, booking_id, quote_line_id, kind, hotel_id null,
                  supplier_offer_id null, contract_id null, revenue_model_code,
                  supplier_confirmation_ref, check_in, check_out,
-                 cost_minor, cost_currency, sell_minor, sell_currency, status)
+                 cost_minor, cost_currency, sell_minor, sell_currency,
+                 fx_snapshot_id null, commission_bp null, status)
+                 -- all commercial values copied from quote_line / supplier_offer
 booking_guest   (id, be_id, booking_id, full_name [R], is_child, age_at_travel [R])
 voucher         (id, be_id, booking_id, file_id, issued_at, issued_by)
 ```
@@ -294,8 +318,8 @@ voucher         (id, be_id, booking_id, file_id, issued_at, issued_by)
 ## 12. Finance (foundation in MVP 1, full in MVP 2)
 
 ```
-fx_snapshot     (id, base_currency, quote_currency, rate_numerator bigint,
-                 rate_denominator bigint, as_of, source, entered_by)   -- global
+fx_snapshot     (id, be_id, base_currency, quote_currency, rate_numerator bigint,
+                 rate_denominator bigint, as_of, source, entered_by)   -- tenant-scoped
 financial_period(id, be_id, period_month, status OPEN|CLOSED, closed_by, closed_at)
 financial_entry (id, be_id, booking_id null, booking_line_id null, payment_record_id null,
                  entry_type gross_revenue|supplier_cost|commission_receivable|
@@ -303,8 +327,9 @@ financial_entry (id, be_id, booking_id null, booking_line_id null, payment_recor
                  gross_booking_value_memo,
                  amount_minor CHECK (> 0), amount_currency, direction debit|credit,
                  counterparty_type, counterparty_id, occurred_on, due_on null,
-                 settlement_status null OPEN|PARTIAL|SETTLED,
-                 reversal_of null UNIQUE, posted_by)
+                 settles_entry_id null, reversal_of null UNIQUE, posted_by)
+                 -- settlement entries point at the payable they settle (composite FK);
+                 -- OPEN|PARTIAL|SETTLED is DERIVED from the sum of settling entries
                  -- UPDATE/DELETE revoked from app role + trigger rejecting them
 payment_record  (id, be_id, booking_id, direction in|out, method, amount_minor,
                  amount_currency, received_on, reference [C], recorded_by)  -- no card data

@@ -6,7 +6,9 @@
 - Each membership holds one or more **roles**. Roles are bundles of granular
   **permissions** (`<module>.<resource>.<action>`), each with a **scope**:
   `own` (records the user owns or is assigned), `team` (records owned by members of the
-  user's teams), or `all` (within the business entity).
+  user's teams), or `all` (within the business entity), and an **access mode** `read` or
+  `write` (`role_permission.access`; write implies read). `can(actor, permission, mode,
+  resource?)` checks both.
 - Cross-entity access does not exist in request code. OWNER cross-entity views use audited
   read models (ARCHITECTURE §5).
 - Authorization is checked in application services via `can(actor, permission,
@@ -30,8 +32,10 @@ PARTNER_MANAGER. Granting one of them requires OWNER approval
 
 ## 3. Permission matrix (MVP 1)
 
-Legend: **A** all · **T** team · **O** own/assigned · **R** read (all) · `—` none.
-For `*.view*` permissions, A = granted.
+Legend (stored as `role_permission(scope, access)`): **A** = (all, write) · **T** =
+(team, write) · **O** = (own, write) · **R** = (all, **read**) — may view, never create,
+edit or transition · `—` none. For `*.view*`, `*.approve`, `*.verify` and other
+action-only permissions, A = granted.
 
 | Permission | OWNER | ADMIN | MKT_DIR | MKT | SALES_MGR | SALES | CONTR | RESV | OPS | FIN | CONTENT | PARTNER_MGR | VIEWER |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -40,7 +44,8 @@ For `*.view*` permissions, A = granted.
 | auth.credential.reset | A | A¹ | — | — | — | — | — | — | — | — | — | — | — |
 | auth.role.assign | A | A² | — | — | — | — | — | — | — | — | — | — | — |
 | audit.log.view | A | A | — | — | — | — | — | — | — | R | — | — | — |
-| refdata.core.manage (channels, destinations, lost reasons) | A | A | — | — | — | — | — | — | — | — | — | — | — |
+| refdata.core.manage (channels, destinations, lost reasons, public forms, SLA policies) | A | A | — | — | — | — | — | — | — | — | — | — | — |
+| policy.approval.manage (approval_policy; re-auth) | A | — | — | — | — | — | — | — | — | — | — | — | — |
 | data.export (non-restricted) | A | A | A | — | A | — | — | — | — | A | — | — | — |
 | pii.restricted.export | A | — | — | — | — | — | — | — | — | — | — | — | — |
 | dashboard.executive.view | A | A | A | A | A | A | A | A | A | A | — | A | A³ |
@@ -53,7 +58,8 @@ For `*.view*` permissions, A = granted.
 | crm.conversation.log | A | A | — | — | A | O | O | O | O | — | — | O | — |
 | **Partners** |||||||||||||
 | partners.partner.manage | A | A | R | R | R | R | R | — | — | R | — | A | R |
-| partners.agreement.propose | A | — | — | — | — | — | — | — | — | — | — | A | — |
+| partners.agreement.propose | — | — | — | — | — | — | — | — | — | — | — | A | — |
+| partners.agreement.review (commercial terms) | A | — | — | — | — | — | — | — | — | A | — | — | — |
 | partners.agreement.approve | A | — | — | — | — | — | — | — | — | — | — | — | — |
 | partners.agreement.view_terms | A | A | — | — | A | — | — | — | — | A | — | A | — |
 | **Hotels & contracting** |||||||||||||
@@ -61,7 +67,8 @@ For `*.view*` permissions, A = granted.
 | hotels.status.override | A | — | — | — | — | — | A | — | — | — | — | — | — |
 | contracting.contract.manage | A | R | — | — | — | — | A | R | — | R | — | — | — |
 | contracting.contract.approve | A⁴ | — | — | — | — | — | A⁴ | — | — | — | — | — | — |
-| contracting.rate.manage | A | — | — | — | — | — | A | — | — | — | — | — | — |
+| contracting.rate.manage (draft rates) | A | — | — | — | — | — | A | — | — | — | — | — | — |
+| contracting.rate.approve (DRAFT → ACTIVE) | A⁴ | — | — | — | — | — | A⁴ | — | — | — | — | — | — |
 | contracting.rate.view_cost | A | A | — | — | A | — | A | A | — | A | — | — | — |
 | **RFQ & offers** |||||||||||||
 | rfq.request.manage | A | A | — | — | A | O | A | A | R | — | — | — | R |
@@ -90,7 +97,8 @@ For `*.view*` permissions, A = granted.
 | attribution.report.view | A | A | A | A | A | — | — | — | — | A | — | R | R |
 | **Finance** |||||||||||||
 | finance.entry.view | A | A | — | — | — | — | — | — | — | A | — | — | — |
-| finance.entry.post (adjustments, reversals) | A | — | — | — | — | — | — | — | — | A⁴ | — | — | — |
+| finance.entry.post (adjustments, reversals) | A⁴ | — | — | — | — | — | — | — | — | A⁴ | — | — | — |
+| finance.credit.approve (credit terms, booking credit) | A⁴ | — | — | — | — | — | — | — | — | A⁴ | — | — | — |
 | finance.payment.record | A | — | — | — | — | — | — | — | — | A | — | — | — |
 | finance.fx.manage | A | — | — | — | — | — | — | — | — | A | — | — | — |
 | finance.period.close | A | — | — | — | — | — | — | — | — | A | — | — | — |
@@ -118,7 +126,9 @@ default).
 | Offer verification | Verifier ≠ entrant when `four_eyes_required` (threshold from `approval_policy`, OD-05) |
 | Contract approval | Approver ≠ `entered_by`, always |
 | Quote below margin floor | `bookings.quote.approve_below_floor` (OWNER) |
-| Partner agreement | Approver ≠ proposer |
+| Partner agreement | PARTNER_MANAGER proposes; FINANCE or OWNER reviews terms; OWNER approves; approver ≠ proposer (OWNER does not hold `propose`) |
+| Contract rates | Rate activation approver ≠ rate entrant |
+| Approval policies | OWNER only, re-auth, audited; changes take effect for new records only |
 | Payout / settlement / refund above threshold | FINANCE prepares, OWNER approves |
 | Role assignment | Audited; self-elevation impossible; commercial roles need OWNER approval |
 
