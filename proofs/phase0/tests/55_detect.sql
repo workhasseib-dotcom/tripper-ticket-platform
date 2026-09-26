@@ -44,6 +44,8 @@ SELECT tt_test.check((SELECT count(*) FROM tt.reconcile_refunds() WHERE row_id I
                  AND NOT EXISTS (SELECT 1 FROM tt.reconcile_refunds() WHERE booking_id IN ('a6600000-0000-0000-0000-000000000066','a6700000-0000-0000-0000-000000000067')
                                  AND problem = 'booking totals differ'),
        'F22 refund reconciliation detects ledger mirrors on the wrong booking even when every booking total is equal');
+SELECT tt_test.check((SELECT count(*) FROM tt.reconcile_executions() WHERE request_id IN ('f23a0000-0000-0000-0000-000000000023','f23b0000-0000-0000-0000-000000000023')) = 2,
+       'F23 execution reconciliation detects a reversal of a different (correctly shaped) target, payment and ledger side');
 SET app.business_entity_id = 'bbbbbbbb-0000-0000-0000-000000000002';
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.reconcile_executions()) AND NOT EXISTS (SELECT 1 FROM tt.reconcile_refunds()),
        'F4 entity B''s reconciliation never sees entity A''s faults (RLS applies inside the definer)');

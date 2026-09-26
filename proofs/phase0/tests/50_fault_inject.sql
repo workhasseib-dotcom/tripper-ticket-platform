@@ -150,4 +150,21 @@ INSERT INTO tt.financial_entry (id, business_entity_id, booking_id, entry_type, 
   (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'ae000000-0000-0000-0000-00000000000e', 'refund', 2100, 'USD', 'debit', 'f2100000-0000-0000-0000-0000000000a1', NULL, NULL, 'a0000000-0000-0000-0000-00000000f001', NULL),
   (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a6700000-0000-0000-0000-000000000067', 'refund', 2200, 'EUR', 'debit', 'f22a0000-0000-0000-0000-0000000000a1', NULL, NULL, 'a0000000-0000-0000-0000-00000000f001', NULL),
   (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a6600000-0000-0000-0000-000000000066', 'refund', 2200, 'EUR', 'debit', 'f22b0000-0000-0000-0000-0000000000a1', NULL, NULL, 'a0000000-0000-0000-0000-00000000f001', NULL);
+-- F23 an executed reversal request whose row reverses a DIFFERENT (correctly shaped) target
+INSERT INTO tt.payment_record (id, business_entity_id, booking_id, kind, direction, amount_minor, amount_currency, recorded_by) VALUES
+  ('f2300000-0000-0000-0000-0000000000b1', 'aaaaaaaa-0000-0000-0000-000000000001', 'ae000000-0000-0000-0000-00000000000e', 'customer_payment', 'in', 2300, 'EUR', 'a0000000-0000-0000-0000-00000000f001'),
+  ('f2300000-0000-0000-0000-0000000000b2', 'aaaaaaaa-0000-0000-0000-000000000001', 'ae000000-0000-0000-0000-00000000000e', 'customer_payment', 'in', 2300, 'EUR', 'a0000000-0000-0000-0000-00000000f001');
+INSERT INTO tt.financial_entry (id, business_entity_id, booking_id, entry_type, amount_minor, amount_currency, direction, posted_by) VALUES
+  ('f2300000-0000-0000-0000-0000000000e1', 'aaaaaaaa-0000-0000-0000-000000000001', 'ae000000-0000-0000-0000-00000000000e', 'supplier_cost', 2300, 'EUR', 'debit', 'a0000000-0000-0000-0000-00000000f001'),
+  ('f2300000-0000-0000-0000-0000000000e2', 'aaaaaaaa-0000-0000-0000-000000000001', 'ae000000-0000-0000-0000-00000000000e', 'supplier_cost', 2300, 'EUR', 'debit', 'a0000000-0000-0000-0000-00000000f001');
+INSERT INTO tt.finance_request (id, business_entity_id, kind, booking_id, target_payment_id, target_entry_id, reason, idempotency_key,
+  status, requested_by, decided_by, decided_at, executed_at) VALUES
+  ('f23a0000-0000-0000-0000-000000000023', 'aaaaaaaa-0000-0000-0000-000000000001', 'reversal', 'ae000000-0000-0000-0000-00000000000e', 'f2300000-0000-0000-0000-0000000000b1', NULL, 'fault F23a', 'fault-f23a', 'APPROVED', 'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002', now(), now()),
+  ('f23b0000-0000-0000-0000-000000000023', 'aaaaaaaa-0000-0000-0000-000000000001', 'reversal', 'ae000000-0000-0000-0000-00000000000e', NULL, 'f2300000-0000-0000-0000-0000000000e1', 'fault F23b', 'fault-f23b', 'APPROVED', 'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002', now(), now());
+INSERT INTO tt.payment_record (id, business_entity_id, booking_id, kind, direction, amount_minor, amount_currency, reverses_payment_id,
+  finance_request_id, recorded_by, approved_by) VALUES
+  (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'ae000000-0000-0000-0000-00000000000e', 'customer_payment', 'out', 2300, 'EUR', 'f2300000-0000-0000-0000-0000000000b2', 'f23a0000-0000-0000-0000-000000000023', 'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002');
+INSERT INTO tt.financial_entry (id, business_entity_id, booking_id, entry_type, amount_minor, amount_currency, direction, reversal_of,
+  finance_request_id, posted_by, approved_by) VALUES
+  (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'ae000000-0000-0000-0000-00000000000e', 'supplier_cost', 2300, 'EUR', 'credit', 'f2300000-0000-0000-0000-0000000000e2', 'f23b0000-0000-0000-0000-000000000023', 'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002');
 RESET session_replication_role;

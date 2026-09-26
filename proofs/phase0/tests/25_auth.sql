@@ -49,6 +49,10 @@ SELECT tt_test.expect_fail(format($q$SELECT tt.create_session(%L, %L, encode(sha
        '%invalid session lifetime%', 'A5 negative lifetime refused');
 SELECT tt_test.expect_fail(format($q$SELECT tt.create_session(%L, %L, repeat('a', 43), interval '8 hours', false)$q$, :FIN1, :A),
        '%64 lower-case hex%', 'A5 short token hash refused');
+SELECT tt_test.expect_fail(format($q$SELECT tt.create_session(%L, %L, repeat('a', 65), interval '8 hours', false)$q$, :FIN1, :A),
+       '%64 lower-case hex%', 'A5 over-long token hash refused (65 hex)');
+SELECT tt_test.expect_fail(format($q$SELECT tt.create_session(%L, %L, repeat('a', 64) || E'\n', interval '8 hours', false)$q$, :FIN1, :A),
+       '%64 lower-case hex%', 'A5 token hash with a trailing newline refused');
 SELECT tt_test.expect_fail(format($q$SELECT tt.create_session(%L, %L, repeat('Z', 64), interval '8 hours', false)$q$, :FIN1, :A),
        '%64 lower-case hex%', 'A5 non-hex token hash refused');
 -- B-2: the cap applies to the REAL expiry (a month compares as 30 days in interval arithmetic)
@@ -66,6 +70,8 @@ SELECT tt_test.expect_fail(format($q$SELECT tt.accept_invite(%L, %L)$q$, :INV, '
        '%no pending invitation for this user%', 'E6 another user cannot accept someone else''s invitation');
 SELECT tt_test.expect_fail(format($q$SELECT tt.accept_invite(%L, NULL)$q$, :INV), '%arguments required%', 'E6 accept_invite needs the invitee');
 SELECT tt.accept_invite(:INV, :FIN1);
+SELECT tt_test.check(tt.create_session(:FIN1, :B, encode(sha256('fin1-in-b'::bytea),'hex'), interval '8 hours', false) IS NOT NULL,
+       'E6 once accepted, the invitee gets a session in the new entity');
 SELECT tt_test.check(true, 'E6 the invitee accepts their own invitation');
 SELECT tt_test.expect_fail(format($q$SELECT tt.accept_invite(%L, %L)$q$, :INV, :FIN1),
        '%no pending invitation%', 'E6 an invitation cannot be accepted twice');

@@ -655,6 +655,7 @@ BEGIN
      IS DISTINCT FROM (OLD.id, OLD.token_hash, OLD.user_id, OLD.business_entity_id, OLD.expires_at, OLD.mfa_verified_at, OLD.reauth_at)
      OR OLD.revoked_at IS NOT NULL OR NEW.revoked_at IS NULL THEN
     RAISE EXCEPTION 'sessions can only be revoked (once); nothing else may change'; END IF;
+  NEW.revoked_at := clock_timestamp();   -- server time, never caller-supplied (no backdating)
   RETURN NEW;
 END $$;
 CREATE TRIGGER session_guard BEFORE UPDATE ON tt.session FOR EACH ROW EXECUTE FUNCTION tt.session_guard();

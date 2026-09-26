@@ -140,3 +140,27 @@ WITH d AS (DELETE FROM tt.audit_event RETURNING 1) SELECT tt_test.check((SELECT 
 RESET ROLE;   -- superuser bypasses RLS: layer 2 (the trigger) on its own
 SELECT tt_test.expect_fail('UPDATE tt.audit_event SET action = ''app.test.rewritten''', '%append-only%', 'O10 layer 2: the append-only trigger refuses UPDATE even where RLS does not apply');
 SELECT tt_test.expect_fail('DELETE FROM tt.audit_event', '%append-only%', 'O10 layer 2: ... and DELETE');
+
+-- O11 the owner cannot move a session's re-auth time either (only record_reauth, as tt_definer, can)
+SET ROLE tt_owner;
+SET app.business_entity_id = 'aaaaaaaa-0000-0000-0000-000000000001';
+SELECT tt_test.expect_fail($q$UPDATE tt.session SET reauth_at = now() + interval '1 day' WHERE token_hash = 'tok-fin1'$q$,
+       '%can only be revoked%', 'O11 owner cannot set re-auth time');
+RESET ROLE;
+
+-- O1b/O2b both operations on both money tables, for the owner
+SET ROLE tt_owner;
+SET app.business_entity_id = 'aaaaaaaa-0000-0000-0000-000000000001';
+DO $$ BEGIN
+  UPDATE tt.financial_entry SET amount_minor = 1;
+  RAISE EXCEPTION 'FAIL  O1b owner update of financial_entry succeeded';
+EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM LIKE 'append-only%' THEN RAISE NOTICE 'PASS  O1b owner UPDATE of financial_entry rejected by trigger'; ELSE RAISE; END IF;
+END $$;
+DO $$ BEGIN
+  DELETE FROM tt.payment_record WHERE kind = 'customer_payment';
+  RAISE EXCEPTION 'FAIL  O2b owner delete of payment_record succeeded';
+EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM LIKE 'append-only%' THEN RAISE NOTICE 'PASS  O2b owner DELETE of payment_record rejected by trigger'; ELSE RAISE; END IF;
+END $$;
+RESET ROLE;

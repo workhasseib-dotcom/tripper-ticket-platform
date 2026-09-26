@@ -175,5 +175,10 @@ is privileged under that rule and therefore needs MFA. Alternatives: accept MFA 
   defect. Record: `reviews/G2-confirm-c57d282.md`. Fixed on `phase0/money-fix-9` plus a
   condition-level sweep of 497 mutants (every AND/OR operand, row-comparison element and
   operator direction); remaining survivors are classified equivalent with the reason; the
-  complete privilege map of every role is pinned; proofs 378/378.
+  complete privilege map of every role is pinned; proofs 477/477.
+- 2026-09-26 — Confirmation reviews of `c2861c0`: money **BLOCK** (reversal-target binding
+  untested with both layers removed; creation guard per kind; owner append-only per operation),
+  security **BLOCK** (role memberships outside the privilege map). No code defect. Record:
+  `reviews/G2-confirm-c2861c0.md`. Fixed on `phase0/money-fix-10`; every reviewer mutant with an
+  effect now caught; proofs 508/508.
 

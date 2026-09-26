@@ -71,7 +71,7 @@ Equivalent survivors (no reachable effect), with the reason:
 
 | Control | Why removing / weakening it has no effect |
 |---|---|
-| `claim_request` WHERE (status, executed_at, kind, targets) | backstop: the BEFORE guards and `finance_request_guard` already require APPROVED, unexecuted, same kind and target |
+| `claim_request` WHERE (status, executed_at, kind, targets) | backstop: the BEFORE guards and `finance_request_guard` already require APPROVED, unexecuted, same kind and target. **Corrected next round:** for the reversal *target*, guard and claim were each masked by the other and removing both was untested — now pinned by M54 (both layers together) and fault F23 (detection) |
 | payment guard `decided_by = requested_by` | self-approval is refused at approval time (`finance_request_guard`, M41) |
 | ledger guard `approved_by IS NULL`, `approved_by = posted_by`, `status <> APPROVED` | implied by `approved_by = decided_by` of an APPROVED request whose approver ≠ requester; the claim also requires APPROVED |
 | refund-ledger mirror conditions in `financial_entry_guard` | reachable only from the derivation trigger, which always mirrors |
@@ -91,4 +91,4 @@ Equivalent survivors (no reachable effect), with the reason:
 | own-row visibility (`id = current_user_id()`, `user_id = current_user_id()`) and the entity filter in `create_session`'s privileged check | weakening makes access stricter, never looser |
 | security M21, M35, M42, M47 (reviewer) | audit UPDATE/DELETE trigger behind FORCE RLS without UPDATE/DELETE policy (O10 proves both layers); `tt_reporting` has no EXECUTE on `current_entity` so any table grant errors; `tt_worker` has no EXECUTE on `is_active_member`; WITH CHECK alone behind USING |
 
-Clean run: 378/378 (`ALL PROOFS PASSED`).
+Clean run: 477/477 (`ALL PROOFS PASSED`). (Corrected in the next round: an earlier draft of this line recorded 378 from an aborted run.)

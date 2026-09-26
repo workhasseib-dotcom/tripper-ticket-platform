@@ -235,12 +235,12 @@ SELECT tt_test.check((SELECT array_agg(p.oid::regprocedure::text || ':' || coale
           'tt.touch_booking(uuid):tt_app=X/tt_owner,tt_owner=X/tt_owner'],
        'S6 every function in the app schema (definer, invoker and trigger) has exactly its reviewed EXECUTE grants');
 SELECT tt_test.check((WITH r(role) AS (VALUES ('tt_app'),('tt_worker'),('tt_reporting'),('tt_auth'),('tt_definer')),
-  rel AS (SELECT c.oid, c.relname, c.relkind FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'tt' AND c.relkind IN ('r','v','S')),
+  rel AS (SELECT c.oid, c.relname, c.relkind FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'tt' AND c.relkind IN ('r','v','m','p','f','S')),
   tp AS (SELECT r.role, rel.relname, p FROM r, rel, unnest(CASE WHEN rel.relkind = 'S' THEN ARRAY['USAGE','SELECT','UPDATE'] ELSE ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER'] END) p
          WHERE CASE WHEN rel.relkind = 'S' THEN has_sequence_privilege(r.role, rel.oid, p) ELSE has_table_privilege(r.role, rel.oid, p) END),
   cp AS (SELECT r.role, rel.relname || '.' || a.attname AS col, p FROM r, rel JOIN pg_attribute a ON a.attrelid = rel.oid AND a.attnum > 0 AND NOT a.attisdropped,
          unnest(ARRAY['SELECT','INSERT','UPDATE','REFERENCES']) p
-         WHERE rel.relkind IN ('r','v') AND has_column_privilege(r.role, rel.oid, a.attnum, p) AND NOT has_table_privilege(r.role, rel.oid, p))
+         WHERE rel.relkind IN ('r','v','m','p','f') AND has_column_privilege(r.role, rel.oid, a.attnum, p) AND NOT has_table_privilege(r.role, rel.oid, p))
   SELECT array_agg(line ORDER BY line) FROM (SELECT role || ' ' || p || ' ' || string_agg(x, ',' ORDER BY x) AS line
     FROM (SELECT role, p, relname AS x FROM tp UNION ALL SELECT role, p, col FROM cp) z GROUP BY role, p) l)
   = ARRAY['tt_app INSERT audit_event.action,audit_event.actor_user_id,audit_event.business_entity_id,audit_event.resource_id,audit_event.resource_type,booking,finance_request,financial_entry,payment_record',
@@ -264,12 +264,25 @@ SELECT tt_test.check((SELECT string_agg(c.relname || '.' || a.attname, ',' ORDER
                                         OR has_table_privilege('tt_worker', c.oid, 'INSERT,UPDATE,DELETE,TRUNCATE'))),
        'S6 exact write surface: tt_app may UPDATE only the reviewed columns, never DELETE/TRUNCATE; tt_worker writes nothing');
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-                      WHERE n.nspname = 'tt' AND NOT coalesce(p.proconfig::text LIKE '%search_path=%', false)),
-       'S6 every function (incl. triggers) has a pinned search_path');
-SELECT tt_test.check(NOT has_database_privilege('tt_app', current_database(), 'TEMP')
-                 AND NOT has_database_privilege('tt_app', current_database(), 'CREATE')
-                 AND NOT EXISTS (SELECT 1 FROM pg_namespace WHERE has_schema_privilege('tt_app', oid, 'CREATE')),
-       'S6 the app role cannot create temp objects, schemas or objects in any schema');
+                      WHERE n.nspname = 'tt' AND p.proconfig IS DISTINCT FROM ARRAY['search_path=pg_catalog, tt']),
+       'S6 every function (incl. triggers) pins exactly search_path = pg_catalog, tt');
+SELECT tt_test.check(bool_and(NOT has_database_privilege(r, current_database(), 'TEMP')
+                          AND NOT has_database_privilege(r, current_database(), 'CREATE')
+                          AND NOT EXISTS (SELECT 1 FROM pg_namespace WHERE has_schema_privilege(r, oid, 'CREATE'))),
+       'S6 no runtime role can create temp objects, schemas or objects in any schema')
+  FROM unnest(ARRAY['tt_app','tt_worker','tt_reporting','tt_auth']) r;
+SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM pg_auth_members m JOIN pg_roles r ON r.oid IN (m.member, m.roleid)
+                                 WHERE r.rolname IN ('tt_app','tt_worker','tt_reporting','tt_auth','tt_definer','tt_owner'))
+                 AND (SELECT bool_and(rolinherit AND NOT rolcreaterole AND NOT rolcreatedb AND NOT rolreplication AND NOT rolsuper AND NOT rolbypassrls)
+                      FROM pg_roles WHERE rolname IN ('tt_app','tt_worker','tt_reporting','tt_auth')),
+       'S6 no role membership involves a tt role (no SET ROLE path between pools) and runtime roles carry no special attributes');
+SELECT tt_test.check(NOT EXISTS (
+         SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'tt' AND c.relacl::text ~ '=[a-zA-Z]*\*'
+         UNION ALL SELECT 1 FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+                   WHERE n.nspname = 'tt' AND a.attacl::text ~ '=[a-zA-Z]*\*'
+         UNION ALL SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'tt' AND p.proacl::text ~ '=[a-zA-Z]*\*'
+         UNION ALL SELECT 1 FROM pg_namespace WHERE nspname = 'tt' AND nspacl::text ~ '=[a-zA-Z]*\*'),
+       'S6 no privilege on any tt object is held WITH GRANT OPTION');
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM pg_db_role_setting s JOIN pg_roles r ON r.oid = s.setrole
                       WHERE r.rolname IN ('tt_app','tt_worker','tt_reporting','tt_auth')),
        'S6 runtime roles carry no persisted role-level settings (monitored in CI)');
@@ -306,6 +319,8 @@ SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity
        '%permission denied%', 'S11 the app cannot backdate audit events');
 SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type) VALUES (%L, %L, %L, 'x')$q$, :A, :FIN1, 'app.test.' || repeat('x', 200)),
        '%too long%', 'S11 oversized audit action refused');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type) VALUES (%L, %L, %L, 'x')$q$, :A, :FIN1, 'app.test.' || repeat('x', 92)),
+       '%too long%', 'S11 an action of 101 characters is refused (the bound is exactly 100)');
 INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type) VALUES (:A, :FIN1, 'app.test.' || repeat('x', 91), repeat('r', 100));
 SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.audit_event WHERE length(action) = 100 AND length(resource_type) = 100),
        'S11 an action and resource type of exactly 100 characters are accepted (inclusive bound)');
@@ -322,3 +337,11 @@ SELECT tt_test.expect_fail(format($q$SELECT tt.record_customer_payment(%L, 100, 
 SELECT tt_test.expect_fail(format($q$SELECT tt.request('refund', %L, NULL, 100, 'EUR', 'x', 'locked-1')$q$, :BKA),
        '%requester is not an active member%', 'S13 a LOCKED user cannot open a finance request');
 SET app.user_id = :FIN1;
+
+-- S3b revocation time is server time (no backdating); the app's revoke writes clock time
+SET app.business_entity_id = :A; SET app.user_id = :FIN1;
+WITH u AS (UPDATE tt.session SET revoked_at = '1970-01-01'
+            WHERE user_id = :FIN1 AND revoked_at IS NULL AND expires_at BETWEEN now() + interval '100 minutes' AND now() + interval '140 minutes'
+            RETURNING revoked_at)
+SELECT tt_test.check((SELECT count(*) = 1 AND bool_and(revoked_at > now() - interval '1 minute') FROM u),
+       'S3b a revoke with a backdated time (1970) is stored with server time');

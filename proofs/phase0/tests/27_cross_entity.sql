@@ -21,3 +21,10 @@ SELECT tt_test.check((SELECT string_agg(id::text || status, ',' ORDER BY id) FRO
        'X1 ... and leaves every membership of entity A exactly as it was');
 SELECT tt_test.check((SELECT status FROM tt.membership WHERE user_id = :FIN3 AND business_entity_id = :A) = 'SUSPENDED',
        'X1 working in entity B never changes a membership of entity A (fin3 stays SUSPENDED in A)');
+
+-- X2 working in entity A, a user cannot revoke (write) even their OWN session in entity B
+SET app.business_entity_id = :A; SET app.user_id = :FIN1;
+WITH u AS (UPDATE tt.session SET revoked_at = now() WHERE business_entity_id = :B RETURNING 1)
+SELECT tt_test.check((SELECT count(*) FROM u) = 0, 'X2 writes are scoped to the current entity, even for one''s own rows');
+SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.session WHERE user_id = :FIN1 AND business_entity_id = :B AND revoked_at IS NULL),
+       'X2 ... the own session in B is still live (readable as an own row, not writable from A)');

@@ -86,6 +86,7 @@ INSERT INTO tt.session (id, token_hash, user_id, business_entity_id, expires_at,
   (gen_random_uuid(), 'tok-expired', 'a0000000-0000-0000-0000-00000000f001', 'aaaaaaaa-0000-0000-0000-000000000001', now() - interval '1 minute', NULL),
   (gen_random_uuid(), 'tok-disabled', 'a0000000-0000-0000-0000-00000000d001', 'aaaaaaaa-0000-0000-0000-000000000001', now() + interval '1 hour', NULL),
   (gen_random_uuid(), 'tok-bob', 'b0000000-0000-0000-0000-00000000b001', 'bbbbbbbb-0000-0000-0000-000000000002', now() + interval '1 hour', NULL),
+  (gen_random_uuid(), 'tok-revoke-me', 'a0000000-0000-0000-0000-00000000f001', 'aaaaaaaa-0000-0000-0000-000000000001', now() + interval '2 hours', NULL),
   (gen_random_uuid(), 'tok-locked', 'a0000000-0000-0000-0000-00000000f006', 'aaaaaaaa-0000-0000-0000-000000000001', now() + interval '1 hour', NULL),
   (gen_random_uuid(), 'tok-susp-member', 'a0000000-0000-0000-0000-00000000f003', 'aaaaaaaa-0000-0000-0000-000000000001', now() + interval '1 hour', NULL),
   (gen_random_uuid(), 'tok-susp-entity', 'c0000000-0000-0000-0000-00000000c001', 'cccccccc-0000-0000-0000-000000000003', now() + interval '1 hour', NULL);
