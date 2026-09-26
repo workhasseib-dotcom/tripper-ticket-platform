@@ -11,7 +11,7 @@ Update this file at the end of every working session and at every gate.
 | Application code | None |
 | Gates closed | 0 / 14 |
 | G0 Initialization | Partial: repo + docs created; **brand assets not imported**; repo not yet at `D:\tripper-ticket-platform` |
-| G1 Architecture Gate | Not passed — rounds 1–4 BLOCK (18 → 10 → 5 → 4 findings), all fixed; awaiting round 5 + OD-02…OD-08 |
+| G1 Architecture Gate | Not passed — rounds 1–5 BLOCK (18 → 10 → 5 → 4 → 2 findings), all fixed; awaiting round 6 + OD-02…OD-08 |
 | G2 Security Gate | Not passed — awaiting review + OD-01, OD-09, OD-13 |
 | Production | Does not exist; nothing deployed |
 

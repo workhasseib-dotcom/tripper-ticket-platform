@@ -71,3 +71,6 @@ them explicitly. Reviews are stored in `docs/decisions/reviews/`.
 - 2026-09-26 — Review round 4 on `b5b4050` (fourth reviewer): **BLOCK** — 4 new BLOCK,
   8 NOTE. Record: `reviews/G1-round4-b5b4050.md`. Fixed by simplification (no deposits in
   MVP 1, `quote_option` table, collection mode at offer level, scope-aware fail-closed).
+- 2026-09-26 — Review round 5 on `5923b88` (fifth reviewer): **BLOCK** — 2 new BLOCK
+  (cancellation charges, credit utilization), 8 NOTE. Record:
+  `reviews/G1-round5-5923b88.md`. All fixed; awaiting round 6.

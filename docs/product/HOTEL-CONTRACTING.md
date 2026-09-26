@@ -127,7 +127,7 @@ contract rates used via `supplier_offer_rate_basis`), `ai_parsed` (MVP 3).
 
 ## 5. Booking & fulfilment (MVP 1, manual payment facts)
 
-`CLIENT_ACCEPTED` creates a booking from the accepted quote (state machine:
+Client acceptance of a quote option creates the booking atomically (state machine:
 STATE-MACHINES §6, incl. `HOTEL_DECLINED` which reopens the request). Steps: request to hotel →
 hotel confirmation number recorded → payment or credit terms recorded by FINANCE
 (`payment_record`, no card data) → voucher generated (PDF, private, branded with supplied

@@ -56,7 +56,7 @@ commissionable bookings from being counted as full revenue.
 |---|---|
 | Booking confirmed | per revenue-model table above |
 | Booking attributed to partner/affiliate | partner_payable / affiliate_payable per agreement terms (pending until eligibility) |
-| Booking cancelled | reversals + cancellation fee entries per supplier policy |
+| Booking line cancelled | reverse the line's entries, then post `gross_revenue` = `cancellation_charge_minor` (customer charge) and `supplier_cost` = `supplier_cancellation_charge_minor` (net-rate/service lines); for commissionable lines post `commission_receivable` on the supplier charge only if the agreement/contract grants commission on cancellations, else nothing |
 | Refund issued | refund entry linked to payment_record |
 | Settlement paid | settlement entry clearing payables |
 
@@ -97,15 +97,21 @@ a later decision (OD-02) through a PCI-compliant hosted provider.
   `commissionable` offer/contract → BOOKING_COMMISSION (commission_bp copied); `net` →
   NET_RATE_MARKUP; `service` lines → SERVICE_MARGIN; `fee` lines → the agreement's fee
   revenue model.
-- **Collected amount** = sum of sell of the booking's non-cancelled `collected_by_us`
-  lines (`pay_at_hotel` lines are excluded), recomputed whenever a line changes.
+- **Collected amount** = Σ sell of the booking's non-cancelled `collected_by_us` lines +
+  Σ `cancellation_charge_minor` of its cancelled `collected_by_us` lines (`pay_at_hotel`
+  lines excluded), recomputed whenever a line changes.
+- **Refundable excess** = net received − collected amount (only if positive).
 - **Net received** = sum of `payment_record` direction `in` − sum of direction `out`
-  (refunds), in the booking sell currency; payments in another currency are not counted
-  until FINANCE records them converted with an `fx_snapshot`.
+  (refunds), all in the booking sell currency (MVP 1 accepts payment records only in the
+  booking sell currency; foreign-currency receipts are recorded by FINANCE at the amount
+  credited in the sell currency).
 - **Paid (MVP 1)** = net received ≥ collected amount. A booking with collected amount 0 is
   paid trivially. No partial deposits in MVP 1 (OD-18).
 - **Credit (instead of paid)**: ACTIVE `credit_terms` for the customer/partner in the
   booking sell currency (a different `limit_currency` → credit not available in MVP 1),
-  and `limit_minor` − sum of collected amounts of that counterparty's other
-  non-COMPLETED, non-CANCELLED credit bookings ≥ this booking's collected amount; plus
-  booking credit approval (`credit_approved_by` ≠ `credit_requested_by`).
+  and `limit_minor` − **utilization** ≥ this booking's collected amount, where
+  utilization = Σ over **all** of the counterparty's credit bookings in that currency, any
+  status (COMPLETED included; CANCELLED contribute only their retained charges through the
+  collected amount), of max(0, collected amount − net received). Plus booking credit
+  approval (`credit_approved_by` ≠ `credit_requested_by`). Overdue credit (unpaid after
+  check-out + `payment_days`) appears as a dashboard risk.

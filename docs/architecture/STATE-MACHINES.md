@@ -90,7 +90,6 @@ counts ("Hotel RFQs Waiting") use the display status.
 | quote `DRAFT`/`APPROVED` | `VERIFIED` |
 | quote `SENT`, no follow-up completed | `SENT_TO_CLIENT` |
 | quote `SENT`, ≥1 follow-up completed | `FOLLOW_UP` |
-| quote `ACCEPTED`, no booking | `CLIENT_ACCEPTED` |
 | quote `REJECTED` | `REJECTED` |
 | quote `EXPIRED` | `EXPIRED` |
 | booking `REQUESTED` | `BOOKING_REQUEST_SENT` |
@@ -128,11 +127,13 @@ policy applicable to the record's scope, or, if **no ACTIVE policy applies to th
 scope**, the floor exception is required (fail-closed); floor exceptions recorded per
 option {bookings.quote.approve_below_floor}; fx_snapshot on every line whose cost currency
 ≠ sell currency] {bookings.quote.approve}` · `APPROVED → SENT` ·
-`SENT → ACCEPTED [accepted_option_id set; every offer in that option still VERIFIED and
-unexpired — otherwise the quote must be superseded; the booking is created in the same
-transaction]` · `SENT → REJECTED` · `DRAFT|APPROVED|SENT → EXPIRED [valid_until passed,
-job]` · `DRAFT|APPROVED|SENT → SUPERSEDED [new quote with supersedes_id; automatic when an
-offer in every option is WITHDRAWN]`.
+`SENT → ACCEPTED [client acceptance recorded; accepted_option_id set; every offer in that
+option still VERIFIED and unexpired — otherwise the quote must be superseded; the booking
+is created by the system in the same transaction] {bookings.quote.manage}` · `SENT → REJECTED` · `DRAFT|APPROVED|SENT → EXPIRED [valid_until passed,
+job]` · `DRAFT|APPROVED|SENT → SUPERSEDED [new quote with supersedes_id]` ·
+`DRAFT|APPROVED|SENT → SUPERSEDED [system, no successor: every option contains a
+WITHDRAWN offer]`. `CLIENT_ACCEPTED` is therefore a momentary pipeline step (the
+acceptance event), displayed from the booking in `REQUESTED` onward.
 Terminal: `ACCEPTED`, `REJECTED`, `EXPIRED`, `SUPERSEDED`. Only one non-terminal quote per
 request at a time. A new quote for the same request is allowed after its booking becomes
 `HOTEL_DECLINED` or `CANCELLED` (the ACCEPTED quote stays as history). "Quote ACCEPTED
@@ -148,7 +149,8 @@ days] → COMPLETED [check_out passed, job]`;
 `REQUESTED → HOTEL_DECLINED [all lines DECLINED or CANCELLED, ≥1 DECLINED; request
 re-evaluated per §4]`; any state before `COMPLETED → CANCELLED [reason; cancellation policy
 outcome recorded; finance reversal entries]`. A line cancellation after PAID_OR_CREDIT
-recomputes the collected amount; any excess is refunded through FINANCE (refund policy).
+recomputes the collected amount (which keeps the cancelled line's customer charge);
+only net received − collected amount is refundable, through FINANCE (refund policy).
 
 When a single **booking_line** becomes `DECLINED`, its offer → `WITHDRAWN` and its request
 line → `DECLINED` immediately (not only on booking HOTEL_DECLINED).
@@ -185,8 +187,9 @@ PERFORMANCE_REVIEW → LEARNING`; `REVIEW → PRODUCTION [changes]`; `SCHEDULED 
 
 **booking_line.status** — `REQUESTED → CONFIRMED [supplier_confirmation_ref]` ·
 `REQUESTED → DECLINED [reason]` · `DECLINED → CANCELLED [client agreed to proceed without
-it]` · `REQUESTED|CONFIRMED → CANCELLED [reason; cancellation policy outcome; finance
-reversals]` · `CONFIRMED → COMPLETED [booking COMPLETED]`.
+it]` · `REQUESTED|CONFIRMED → CANCELLED [reason; customer and supplier cancellation charges
+recorded by a human from the offer's cancellation terms (0 allowed, audited); finance
+reversal + charge entries per FINANCE-MODEL §3]` · `CONFIRMED → COMPLETED [booking COMPLETED]`.
 
 **lead_attribution.status** — `SOURCE_PENDING → ATTRIBUTED [touchpoint linked]` ·
 `SOURCE_PENDING → UNATTRIBUTED [source unknowable, reason]` · `UNATTRIBUTED → ATTRIBUTED
@@ -203,7 +206,11 @@ accepted] {finance.period.close}`; `CLOSED → OPEN [OWNER, reason, re-auth]`.
 → RETIRED`.
 
 **approval_policy.status** — `DRAFT {policy.approval.propose} → ACTIVE [re-auth]
-{policy.approval.manage} → RETIRED`. Precedence: the most specific scope wins
+{policy.approval.manage} → RETIRED`. **Record scope resolution:** market = the
+hotel_request's market (quotes/offers) or lead's market; partner = opportunity.partner_id
+(quotes) or hotel.partner_id (offers); product = `hotel` for hotel lines else the
+inquiry kind; campaign = the booking/lead first-touch campaign. Precedence: the most
+specific scope wins
 (campaign/partner > product > market > entity); for margin floors the **highest**
 applicable floor applies.
 

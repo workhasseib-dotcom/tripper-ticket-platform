@@ -128,6 +128,7 @@ packages/<module>/src/
   never by disabling RLS in request code. Read-model RLS policy: row visible when its
   `business_entity_id` is in `current_setting('app.reporting_entities')`, which is set only
   from the requesting user's memberships holding `dashboard.executive.view`.
+  `tt_reporting` is also the only path to pre-entity `audit_event` rows (ERD §0.2).
 
 ## 6. Data conventions
 

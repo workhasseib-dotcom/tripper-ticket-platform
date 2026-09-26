@@ -25,12 +25,14 @@ are specified in [STATE-MACHINES.md](STATE-MACHINES.md).
    **Nullable-entity table:** `audit_event.business_entity_id` is NULL only for pre-entity
    events (e.g. failed logins); they are written only through SECURITY DEFINER
    `write_pre_entity_audit(...)` and read only via `tt_reporting` with the explicit clause
-   `business_entity_id IS NULL AND current_setting('app.platform_audit') = 'on'`, set only
+   `business_entity_id IS NULL AND current_setting('app.platform_audit', true) = 'on'`, set only
    for users holding `audit.log.view` in every entity (OWNER); never through `tt_app`.
-   **Session writes:** entity switch = session rotation via SECURITY DEFINER
-   `switch_entity(token_hash, entity_id)` (revokes the old row, inserts a new one after
-   checking an ACTIVE membership); `revoke_my_sessions()` revokes all own sessions across
-   entities. Admin session lists use a view without `token_hash`/`ip_hash`.
+   **Session writes:** login creates the first session via SECURITY DEFINER
+   `create_session(user_id, entity_id, new_token_hash, …)` after credential/MFA
+   verification; entity switch = rotation via `switch_entity(old_token_hash, entity_id,
+   new_token_hash)` which revokes the old row and inserts the new one. Both check that the
+   user, the membership and the business entity are ACTIVE. `revoke_my_sessions()` revokes
+   all own sessions across entities. Admin session lists use a view without `token_hash`/`ip_hash`.
 3. **Same-tenant FKs.** Every tenant parent has `UNIQUE (id, be_id)`; every tenant→tenant
    FK is composite: `(parent_id, be_id) → parent(id, be_id)`. A row can therefore never
    reference a row of another business entity, even though FK checks bypass RLS.
@@ -76,7 +78,8 @@ outbox_event    (id, be_id, event_type, event_version, payload jsonb, occurred_a
 idempotency_key (key, be_id, request_hash, response jsonb, created_at)
 approval_policy (id, be_id, policy_type margin_floor|offer_four_eyes|refund|payout|
                  adjustment|campaign_budget_envelope, scope_type entity|market|product|
-                 partner|campaign, scope_id null, floor_bp null, threshold_minor null,
+                 partner|campaign, scope_ref text null (uuid of market/partner/campaign,
+                 or product_category code), floor_bp null, threshold_minor null,
                  threshold_currency null, valid_from, valid_to null, status
                  DRAFT|ACTIVE|RETIRED, created_by, approved_by)
                  -- DRAFT by policy.approval.propose; activation by policy.approval.manage
@@ -308,7 +311,9 @@ quote           (id, be_id, ref, opportunity_id, hotel_request_id null, customer
                  -- trigger: accepted_option_id belongs to this quote; set on SENT → ACCEPTED
 quote_option    (id, be_id, quote_id, label, total_sell_minor, total_cost_in_sell_minor,
                  margin_minor, margin_floor_bp_applied, floor_exception_approved_by null,
-                 floor_exception_approved_at null, pay_at_hotel_total_minor)
+                 floor_exception_approved_at null, collected_total_minor,
+                 pay_at_hotel_total_minor)
+                 -- total_sell = collected_total + pay_at_hotel_total (all lines)
                  -- UNIQUE (quote_id, label); all amounts in quote.sell_currency;
                  -- each option is one alternative the client may accept
 quote_line      (id, be_id, quote_id, quote_option_id, kind hotel|service|fee,
@@ -319,6 +324,10 @@ quote_line      (id, be_id, quote_id, quote_option_id, kind hotel|service|fee,
                  -- FKs (quote_option_id, be_id), (quote_id, be_id); option belongs to quote
                  -- CHECK (kind <> 'hotel' OR supplier_offer_id IS NOT NULL)
                  -- CHECK (kind <> 'fee' OR partner_agreement_id IS NOT NULL)
+                 -- trigger: fee lines only from an agreement whose revenue model is
+                 --   CORPORATE_SERVICE_FEE (customer-facing fees). CONTRACTING_REVENUE and
+                 --   DISTRIBUTION_REVENUE are billed to hotels/partners by FINANCE (MVP 2),
+                 --   never as customer quote lines
                  -- CHECK (cost_currency = sell_currency OR fx_snapshot_id IS NOT NULL)
                  -- CHECK (kind = 'hotel' OR collection_mode = 'collected_by_us')
                  -- trigger: fx pair = (cost_currency → sell_currency); sell_currency =
@@ -341,8 +350,15 @@ booking_line    (id, be_id, booking_id, quote_line_id, kind, hotel_id null,
                  DISTRIBUTION_REVENUE), supplier_confirmation_ref, check_in, check_out,
                  cost_minor, cost_currency, sell_minor, sell_currency,
                  fx_snapshot_id null, commission_bp null,
-                 collection_mode collected_by_us|pay_at_hotel, status)
-                 -- all commercial values copied from quote_line (snapshot)
+                 collection_mode collected_by_us|pay_at_hotel, status,
+                 cancellation_charge_minor null,          -- sell currency, 0..sell_minor
+                 supplier_cancellation_charge_minor null, -- cost currency, 0..cost_minor
+                 cancellation_set_by null)
+                 -- cost/sell/fx/collection_mode copied from quote_line; hotel_id,
+                 --   contract_id, commission_bp copied from the locked supplier_offer
+                 -- trigger: quote_line_id belongs to booking.quote_option_id
+                 -- both charges required (set by a human from the offer's cancellation
+                 --   terms, audited) when status → CANCELLED after CONFIRMED
                  -- CHECK (collection_mode = 'collected_by_us'
                  --        OR revenue_model_code = 'BOOKING_COMMISSION')
 booking_guest   (id, be_id, booking_id, full_name [R], is_child, age_at_travel [R])
@@ -368,7 +384,11 @@ financial_entry (id, be_id, booking_id null, booking_line_id null, payment_recor
                  -- OPEN|PARTIAL|SETTLED is DERIVED from the sum of settling entries
                  -- UPDATE/DELETE revoked from app role + trigger rejecting them
 payment_record  (id, be_id, booking_id, direction in|out, method, amount_minor,
-                 amount_currency, received_on, reference [C], recorded_by)  -- no card data
+                 amount_currency, received_on, reference [C], recorded_by,
+                 approved_by null)   -- no card data
+                 -- MVP 1: CHECK amount_currency = booking sell currency (trigger);
+                 -- direction out (refund) requires approved_by ≠ recorded_by when the
+                 --   applicable refund policy (or fail-closed default) demands four-eyes
 ```
 
 ## 13. Documents & AI

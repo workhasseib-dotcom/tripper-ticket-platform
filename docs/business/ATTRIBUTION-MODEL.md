@@ -61,10 +61,10 @@ FX snapshot and are labelled with it.
 | CPL | spend ÷ leads |
 | CPQL | spend ÷ qualified leads |
 | CAC | spend ÷ new customers with ≥1 confirmed booking |
-| ROAS | attributed booking gross revenue ÷ spend |
-| MER | total gross revenue ÷ total marketing spend (all channels, unattributed) |
+| ROAS | attributed Revenue (as defined below) ÷ spend; GBV-ROAS shown only as a secondary diagnostic |
+| MER | total Revenue ÷ total marketing spend (all channels, unattributed) |
 | Booking rate | confirmed bookings ÷ qualified leads |
-| Revenue | gross revenue of confirmed, non-cancelled bookings |
+| Revenue | FINANCE-MODEL §3 "Reported Revenue" (`gross_revenue` + `commission_receivable` entries, net of reversals); commissionable GBV excluded. GBV reported separately |
 | Gross margin | revenue − supplier cost (or commission earned) |
 | Marketing contribution | gross margin − partner/affiliate payables − attributed spend |
 | LTV | cumulative gross margin per customer (realized; predictive LTV later) |
