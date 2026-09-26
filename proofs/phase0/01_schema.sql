@@ -453,11 +453,12 @@ l AS (
          count(*) AS n
   FROM tt.financial_entry WHERE entry_type = 'refund' GROUP BY booking_id)
 SELECT coalesce(p.booking_id, l.booking_id) AS booking_id, p.refunded AS payment_refunded,
-       l.refunded AS ledger_refunded, p.n AS payment_rows, l.n AS ledger_rows, 'booking totals differ' AS problem
+       l.refunded AS ledger_refunded, p.n AS payment_rows, l.n AS ledger_rows, 'booking totals differ' AS problem,
+       NULL::uuid AS row_id
 FROM p FULL JOIN l USING (booking_id)
 WHERE coalesce(p.refunded,0) <> coalesce(l.refunded,0) OR coalesce(p.n,0) <> coalesce(l.n,0)
 UNION ALL   -- row level: every refund payment has exactly one mirroring ledger row
-SELECT p.booking_id, p.amount_minor, NULL, 1, NULL, 'refund payment without exactly one mirroring ledger row'
+SELECT p.booking_id, p.amount_minor, NULL, 1, NULL, 'refund payment without exactly one mirroring ledger row', p.id
 FROM tt.payment_record p
 WHERE p.kind = 'customer_refund'
   AND (SELECT count(*) FROM tt.financial_entry e
@@ -465,7 +466,7 @@ WHERE p.kind = 'customer_refund'
          AND e.amount_minor = p.amount_minor AND e.amount_currency = p.amount_currency
          AND e.direction = CASE p.direction WHEN 'out' THEN 'debit' ELSE 'credit' END) <> 1
 UNION ALL   -- and every refund ledger row mirrors a real refund payment (never an orphan or a duplicate)
-SELECT e.booking_id, NULL, e.amount_minor, NULL, 1, 'refund ledger row without a mirrored refund payment'
+SELECT e.booking_id, NULL, e.amount_minor, NULL, 1, 'refund ledger row without a mirrored refund payment', e.id
 FROM tt.financial_entry e
 WHERE e.entry_type = 'refund'
   AND ((SELECT count(*) FROM tt.financial_entry d WHERE d.payment_record_id = e.payment_record_id AND d.entry_type = 'refund') <> 1

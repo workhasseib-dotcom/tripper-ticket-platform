@@ -81,3 +81,44 @@ FROM (VALUES
   ('session.business_entity_id → business_entity', $q$INSERT INTO tt.session (id, token_hash, user_id, business_entity_id, expires_at) VALUES (gen_random_uuid(), 'r2', 'a0000000-0000-0000-0000-00000000f001', gen_random_uuid(), now())$q$),
   ('booking.business_entity_id → business_entity', $q$INSERT INTO tt.booking (id, business_entity_id, sell_currency) VALUES (gen_random_uuid(), gen_random_uuid(), 'EUR')$q$)
 ) t(label, q);
+
+-- CHECK operands and bounds, each on its own (condition-level sweep)
+SET session_replication_role = replica;
+SELECT tt_test.expect_fail(q, '%"' || c || '"%', 'K ' || c || ': ' || label)
+FROM (VALUES
+  ('finance_request_check', 'refund without amount', $q$INSERT INTO tt.finance_request (id, business_entity_id, kind, booking_id, amount_minor, amount_currency, reason, idempotency_key, requested_by)
+     VALUES (gen_random_uuid(), gen_random_uuid(), 'refund', gen_random_uuid(), NULL, 'EUR', 'k', gen_random_uuid()::text, gen_random_uuid())$q$),
+  ('finance_request_check', 'refund without currency', $q$INSERT INTO tt.finance_request (id, business_entity_id, kind, booking_id, amount_minor, amount_currency, reason, idempotency_key, requested_by)
+     VALUES (gen_random_uuid(), gen_random_uuid(), 'refund', gen_random_uuid(), 1, NULL, 'k', gen_random_uuid()::text, gen_random_uuid())$q$),
+  ('finance_request_check', 'refund naming a payment target', $q$INSERT INTO tt.finance_request (id, business_entity_id, kind, booking_id, target_payment_id, amount_minor, amount_currency, reason, idempotency_key, requested_by)
+     VALUES (gen_random_uuid(), gen_random_uuid(), 'refund', gen_random_uuid(), gen_random_uuid(), 1, 'EUR', 'k', gen_random_uuid()::text, gen_random_uuid())$q$),
+  ('finance_request_check', 'payout naming a ledger target', $q$INSERT INTO tt.finance_request (id, business_entity_id, kind, booking_id, target_entry_id, amount_minor, amount_currency, reason, idempotency_key, requested_by)
+     VALUES (gen_random_uuid(), gen_random_uuid(), 'payout', gen_random_uuid(), gen_random_uuid(), 1, 'EUR', 'k', gen_random_uuid()::text, gen_random_uuid())$q$),
+  ('finance_request_check1', 'reversal carrying an amount', $q$INSERT INTO tt.finance_request (id, business_entity_id, kind, booking_id, target_payment_id, amount_minor, reason, idempotency_key, requested_by)
+     VALUES (gen_random_uuid(), gen_random_uuid(), 'reversal', gen_random_uuid(), gen_random_uuid(), 1, 'k', gen_random_uuid()::text, gen_random_uuid())$q$),
+  ('finance_request_check1', 'reversal carrying a currency', $q$INSERT INTO tt.finance_request (id, business_entity_id, kind, booking_id, target_payment_id, amount_currency, reason, idempotency_key, requested_by)
+     VALUES (gen_random_uuid(), gen_random_uuid(), 'reversal', gen_random_uuid(), gen_random_uuid(), 'EUR', 'k', gen_random_uuid()::text, gen_random_uuid())$q$),
+  ('finance_request_check1', 'reversal naming two targets', $q$INSERT INTO tt.finance_request (id, business_entity_id, kind, booking_id, target_payment_id, target_entry_id, reason, idempotency_key, requested_by)
+     VALUES (gen_random_uuid(), gen_random_uuid(), 'reversal', gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'k', gen_random_uuid()::text, gen_random_uuid())$q$),
+  ('payment_record_check', 'an original REFUND recorded as money in', $q$INSERT INTO tt.payment_record (id, business_entity_id, booking_id, kind, direction, amount_minor, amount_currency, finance_request_id, recorded_by, approved_by)
+     VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'customer_refund', 'in', 1, 'EUR', gen_random_uuid(), gen_random_uuid(), gen_random_uuid())$q$),
+  ('payment_record_check1', 'a refund REVERSAL recorded as money out', $q$INSERT INTO tt.payment_record (id, business_entity_id, booking_id, kind, direction, amount_minor, amount_currency, reverses_payment_id, finance_request_id, recorded_by, approved_by)
+     VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'customer_refund', 'out', 1, 'EUR', gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid())$q$),
+  ('booking_collected_amount_minor_check', 'collected above 10^15', $q$INSERT INTO tt.booking (id, business_entity_id, sell_currency, collected_amount_minor) VALUES (gen_random_uuid(), gen_random_uuid(), 'EUR', 1000000000000001)$q$),
+  ('finance_request_amount_minor_check', 'above 10^15', $q$INSERT INTO tt.finance_request (id, business_entity_id, kind, booking_id, amount_minor, amount_currency, reason, idempotency_key, requested_by)
+     VALUES (gen_random_uuid(), gen_random_uuid(), 'refund', gen_random_uuid(), 1000000000000001, 'EUR', 'k', gen_random_uuid()::text, gen_random_uuid())$q$),
+  ('payment_record_amount_minor_check', 'above 10^15', $q$INSERT INTO tt.payment_record (id, business_entity_id, booking_id, kind, direction, amount_minor, amount_currency, recorded_by)
+     VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'customer_payment', 'in', 1000000000000001, 'EUR', gen_random_uuid())$q$),
+  ('financial_entry_amount_minor_check', 'above 10^15', $q$INSERT INTO tt.financial_entry (id, business_entity_id, booking_id, entry_type, amount_minor, amount_currency, direction, posted_by)
+     VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'supplier_cost', 1000000000000001, 'EUR', 'debit', gen_random_uuid())$q$)
+) t(c, label, q);
+-- ... and exactly 10^15 is accepted everywhere (the bound is inclusive)
+INSERT INTO tt.booking (id, business_entity_id, sell_currency, collected_amount_minor) VALUES (gen_random_uuid(), gen_random_uuid(), 'EUR', 1000000000000000);
+INSERT INTO tt.finance_request (id, business_entity_id, kind, booking_id, amount_minor, amount_currency, reason, idempotency_key, requested_by)
+  VALUES (gen_random_uuid(), gen_random_uuid(), 'refund', gen_random_uuid(), 1000000000000000, 'EUR', 'k', gen_random_uuid()::text, gen_random_uuid());
+INSERT INTO tt.payment_record (id, business_entity_id, booking_id, kind, direction, amount_minor, amount_currency, recorded_by)
+  VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'customer_payment', 'in', 1000000000000000, 'EUR', gen_random_uuid());
+INSERT INTO tt.financial_entry (id, business_entity_id, booking_id, entry_type, amount_minor, amount_currency, direction, posted_by)
+  VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'supplier_cost', 1000000000000000, 'EUR', 'debit', gen_random_uuid());
+SELECT tt_test.check(true, 'K amount bound: exactly 10^15 minor units is accepted in every money column');
+RESET session_replication_role;

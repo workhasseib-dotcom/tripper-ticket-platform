@@ -12,7 +12,7 @@ Update this file at the end of every working session and at every gate.
 | Gates closed | 0 / 14 |
 | G0 Initialization | Owner reports canonical repo at `D:\tripper-ticket-platform` with logos imported; **local evidence pending** (`scripts/verify-phase0.ps1`) |
 | G1 Architecture Gate | **Independent review PASS** (round 10 on `2190db7` + confirmations); OD-02…OD-08 answered 2026-09-26 |
-| G2 Security Gate | Owner decisions OD-01…OD-16 answered (2026-09-26). Money and security gates reviewed independently each round (records in `docs/decisions/reviews/`, history in DECISION-LOG). Security PASS on `899b81b`, `f15211d`, `4ecd4dc`; both BLOCK on `bda6c2f` for test gaps only (no code defect), fixed on `phase0/money-fix-8`; confirmation of the final SHA pending |
+| G2 Security Gate | Owner decisions OD-01…OD-16 answered (2026-09-26). Money and security gates reviewed independently each round (records in `docs/decisions/reviews/`, history in DECISION-LOG). Security PASS on `899b81b`, `f15211d`, `4ecd4dc`; both BLOCK on `bda6c2f` and `c57d282` for test gaps only (no code defect), fixed on `phase0/money-fix-9` with a condition-level sweep; confirmation of the final SHA pending |
 | Production | Does not exist; nothing deployed |
 
 ## 2. Resume procedure (any new session)

@@ -170,4 +170,10 @@ is privileged under that rule and therefore needs MFA. Alternatives: accept MFA 
 - 2026-09-26 — Account locking: failed logins never lock an account (delay + challenge
   only); LOCKED is a deliberate security action by the system or an admin. Reconciles
   STATE-MACHINES with SECURITY-TEST-PLAN (owner may revisit).
+- 2026-09-26 — Confirmation reviews of `c57d282`: money **BLOCK** (4 single-condition test
+  gaps), security **BLOCK** (LOCKED session path, write surface, no-context coverage). No code
+  defect. Record: `reviews/G2-confirm-c57d282.md`. Fixed on `phase0/money-fix-9` plus a
+  condition-level sweep of 497 mutants (every AND/OR operand, row-comparison element and
+  operator direction); remaining survivors are classified equivalent with the reason; the
+  complete privilege map of every role is pinned; proofs 378/378.
 

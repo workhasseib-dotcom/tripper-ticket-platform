@@ -91,10 +91,35 @@ SET ROLE tt_owner;
 SET app.business_entity_id = 'aaaaaaaa-0000-0000-0000-000000000001';
 SET app.user_id = 'a0000000-0000-0000-0000-00000000f002';
 SELECT tt_test.expect_fail('DELETE FROM tt.finance_request', '%cannot be deleted%', 'O9 owner cannot delete finance requests');
-SELECT tt_test.expect_fail($q$UPDATE tt.finance_request SET id = gen_random_uuid() WHERE id = (SELECT min(id::text)::uuid FROM tt.finance_request)$q$,
+SELECT tt_test.expect_fail($q$UPDATE tt.finance_request SET id = gen_random_uuid() WHERE idempotency_key = 'rf-1'$q$,
        '%id is immutable%', 'O9 owner cannot re-key a finance request');
-SELECT tt_test.expect_fail($q$UPDATE tt.finance_request SET amount_minor = amount_minor + 1 WHERE id = (SELECT min(id::text)::uuid FROM tt.finance_request WHERE amount_minor IS NOT NULL)$q$,
+SELECT tt_test.expect_fail($q$UPDATE tt.finance_request SET amount_minor = amount_minor + 1 WHERE idempotency_key = 'rf-1'$q$,
        '%content is immutable%', 'O9 owner cannot change a request''s amount');
+SELECT tt_test.expect_fail(format($q$UPDATE tt.finance_request SET %s WHERE idempotency_key = 'rf-1'$q$, setc),   -- refund 300.00 EUR on A1, no target
+       '%content is immutable%', 'O9 owner cannot change a request''s ' || col)
+  FROM (VALUES ('kind', $s$kind = 'payout'$s$), ('booking', $s$booking_id = 'a2000000-0000-0000-0000-000000000002'$s$),
+               ('payment target', $s$target_payment_id = gen_random_uuid()$s$), ('ledger target', $s$target_entry_id = gen_random_uuid()$s$),
+               ('currency', $s$amount_currency = 'USD'$s$), ('requester', $s$requested_by = 'a0000000-0000-0000-0000-00000000f004'$s$),
+               ('idempotency key', $s$idempotency_key = idempotency_key || 'x'$s$), ('entity', $s$business_entity_id = 'bbbbbbbb-0000-0000-0000-000000000002'$s$),
+               ('reason', $s$reason = reason || 'x'$s$)) v(col, setc);
+SELECT tt_test.expect_fail(format($q$UPDATE tt.session SET revoked_at = now(), %s WHERE token_hash = 'tok-fin1'$q$, setc),
+       '%can only be revoked%', 'O9 even while revoking, owner cannot change a session''s ' || col)
+  FROM (VALUES ('id', 'id = gen_random_uuid()'), ('token hash', $s$token_hash = 'x'$s$), ('user', $s$user_id = 'a0000000-0000-0000-0000-00000000f002'$s$),
+               ('expiry', $s$expires_at = expires_at + interval '1 year'$s$), ('MFA time', 'mfa_verified_at = now()'), ('re-auth time', 'reauth_at = now()')) v(col, setc);
+SELECT tt_test.expect_fail(format($q$UPDATE tt.membership SET %s WHERE user_id = 'a0000000-0000-0000-0000-00000000f001' AND business_entity_id = 'aaaaaaaa-0000-0000-0000-000000000001'$q$, setc),
+       '%immutable here%', 'O9 owner cannot change a membership''s ' || col)
+  FROM (VALUES ('id', 'id = gen_random_uuid()'), ('user', $s$user_id = 'a0000000-0000-0000-0000-00000000f004'$s$)) v(col, setc);
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.membership (id, business_entity_id, user_id, status) VALUES (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-00000000e001', %L)$q$, s),
+       '%created INVITED%', 'O9 a membership can never be created ' || s)
+  FROM unnest(ARRAY['SUSPENDED','REVOKED']) s;
+SELECT tt_test.expect_fail($q$UPDATE tt.booking SET id = gen_random_uuid() WHERE id = 'a1000000-0000-0000-0000-000000000001'$q$,
+       '%identity and sell currency are immutable%', 'O9 owner cannot re-key a booking');
+SELECT tt_test.expect_fail($q$UPDATE tt.booking SET sell_currency = 'USD' WHERE id = 'a1000000-0000-0000-0000-000000000001'$q$,
+       '%identity and sell currency are immutable%', 'O9 owner cannot change a booking''s sell currency');
+SET app.business_entity_id = 'bbbbbbbb-0000-0000-0000-000000000002';
+SELECT tt_test.expect_fail($q$UPDATE tt.membership SET status = 'ACTIVE' WHERE id = 'e8000000-0000-0000-0000-000000000003'$q$,
+       '%accepted only by the invitee%', 'O9 not even the owner can activate an invitation (accept_invite only)');
+SET app.business_entity_id = 'aaaaaaaa-0000-0000-0000-000000000001';
 SELECT tt_test.expect_fail($q$INSERT INTO tt.membership (id, business_entity_id, user_id, status) VALUES (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-00000000e001', 'ACTIVE')$q$,
        '%created INVITED%', 'O9 a membership can never be created ACTIVE (owner included)');
 SELECT tt_test.expect_fail($q$UPDATE tt.membership SET is_privileged = true WHERE user_id = 'a0000000-0000-0000-0000-00000000f001' AND business_entity_id = 'aaaaaaaa-0000-0000-0000-000000000001'$q$,
@@ -104,3 +129,14 @@ SELECT tt_test.expect_fail($q$INSERT INTO tt.membership (id, business_entity_id,
 SELECT tt_test.expect_fail($q$INSERT INTO tt.session (id, token_hash, user_id, business_entity_id, expires_at) VALUES (gen_random_uuid(), 'o9', 'b0000000-0000-0000-0000-00000000b001', 'bbbbbbbb-0000-0000-0000-000000000002', now() + interval '1 hour')$q$,
        '%row-level security%', 'O9 RLS WITH CHECK: no session row for another entity (owner under FORCE RLS)');
 RESET ROLE;
+
+-- O10 the owner cannot rewrite or delete audit history either (trigger + FORCE RLS, no UPDATE/DELETE policy)
+SET ROLE tt_owner;
+SET app.business_entity_id = 'aaaaaaaa-0000-0000-0000-000000000001';
+WITH u AS (UPDATE tt.audit_event SET action = 'app.test.rewritten' RETURNING 1) SELECT tt_test.check((SELECT count(*) FROM u) = 0,
+       'O10 layer 1: FORCE RLS has no UPDATE policy on audit_event, so the owner updates 0 rows');
+WITH d AS (DELETE FROM tt.audit_event RETURNING 1) SELECT tt_test.check((SELECT count(*) FROM d) = 0,
+       'O10 layer 1: ... and deletes 0 rows');
+RESET ROLE;   -- superuser bypasses RLS: layer 2 (the trigger) on its own
+SELECT tt_test.expect_fail('UPDATE tt.audit_event SET action = ''app.test.rewritten''', '%append-only%', 'O10 layer 2: the append-only trigger refuses UPDATE even where RLS does not apply');
+SELECT tt_test.expect_fail('DELETE FROM tt.audit_event', '%append-only%', 'O10 layer 2: ... and DELETE');

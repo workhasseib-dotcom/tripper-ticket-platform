@@ -321,8 +321,9 @@ SELECT tt_test.check((SELECT pg_get_constraintdef(oid) LIKE '%finance_request_id
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.reconcile_executions()), 'M30 kind-aware execution reconciliation clean');
 
 
--- M31 a request of one kind can never be executed by a row of another kind (two independent layers:
---     the BEFORE guard's kind match and the AFTER claim's kind binding; mutation-tested separately)
+-- M31 a request of one kind can never be executed by a row of another kind. Two layers: the BEFORE
+--     guard's kind match (primary, pinned by these tests) and the AFTER claim's kind binding
+--     (redundant backstop: removing it alone is masked; removing both is caught here)
 SET app.user_id = :FIN1;
 SELECT tt.request('payout', :BK, NULL, 100, 'EUR', 'cross-kind payout', 'po-xk') AS poxk \gset
 SELECT tt.request('refund', :BK, NULL, 100, 'EUR', 'cross-kind refund', 'rf-xk') AS rfxk \gset
@@ -691,3 +692,180 @@ SELECT id AS refund_rev_entry FROM tt.financial_entry WHERE payment_record_id = 
 SELECT tt_test.expect_fail(format($q$INSERT INTO tt.finance_request (id,business_entity_id,kind,booking_id,target_entry_id,reason,idempotency_key,requested_by)
   VALUES (gen_random_uuid(),%L,'reversal',%L,%L,'x','rv-40-refund-rev-entry',%L)$q$, :A, :BK, :'refund_rev_entry', :FIN1),
   '%reversed only through their payment%', 'M40c a ledger reversal request can never target a refund-reversal ledger row');
+
+-- M44 payout / adjustment bindings, each field in each direction (money confirmation BLK-1) ---------
+SET app.user_id = :FIN1;
+SELECT tt.request('payout', :BK, NULL, 1, 'EUR', 'm44 up', 'po-44a') AS p44a \gset
+SELECT tt.request('payout', :BK, NULL, 100, 'EUR', 'm44 cur', 'po-44b') AS p44b \gset
+SELECT tt.request('payout', :BK, NULL, 500, 'EUR', 'm44 down', 'po-44c') AS p44c \gset
+SELECT tt.request('adjustment', :BK, NULL, 300, 'EUR', 'm44 adj', 'adj-44d') AS a44d \gset
+SET app.user_id = :FIN2;
+UPDATE tt.finance_request SET status='APPROVED', decided_by=:FIN2 WHERE id IN (:'p44a', :'p44b', :'p44c', :'a44d');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,amount_minor,amount_currency,direction,
+  posted_by,approved_by,finance_request_id) VALUES (gen_random_uuid(),%L,%L,%L,%s,%L,'credit',%L,%L,%L)$q$, :A, :BK, t, amt, cur, :FIN1, :FIN2, r),
+  '%match its request amount and currency%', 'M44 ' || label)
+  FROM (VALUES ('settlement', 999999, 'EUR', :'p44a'::uuid, 'a 0.01 EUR payout cannot execute as 9,999.99 EUR (amount only, up)'),
+               ('settlement', 100,    'USD', :'p44b'::uuid, 'a 1.00 EUR payout cannot execute as 1.00 USD (currency only)'),
+               ('settlement', 1,      'EUR', :'p44c'::uuid, 'a 5.00 EUR payout cannot execute as 0.01 EUR (amount only, down)'),
+               ('adjustment', 301,    'EUR', :'a44d'::uuid, 'a 3.00 EUR adjustment cannot execute as 3.01 EUR')) v(t, amt, cur, r, label);
+SELECT tt_test.check((SELECT bool_and(executed_at IS NULL) FROM tt.finance_request WHERE id IN (:'p44a', :'p44b', :'p44c', :'a44d')),
+       'M44 none of the refused executions claimed its request');
+
+-- M45 exact-amount rules in the other direction too (money confirmation BLK-2) ---------------------
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.payment_record (id,business_entity_id,booking_id,kind,direction,amount_minor,amount_currency,
+  reverses_payment_id,finance_request_id,recorded_by,approved_by) VALUES (gen_random_uuid(),%L,%L,'customer_payment','out',1,'EUR',%L,%L,%L,%L)$q$,
+  :A, :BK, :'pay_nb', :'rvnb', :FIN1, :FIN2),
+  '%must copy booking, kind, full amount%', 'M45 a payment reversal SMALLER than the original is refused (1000.00 reversed as 0.01)');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,amount_minor,amount_currency,direction,
+  reversal_of,posted_by,approved_by,finance_request_id) VALUES (gen_random_uuid(),%L,%L,'settlement',500000,'EUR','debit',%L,%L,%L,%L)$q$,
+  :A, :BK, :'settle_nb', :FIN1, :FIN2, 'c0000000-0000-0000-0000-00000000e0e5'),
+  '%copy the full original%', 'M45 a ledger reversal LARGER than the original is refused (5.00 reversed as 5,000.00)');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.payment_record (id,business_entity_id,booking_id,kind,direction,amount_minor,amount_currency,
+  finance_request_id,recorded_by,approved_by) VALUES (gen_random_uuid(),%L,%L,'customer_refund','out',1,'EUR',%L,%L,%L)$q$, :A, :BK, :'rfnbb', :FIN1, :FIN2),
+  '%refund must match its refund request exactly%', 'M45 a refund SMALLER than approved is refused (1.00 approved, 0.01 paid)');
+-- a refund reversal smaller than the refund (fresh booking)
+SET app.user_id = :FIN1;
+INSERT INTO tt.booking (id, business_entity_id, sell_currency) VALUES ('a4500000-0000-0000-0000-000000000045', :A, 'EUR');
+SELECT tt.record_customer_payment('a4500000-0000-0000-0000-000000000045', 100000, 'EUR') AS pay45 \gset
+SELECT tt.request('refund', 'a4500000-0000-0000-0000-000000000045', NULL, 50000, 'EUR', 'm45 refund', 'rf-45') AS rf45 \gset
+SET app.user_id = :FIN2;
+SELECT tt.approve_and_execute(:'rf45') AS ref45 \gset
+SET app.user_id = :FIN1;
+SELECT tt.request('reversal', 'a4500000-0000-0000-0000-000000000045', :'ref45', NULL, NULL, 'm45 refund back', 'rv-45') AS rv45 \gset
+SET app.user_id = :FIN2;
+UPDATE tt.finance_request SET status='APPROVED', decided_by=:FIN2 WHERE id = :'rv45';
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.payment_record (id,business_entity_id,booking_id,kind,direction,amount_minor,amount_currency,
+  reverses_payment_id,finance_request_id,recorded_by,approved_by) VALUES (gen_random_uuid(),%L,%L,'customer_refund','in',1,'EUR',%L,%L,%L,%L)$q$,
+  :A, 'a4500000-0000-0000-0000-000000000045', :'ref45', :'rv45', :FIN1, :FIN2),
+  '%must copy booking, kind, full amount%', 'M45 a refund reversal SMALLER than the refund is refused (500.00 reversed as 0.01)');
+
+-- M6b a payment reversal (chargeback) can never be reversed (money confirmation BLK-3) ---------------
+SET app.user_id = :FIN1;
+SELECT tt.request('reversal', :BK9, :'cbrow9', NULL, NULL, 'undo chargeback', 'rv-6b') AS rv6b \gset
+SELECT tt.request('reversal', :BK9, :'cbrow9', NULL, NULL, 'undo chargeback 2', 'rv-6c') AS rv6c \gset
+SET app.user_id = :FIN2;
+UPDATE tt.finance_request SET status='APPROVED', decided_by=:FIN2 WHERE id = :'rv6b';
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.payment_record (id,business_entity_id,booking_id,kind,direction,amount_minor,amount_currency,
+  reverses_payment_id,finance_request_id,recorded_by,approved_by) VALUES (gen_random_uuid(),%L,%L,'customer_payment','out',100000,'EUR',%L,%L,%L,%L)$q$,
+  :A, :BK9, :'cbrow9', :'rv6b', :FIN1, :FIN2),
+  '%reversal can never be reversed%', 'M6b a chargeback (payment reversal) can never be reversed (direct insert)');
+SELECT tt_test.expect_fail(format('SELECT tt.approve_and_execute(%L)', :'rv6c'),
+  '%reversal can never be reversed%', 'M6b ... nor through approve_and_execute');
+SELECT tt_test.check((SELECT net_received = -60000 FROM tt.v_booking_cash WHERE booking_id = :BK9), 'M6b net received unchanged (-600.00)');
+
+-- M46 the refund cap at its exact boundary after a refund reversal (money confirmation BLK-4) -----------
+SET app.user_id = :FIN1;
+INSERT INTO tt.booking (id, business_entity_id, sell_currency, collected_amount_minor) VALUES ('a4600000-0000-0000-0000-000000000046', :A, 'EUR', 60000);
+SELECT tt.record_customer_payment('a4600000-0000-0000-0000-000000000046', 100000, 'EUR') AS pay46 \gset
+SELECT tt.request('refund', 'a4600000-0000-0000-0000-000000000046', NULL, 30000, 'EUR', 'm46 refund', 'rf-46') AS rf46 \gset
+SET app.user_id = :FIN2;
+SELECT tt.approve_and_execute(:'rf46') AS ref46 \gset
+SET app.user_id = :FIN1;
+SELECT tt.request('reversal', 'a4600000-0000-0000-0000-000000000046', :'ref46', NULL, NULL, 'm46 refund returned', 'rv-46') AS rv46 \gset
+SELECT tt.request('refund', 'a4600000-0000-0000-0000-000000000046', NULL, 40001, 'EUR', 'm46 over', 'rf-46b') AS rf46b \gset
+SELECT tt.request('refund', 'a4600000-0000-0000-0000-000000000046', NULL, 40000, 'EUR', 'm46 exact', 'rf-46c') AS rf46c \gset
+SET app.user_id = :FIN2;
+SELECT tt.approve_and_execute(:'rv46') AS rev46 \gset
+-- net 100000 − collected 60000 = refundable excess 40000 again (the reversed refund counts zero, not double)
+SELECT tt_test.expect_fail(format('SELECT tt.approve_and_execute(%L)', :'rf46b'),
+  '%exceeds refundable excess 40000%', 'M46 after a refund reversal, one cent over the refundable excess is refused');
+SELECT tt.approve_and_execute(:'rf46c') AS ref46c \gset
+SELECT tt_test.check((SELECT net_received = 60000 FROM tt.v_booking_cash WHERE booking_id = 'a4600000-0000-0000-0000-000000000046')
+                 AND NOT EXISTS (SELECT 1 FROM tt.reconcile_refunds()) AND NOT EXISTS (SELECT 1 FROM tt.reconcile_executions()),
+       'M46 exactly the refundable excess executes; net equals collected; reconciliation clean');
+
+-- M43e the requester cannot execute an approved system reversal in the approver's name
+SET app.user_id = :FIN1;
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,amount_minor,amount_currency,direction,
+  reversal_of,posted_by,approved_by,finance_request_id) VALUES (gen_random_uuid(),%L,%L,'partner_payable',5000,'EUR','debit',%L,%L,%L,%L)$q$,
+  :A, :BK, 'e4300000-0000-0000-0000-0000000000c1', :FIN1, :PRI, 'c4300000-0000-0000-0000-0000000000c1'),
+  '%matching APPROVED four-eyes%', 'M43e the requester cannot execute an approved system reversal naming the real approver');
+
+-- M47 a ledger row executing a payout is posted in the REQUESTER's name only ---------------------------
+SET app.user_id = :FIN1;
+SELECT tt.request('payout', :BK, NULL, 700, 'EUR', 'm47', 'po-47') AS p47 \gset
+SET app.user_id = :FIN2;
+UPDATE tt.finance_request SET status='APPROVED', decided_by=:FIN2 WHERE id = :'p47';
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,amount_minor,amount_currency,direction,
+  posted_by,approved_by,finance_request_id) VALUES (gen_random_uuid(),%L,%L,'settlement',700,'EUR','credit',%L,%L,%L)$q$, :A, :BK, :PRI, :FIN2, :'p47'),
+  '%matching APPROVED four-eyes%', 'M47 a payout cannot be posted in the name of someone other than its requester');
+
+-- M48 the requester CAN cancel their own pending request (the only allowed canceller) ------------------
+SET app.user_id = :FIN1;
+SELECT tt.request('refund', :BK, NULL, 100, 'EUR', 'm48', 'rf-48') AS r48 \gset
+UPDATE tt.finance_request SET status='CANCELLED', decided_by=:FIN1 WHERE id = :'r48';
+SELECT tt_test.check((SELECT status = 'CANCELLED' AND decided_by = :FIN1 AND decided_at IS NOT NULL FROM tt.finance_request WHERE id = :'r48'),
+       'M48 the requester cancels their own pending request (server-time decision recorded)');
+
+-- M49 a request is created undecided: no pre-filled approver or decision time ---------------------------
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.finance_request (id,business_entity_id,kind,booking_id,amount_minor,amount_currency,reason,idempotency_key,requested_by,decided_by)
+  VALUES (gen_random_uuid(),%L,'refund',%L,100,'EUR','m49','rf-49a',%L,%L)$q$, :A, :BK, :FIN1, :FIN2),
+  '%created PENDING and undecided%', 'M49 a request cannot be created with a pre-filled approver');
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.finance_request (id,business_entity_id,kind,booking_id,amount_minor,amount_currency,reason,idempotency_key,requested_by,decided_at)
+  VALUES (gen_random_uuid(),%L,'refund',%L,100,'EUR','m49','rf-49b',%L,now())$q$, :A, :BK, :FIN1),
+  '%created PENDING and undecided%', 'M49 a request cannot be created with a pre-filled decision time');
+
+-- M50 an idempotent replay must match EVERY field of the original payload -----------------------------
+SELECT tt.request('refund', :BK, NULL, 100, 'EUR', 'm50', 'rf-50') AS r50 \gset
+SELECT tt.request('refund', :BK, NULL, 100, 'EUR', 'm50', 'rf-50b') AS r50b \gset
+SELECT tt_test.check(tt.request('refund', :BK, NULL, 100, 'EUR', 'm50', 'rf-50b') = :'r50b' AND :'r50' <> :'r50b',
+       'M50 replaying a key returns exactly that key''s request, even when another request has the same payload');
+SELECT tt_test.expect_fail(format($q$SELECT tt.request(%L, %L, %L, %s, %L, %L, 'rf-50')$q$, k, b, t, coalesce(amt::text, 'NULL'), cur, rsn),
+  '%different payload%', 'M50 replay refused when only the ' || fld || ' differs')
+  FROM (VALUES ('booking',  'refund', 'a2000000-0000-0000-0000-000000000002'::uuid, NULL::uuid, 100, 'EUR', 'm50'),
+               ('currency', 'refund', 'a1000000-0000-0000-0000-000000000001'::uuid, NULL::uuid, 100, 'USD', 'm50'),
+               ('reason',   'refund', 'a1000000-0000-0000-0000-000000000001'::uuid, NULL::uuid, 100, 'EUR', 'm50 other')) v(fld, k, b, t, amt, cur, rsn);
+SET app.user_id = :FIN2;
+SELECT tt_test.expect_fail(format($q$SELECT tt.request('refund', %L, NULL, 100, 'EUR', 'm50', 'rf-50')$q$, :BK),
+  '%different payload%', 'M50 replay by another user never returns their request');
+SET app.user_id = :FIN1;
+SELECT tt_test.expect_fail(format($q$SELECT tt.request('payout', %L, NULL, 100, 'EUR', 'm50', 'rf-50')$q$, :BK),
+  '%different payload%', 'M50 replay refused when only the kind differs');
+SET app.user_id = :FIN1;
+SELECT tt.request('reversal', :BK, :'pay1', NULL, NULL, 'm50 rev', 'rv-50') AS rv50 \gset
+SELECT tt_test.expect_fail(format($q$SELECT tt.request('reversal', %L, %L, NULL, NULL, 'm50 rev', 'rv-50')$q$, :BK, :'pay40'),
+  '%different payload%', 'M50 replay refused when only the reversal target differs');
+
+-- M51 a payment in a currency that sorts BELOW the booking's is refused too ----------------------------
+SET app.user_id = :FIN1;
+SELECT tt_test.expect_fail(format($q$SELECT tt.record_customer_payment(%L, 100, 'AUD')$q$, :BK),
+  '%must equal booking sell currency%', 'M51 an AUD payment on an EUR booking is refused (not only currencies above EUR)');
+
+-- M52 legitimate reversals of other system postings execute and claim their request ---------------------
+INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,amount_minor,amount_currency,direction,posted_by) VALUES
+  ('e5200000-0000-0000-0000-0000000000a1', :A, :BK, 'partner_payable', 1200, 'EUR', 'credit', :FIN1),
+  ('e5200000-0000-0000-0000-0000000000b1', :A, :BK, 'affiliate_payable', 1300, 'EUR', 'credit', :FIN1);
+INSERT INTO tt.finance_request (id,business_entity_id,kind,booking_id,target_entry_id,reason,idempotency_key,requested_by) VALUES
+  ('c5200000-0000-0000-0000-0000000000a1', :A, 'reversal', :BK, 'e5200000-0000-0000-0000-0000000000a1', 'm52a', 'rv-52a', :FIN1),
+  ('c5200000-0000-0000-0000-0000000000b1', :A, 'reversal', :BK, 'e5200000-0000-0000-0000-0000000000b1', 'm52b', 'rv-52b', :FIN1);
+SET app.user_id = :FIN2;
+UPDATE tt.finance_request SET status='APPROVED', decided_by=:FIN2 WHERE id IN ('c5200000-0000-0000-0000-0000000000a1','c5200000-0000-0000-0000-0000000000b1');
+INSERT INTO tt.financial_entry (id,business_entity_id,booking_id,entry_type,amount_minor,amount_currency,direction,reversal_of,posted_by,approved_by,finance_request_id) VALUES
+  (gen_random_uuid(), :A, :BK, 'partner_payable', 1200, 'EUR', 'debit', 'e5200000-0000-0000-0000-0000000000a1', :FIN1, :FIN2, 'c5200000-0000-0000-0000-0000000000a1'),
+  (gen_random_uuid(), :A, :BK, 'affiliate_payable', 1300, 'EUR', 'debit', 'e5200000-0000-0000-0000-0000000000b1', :FIN1, :FIN2, 'c5200000-0000-0000-0000-0000000000b1');
+SELECT tt_test.check((SELECT bool_and(executed_at IS NOT NULL) FROM tt.finance_request WHERE id IN ('c5200000-0000-0000-0000-0000000000a1','c5200000-0000-0000-0000-0000000000b1'))
+                 AND NOT EXISTS (SELECT 1 FROM tt.reconcile_executions()),
+       'M52 partner_payable and affiliate_payable reversals execute, claim their requests and reconcile');
+
+-- M53 the request state machine: decided is final; created only PENDING; decisions by ACTIVE session users ---
+SET app.user_id = :FIN1;
+SELECT tt.request('refund', :BK, NULL, 100, 'EUR', 'm53', 'rf-53') AS r53 \gset
+SELECT tt.request('refund', :BK, NULL, 100, 'EUR', 'm53b', 'rf-53b') AS r53b \gset
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.finance_request (id,business_entity_id,kind,booking_id,amount_minor,amount_currency,reason,idempotency_key,requested_by,status)
+  VALUES (gen_random_uuid(),%L,'refund',%L,100,'EUR','m53',%L,%L,%L)$q$, :A, :BK, 'rf-53-' || s, :FIN1, s),
+  '%created PENDING%', 'M53 a request cannot be created ' || s)
+  FROM unnest(ARRAY['REJECTED','CANCELLED','APPROVED']) s;
+SET app.user_id = :FIN2;
+SELECT tt_test.expect_fail(format($q$UPDATE tt.finance_request SET status='REJECTED', decided_by=%L WHERE id=%L$q$, :PRI, :'r53'),
+  '%decided_by must be the session user%', 'M53 a request cannot be rejected in another member''s name');
+UPDATE tt.finance_request SET status='REJECTED', decided_by=:FIN2 WHERE id = :'r53';
+SELECT tt_test.expect_fail(format($q$UPDATE tt.finance_request SET status='APPROVED', decided_by=%L WHERE id=%L$q$, :FIN2, :'r53'),
+  '%already decided%', 'M53 a REJECTED request can never be approved afterwards');
+SELECT tt_test.expect_fail(format('SELECT tt.approve_and_execute(%L)', :'r53'),
+  '%already REJECTED%', 'M53 ... not even through approve_and_execute');
+UPDATE tt.membership SET status = 'SUSPENDED' WHERE user_id = :PRI AND business_entity_id = :A;
+SET app.user_id = :PRI;
+SELECT tt_test.expect_fail(format($q$UPDATE tt.finance_request SET status='REJECTED', decided_by=%L WHERE id=%L$q$, :PRI, :'r53b'),
+  '%not an active member%', 'M53 a SUSPENDED member cannot reject a request');
+SET app.user_id = :FIN2;
+UPDATE tt.membership SET status = 'ACTIVE' WHERE user_id = :PRI AND business_entity_id = :A;

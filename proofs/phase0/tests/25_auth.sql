@@ -21,6 +21,8 @@ SELECT tt_test.expect_fail(format($q$SELECT tt.create_session(%L, %L, encode(sha
        '%no active membership%', 'A4 create_session refuses an entity the user does not belong to');
 SELECT tt_test.expect_fail($q$SELECT tt.create_session('a0000000-0000-0000-0000-00000000d001', 'aaaaaaaa-0000-0000-0000-000000000001', encode(sha256('y'::bytea),'hex'), interval '8 hours', false)$q$,
        '%no active membership%', 'A4 create_session refuses a disabled user');
+SELECT tt_test.expect_fail($q$SELECT tt.create_session('a0000000-0000-0000-0000-00000000f006', 'aaaaaaaa-0000-0000-0000-000000000001', encode(sha256('lk'::bytea),'hex'), interval '8 hours', false)$q$,
+       '%no active membership%', 'A4 create_session refuses a LOCKED user');
 SELECT tt_test.expect_fail($q$SELECT tt.create_session('a0000000-0000-0000-0000-00000000f003', 'aaaaaaaa-0000-0000-0000-000000000001', encode(sha256('z'::bytea),'hex'), interval '8 hours', false)$q$,
        '%no active membership%', 'A4 create_session refuses a suspended membership');
 SELECT tt_test.expect_fail(format($q$SELECT tt.create_session(%L, %L, encode(sha256('w'::bytea),'hex'), interval '30 days', false)$q$, :FIN1, :A),
@@ -31,6 +33,10 @@ SELECT tt_test.expect_fail(format($q$SELECT tt.create_session(%L, %L, encode(sha
        '%all arguments are required%', 'A5 a NULL MFA flag never grants a session (fail closed)');
 SELECT tt_test.expect_fail(format($q$SELECT tt.create_session(%L, %L, NULL, interval '8 hours', false)$q$, :FIN1, :A),
        '%all arguments are required%', 'A5 NULL token hash refused');
+SELECT tt_test.expect_fail(q, '%all arguments are required%', 'A5 NULL ' || arg || ' refused before anything else')
+  FROM (VALUES ('user',     format($q$SELECT tt.create_session(NULL, %L, encode(sha256('n1'::bytea),'hex'), interval '8 hours', false)$q$, :A)),
+               ('entity',   format($q$SELECT tt.create_session(%L, NULL, encode(sha256('n2'::bytea),'hex'), interval '8 hours', false)$q$, :FIN1)),
+               ('lifetime', format($q$SELECT tt.create_session(%L, %L, encode(sha256('n3'::bytea),'hex'), NULL, false)$q$, :FIN1, :A))) v(arg, q);
 SELECT tt_test.expect_fail(format($q$SELECT tt.create_session(%L, %L, encode(sha256('pe'::bytea),'hex'), interval '8 hours', true)$q$, :PRI, :A),
        '%without enrolled MFA%', 'A5 "MFA verified" is refused for a user with no enrolled MFA');
 SELECT tt_test.expect_fail(format($q$SELECT tt.create_session(%L, %L, encode(sha256('pf'::bytea),'hex'), interval '8 hours', false)$q$, :PRI, :A),
@@ -54,7 +60,7 @@ SELECT tt_test.check(tt.create_session(:FIN1, :A, encode(sha256('t4'::bytea),'he
        'A5 exactly 7 days is accepted (boundary)');
 SELECT tt.record_reauth(encode(sha256('h'::bytea),'hex'));
 SELECT tt_test.expect_fail(format($q$SELECT tt.record_reauth(%L)$q$, t), '%no live session%', 'E7 re-auth refused for ' || t)
-  FROM unnest(ARRAY['tok-revoked','tok-expired','tok-disabled','tok-susp-entity','tok-susp-member']) t;
+  FROM unnest(ARRAY['tok-revoked','tok-expired','tok-disabled','tok-susp-entity','tok-susp-member','tok-locked']) t;
 -- E6 invitation acceptance is bound to the invitee
 SELECT tt_test.expect_fail(format($q$SELECT tt.accept_invite(%L, %L)$q$, :INV, 'b0000000-0000-0000-0000-00000000b001'),
        '%no pending invitation for this user%', 'E6 another user cannot accept someone else''s invitation');

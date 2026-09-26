@@ -116,4 +116,38 @@ INSERT INTO tt.finance_request (id, business_entity_id, kind, booking_id, amount
 INSERT INTO tt.financial_entry (id, business_entity_id, booking_id, entry_type, amount_minor, amount_currency, direction, reversal_of,
   finance_request_id, posted_by, approved_by) VALUES
   (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'ae000000-0000-0000-0000-00000000000e', 'adjustment', 800, 'EUR', 'credit', 'f1500000-0000-0000-0000-0000000000e0', 'f1500000-0000-0000-0000-000000000015', 'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002');
+-- F16 a payment reversal with the right direction but the wrong amount
+-- F17 a ledger reversal with the right direction but the wrong amount
+-- F18 a payout executed by a settlement on another booking
+-- F20 an UNEXECUTED request cited by a row
+-- F21 a refund mirrored by a ledger row in another currency (equal minor amount)
+-- F22 two equal refunds on two bookings whose ledger mirrors carry each other's booking
+INSERT INTO tt.booking (id, business_entity_id, sell_currency) VALUES ('a6600000-0000-0000-0000-000000000066', 'aaaaaaaa-0000-0000-0000-000000000001', 'EUR'), ('a6700000-0000-0000-0000-000000000067', 'aaaaaaaa-0000-0000-0000-000000000001', 'EUR');
+INSERT INTO tt.payment_record (id, business_entity_id, booking_id, kind, direction, amount_minor, amount_currency, recorded_by) VALUES
+  ('f1600000-0000-0000-0000-0000000000b0', 'aaaaaaaa-0000-0000-0000-000000000001', 'ae000000-0000-0000-0000-00000000000e', 'customer_payment', 'in', 1600, 'EUR', 'a0000000-0000-0000-0000-00000000f001');
+INSERT INTO tt.financial_entry (id, business_entity_id, booking_id, entry_type, amount_minor, amount_currency, direction, posted_by) VALUES
+  ('f1700000-0000-0000-0000-0000000000e0', 'aaaaaaaa-0000-0000-0000-000000000001', 'ae000000-0000-0000-0000-00000000000e', 'supplier_cost', 1700, 'EUR', 'debit', 'a0000000-0000-0000-0000-00000000f001');
+INSERT INTO tt.finance_request (id, business_entity_id, kind, booking_id, target_payment_id, target_entry_id, amount_minor, amount_currency,
+  reason, idempotency_key, status, requested_by, decided_by, decided_at, executed_at) VALUES
+  ('f1600000-0000-0000-0000-000000000016', 'aaaaaaaa-0000-0000-0000-000000000001', 'reversal', 'ae000000-0000-0000-0000-00000000000e', 'f1600000-0000-0000-0000-0000000000b0', NULL, NULL, NULL, 'fault F16', 'fault F16', 'APPROVED', 'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002', now(), now()),
+  ('f1700000-0000-0000-0000-000000000017', 'aaaaaaaa-0000-0000-0000-000000000001', 'reversal', 'ae000000-0000-0000-0000-00000000000e', NULL, 'f1700000-0000-0000-0000-0000000000e0', NULL, NULL, 'fault F17', 'fault F17', 'APPROVED', 'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002', now(), now()),
+  ('f1800000-0000-0000-0000-000000000018', 'aaaaaaaa-0000-0000-0000-000000000001', 'payout', 'ae000000-0000-0000-0000-00000000000e', NULL, NULL, 1800, 'EUR', 'fault F18', 'fault F18', 'APPROVED', 'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002', now(), now()),
+  ('f2000000-0000-0000-0000-000000000020', 'aaaaaaaa-0000-0000-0000-000000000001', 'payout', 'ae000000-0000-0000-0000-00000000000e', NULL, NULL, 2000, 'EUR', 'fault F20', 'fault F20', 'APPROVED', 'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002', now(), NULL),
+  ('f2100000-0000-0000-0000-000000000021', 'aaaaaaaa-0000-0000-0000-000000000001', 'refund', 'ae000000-0000-0000-0000-00000000000e', NULL, NULL, 2100, 'EUR', 'fault F21', 'fault F21', 'APPROVED', 'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002', now(), now()),
+  ('f22a0000-0000-0000-0000-000000000022', 'aaaaaaaa-0000-0000-0000-000000000001', 'refund', 'a6600000-0000-0000-0000-000000000066', NULL, NULL, 2200, 'EUR', 'fault F22a', 'fault F22a', 'APPROVED', 'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002', now(), now()),
+  ('f22b0000-0000-0000-0000-000000000022', 'aaaaaaaa-0000-0000-0000-000000000001', 'refund', 'a6700000-0000-0000-0000-000000000067', NULL, NULL, 2200, 'EUR', 'fault F22b', 'fault F22b', 'APPROVED', 'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002', now(), now());
+INSERT INTO tt.payment_record (id, business_entity_id, booking_id, kind, direction, amount_minor, amount_currency, reverses_payment_id,
+  finance_request_id, recorded_by, approved_by) VALUES
+  (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'ae000000-0000-0000-0000-00000000000e', 'customer_payment', 'out', 16, 'EUR', 'f1600000-0000-0000-0000-0000000000b0', 'f1600000-0000-0000-0000-000000000016', 'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002'),
+  ('f2100000-0000-0000-0000-0000000000a1', 'aaaaaaaa-0000-0000-0000-000000000001', 'ae000000-0000-0000-0000-00000000000e', 'customer_refund', 'out', 2100, 'EUR', NULL, 'f2100000-0000-0000-0000-000000000021', 'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002'),
+  ('f22a0000-0000-0000-0000-0000000000a1', 'aaaaaaaa-0000-0000-0000-000000000001', 'a6600000-0000-0000-0000-000000000066', 'customer_refund', 'out', 2200, 'EUR', NULL, 'f22a0000-0000-0000-0000-000000000022', 'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002'),
+  ('f22b0000-0000-0000-0000-0000000000a1', 'aaaaaaaa-0000-0000-0000-000000000001', 'a6700000-0000-0000-0000-000000000067', 'customer_refund', 'out', 2200, 'EUR', NULL, 'f22b0000-0000-0000-0000-000000000022', 'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002');
+INSERT INTO tt.financial_entry (id, business_entity_id, booking_id, entry_type, amount_minor, amount_currency, direction, payment_record_id,
+  reversal_of, finance_request_id, posted_by, approved_by) VALUES
+  (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'ae000000-0000-0000-0000-00000000000e', 'supplier_cost', 17, 'EUR', 'credit', NULL, 'f1700000-0000-0000-0000-0000000000e0', 'f1700000-0000-0000-0000-000000000017', 'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002'),
+  (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a6600000-0000-0000-0000-000000000066', 'settlement', 1800, 'EUR', 'credit', NULL, NULL, 'f1800000-0000-0000-0000-000000000018', 'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002'),
+  (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'ae000000-0000-0000-0000-00000000000e', 'settlement', 2000, 'EUR', 'credit', NULL, NULL, 'f2000000-0000-0000-0000-000000000020', 'a0000000-0000-0000-0000-00000000f001', 'a0000000-0000-0000-0000-00000000f002'),
+  (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'ae000000-0000-0000-0000-00000000000e', 'refund', 2100, 'USD', 'debit', 'f2100000-0000-0000-0000-0000000000a1', NULL, NULL, 'a0000000-0000-0000-0000-00000000f001', NULL),
+  (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a6700000-0000-0000-0000-000000000067', 'refund', 2200, 'EUR', 'debit', 'f22a0000-0000-0000-0000-0000000000a1', NULL, NULL, 'a0000000-0000-0000-0000-00000000f001', NULL),
+  (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'a6600000-0000-0000-0000-000000000066', 'refund', 2200, 'EUR', 'debit', 'f22b0000-0000-0000-0000-0000000000a1', NULL, NULL, 'a0000000-0000-0000-0000-00000000f001', NULL);
 RESET session_replication_role;

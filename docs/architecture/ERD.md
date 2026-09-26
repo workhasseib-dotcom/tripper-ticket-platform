@@ -57,7 +57,9 @@ are specified in [STATE-MACHINES.md](STATE-MACHINES.md).
 ```
 business_entity (id, code, legal_name, country_code, default_currency, timezone, status)
 user            (id, email citext unique [C] (stored lower-case: CHECK email = lower(email)), display_name, status, mfa_enabled,
-                 last_login_at, locked_until null)
+                 last_login_at, locked_at null, locked_by null, lock_reason null)
+                 -- LOCKED is a deliberate security action (STATE-MACHINES), never a timer
+                 --   triggered by failed logins; locking revokes all live sessions
 user_credential (user_id → user, password_hash argon2id, password_changed_at)
 user_mfa        (user_id → user, totp_secret_encrypted, recovery_codes_hashed[])
 auth_token      (id, user_id → user, purpose reset|invite|mfa_reset|email_verify,

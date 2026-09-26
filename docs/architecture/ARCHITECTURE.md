@@ -156,7 +156,9 @@ packages/<module>/src/
   database-emitted events, so look-alikes (case, spaces, zero-width characters) are refused.
 - **Accepted residual:** `touch_booking` / `UPDATE(cash_seq)` let app code bump the cash
   sequence of bookings in its own entity; this only serializes or aborts that entity's
-  own cash writes (fails safe) and is not a tenant-escape or money path.
+  own cash writes (fails safe) and is not a tenant-escape or money path. The app can also
+  *set* `cash_seq` to any value (e.g. through `INSERT … ON CONFLICT DO UPDATE`): only the row
+  write matters, so Batch 1 must never read `cash_seq` as a trusted version or counter.
 - **Function privileges:** PostgreSQL grants EXECUTE on new functions to PUBLIC by
   default. Migrations revoke it (`REVOKE EXECUTE ON ALL FUNCTIONS … FROM PUBLIC` plus
   `ALTER DEFAULT PRIVILEGES FOR ROLE <owner> REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC` —

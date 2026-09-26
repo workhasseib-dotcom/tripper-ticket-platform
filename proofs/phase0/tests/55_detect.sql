@@ -7,8 +7,7 @@ SELECT tt_test.check((SELECT count(*) FROM tt.reconcile_executions() WHERE reque
        'F2 execution reconciliation (worker) detects a refund request "executed" by a supplier settlement (kind-aware)');
 SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.reconcile_refunds() WHERE booking_id = 'a8000000-0000-0000-0000-000000000008'),
        'F3 refund reconciliation (worker) detects a refund payment without its ledger row');
-SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.reconcile_refunds() WHERE booking_id = 'ae000000-0000-0000-0000-00000000000e'
-                             AND problem = 'refund payment without exactly one mirroring ledger row'),
+SELECT tt_test.check((SELECT count(*) FROM tt.reconcile_refunds() WHERE row_id IN ('f6a00000-0000-0000-0000-000000000006','f9a00000-0000-0000-0000-000000000009')) = 2,
        'F6 refund reconciliation matches rows, not only totals and counts (swapped ledger amounts)');
 SELECT tt_test.check((SELECT count(*) FROM tt.reconcile_executions() WHERE request_id = 'f7000000-0000-0000-0000-000000000007') = 1,
        'F7 execution reconciliation detects a refund executed for a different amount than approved');
@@ -25,13 +24,26 @@ SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.reconcile_executions() WHERE reque
        'F12 execution reconciliation detects a reversal of a reversal (and accepts the correct first reversal)');
 SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.reconcile_executions() WHERE request_id = 'f1300000-0000-0000-0000-000000000013'),
        'F13 execution reconciliation detects a payout "executed" by a reversal row');
-SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.reconcile_refunds() WHERE booking_id = 'af000000-0000-0000-0000-00000000000f'
-                             AND problem = 'refund payment without exactly one mirroring ledger row')
+SELECT tt_test.check((SELECT count(*) FROM tt.reconcile_refunds() WHERE row_id IN ('f14a0000-0000-0000-0000-0000000000a1','f14b0000-0000-0000-0000-0000000000a1')) = 2
                  AND NOT EXISTS (SELECT 1 FROM tt.reconcile_refunds() WHERE booking_id = 'af000000-0000-0000-0000-00000000000f'
                                  AND problem = 'booking totals differ'),
        'F14 refund reconciliation detects swapped ledger directions that leave totals and counts equal');
 SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.reconcile_executions() WHERE request_id = 'f1500000-0000-0000-0000-000000000015'),
        'F15 execution reconciliation detects an adjustment "executed" by a reversal row');
+SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.reconcile_executions() WHERE request_id = 'f1600000-0000-0000-0000-000000000016'),
+       'F16 execution reconciliation detects a payment reversal with the right direction but the wrong amount');
+SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.reconcile_executions() WHERE request_id = 'f1700000-0000-0000-0000-000000000017'),
+       'F17 execution reconciliation detects a ledger reversal with the right direction but the wrong amount');
+SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.reconcile_executions() WHERE request_id = 'f1800000-0000-0000-0000-000000000018'),
+       'F18 execution reconciliation detects a payout posted on another booking');
+SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.reconcile_executions() WHERE request_id = 'f2000000-0000-0000-0000-000000000020'),
+       'F20 execution reconciliation detects a row citing a request that was never executed');
+SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.reconcile_refunds() WHERE row_id = 'f2100000-0000-0000-0000-0000000000a1'),
+       'F21 refund reconciliation detects a ledger mirror in another currency (equal minor amount)');
+SELECT tt_test.check((SELECT count(*) FROM tt.reconcile_refunds() WHERE row_id IN ('f22a0000-0000-0000-0000-0000000000a1','f22b0000-0000-0000-0000-0000000000a1')) = 2
+                 AND NOT EXISTS (SELECT 1 FROM tt.reconcile_refunds() WHERE booking_id IN ('a6600000-0000-0000-0000-000000000066','a6700000-0000-0000-0000-000000000067')
+                                 AND problem = 'booking totals differ'),
+       'F22 refund reconciliation detects ledger mirrors on the wrong booking even when every booking total is equal');
 SET app.business_entity_id = 'bbbbbbbb-0000-0000-0000-000000000002';
 SELECT tt_test.check(NOT EXISTS (SELECT 1 FROM tt.reconcile_executions()) AND NOT EXISTS (SELECT 1 FROM tt.reconcile_refunds()),
        'F4 entity B''s reconciliation never sees entity A''s faults (RLS applies inside the definer)');

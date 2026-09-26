@@ -86,7 +86,7 @@ classified.
 ## 6. Failure observability
 
 Health/readiness endpoints; job failure dashboards and dead-letter queue alerts; alerting
-on auth anomalies (lockout spikes), RLS denials, outbox backlog, backup failure, and
+on auth anomalies (failed-login and challenge spikes per account and per IP, account locks), RLS denials, outbox backlog, backup failure, and
 reconciliation mismatches.
 
 ## 7. Security gate checklist

@@ -13,6 +13,13 @@ SELECT tt_test.check((SELECT count(*) FROM tt.booking) = 0 AND (SELECT count(*) 
        'S1 no entity context → no tenant rows visible (fail closed)');
 SELECT tt_test.expect_fail(format($q$INSERT INTO tt.booking (id,business_entity_id,sell_currency) VALUES (gen_random_uuid(),%L,'EUR')$q$, :A),
        '%row-level security%', 'S1 no entity context → inserts rejected');
+SELECT tt_test.check((SELECT count(*) FROM tt.membership) + (SELECT count(*) FROM tt.session) + (SELECT count(*) FROM tt.audit_event)
+                   + (SELECT count(*) FROM tt.app_user) + (SELECT count(*) FROM tt.finance_request) + (SELECT count(*) FROM tt.financial_entry) = 0,
+       'S1 no context at all → memberships, sessions, audit, users, requests and ledger all invisible (fail closed)');
+SET app.user_id = :FIN1;
+SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type) VALUES (NULL, %L, 'app.test.null_entity', 'x')$q$, :FIN1),
+       '%row-level security%', 'S1 user context without entity → a pre-entity (NULL) audit row cannot be written');
+RESET app.user_id;
 
 -- S2 tenant isolation (read / write / IDOR) -------------------------------------------------
 SET app.business_entity_id = :A; SET app.user_id = :FIN1;
@@ -78,6 +85,9 @@ SELECT tt_test.expect_fail(format($q$UPDATE tt.membership SET status = 'ACTIVE' 
 SELECT tt.invite_member('c0000000-0000-0000-0000-00000000c001') AS inv2 \gset
 SELECT tt_test.expect_fail(format($q$UPDATE tt.membership SET status='SUSPENDED' WHERE id=%L$q$, :'inv2'),
   '%not allowed%', 'S8 an invitation cannot jump to SUSPENDED (state machine)');
+SELECT tt_test.expect_fail(format($q$UPDATE tt.membership SET status = 'INVITED' WHERE user_id = %L AND business_entity_id = %L$q$, u, :A),
+  '%not allowed%', 'S8 an ' || st || ' membership can never go back to INVITED')
+  FROM (VALUES ('a0000000-0000-0000-0000-00000000f002'::uuid, 'ACTIVE'), ('a0000000-0000-0000-0000-00000000f003'::uuid, 'SUSPENDED')) v(u, st);
 UPDATE tt.membership SET status = 'REVOKED' WHERE id = :'inv2';
 SET app.user_id = 'a0000000-0000-0000-0000-00000000f002';   -- a PRIVILEGED inviter
 SELECT tt.invite_member('e0000000-0000-0000-0000-00000000e001') AS inv3 \gset
@@ -126,6 +136,7 @@ SELECT tt_test.check((SELECT count(*) FROM tt.resolve_session('tok-expired')) = 
 SELECT tt_test.check((SELECT count(*) FROM tt.resolve_session('tok-disabled')) = 0, 'S4 disabled user''s session does not resolve');
 SELECT tt_test.check((SELECT count(*) FROM tt.resolve_session('%')) = 0, 'S4 wildcard token does not match anything');
 SELECT tt_test.check((SELECT count(*) FROM tt.resolve_session('tok-susp-entity')) = 0, 'S4 a session in a SUSPENDED entity does not resolve');
+SELECT tt_test.check((SELECT count(*) FROM tt.resolve_session('tok-locked')) = 0, 'S4 a LOCKED user''s session does not resolve');
 SELECT tt_test.check((SELECT count(*) FROM tt.resolve_session('tok-susp-member')) = 0, 'S4 a session of a SUSPENDED membership does not resolve');
 SELECT tt_test.check((SELECT proconfig::text LIKE '%search_path=pg_catalog, tt%' FROM pg_proc WHERE proname = 'resolve_session'),
        'S4 definer function has a pinned search_path');
@@ -223,6 +234,25 @@ SELECT tt_test.check((SELECT array_agg(p.oid::regprocedure::text || ':' || coale
           'tt.session_guard():tt_owner=X/tt_owner',
           'tt.touch_booking(uuid):tt_app=X/tt_owner,tt_owner=X/tt_owner'],
        'S6 every function in the app schema (definer, invoker and trigger) has exactly its reviewed EXECUTE grants');
+SELECT tt_test.check((WITH r(role) AS (VALUES ('tt_app'),('tt_worker'),('tt_reporting'),('tt_auth'),('tt_definer')),
+  rel AS (SELECT c.oid, c.relname, c.relkind FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'tt' AND c.relkind IN ('r','v','S')),
+  tp AS (SELECT r.role, rel.relname, p FROM r, rel, unnest(CASE WHEN rel.relkind = 'S' THEN ARRAY['USAGE','SELECT','UPDATE'] ELSE ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER'] END) p
+         WHERE CASE WHEN rel.relkind = 'S' THEN has_sequence_privilege(r.role, rel.oid, p) ELSE has_table_privilege(r.role, rel.oid, p) END),
+  cp AS (SELECT r.role, rel.relname || '.' || a.attname AS col, p FROM r, rel JOIN pg_attribute a ON a.attrelid = rel.oid AND a.attnum > 0 AND NOT a.attisdropped,
+         unnest(ARRAY['SELECT','INSERT','UPDATE','REFERENCES']) p
+         WHERE rel.relkind IN ('r','v') AND has_column_privilege(r.role, rel.oid, a.attnum, p) AND NOT has_table_privilege(r.role, rel.oid, p))
+  SELECT array_agg(line ORDER BY line) FROM (SELECT role || ' ' || p || ' ' || string_agg(x, ',' ORDER BY x) AS line
+    FROM (SELECT role, p, relname AS x FROM tp UNION ALL SELECT role, p, col FROM cp) z GROUP BY role, p) l)
+  = ARRAY['tt_app INSERT audit_event.action,audit_event.actor_user_id,audit_event.business_entity_id,audit_event.resource_id,audit_event.resource_type,booking,finance_request,financial_entry,payment_record',
+          'tt_app SELECT app_user.email,app_user.id,app_user.status,audit_event,booking,business_entity,finance_request,financial_entry,membership,payment_record,session.business_entity_id,session.expires_at,session.id,session.revoked_at,session.user_id,v_booking_cash,v_cash_risks,v_refund_reconciliation,v_request_execution_mismatch',
+          'tt_app UPDATE booking.cash_seq,finance_request.decided_at,finance_request.decided_by,finance_request.executed_at,finance_request.status,membership.status,session.revoked_at',
+          'tt_app USAGE audit_event_id_seq',
+          'tt_definer INSERT membership,session',
+          'tt_definer SELECT app_user.email,app_user.id,app_user.status,business_entity.id,business_entity.status,membership.business_entity_id,membership.id,membership.is_privileged,membership.status,membership.user_id,session.business_entity_id,session.expires_at,session.id,session.mfa_verified_at,session.reauth_at,session.revoked_at,session.token_hash,session.user_id,user_credential.password_hash,user_credential.user_id,user_mfa.user_id',
+          'tt_definer UPDATE membership.status,session.reauth_at',
+          'tt_worker SELECT booking,business_entity,finance_request,financial_entry,payment_record'],
+       'S6 the complete privilege map of every runtime and definer role (tables, views, columns, sequences) equals the reviewed map');
+
 SELECT tt_test.check((SELECT string_agg(c.relname || '.' || a.attname, ',' ORDER BY c.relname, a.attname)
                       FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
                       WHERE n.nspname = 'tt' AND c.relkind = 'r' AND a.attnum > 0 AND NOT a.attisdropped
@@ -276,6 +306,9 @@ SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity
        '%permission denied%', 'S11 the app cannot backdate audit events');
 SELECT tt_test.expect_fail(format($q$INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type) VALUES (%L, %L, %L, 'x')$q$, :A, :FIN1, 'app.test.' || repeat('x', 200)),
        '%too long%', 'S11 oversized audit action refused');
+INSERT INTO tt.audit_event (business_entity_id, actor_user_id, action, resource_type) VALUES (:A, :FIN1, 'app.test.' || repeat('x', 91), repeat('r', 100));
+SELECT tt_test.check(EXISTS (SELECT 1 FROM tt.audit_event WHERE length(action) = 100 AND length(resource_type) = 100),
+       'S11 an action and resource type of exactly 100 characters are accepted (inclusive bound)');
 
 -- S12 audit rows of another entity are invisible
 SET app.business_entity_id = :A; SET app.user_id = :FIN1;
