@@ -35,10 +35,14 @@ Entries are created by domain events, per booking line, according to the line's
 
 | Revenue model of booking line | Entries on booking confirmed |
 |---|---|
-| `NET_RATE_MARKUP`, `SERVICE_MARGIN` | `gross_revenue` (sell) + `supplier_cost` (cost) |
-| `BOOKING_COMMISSION` (we sell at supplier's price and receive commission) | `commission_receivable` (commission) + `gross_booking_value_memo` (sell, memo only — **not** revenue) |
-| `AFFILIATE_MARGIN` | as NET_RATE_MARKUP, plus `affiliate_payable` |
+| `NET_RATE_MARKUP`, `SERVICE_MARGIN` | `gross_revenue` (sell) + `supplier_cost` (cost, with `due_on` when `collected_by_us`) |
+| `BOOKING_COMMISSION` | `commission_receivable` = `cost_minor × commission_bp` in **cost currency** (cost = supplier **gross** price) + `gross_booking_value_memo` (memo, **not** revenue). If `collected_by_us`: also `supplier_payable` = gross − commission (commission settled by netting). If `pay_at_hotel`: the hotel pays our commission |
 | `CORPORATE_SERVICE_FEE`, `CONTRACTING_REVENUE`, `DISTRIBUTION_REVENUE` | `gross_revenue` (fee) only |
+| *any model* + booking attributed to an affiliate/partner with an ACTIVE agreement | additionally `affiliate_payable` / `partner_payable` per agreement (pending until eligible) |
+
+**Commissionable lines:** markup is forbidden (`sell = cost` converted at the line's FX
+snapshot); the line's quote margin = the commission. `AFFILIATE_MARGIN` is a reporting
+view (margin after affiliate payable), not a line revenue model.
 
 Reported **Revenue** = sum of `gross_revenue` + `commission_receivable`; **Gross margin** =
 Revenue − `supplier_cost`. Gross booking value (GBV) is reported separately. This prevents
@@ -77,19 +81,25 @@ a later decision (OD-02) through a PCI-compliant hosted provider.
 
 ## 6. Controls
 
-- Four-eyes on payouts, refunds above threshold, manual adjustments.
+- Four-eyes on payouts, refunds above threshold (all refunds if no ACTIVE refund policy),
+  and manual adjustments/reversals (`financial_entry.approved_by` ≠ `posted_by`).
 - Period close (monthly, `financial_period`): entries dated in a closed period cannot be
   posted; corrections go to the open period.
 - Daily reconciliation job per booking line, by revenue model: NET_RATE_MARKUP /
-  SERVICE_MARGIN / AFFILIATE_MARGIN → `gross_revenue` = line sell and `supplier_cost` =
-  line cost; BOOKING_COMMISSION → `commission_receivable` = sell × `commission_bp` and memo
-  = sell; fee models → `gross_revenue` = fee. Mismatches raise an alert.
+  SERVICE_MARGIN → `gross_revenue` = line sell and `supplier_cost` = line cost;
+  BOOKING_COMMISSION → `commission_receivable` = cost × `commission_bp` (cost currency)
+  and memo = sell; fee models → `gross_revenue` = fee. Mismatches raise an alert.
 - **Revenue model of a booking line** is derived, never typed: hotel line from a
   `commissionable` offer/contract → BOOKING_COMMISSION (commission_bp copied); `net` →
-  NET_RATE_MARKUP; plus AFFILIATE_MARGIN when the booking's attribution snapshot names an
-  affiliate with an active agreement; service lines → SERVICE_MARGIN; fee lines → the
-  agreement's revenue model.
-- **Paid**: a booking is paid when the sum of `payment_record` (direction in, in the
-  booking sell currency) ≥ total sell, or ≥ the deposit required by the active
-  `approval_policy`; **credit** requires active `credit_terms` approved by FINANCE/OWNER
-  (approver ≠ requester) with sufficient limit.
+  NET_RATE_MARKUP; `service` lines → SERVICE_MARGIN; `fee` lines → the agreement's fee
+  revenue model.
+- **Collected amount** = sum of sell of non-cancelled `collected_by_us` lines
+  (`pay_at_hotel` lines are excluded).
+- **Deposit**: at booking creation `deposit_required_minor` is snapshotted = collected
+  amount × `floor_bp` of the ACTIVE `deposit` policy (half-even, once); with no ACTIVE
+  deposit policy, deposit = full collected amount (fail-closed).
+- **Paid**: sum of incoming `payment_record` in the booking sell currency ≥
+  `deposit_required_minor` (or ≥ collected amount if no deposit applies); a booking whose
+  collected amount is 0 is paid trivially. **Credit** instead requires ACTIVE
+  `credit_terms` with sufficient remaining limit and booking credit approval
+  (`credit_approved_by` ≠ `credit_requested_by`).

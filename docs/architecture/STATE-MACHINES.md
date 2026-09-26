@@ -77,7 +77,10 @@ Terminal: `NO_AVAILABILITY [all lines terminal without a usable offer]`, `EXPIRE
 [deadline passed with no verified offer]`, `CANCELLED [reason]`.
 `VERIFIED → INTERNAL_REVIEW [system: no VERIFIED unexpired offer remains, for any reason —
 expiry, withdrawal, supersession]`; `INTERNAL_REVIEW → NO_AVAILABILITY [all lines
-terminal without usable offer]`.
+terminal without usable offer]`. **These re-evaluations run only when the request has no
+ACCEPTED quote with a live booking** (booking not HOTEL_DECLINED/CANCELLED); otherwise the
+stored status is frozen and the display status comes from the booking. RFQ dashboard
+counts ("Hotel RFQs Waiting") use the display status.
 
 **RFQ display status (derived, never stored)** — the pipeline status users see:
 
@@ -103,11 +106,13 @@ terminal without usable offer]`.
 
 **supplier_offer.status** — `UNVERIFIED → VERIFIED [every commercial field confirmed by a
 human; if four_eyes_required then verified_by ≠ entered_by] {rfq.offer.verify}` ·
-`UNVERIFIED → REJECTED [note]` · `UNVERIFIED|VERIFIED → EXPIRED [expires_at passed, job]` ·
+`UNVERIFIED → REJECTED [note]` · `UNVERIFIED|VERIFIED → EXPIRED [expires_at passed, job;
+the job skips offers referenced by an ACCEPTED quote whose booking is not HOTEL_DECLINED
+or CANCELLED — the hotel's commitment is then governed by the booking]` ·
 `VERIFIED → UNVERIFIED [commercial field edited; only while locked_at IS NULL]` ·
 `VERIFIED → SUPERSEDED [new offer with supersedes_id]` ·
-`VERIFIED → WITHDRAWN [booking HOTEL_DECLINED or hotel withdrew; system/human; allowed
-while locked — status-only]`. `REJECTED`, `EXPIRED`, `SUPERSEDED`, `WITHDRAWN` are
+`VERIFIED|EXPIRED → WITHDRAWN [booking HOTEL_DECLINED or hotel withdrew; system/human;
+allowed while locked — status-only]`. `REJECTED`, `EXPIRED`, `SUPERSEDED`, `WITHDRAWN` are
 terminal.
 **Lock:** when a quote referencing the offer leaves `DRAFT`, `locked_at` is set; a locked
 offer's commercial fields are immutable (trigger). Corrections create a new offer that
@@ -116,24 +121,25 @@ supersedes it, which forces a new quote revision.
 ## 6. Quotes & bookings
 
 **quote.status** — `DRAFT → APPROVED [all hotel lines reference VERIFIED unexpired offers;
-valid_until ≤ min(offer.expires_at); margin ≥ applicable margin_floor policy, or floor
-exception approved {bookings.quote.approve_below_floor}; fx_snapshot set if any cost
-currency ≠ sell currency] {bookings.quote.approve}` · `APPROVED → SENT` · `SENT →
-ACCEPTED | REJECTED` · `DRAFT|APPROVED|SENT → EXPIRED [valid_until passed, job]` ·
+valid_until ≤ min(offer.expires_at); every option's margin ≥ applicable margin_floor
+policy — if no margin_floor policy is ACTIVE, approval requires the floor exception
+(fail-closed) — or floor exception approved {bookings.quote.approve_below_floor};
+fx_snapshot on every line whose cost currency ≠ sell currency] {bookings.quote.approve}` · `APPROVED → SENT` · `SENT →
+ACCEPTED [accepted_option_label recorded] | REJECTED` · `DRAFT|APPROVED|SENT → EXPIRED [valid_until passed, job]` ·
 `DRAFT|APPROVED|SENT → SUPERSEDED [new quote with supersedes_id]`.
 Terminal: `ACCEPTED`, `REJECTED`, `EXPIRED`, `SUPERSEDED`. Only one non-terminal quote
 per request at a time; after `HOTEL_DECLINED`, a new quote may be created for the same
 request (the ACCEPTED one stays as history).
 
-**booking.status** — `REQUESTED [created from ACCEPTED quote] → HOTEL_CONFIRMED
-[every non-cancelled line CONFIRMED] → PAYMENT_PENDING → PAID_OR_CREDIT [paid per
+**booking.status** — `REQUESTED [created from the ACCEPTED quote's accepted option; deposit
+snapshotted] → HOTEL_CONFIRMED [every line CONFIRMED or CANCELLED, ≥1 CONFIRMED] → PAYMENT_PENDING → PAID_OR_CREDIT [paid per
 FINANCE-MODEL §6 (sum of incoming payment_records in sell currency ≥ total sell or ≥
 required deposit), or ACTIVE credit_terms with sufficient limit and
 credit approval recorded {finance.credit.approve, approver ≠ requester}] → VOUCHERED
 [voucher issued {bookings.voucher.issue}] → PRE_ARRIVAL [checklist
-task created, job at check_in − N days] → COMPLETED [check_out passed, job]`;
-`REQUESTED → HOTEL_DECLINED [reason; declined lines' offers → WITHDRAWN, request lines →
-DECLINED, request re-evaluated per §4]`; any state before `COMPLETED →
+task created, job at check_in − OD-17 days] → COMPLETED [check_out passed, job]`;
+`REQUESTED → HOTEL_DECLINED [all lines DECLINED or CANCELLED, ≥1 DECLINED; declined lines'
+offers → WITHDRAWN, request lines → DECLINED, request re-evaluated per §4]`; any state before `COMPLETED →
 CANCELLED [reason; cancellation policy outcome recorded; finance reversal entries]`.
 
 ## 7. Marketing
@@ -167,8 +173,9 @@ PERFORMANCE_REVIEW → LEARNING`; `REVIEW → PRODUCTION [changes]`; `SCHEDULED 
 ## 8. Additional status columns
 
 **booking_line.status** — `REQUESTED → CONFIRMED [supplier_confirmation_ref]` ·
-`REQUESTED → DECLINED [reason]` · `REQUESTED|CONFIRMED → CANCELLED [reason; cancellation
-policy outcome; finance reversals]` · `CONFIRMED → COMPLETED [booking COMPLETED]`.
+`REQUESTED → DECLINED [reason]` · `DECLINED → CANCELLED [client agreed to proceed without
+it]` · `REQUESTED|CONFIRMED → CANCELLED [reason; cancellation policy outcome; finance
+reversals]` · `CONFIRMED → COMPLETED [booking COMPLETED]`.
 
 **lead_attribution.status** — `SOURCE_PENDING → ATTRIBUTED [touchpoint linked]` ·
 `SOURCE_PENDING → UNATTRIBUTED [source unknowable, reason]` · `UNATTRIBUTED → ATTRIBUTED
@@ -181,11 +188,17 @@ capture.
 **financial_period.status** — `OPEN → CLOSED [reconciliation clean or exceptions
 accepted] {finance.period.close}`; `CLOSED → OPEN [OWNER, reason, re-auth]`.
 
-**credit_terms.status**, **approval_policy.status** — `DRAFT → ACTIVE [approver ≠
-creator; approval_policy only by {policy.approval.manage}; credit_terms by
-{finance.credit.approve}] → RETIRED`. Approval policy precedence: the most specific scope
-wins (campaign/partner > product > market > entity); for margin floors, the **highest**
+**credit_terms.status** — `DRAFT → ACTIVE [approver ≠ requester] {finance.credit.approve}
+→ RETIRED`.
+
+**approval_policy.status** — `DRAFT {policy.approval.propose} → ACTIVE [re-auth]
+{policy.approval.manage} → RETIRED`. Precedence: the most specific scope wins
+(campaign/partner > product > market > entity); for margin floors the **highest**
 applicable floor applies.
+
+**Fail-closed defaults when no ACTIVE policy applies:** offer four-eyes → required;
+margin floor → every quote approval needs `approve_below_floor`; refund/payout/adjustment
+→ four-eyes always; deposit → full collected amount; credit → not available.
 
 **inquiry.status** — `OPEN → IN_PROGRESS [hotel_request or quote created] → CLOSED
 [opportunity WON/LOST]`; `OPEN|IN_PROGRESS → CANCELLED [reason]`.
@@ -205,3 +218,8 @@ touchpoints/leads (logged).
 are never served.
 
 **ai_suggestion.review_status** — `PENDING → ACCEPTED | REJECTED` (human only).
+
+**ai_run.status** (MVP 3) — `QUEUED → RUNNING → SUCCEEDED | FAILED`; `SUCCEEDED →
+DISCARDED [output failed schema validation or rejected]` (system).
+
+**spend_import_batch.status** — `VALIDATED → APPLIED | REJECTED {campaigns.spend.enter}`.

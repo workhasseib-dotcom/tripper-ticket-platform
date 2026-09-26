@@ -50,6 +50,8 @@ them explicitly. Reviews are stored in `docs/decisions/reviews/`.
 | OD-14 | AI provider, region and data-processing terms | MVP 3 | No AI in MVP 1 |
 | OD-15 | Business entities to create (legal names, countries, base currencies) | G4 | One entity "Tripper Ticket" pending legal details |
 | OD-16 | Where the canonical Git remote lives (private GitHub repo name/org) | G0 | Local only at `D:\tripper-ticket-platform` |
+| OD-17 | Pre-arrival lead time (days before check-in) | G7 | 3 days |
+| OD-18 | Deposit % for bookings we collect | G7 | Full payment (no deposit policy) |
 
 ## Log of events
 
@@ -64,3 +66,5 @@ them explicitly. Reviews are stored in `docs/decisions/reviews/`.
 - 2026-09-26 — Review round 2 on `ef3ea6b` (different reviewer): **BLOCK** — B1 and B3
   residual, 10 new BLOCK (N1–N10), 8 NOTE. Record: `reviews/G1-round2-ef3ea6b.md`. All
   fixed; awaiting round 3 by a third reviewer.
+- 2026-09-26 — Review round 3 on `2a94af2` (third reviewer): **BLOCK** — 5 new BLOCK,
+  8 NOTE. Record: `reviews/G1-round3-2a94af2.md`. All fixed; awaiting round 4.

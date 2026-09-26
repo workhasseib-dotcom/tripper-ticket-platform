@@ -12,7 +12,7 @@
 - Cross-entity access does not exist in request code. OWNER cross-entity views use audited
   read models (ARCHITECTURE §5).
 - Authorization is checked in application services via `can(actor, permission,
-  resource?)` — never only in the UI. RLS enforces entity isolation underneath.
+  mode, resource?)` — never only in the UI. RLS enforces entity isolation underneath.
 - **Field-level protection.** DTOs omit supplier cost, margin, partner terms and
   restricted PII unless the actor holds the matching permission:
   `contracting.rate.view_cost`, `rfq.offer.view_cost`, `bookings.quote.view_cost`,
@@ -45,7 +45,11 @@ action-only permissions, A = granted.
 | auth.role.assign | A | A² | — | — | — | — | — | — | — | — | — | — | — |
 | audit.log.view | A | A | — | — | — | — | — | — | — | R | — | — | — |
 | refdata.core.manage (channels, destinations, lost reasons, public forms, SLA policies) | A | A | — | — | — | — | — | — | — | — | — | — | — |
-| policy.approval.manage (approval_policy; re-auth) | A | — | — | — | — | — | — | — | — | — | — | — | — |
+| policy.approval.propose (DRAFT policies) | A | A | — | — | — | — | — | — | — | A | — | — | — |
+| policy.approval.manage (activate/retire; re-auth) | A⁶ | — | — | — | — | — | — | — | — | — | — | — | — |
+| ai.suggestion.create *(ai_allowed; humans do not need it)* | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| rfq.offer.draft_unverified *(ai_allowed, MVP 3)* | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| content.draft.create *(ai_allowed, MVP 3)* | — | — | — | — | — | — | — | — | — | — | — | — | — |
 | data.export (non-restricted) | A | A | A | — | A | — | — | — | — | A | — | — | — |
 | pii.restricted.export | A | — | — | — | — | — | — | — | — | — | — | — | — |
 | dashboard.executive.view | A | A | A | A | A | A | A | A | A | A | — | A | A³ |
@@ -115,6 +119,8 @@ OWNER/ADMIN role; otherwise OWNER + re-authentication.
 OWNER, is exempt** (applies to contract approval, offer verification when
 `four_eyes_required`, finance adjustments).
 ⁵ Within the OWNER-approved `campaign_budget_envelope`; above it OWNER only.
+⁶ OWNER may activate a policy they created (re-auth, audited) so a single-OWNER entity is
+not blocked; activation by a different OWNER is recommended where one exists.
 
 Final matrix = **owner decision OD-04** (notably: SALES does not see supplier cost by
 default).
@@ -128,7 +134,7 @@ default).
 | Quote below margin floor | `bookings.quote.approve_below_floor` (OWNER) |
 | Partner agreement | PARTNER_MANAGER proposes; FINANCE or OWNER reviews terms; OWNER approves; approver ≠ proposer (OWNER does not hold `propose`) |
 | Contract rates | Rate activation approver ≠ rate entrant |
-| Approval policies | OWNER only, re-auth, audited; changes take effect for new records only |
+| Approval policies | FINANCE/ADMIN/OWNER propose; OWNER activates (re-auth, audited). A policy change never relaxes a control already required on an existing record (four-eyes flags are monotonic); stricter policies apply at the next evaluation |
 | Payout / settlement / refund above threshold | FINANCE prepares, OWNER approves |
 | Role assignment | Audited; self-elevation impossible; commercial roles need OWNER approval |
 

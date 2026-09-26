@@ -15,11 +15,16 @@ are specified in [STATE-MACHINES.md](STATE-MACHINES.md).
    **Global (non-tenant) exceptions — the complete list:** `business_entity`, `user`,
    `user_credential`, `user_mfa`, `auth_token`, `login_attempt`, `rate_limit_bucket`,
    `role`, `permission`, `role_permission`, and reference tables in §2 marked *global*.
-   **User-scoped (not entity-scoped) tables:** `session` and `membership` carry
-   `business_entity_id` but use a *user* RLS policy (`user_id =
-   current_setting('app.user_id')`) and are read before an entity is chosen only through the
-   SECURITY DEFINER functions `resolve_session(token_hash)` and
+   **Dual-policy tables:** `session` and `membership` carry `business_entity_id NOT NULL`.
+   SELECT policy: `user_id = app.user_id OR business_entity_id = app.business_entity_id`;
+   INSERT/UPDATE/DELETE policy: `business_entity_id = app.business_entity_id` only (so an
+   entity ADMIN can invite/suspend/revoke and revoke sessions in their entity, and nobody
+   can insert a membership into another entity). Before an entity is chosen they are read
+   only through SECURITY DEFINER `resolve_session(token_hash)` and
    `list_memberships(user_id)` (ARCHITECTURE §5).
+   **Nullable-entity table:** `audit_event.business_entity_id` is NULL only for pre-entity
+   events (e.g. failed logins); those rows are visible only via `tt_reporting` to users
+   holding `audit.log.view` in every entity (OWNER), never through `tt_app`.
 3. **Same-tenant FKs.** Every tenant parent has `UNIQUE (id, be_id)`; every tenant→tenant
    FK is composite: `(parent_id, be_id) → parent(id, be_id)`. A row can therefore never
    reference a row of another business entity, even though FK checks bypass RLS.
@@ -63,12 +68,14 @@ audit_event     (id, be_id null, actor_user_id, actor_type, action, resource_typ
 outbox_event    (id, be_id, event_type, event_version, payload jsonb, occurred_at,
                  published_at null, attempts)
 idempotency_key (key, be_id, request_hash, response jsonb, created_at)
-approval_policy (id, be_id, policy_type margin_floor|offer_four_eyes|refund|payout|
+approval_policy (id, be_id, policy_type margin_floor|offer_four_eyes|refund|payout|deposit|
                  adjustment|campaign_budget_envelope, scope_type entity|market|product|
                  partner|campaign, scope_id null, floor_bp null, threshold_minor null,
                  threshold_currency null, valid_from, valid_to null, status
                  DRAFT|ACTIVE|RETIRED, created_by, approved_by)
-                 -- written only with policy.approval.manage (OWNER, re-auth, audited)
+                 -- DRAFT by policy.approval.propose; activation by policy.approval.manage
+                 -- (OWNER, re-auth, audited). deposit: floor_bp = % of collected sell.
+                 -- Fail-closed defaults when no ACTIVE policy: STATE-MACHINES §8.
 ```
 
 ## 2. Reference data (tables, not enums)
@@ -134,6 +141,8 @@ campaign_approval (id, campaign_id, step strategy|budget|launch, decided_by, dec
 spend_entry     (id, be_id, campaign_id, channel_id, spend_date, amount_minor,
                  amount_currency, source manual|import, import_batch_id null,
                  external_ref, entered_by)
+spend_import_batch (id, be_id, file_id, row_count, status VALIDATED|APPLIED|REJECTED,
+                 imported_by, applied_at)
 ```
 
 ## 5. Content & creative
@@ -214,7 +223,7 @@ partner         (id, be_id, legal_name, trade_name, country_code, website, lifec
                  owner_user_id, tier)
 partner_role    (partner_id, partner_type_code)                   -- many-to-many
 partner_agreement (id, be_id, partner_id, revenue_model_code, terms jsonb (validated),
-                 valid_from, valid_to, status, proposed_by, approved_by,
+                 valid_from, valid_to, status, proposed_by, reviewed_by, approved_by,
                  document_file_id null, supersedes_id null)
 partner_meeting (id, be_id, partner_id, occurred_at, attendees, notes, next_step)
 ```
@@ -264,7 +273,8 @@ hotel_request   (id, be_id, ref, opportunity_id, inquiry_id null, customer_id, m
                  group_type FIT|GROUP, budget_minor null, budget_currency null,
                  response_deadline, request_status, owner_user_id)
 hotel_request_room (id, be_id, hotel_request_id, room_no, adults, children,
-                 child_ages smallint[] [R])            -- per-room occupancy
+                 child_ages_enc bytea [R])  -- envelope-encrypted JSON array of ages;
+                                            -- count must equal children (app-validated)
 hotel_request_line (id, be_id, hotel_request_id, hotel_id, status, skip_reason null,
                  contract_check jsonb, sent_at, sent_via, response_due_at)
 supplier_offer  (id, be_id, hotel_request_line_id,
@@ -290,7 +300,8 @@ quote           (id, be_id, ref, opportunity_id, hotel_request_id null, customer
                  margin_floor_bp_applied, floor_exception_approved_by null,
                  floor_exception_approved_at null, approved_by, approved_at,
                  supersedes_id null)
-quote_line      (id, be_id, quote_id, kind hotel|service, supplier_offer_id null,
+quote_line      (id, be_id, quote_id, option_label, kind hotel|service|fee,
+                 supplier_offer_id null,
                  description, cost_minor, cost_currency, sell_minor, sell_currency,
                  fx_snapshot_id null, cost_in_sell_minor, margin_bp)
                  -- CHECK (kind <> 'hotel' OR supplier_offer_id IS NOT NULL)
@@ -299,9 +310,14 @@ quote_line      (id, be_id, quote_id, kind hotel|service, supplier_offer_id null
                  --   sell_currency = quote.sell_currency;
                  --   supplier_offer belongs to a line of quote.hotel_request_id
                  -- cost_* and fx snapshotted from the VERIFIED offer at quote approval
+                 -- option_label groups alternatives (e.g. "A: Hotel X", "B: Hotel Y");
+                 -- lines with the same label are combined items of one option
 booking         (id, be_id, ref, quote_id, customer_id, partner_id null, lead_id null,
                  status, cancel_reason null, attribution_snapshot jsonb,
-                 credit_terms_id null, credit_approved_by null, credit_approved_at null)
+                 accepted_option_label null, deposit_required_minor null,
+                 deposit_required_currency null,
+                 credit_terms_id null, credit_requested_by null, credit_approved_by null,
+                 credit_approved_at null)
 credit_terms    (id, be_id, counterparty_type customer|partner, counterparty_id,
                  limit_minor, limit_currency, payment_days, status DRAFT|ACTIVE|RETIRED,
                  requested_by, approved_by)            -- approver ≠ requester
@@ -309,7 +325,8 @@ booking_line    (id, be_id, booking_id, quote_line_id, kind, hotel_id null,
                  supplier_offer_id null, contract_id null, revenue_model_code,
                  supplier_confirmation_ref, check_in, check_out,
                  cost_minor, cost_currency, sell_minor, sell_currency,
-                 fx_snapshot_id null, commission_bp null, status)
+                 fx_snapshot_id null, commission_bp null,
+                 collection_mode collected_by_us|pay_at_hotel, status)
                  -- all commercial values copied from quote_line / supplier_offer
 booking_guest   (id, be_id, booking_id, full_name [R], is_child, age_at_travel [R])
 voucher         (id, be_id, booking_id, file_id, issued_at, issued_by)
@@ -324,10 +341,12 @@ financial_period(id, be_id, period_month, status OPEN|CLOSED, closed_by, closed_
 financial_entry (id, be_id, booking_id null, booking_line_id null, payment_record_id null,
                  entry_type gross_revenue|supplier_cost|commission_receivable|
                  partner_payable|affiliate_payable|refund|adjustment|settlement|
-                 gross_booking_value_memo,
+                 gross_booking_value_memo|supplier_payable,
                  amount_minor CHECK (> 0), amount_currency, direction debit|credit,
                  counterparty_type, counterparty_id, occurred_on, due_on null,
-                 settles_entry_id null, reversal_of null UNIQUE, posted_by)
+                 settles_entry_id null, reversal_of null UNIQUE, posted_by,
+                 approved_by null)   -- approved_by ≠ posted_by required for manual
+                                     -- adjustments/reversals (four-eyes)
                  -- settlement entries point at the payable they settle (composite FK);
                  -- OPEN|PARTIAL|SETTLED is DERIVED from the sum of settling entries
                  -- UPDATE/DELETE revoked from app role + trigger rejecting them
@@ -344,7 +363,8 @@ file_object     (id, be_id, storage_key, original_name, mime_type, size_bytes, s
 file_link       (be_id, file_id, subject_type, subject_id, purpose)
                  -- access = permission to view the linked subject AND the file class
 ai_run          (id, be_id, purpose, model, prompt_template_version, input_ref,
-                 output jsonb, status, requested_by, cost_estimate)
+                 output jsonb, status QUEUED|RUNNING|SUCCEEDED|FAILED|DISCARDED,
+                 requested_by, cost_estimate)
 ai_suggestion   (id, be_id, ai_run_id, subject_type, subject_id, kind, body jsonb,
                  review_status PENDING|ACCEPTED|REJECTED, reviewed_by)
 ```
@@ -361,7 +381,7 @@ visitor? ─► web_session ─► touchpoint ◄──────────�
                               │
                             lead ─► opportunity ─► hotel_request ─► request_line ─► supplier_offer (VERIFIED, locked)
                                            │              │                                 │
-                                           └──► quote (hotel_request_id, fx_snapshot) ◄── quote_line (cost snapshot)
+                                           └──► quote (hotel_request_id, options) ◄── quote_line (cost + fx snapshot)
                                                    │
                                                 booking ─► booking_line (revenue_model) ─► financial_entry
                                                    │
