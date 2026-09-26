@@ -31,7 +31,8 @@ Performance, Partner Performance, Hotel Requests, Finance, Risks (expiring contr
 expiring offers, stop-sales on booked dates, unattributed leads, overdue payables).
 
 Every KPI has a written definition (ATTRIBUTION-MODEL §5) and a drill-down to records.
-"Commission Payable" in MVP 1 is computed from approved agreements and confirmed bookings;
+"Commission Payable" = Σ outstanding `partner_payable` + `affiliate_payable` entries (net of
+reversals and settlements; FINANCE-MODEL §3);
 supplier settlement recording (four-eyes, via `finance_request`) is MVP 1; the partner/affiliate payout workflow is MVP 2.
 
 ## 2. MVP 2

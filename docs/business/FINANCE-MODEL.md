@@ -29,8 +29,10 @@ rejected by trigger; `amount_minor > 0`; `reversal_of` unique). Corrections are 
 entries plus a new entry; `adjustment_reason = 'correction'` is used only for ledger
 corrections that have no original entry to reverse (e.g. a bank charge). Refund entries reference their `payment_record`. Payables carry
 `due_on`; settlement entries reference the payable via `settles_entry_id`, and
-OPEN/PARTIAL/SETTLED is **derived** from their sum (never stored), which feeds the
-dashboard "overdue payables" risk.
+status is **derived** (never stored): outstanding = amount − its reversal (if any) −
+Σ settlements; a reversed payable has status REVERSED and is excluded from open/overdue
+payables and payouts. Reversal rows are never payables and can never themselves be
+reversed. This feeds the dashboard "overdue payables" risk.
 Entries are created by domain events, per booking line, according to the line's
 `revenue_model_code`:
 
@@ -56,15 +58,16 @@ commissionable bookings from being counted as full revenue.
 
 | Event | Entries |
 |---|---|
-| Booking confirmed | per revenue-model table above |
+| Booking confirmed | per revenue-model table above, for each line CONFIRMED at that moment; lines already CANCELLED or DECLINED receive no revenue-model or partner/affiliate entries |
 | Booking attributed to partner/affiliate | partner_payable / affiliate_payable per agreement terms (pending until eligibility) |
-| Booking line cancelled | Reverse the line's revenue-model entries (system reversal), **including its partner/affiliate payables** — in MVP 1 no partner or affiliate commission is payable on cancelled lines — then: **net-rate / service / fee lines** (fee lines post no supplier cost) → `gross_revenue` = customer charge, `supplier_cost` = supplier charge (with `due_on`). **Commissionable `collected_by_us`** → `supplier_payable` = supplier charge (with `due_on`); customer charge = supplier charge converted (trigger), so the cash we retain equals what we owe the hotel. **Commissionable `pay_at_hotel`** → nothing (hotel collects directly). Commission on cancellation charges is **not earned in MVP 1** (no such flag exists; revisit in MVP 2) |
+| Booking line cancelled | Reverse all of the line's revenue-model rows (system reversal; per the ERD these include its partner/affiliate payables) — in MVP 1 no partner or affiliate commission is payable on cancelled lines. In MVP 1 partner/affiliate payables are never settled (their payout workflow is MVP 2), so they are always unsettled when reversed; MVP 2 must define clawback of settled commissions before enabling those payouts. Then: **net-rate / service / fee lines** (fee lines post no supplier cost) → `gross_revenue` = customer charge, `supplier_cost` = supplier charge (with `due_on`). **Commissionable `collected_by_us`** → `supplier_payable` = supplier charge (with `due_on`); customer charge = supplier charge converted (trigger), so the cash we retain equals what we owe the hotel. **Commissionable `pay_at_hotel`** → nothing (hotel collects directly). Commission on cancellation charges is **not earned in MVP 1** (no such flag exists; revisit in MVP 2) |
 | Refund issued | refund entry linked to payment_record |
-| Settlement paid (supplier, partner or affiliate) | settlement entry clearing payables, via an approved `finance_request` of kind `payout` (always four-eyes). MVP 1 records supplier settlements this way so the "overdue payables" risk can clear |
+| Settlement paid | settlement entry clearing a payable, via an approved `finance_request` of kind `payout` (always four-eyes), capped at the payable's outstanding amount. **MVP 1: payout requests settle supplier payables (`supplier_cost`, `supplier_payable`) only**; partner/affiliate payouts are MVP 2 |
 
 Commission eligibility (e.g. after travel completion, after payment received) is defined
-per agreement (OD-05) and applied by a job; payouts require FINANCE preparation + OWNER
-approval.
+per agreement (OD-05) and applied by a job, which evaluates each payable **net of
+reversals** and never flags or posts anything for CANCELLED or DECLINED lines; payouts
+require FINANCE preparation + OWNER approval.
 
 This is an operational sub-ledger, not the statutory accounting system. Export to the
 accounting system (OD-03) is MVP 2.

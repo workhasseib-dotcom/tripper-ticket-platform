@@ -100,3 +100,6 @@ them explicitly. Reviews are stored in `docs/decisions/reviews/`.
   `reviews/G1-confirm-16dd077.md`. NOTE 1 applied (revenue-model row list; partner/affiliate
   payables reversed on line cancellation) — to be re-read in the G2 Security Gate review.
   NOTE 3 (restructure finance_request guard text) deferred as wording only.
+- 2026-09-26 — Phase 0 closeout: scoped review of `0d42cbf` **BLOCK** (reversed payables
+  still payable; no payout cap). Record: `reviews/G1-scoped-0d42cbf.md`. Fix prepared on
+  `fix/g1-payable-reversal`; requires independent re-review before merge.

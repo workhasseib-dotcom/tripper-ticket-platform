@@ -66,7 +66,7 @@ FX snapshot and are labelled with it.
 | Booking rate | confirmed bookings ÷ qualified leads |
 | Revenue | FINANCE-MODEL §3 "Reported Revenue" (`gross_revenue` + `commission_receivable` entries, net of reversals, − customer concessions); commissionable GBV excluded. GBV reported separately |
 | Gross margin | revenue − supplier cost (or commission earned) |
-| Marketing contribution | gross margin − partner/affiliate payables − attributed spend |
+| Marketing contribution | gross margin − partner/affiliate payables (net of reversals) − attributed spend |
 | LTV | cumulative gross margin per customer (realized; predictive LTV later) |
 | Repeat rate | customers with ≥2 bookings ÷ customers with ≥1 booking, per period |
 

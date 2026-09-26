@@ -407,8 +407,17 @@ financial_entry (id, be_id, booking_id null, booking_line_id null, payment_recor
                  --        OR booking_id IS NOT NULL)
                  -- trigger: goodwill/dispute adjustments in the booking sell currency
                  -- a reversal copies entry_type and adjustment_reason of the reversed row
-                 -- settlement entries point at the payable they settle (composite FK);
-                 -- OPEN|PARTIAL|SETTLED is DERIVED from the sum of settling entries
+                 -- settlement entries point at the payable they settle (composite FK)
+                 -- PAYABLE = row with entry_type IN (supplier_cost, supplier_payable,
+                 --   partner_payable, affiliate_payable) AND reversal_of IS NULL.
+                 --   Reversal rows are never payables and carry no due_on.
+                 -- OUTSTANDING(payable) = amount − amount of its reversal row (if any)
+                 --   − Σ settling entries. A payable that has a reversal row is REVERSED
+                 --   and excluded from open/overdue payables and from payouts.
+                 --   OPEN|PARTIAL|SETTLED|REVERSED is DERIVED, never stored.
+                 -- trigger: settles_entry_id must reference an unreversed PAYABLE, and
+                 --   Σ settlements ≤ its amount; reversal_of must reference a row whose
+                 --   own reversal_of IS NULL (a reversal can never be reversed)
                  -- append-only: UPDATE/DELETE revoked from runtime roles + trigger
 finance_request (id, be_id, kind adjustment|reversal|refund|payout, booking_id null,
                  payload jsonb (validated; amounts as minor-unit strings), reason,

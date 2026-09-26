@@ -103,7 +103,7 @@ action-only permissions, A = granted.
 | finance.entry.view | A | A | — | — | — | — | — | — | — | A | — | — | — |
 | finance.entry.post (adjustments, reversals) | A⁴ | — | — | — | — | — | — | — | — | A⁴ | — | — | — |
 | finance.credit.approve (credit terms, booking credit) | A⁴ | — | — | — | — | — | — | — | — | A⁴ | — | — | — |
-| finance.payment.record | A | — | — | — | — | — | — | — | — | A | — | — | — |
+| finance.payment.record (payments; prepares refund/payout requests⁷) | A | — | — | — | — | — | — | — | — | A | — | — | — |
 | finance.fx.manage | A | — | — | — | — | — | — | — | — | A | — | — | — |
 | finance.period.close | A | — | — | — | — | — | — | — | — | A | — | — | — |
 | finance.payout.approve | A⁴ | — | — | — | — | — | — | — | — | — | — | — | — |
@@ -123,6 +123,8 @@ approval, credit approval).
 ⁵ Within the OWNER-approved `campaign_budget_envelope`; above it OWNER only.
 ⁶ OWNER may activate a policy they created (re-auth, audited) so a single-OWNER entity is
 not blocked; activation by a different OWNER is recommended where one exists.
+⁷ Preparing a payout request uses `finance.payment.record` although payouts never create
+a `payment_record`; approval is `finance.payout.approve` (OWNER).
 
 Final matrix = **owner decision OD-04** (notably: SALES does not see supplier cost by
 default).

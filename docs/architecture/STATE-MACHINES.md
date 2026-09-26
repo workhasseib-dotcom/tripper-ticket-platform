@@ -274,16 +274,24 @@ DISCARDED [output failed schema validation or rejected]` (system).
 
 **spend_import_batch.status** — `VALIDATED → APPLIED | REJECTED {campaigns.spend.enter}`.
 
-**finance_request.status** — `PENDING → APPROVED [decided_by ≠ requested_by; re-validated
-at decision time under a lock on the booking: a refund ≤ the current refundable excess
-(approved refunds are already recorded, so they are not subtracted again), currency =
-booking sell currency; existing concessions + the new one ≤ the booking's collected
-amount before concessions (collected amount never negative). Direct refunds under an
-applicable threshold take the same lock and cap;
-the ledger row is dated `occurred_on` = approval date if the original period is CLOSED]
-{create: adjustment/reversal finance.entry.post, refund/payout finance.payment.record ·
-approve: adjustment/reversal finance.entry.post, refund finance.refund.approve (re-auth),
-payout finance.payout.approve (re-auth)}`. An approved `payout` inserts only
-`financial_entry` settlement rows — never a `payment_record` (payment_record `out` means a
-customer refund) · `PENDING → REJECTED [reason]` ·
+**finance_request.status** — `PENDING → APPROVED` · `PENDING → REJECTED [reason]` ·
 `PENDING → CANCELLED [by requester]`.
+- *Create permission:* adjustment/reversal `finance.entry.post`; refund/payout
+  `finance.payment.record` (FINANCE prepares; see RBAC note ⁷).
+- *Approve permission:* adjustment/reversal `finance.entry.post`; refund
+  `finance.refund.approve` (re-auth); payout `finance.payout.approve` (re-auth).
+  Always `decided_by ≠ requested_by`.
+- *Guards, re-validated at decision time under a lock on the booking (payouts: on each
+  target payable):* refund ≤ current refundable excess (approved refunds are already
+  recorded and are not subtracted again) and in the booking sell currency; existing
+  concessions + the new one ≤ collected amount before concessions (never negative);
+  **each payout settlement amount ≤ the target payable's current outstanding amount**,
+  target must be an unreversed payable, and in MVP 1 only supplier payables. Direct
+  refunds under an applicable threshold take the same lock and cap.
+- *Effects:* the ledger row is dated `occurred_on` = approval date if the original
+  period is CLOSED. An approved `payout` inserts only `financial_entry` rows with
+  `entry_type = 'settlement'` — never a `payment_record`. An approved `refund` inserts a
+  `payment_record` (direction `out`) plus its `refund` entry. Enforced by triggers:
+  `payment_record` direction `out` requires `finance_request_id` of kind `refund` (or a
+  direct under-threshold refund); `finance_request` kind `payout` may insert only
+  `settlement` entries; CHECK `(entry_type = 'refund') = (payment_record_id IS NOT NULL)`.

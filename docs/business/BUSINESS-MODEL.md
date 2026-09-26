@@ -51,8 +51,8 @@ gross_booking_value = sum(selling price of booking lines)       (GBV, reported s
 revenue             = gross_revenue + commission_receivable − customer concessions (FINANCE-MODEL §3)
 supplier_cost       = supplier_cost entries (net-rate and service lines)
 gross_margin        = revenue − supplier_cost
-partner_payable     = commissions owed to distributing partners
-affiliate_payable   = commissions owed to affiliates/influencers/referrers
+partner_payable     = commissions owed to distributing partners (net of reversals)
+affiliate_payable   = commissions owed to affiliates/influencers/referrers (net of reversals)
 net_contribution    = gross_margin − partner_payable − affiliate_payable
 marketing_contribution = net_contribution − attributed marketing spend
 ```
