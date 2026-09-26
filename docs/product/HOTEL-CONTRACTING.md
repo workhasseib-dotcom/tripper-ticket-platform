@@ -108,7 +108,7 @@ release, payment deadline, expiry.
 4. `four_eyes_required` is recomputed on every commercial-field edit and at verification
    against the `offer_four_eyes` policy applicable to the offer's scope — **true if no
    ACTIVE policy applies to that scope** (fail-closed) — and is **monotonic** (once true, never false). If the offer currency differs from the policy threshold currency and no
-   recorded `fx_snapshot` converts it, four-eyes is required. When required, the verifier
+   `fx_snapshot` exists per the rule in STATE-MACHINES §8, four-eyes is required. When required, the verifier
    must differ from the entrant and from every user who edited a commercial field — no
    exceptions.
 5. Only `VERIFIED`, unexpired offers can be referenced by a hotel quote line

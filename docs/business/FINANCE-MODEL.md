@@ -60,7 +60,7 @@ commissionable bookings from being counted as full revenue.
 | Booking attributed to partner/affiliate | partner_payable / affiliate_payable per agreement terms (pending until eligibility) |
 | Booking line cancelled | Reverse the line's entries, then: **net-rate / service / fee lines** (fee lines post no supplier cost) → `gross_revenue` = customer charge, `supplier_cost` = supplier charge (with `due_on`). **Commissionable `collected_by_us`** → `supplier_payable` = supplier charge (with `due_on`); customer charge = supplier charge converted (trigger), so the cash we retain equals what we owe the hotel. **Commissionable `pay_at_hotel`** → nothing (hotel collects directly). Commission on cancellation charges is **not earned in MVP 1** (no such flag exists; revisit in MVP 2) |
 | Refund issued | refund entry linked to payment_record |
-| Settlement paid | settlement entry clearing payables |
+| Settlement paid (supplier, partner or affiliate) | settlement entry clearing payables, via an approved `finance_request` of kind `payout` (always four-eyes). MVP 1 records supplier settlements this way so the "overdue payables" risk can clear |
 
 Commission eligibility (e.g. after travel completion, after payment received) is defined
 per agreement (OD-05) and applied by a job; payouts require FINANCE preparation + OWNER

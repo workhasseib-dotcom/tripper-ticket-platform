@@ -87,3 +87,8 @@ them explicitly. Reviews are stored in `docs/decisions/reviews/`.
   (adjustment four-eyes contradiction), 8 NOTE. Record: `reviews/G1-round9-bd82fd2.md`.
   Fixed: manual adjustments always four-eyes; `finance_request` holds pending items;
   awaiting round 10.
+- 2026-09-26 — Review round 10 on `2190db7` (tenth reviewer): **PASS** — no BLOCK, 8 NOTE.
+  Record: `reviews/G1-round10-2190db7.md`. NOTEs applied as a follow-up (layout
+  regressions in ERD, `finance_request` state machine, manual-entry definition,
+  payouts/settlements always four-eyes); confirmation review of that diff required before
+  the gate is recorded as closed.

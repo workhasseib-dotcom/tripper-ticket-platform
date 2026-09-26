@@ -192,7 +192,9 @@ PERFORMANCE_REVIEW → LEARNING`; `REVIEW → PRODUCTION [changes]`; `SCHEDULED 
 **booking_line.status** — `REQUESTED → CONFIRMED [supplier_confirmation_ref; for
 contract-sourced lines allotment_usage rows are created — room type from
 `supplier_offer_rate_basis → contract_rate.room_type_id`, rooms from the request's
-`hotel_request_room` count, one row per stay date; exceeding `allotment.rooms` does not
+`hotel_request_room` rows, allocated per room and its contract rate, one row per stay
+date; if no allotment covers a date no usage row is created and an alert is raised;
+exceeding `allotment.rooms` does not
 block confirmation (the hotel's written confirmation is authoritative) but raises a
 contracting alert]` ·
 `REQUESTED → DECLINED [reason]` · `DECLINED → CANCELLED [client agreed to proceed without
@@ -230,12 +232,13 @@ each and the strictest result applies; campaign = the booking/lead first-touch c
 lead), partner of its opportunity, first-touch campaign of its attribution snapshot, and
 the product categories of its lines (strictest applies). A payout settling payables of
 several bookings is evaluated per booking and the strictest result applies. If a threshold's currency differs
-from the amount's currency and no `fx_snapshot` of the entity for that pair dated on or
-before the evaluation date exists (the latest such snapshot is used), four-eyes is required
+from the amount's currency and no `fx_snapshot` of the entity with base = amount currency
+and quote = threshold currency dated on or before the evaluation date exists (the latest
+such snapshot is used), four-eyes is required
 (fail-closed), as for offers.
 Precedence: the most specific scope wins (campaign/partner > product > market > entity);
 when policies of equal specificity both apply (e.g. campaign and partner), the
-**strictest** applies — highest margin floor, lowest four-eyes/refund/payout threshold.
+**strictest** applies — highest margin floor, lowest four-eyes/refund threshold.
 `scope_ref` validation (trigger): NULL for `entity`; a `product_category.code` for
 `product`; otherwise an existing market/partner/campaign row of the same entity.
 
@@ -270,3 +273,12 @@ are never served.
 DISCARDED [output failed schema validation or rejected]` (system).
 
 **spend_import_batch.status** — `VALIDATED → APPLIED | REJECTED {campaigns.spend.enter}`.
+
+**finance_request.status** — `PENDING → APPROVED [decided_by ≠ requested_by; re-validated
+at decision time under a lock on the booking: a refund ≤ the current refundable excess
+minus other APPROVED-but-unpaid refunds, currency = booking sell currency; a concession
+≤ the booking's collected amount before concessions (collected amount never negative);
+the ledger row is dated `occurred_on` = approval date if the original period is CLOSED]
+{adjustment/reversal: finance.entry.post · refund: finance.refund.approve (re-auth) ·
+payout: finance.payout.approve (re-auth)}` · `PENDING → REJECTED [reason]` ·
+`PENDING → CANCELLED [by requester]`.

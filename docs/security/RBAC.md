@@ -138,7 +138,7 @@ default).
 | Contract rates | Rate activation approver ≠ rate entrant |
 | Approval policies | FINANCE/ADMIN/OWNER propose; OWNER activates (re-auth, audited). A policy change never relaxes a control already required on an existing record (four-eyes flags are monotonic); stricter policies apply at the next evaluation |
 | Manual financial adjustment / reversal (incl. goodwill, dispute) | approver ≠ poster, **always** (no threshold) |
-| Payout / settlement / refund requiring four-eyes (above threshold, or any refund when no refund policy applies) | FINANCE prepares/records, OWNER approves (`finance.payout.approve` / `finance.refund.approve`); approver ≠ recorder |
+| Payout / supplier settlement (always) and refund requiring four-eyes (above an applicable refund threshold, or any refund when no refund policy applies) | FINANCE prepares/records, OWNER approves (`finance.payout.approve` / `finance.refund.approve`); approver ≠ recorder |
 | Role assignment | Audited; self-elevation impossible; commercial roles need OWNER approval |
 
 ## 5. Authentication requirements

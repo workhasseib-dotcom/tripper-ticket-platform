@@ -76,15 +76,16 @@ audit_event     (id, be_id null, actor_user_id, actor_type, action, resource_typ
 outbox_event    (id, be_id, event_type, event_version, payload jsonb, occurred_at,
                  published_at null, attempts)
 idempotency_key (key, be_id, request_hash, response jsonb, created_at)
-approval_policy (id, be_id, policy_type margin_floor|offer_four_eyes|refund|payout|
-                 campaign_budget_envelope,   -- no adjustment policy: manual adjustments
-                                             --   always need four-eyes scope_type entity|market|product|
+approval_policy (id, be_id, policy_type margin_floor|offer_four_eyes|refund|
+                 campaign_budget_envelope, scope_type entity|market|product|
                  partner|campaign, scope_ref text null (uuid of market/partner/campaign,
                  or product_category code), floor_bp null, threshold_minor null,
                  threshold_currency null, valid_from, valid_to null, status
                  DRAFT|ACTIVE|RETIRED, created_by, approved_by)
                  -- DRAFT by policy.approval.propose; activation by policy.approval.manage
                  -- (OWNER, re-auth, audited).
+                 -- No adjustment or payout policy types: manual adjustments/reversals,
+                 --   payouts and settlements always need four-eyes.
                  -- Fail-closed defaults when no ACTIVE policy: STATE-MACHINES §8.
 ```
 
@@ -387,26 +388,33 @@ financial_entry (id, be_id, booking_id null, booking_line_id null, payment_recor
                  amount_minor CHECK (> 0), amount_currency, direction debit|credit,
                  counterparty_type, counterparty_id, occurred_on, due_on null,
                  settles_entry_id null, reversal_of null UNIQUE, posted_by,
-                 approved_by null,   -- NOT NULL and ≠ posted_by for every manual
-                                     -- adjustment and reversal (trigger), always
-                 finance_request_id null,
+                 approved_by null, finance_request_id null,
                  adjustment_reason null goodwill|dispute|fx|correction)
+                 -- MANUAL entry = finance_request_id IS NOT NULL. Every
+                 --   entry_type='adjustment' row and every user-initiated reversal is
+                 --   manual and has approved_by NOT NULL and ≠ posted_by (trigger).
+                 --   System postings (booking confirm/cancel per FINANCE-MODEL §3,
+                 --   incl. their automatic reversals of revenue-model postings) have
+                 --   finance_request_id NULL and never have entry_type 'adjustment'.
                  -- CHECK ((entry_type = 'adjustment') = (adjustment_reason IS NOT NULL))
                  -- CHECK (adjustment_reason NOT IN ('goodwill','dispute')
                  --        OR booking_id IS NOT NULL)
                  -- trigger: goodwill/dispute adjustments in the booking sell currency
                  -- a reversal copies entry_type and adjustment_reason of the reversed row
-finance_request (id, be_id, kind adjustment|reversal|refund|payout, booking_id null,
-                 payload jsonb (validated; amounts as minor-unit strings), reason,
-                 status PENDING|APPROVED|REJECTED, requested_by, decided_by null,
-                 decided_at null)
-                 -- prepared-but-unapproved items live here; the financial_entry /
-                 -- payment_record row is inserted only on APPROVED (decided_by ≠
-                 -- requested_by) or immediately when no four-eyes applies (refunds under
-                 -- an applicable threshold only)
                  -- settlement entries point at the payable they settle (composite FK);
                  -- OPEN|PARTIAL|SETTLED is DERIVED from the sum of settling entries
-                 -- UPDATE/DELETE revoked from app role + trigger rejecting them
+                 -- append-only: UPDATE/DELETE revoked from runtime roles + trigger
+finance_request (id, be_id, kind adjustment|reversal|refund|payout, booking_id null,
+                 payload jsonb (validated; amounts as minor-unit strings), reason,
+                 status PENDING|APPROVED|REJECTED|CANCELLED, requested_by,
+                 decided_by null, decided_at null)
+                 -- prepared-but-unapproved items live here (payout covers supplier
+                 --   settlements and partner/affiliate payouts); changes only via its
+                 --   status transition (STATE-MACHINES §8), immutable once decided.
+                 -- On APPROVED the ledger / payment_record row is inserted with
+                 --   posted_by|recorded_by = requested_by and approved_by = decided_by.
+                 -- Only refunds under an applicable ACTIVE refund threshold skip the
+                 --   request and are recorded directly.
 payment_record  (id, be_id, booking_id, direction in|out, method, amount_minor,
                  amount_currency, received_on, reference [C], recorded_by,
                  approved_by null, finance_request_id null)   -- no card data
