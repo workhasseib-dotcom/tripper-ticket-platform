@@ -111,7 +111,7 @@ queries:
     output: Assignment
     list: true
   ops.list_pending_offers: {phase: P4, http: {surface: console, path: /assignments, tag: operations}, permission: ops.read, output: Assignment, list: true, params: {status: "status:assignment", resource_type: "enum:[driver,representative,guide,vehicle,supplier]", deadline_before: date}}
-  ops.list_flight_watches: {phase: P4, http: {surface: console, path: /flight-watches, tag: operations}, permission: ops.read, output: FlightWatch, list: true, params: {flight_date: date, status: "enum:[SCHEDULED,DELAYED,DEPARTED,LANDED,CANCELLED,DIVERTED,UNKNOWN]"}}
+  ops.list_flight_watches: {phase: P4, http: {surface: console, path: /flight-watches, tag: operations}, permission: ops.read, output: FlightWatch, list: true, params: {flight_date: date, status: "status:flight_status"}}
   rules.list: {phase: P4, http: {surface: console, path: /rules, tag: operations}, permission: ops.read, output: Rule, list: true, params: {status: "status:master_data"}}
   ops.list_runs: {phase: P4, http: {surface: console, path: /runs, tag: operations}, permission: ops.read, output: Run, list: true, params: {local_date: date, status: "status:run", driver_id: uuid}}
   ops.get_run: {phase: P4, http: {surface: console, path: "/runs/{run_id}", tag: operations}, permission: ops.read, output: Run, etag: true}

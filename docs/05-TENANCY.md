@@ -55,7 +55,7 @@ returning the minimum data, each with a pinned `search_path`, each covered by te
 | Path | Why it needs it | Mechanism |
 |---|---|---|
 | Webhook ingress | Tenant unknown until the integration is identified | `resolve_integration(public_endpoint_id) → (tenant_id, integration_id)`; then normal tenant context |
-| Inbound WhatsApp / e-mail | Tenant unknown until the receiving number/address is identified | `resolve_channel(provider_account_id or inbound_address) → (tenant_id, channel_account_id)` |
+| Inbound WhatsApp / e-mail | Tenant unknown until the receiving number/address is identified | `resolve_channel(provider_account_id or inbound_address) → (tenant_id, channel_account_id)`; identities are unique across tenants, ownership proven before activation, inbound addresses platform-generated, nothing returned on ambiguity |
 | Magic-link opening | Token arrives without a session | `resolve_magic_link(token_hash) → (tenant_id, purpose, subject)`; single purpose, expiry and use count enforced inside |
 | Login (membership list) | User picks a tenant | `my_memberships(user_id)` returns only the authenticated user's own memberships |
 | Outbox relay | Publishes all tenants' events | Role `app_relay`: SELECT/UPDATE(`published_at`, `attempts`) on `outbox.event` only, via a policy that applies to that role on that table only; no other grants |
@@ -122,7 +122,8 @@ flag.
 - Privilege map, ownership, role attributes and default privileges pinned (no runtime owner,
   no BYPASSRLS).
 - Every §2a definer/resolver: exact set of definer functions pinned; each returns only its
-  documented columns; wrong/expired/reused tokens and unknown endpoints return nothing; the relay
+  documented columns; channel identities and webhook endpoints cannot be registered by a second
+  tenant; wrong/expired/reused tokens and unknown endpoints return nothing; the relay
   role can touch nothing but `outbox.event`; scheduler jobs without a tenant fail closed.
 - Shared reference data (`catalog.reference_location`, currencies, FX reference rates) holds no
   tenant data; tenant tables never reference another tenant's rows (composite FKs) and reference

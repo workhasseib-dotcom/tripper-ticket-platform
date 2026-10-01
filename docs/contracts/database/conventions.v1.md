@@ -90,6 +90,10 @@ CREATE POLICY tenant_isolation ON booking.booking_item
 - `idempotency_key (tenant_id, scope, principal_id, action, key)` UNIQUE, with `request_hash`,
   `response_ref`, `expires_at` (≥ 24 h; ≥ 30 days for money actions).
 - `outbox.inbox_dedup (consumer, event_id)` UNIQUE (non-tenant technical table).
+- **Pre-tenant identities are globally unique** (they decide the tenant before any context
+  exists, `05` §2a): `comm.channel_account (channel, provider, provider_account_id)`, inbound e-mail
+  addresses (platform-generated) and `integ.integration.public_endpoint_id` each carry a UNIQUE
+  index across all tenants; resolvers return nothing on ambiguity; covered by the adversarial suite.
 
 ## 6. Migrations
 

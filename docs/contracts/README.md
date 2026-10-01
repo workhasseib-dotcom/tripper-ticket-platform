@@ -1,9 +1,10 @@
 # Contracts v1
 
-Status: **DRAFT v1, revision 3 — complete for owner review (2026-10-01).** Revisions 2 and 3 apply two
-rounds of three independent reviews (money, security/tenancy, consistency). Round 1: all three
-FAIL (3 blockers, 32 major). Round 2: consistency PASS; security 1 major, money 3 major — all
-addressed in revision 3, together with the minor findings. Started on the owner's go-ahead
+Status: **DRAFT v1, revision 4 — complete for owner review (2026-10-01).** Revisions 2–4 apply three
+rounds of independent reviews (money, security/tenancy, consistency). Round 1: all three FAIL
+(3 blockers, 32 major). Round 2: consistency PASS; security 1 major, money 3 major. Round 3:
+consistency PASS; security 1 major, money 2 major (all in non-base-currency and channel-identity
+edge cases) — all addressed in revision 4. Started on the owner's go-ahead
 ("موافق، ابدأ P0 Contracts"). Nothing here is product code; after approval the files move into
 `packages/contracts` in the P0 skeleton and are enforced by contract tests (`19`).
 
@@ -32,7 +33,7 @@ addressed in revision 3, together with the minor findings. Started on the owner'
 | `adapters/connector-contract-template.md` | What discovery must establish before any adapter | `10` §2 |
 | `finance/posting-rules.v1.md` | Ledger posting rules: recognition per unit, charges, customer position, execution costs, FX (book base, realized result), refunds, credit notes, payment status, guards, invariants | `14` (details), OD-08/OD-23 |
 | `finance/chart-of-accounts.template.v1.yaml` | Default chart template | `14` §2 |
-| `finance/posting-vectors.v1.yaml` · `finance/status-vectors.v1.yaml` | 19 journal scenarios (incl. foreign-currency bookings, payables and holds) · 16 payment-status and 7 guard cases | posting rules |
+| `finance/posting-vectors.v1.yaml` · `finance/status-vectors.v1.yaml` | 20 journal scenarios (incl. foreign-currency bookings, payables, holds) · 16 payment-status and 7 guard cases | posting rules |
 | `database/conventions.v1.md` | Roles, RLS template, composite FKs, column rules, append-only guards, migrations | `04` §1, `05` |
 | `connectors/` | One approved contract per provider — none yet (discovery pending, OD-02/OD-16/OD-17) | `10` §2 |
 
@@ -54,7 +55,7 @@ schemas, compensating actions), permissions and role templates (field/portal/par
 hold their surface's keys; no unused keys), events equal `07` and carry no personal-data
 fields, every event has a producing action, masks resolve to real fields, step-up follows the
 permission key, approval/automation/secret-output rules, and the money lexical rule. Two mutation
-suites (37 + 45 mutants, including every surviving mutant the reviewers reported) prove the checks
+suites (39 + 45 mutants, including every surviving mutant the reviewers reported) prove the checks
 fail when the contracts are broken.
 
 ## Change rules

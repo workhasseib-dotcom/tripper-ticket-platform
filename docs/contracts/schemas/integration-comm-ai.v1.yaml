@@ -398,7 +398,7 @@ schemas:
   UploadRequest:
     type: object
     additionalProperties: false
-    required: [classification, content_type, size_bytes, sha256]
+    required: [classification, content_type, size_bytes, sha256, subject]
     properties:
       classification: {type: string, enum: [voucher, supplier_confirmation, supplier_invoice, passport, consent_evidence, import, attachment]}
       content_type: {type: string, maxLength: 100}

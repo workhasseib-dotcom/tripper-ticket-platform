@@ -901,3 +901,53 @@ vectors:
     expected:
       - [2100, EUR, {booking: B18}, 0]
       - [4020, EUR, {}, -5000]
+
+  - id: V19
+    title: EGP hotel payable paid from an EGP bank balance bought at another rate — the relief difference goes to the FX position (round-3 review)
+    items:
+      I19: {booking: B19, service_type: stay, fulfilment_mode: SUPPLIER, currency: EUR, cost_currency: EGP, supplier: H19}
+    steps:
+      - id: s1
+        fact: stay DONE — revenue EUR 150.00, hotel cost EGP 5,300.00 booked at 53.00 (base 100.00)
+        recognize:
+          item: I19
+          facts: {segments: [{id: S19, status: DONE, price_share: 15000, cost_share: 530000}], charges: {}}
+        entries:
+          - key: recognition:S19:g1
+            source_type: recognition
+            lines:
+              - [1100, EUR, 15000, 0, 15000, {booking: B19}]
+              - [4030, EUR, 0, 15000, -15000, {booking: B19, item: I19, unit: S19}]
+              - [5030, EGP, 530000, 0, 10000, {booking: B19, item: I19, unit: S19}]
+              - [2000, EGP, 0, 530000, -10000, {supplier: H19, booking: B19, item: I19, unit: S19}]
+      - id: s2
+        fact: EUR 106.00 converted into the EGP bank account at 50.00
+        entries:
+          - key: currency_exchange:X19:executed
+            source_type: currency_exchange
+            lines:
+              - [1010, EGP, 530000, 0, 10600, {bank_account: BA2}]
+              - [1900-EGP, EGP, 0, 530000, -10600, {}]
+              - [1900-EUR, EUR, 10600, 0, 10600, {}]
+              - [1010, EUR, 0, 10600, -10600, {bank_account: BA1}]
+      - id: s3
+        fact: hotel paid from the EGP account — payable relieved at 100.00, bank at 106.00, difference on 1900-EGP
+        entries:
+          - key: settlement:ST19:executed
+            source_type: settlement
+            lines:
+              - [2000, EGP, 530000, 0, 10000, {supplier: H19, booking: B19, item: I19, unit: S19}]
+              - [1010, EGP, 0, 530000, -10600, {bank_account: BA2}]
+              - [1900-EGP, EGP, 0, 0, 600, {}]
+      - id: s4
+        fact: FX close — realized loss 6.00
+        entries:
+          - key: fx_result:2026-11-07
+            source_type: fx_result
+            lines:
+              - [5400, EUR, 600, 0, 600, {}]
+              - [1900-EUR, EUR, 0, 600, -600, {}]
+    expected:
+      - [2000, EGP, {supplier: H19}, 0, 0]
+      - [1010, EGP, {bank_account: BA2}, 0, 0]
+      - [5400, EUR, {}, 600]

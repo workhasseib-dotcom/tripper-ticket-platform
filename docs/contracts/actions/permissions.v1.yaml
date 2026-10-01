@@ -162,7 +162,8 @@ role_templates:
     scope_default: BRANCH
     permissions: [tenancy.settings.view, iam.members.view, audit.view, "customer.*", "catalog.*", "supply.*",
                   finance.cost.view, finance.margin.view, "booking.*", "ops.*", rules.override, pay.read, fin.read,
-                  "intake.*", integ.read, "comm.*", doc.read, doc.generate, ai.approvals.view]
+                  "intake.*", integ.read, comm.read, comm.draft, comm.send, comm.approve, doc.read, doc.generate, doc.upload,
+                  ai.approvals.view]
   sales_agent:
     scope_default: OWN
     permissions: [customer.read, customer.create, customer.update, customer.pii.view, customer.consent.manage,

@@ -174,6 +174,15 @@ def m_fx_close_misses_payable_loss(d):  # V15: no relief at recorded base on the
 def m_status_rule1_ignores_refunds(d): STATUS_M["payment_status"][13]["expect"] = "PAID"
 
 
+# ── mutants from the third money review ──
+def m_relief_difference_dropped(d):  # V19: no FX position line for the relief difference
+    entry(d, "V19", "s3", 0)["lines"].pop(2)
+
+
+def m_relief_difference_on_wrong_account(d):  # base-only line on a P&L account outside fx_revaluation
+    entry(d, "V19", "s3", 0)["lines"][2][0] = 5400
+
+
 # ── status / guard mutants ──
 def m_status_counts_allowance(d): STATUS_M["payment_status"][9]["expect"] = "PARTIALLY_PAID"
 def m_status_negative_n(d): STATUS_M["payment_status"][8]["expect"] = "PARTIALLY_PAID"

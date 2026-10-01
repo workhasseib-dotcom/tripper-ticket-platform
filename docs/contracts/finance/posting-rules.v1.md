@@ -1,6 +1,6 @@
 # Posting rules v1 (Finance contract)
 
-Status: **DRAFT v1 (revision 3, after two rounds of independent money review) — for owner review; every rule
+Status: **DRAFT v1 (revision 4, after three rounds of independent money review) — for owner review; every rule
 marked (A) is an architect proposal to be confirmed with the accountant (OD-08).** Owner
 decisions applied: recognition at delivery, receivable if unpaid, deposits before delivery
 (OD-08 partial); B2C hotel stays paid in full before confirmation, B2B per agreement terms
@@ -45,8 +45,9 @@ functions in `tools/reference_finance.py` (contract-test oracles only, not produ
    allocate it over that side's lines (§2.3); every group therefore balances in base without
    residue lines. Exception: lines that **reduce the balance of a foreign-currency balance-sheet
    account** carry its recorded base and the group's other lines mirror it (§11.2).
-5. **Base-only lines** (`debit = credit = 0`, `base ≠ 0`) appear only in `fx_revaluation`
-   entries and only in non-base currencies. Invariants: every entry balances per currency and in
+5. **Base-only lines** (`debit = credit = 0`, `base ≠ 0`) appear only in non-base currencies, and
+   only in `fx_revaluation` entries or on an FX position account (`1900-<c>`) to carry a currency
+   group's relief difference (§11.2). Invariants: every entry balances per currency and in
    base over all lines; base-currency lines have `base = amount`.
 
 ## 3. Accounts used here (template)
@@ -87,6 +88,15 @@ nets to zero: if `R < 0` or `D < 0` move the negative amount to the other accoun
 
 Consequence: the customer position depends only on the net of the facts, never on their order
 (vectors `V03a`/`V03b`).
+
+**Posting order (determinism):** the customer-position postings of one booking (payments, refunds,
+cash, recognition, credit notes, write-offs, normalization) are applied in the **commit order of
+their source facts**: each fact gets a per-booking sequence number when it commits (outbox order),
+and a poster waits for the earlier sequence numbers of the same booking (version check, `07` §1
+rule 4). A ledger rebuild replays the same order, so amounts **and base amounts** are reproducible.
+In the booking currency the order never matters; for bookings in a non-base currency, base amounts
+follow the commit order. Measuring such revenue strictly at the rates of the money held on the
+delivery date (IFRIC 22 attribution) instead is an accountant decision (OD-08, §16).
 
 ## 5. Recognition (one effective recognition per unit)
 
@@ -279,7 +289,10 @@ and driver payables — its base is that account's recorded base for the same di
 `round(amount × base_balance / currency_balance)`, or the full remaining base when the whole
 balance leaves (no residue on an account whose currency balance reaches zero). A line never
 crosses the balance through zero; it is split into a relief part and a new part. The group's other
-lines mirror the relief base (§2.4).
+lines mirror the relief base (§2.4). When a currency group contains two reliefs with different
+recorded bases (e.g. an EGP payable booked at 53 paid from an EGP bank balance bought at 50), the
+group's base difference is carried by one base-only line on `1900-<c>`, so the difference becomes
+part of the realized FX result (vector `V19`).
 
 Consequences: revenue from a foreign-currency deposit is measured at the rate of the deposit (the
 deposit is relieved at its recorded base, vector `V16`); a foreign-currency payable is paid off at
@@ -346,7 +359,7 @@ Precedence (total over all integers; vectors in `status-vectors.v1.yaml`):
 | Id | Invariant |
 |---|---|
 | L1 | Every entry balances per currency and in base over all lines; every currency group balances in base except in `fx_revaluation` entries |
-| L2 | Base-currency lines have `base = amount`; base-only lines only in `fx_revaluation` entries, non-base currencies |
+| L2 | Base-currency lines have `base = amount`; base-only lines only in non-base currencies, in `fx_revaluation` entries or on `1900-<c>` |
 | L3 | Append-only; a reversal mirrors its original exactly; one reversal per entry |
 | L4 | No entry in a `CLOSED` period |
 | CP | Customer position per booking and currency after every transaction (§4) |
@@ -369,4 +382,6 @@ Precedence (total over all integers; vectors in `status-vectors.v1.yaml`):
 Base currency of Tenant Zero; rounding mode; commission recognition (default proposal: accrue at
 recognition, proportional to recognized revenue); VAT and e-invoicing (OQ-FIN-2); allowance
 account (`4900` contra-revenue proposed); company fee when the charge is zero; per-day driver
-costs (OQ-OPS-3); FX close-out frequency and revaluation policy; credit-note numbering.
+costs (OQ-OPS-3); FX close-out frequency and revaluation policy; credit-note numbering; for
+bookings in a non-base currency, whether revenue is measured strictly at the rates of the money
+held on the delivery date (IFRIC 22 attribution) instead of the posting-order rule of §4.

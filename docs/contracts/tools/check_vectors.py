@@ -152,7 +152,7 @@ def check_journal(vectors_doc, chart_doc):
                     if ln["c"] == base_ccy and ln["base"] != ln["dr"] - ln["cr"]:
                         errors.append(f"{w}: L2 base-currency line {ln['a']} base != amount")
                     if base_only:
-                        if st != "fx_revaluation" or ln["c"] == base_ccy or ln["base"] == 0:
+                        if (st != "fx_revaluation" and not ln["a"].startswith("1900-")) or ln["c"] == base_ccy or ln["base"] == 0:
                             errors.append(f"{w}: L2 base-only line {ln['a']} not allowed here")
                     elif ln["base"] * (ln["dr"] - ln["cr"]) < 0:
                         errors.append(f"{w}: base sign differs from amount sign on {ln['a']}")
