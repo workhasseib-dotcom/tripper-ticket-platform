@@ -1,34 +1,149 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "travel-os/events/envelope/v1",
+  "$id": "travel-os/events/envelope/v0",
   "title": "Domain event envelope (DRAFT v0)",
   "type": "object",
-  "required": ["event_id", "type", "version", "tenant_id", "occurred_at", "recorded_at", "aggregate", "actor", "correlation_id", "data_classification", "payload"],
+  "required": [
+    "event_id",
+    "type",
+    "version",
+    "tenant_id",
+    "occurred_at",
+    "recorded_at",
+    "aggregate",
+    "actor",
+    "correlation_id",
+    "data_classification",
+    "payload"
+  ],
   "additionalProperties": false,
   "properties": {
-    "event_id": { "type": "string", "format": "uuid", "description": "UUIDv7" },
-    "type": { "type": "string", "pattern": "^[a-z_]+\\.[a-z_]+\\.[a-z_]+$" },
-    "version": { "type": "integer", "minimum": 1 },
-    "tenant_id": { "type": "string", "format": "uuid" },
-    "occurred_at": { "type": "string", "format": "date-time" },
-    "recorded_at": { "type": "string", "format": "date-time" },
-    "aggregate": {
-      "type": "object", "required": ["type", "id", "version"], "additionalProperties": false,
-      "properties": { "type": { "type": "string" }, "id": { "type": "string", "format": "uuid" }, "version": { "type": "integer", "minimum": 1 } }
+    "event_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUIDv7"
     },
-    "actor": {
-      "type": "object", "required": ["type"], "additionalProperties": false,
+    "type": {
+      "type": "string",
+      "pattern": "^[a-z_]+\\.[a-z_]+\\.[a-z_]+$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "tenant_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid",
+      "description": "null only for platform.* and fx.* reference events"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "aggregate": {
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "version"
+      ],
+      "additionalProperties": false,
       "properties": {
-        "type": { "enum": ["user", "ai", "system", "integration", "automation", "api_client"] },
-        "id": { "type": ["string", "null"], "format": "uuid" },
-        "on_behalf_of": { "type": ["string", "null"], "format": "uuid" }
+        "type": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     },
-    "correlation_id": { "type": "string", "format": "uuid" },
-    "causation_id": { "type": ["string", "null"], "format": "uuid" },
-    "idempotency_key": { "type": ["string", "null"], "maxLength": 200 },
-    "data_classification": { "enum": ["internal", "personal", "financial"] },
-    "trace_id": { "type": ["string", "null"] },
-    "payload": { "type": "object" }
+    "actor": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "user",
+            "ai",
+            "system",
+            "integration",
+            "automation",
+            "api_client"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "requested_by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid",
+          "description": "user or automation policy the actor (e.g. AI run) acted for"
+        },
+        "approved_by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid",
+          "description": "human approver, for approved actions"
+        }
+      }
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "causation_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "idempotency_key": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 200
+    },
+    "data_classification": {
+      "enum": [
+        "internal",
+        "personal",
+        "financial"
+      ]
+    },
+    "trace_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "payload": {
+      "type": "object"
+    }
   }
 }

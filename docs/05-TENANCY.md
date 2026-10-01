@@ -34,16 +34,33 @@ to a silo database later without code changes (routing by tenant → connection 
    `app_reporting`) are not owners, have **no BYPASSRLS**, own no objects, and receive only the
    grants they need (privilege map pinned by tests).
 6. **Background jobs carry the tenant.** Every job/outbox event has `tenant_id`; the worker
-   sets the context per job; a job without a tenant fails closed. Cross-tenant platform jobs
-   (e.g. FX rate fetch) operate only on non-tenant reference tables.
-7. **Caches, queues, search, vectors and files are tenant-keyed.** Redis keys and queue names
-   are prefixed with tenant id; pgvector and full-text indexes live in RLS tables; object
+   sets the context per job; a job without a tenant fails closed. The few paths that must work
+   **before** a tenant is known or **across** tenants are listed and constrained in §2a.
+7. **Caches, queues, search, vectors and files are tenant-keyed.** Redis cache keys are prefixed
+   with the tenant id; queue names are per consumer and every job's data carries the tenant id; pgvector and full-text indexes live in RLS tables; object
    storage keys are `tenants/<tenant_id>/…` **and** every file access is checked against
    `doc.file` (RLS) before a signed URL is issued.
 8. **AI is tenant-bound.** Every AI run has one tenant; context assembly uses the same queries
    as the UI (RLS applies); knowledge retrieval is RLS-filtered; prompts never contain another
    tenant's data; provider-side caching/training settings follow the tenant data policy
    (`09` §7).
+
+## 2a. Pre-tenant and cross-tenant paths (the only exceptions, each narrow and tested)
+
+No runtime role has BYPASSRLS. The paths below are implemented as **SECURITY DEFINER functions
+owned by a dedicated, NOLOGIN resolver role** (or, for the relay, a dedicated policy), each
+returning the minimum data, each with a pinned `search_path`, each covered by tests:
+
+| Path | Why it needs it | Mechanism |
+|---|---|---|
+| Webhook ingress | Tenant unknown until the integration is identified | `resolve_integration(public_endpoint_id) → (tenant_id, integration_id)`; then normal tenant context |
+| Inbound WhatsApp / e-mail | Tenant unknown until the receiving number/address is identified | `resolve_channel(provider_account_id or inbound_address) → (tenant_id, channel_account_id)` |
+| Magic-link opening | Token arrives without a session | `resolve_magic_link(token_hash) → (tenant_id, purpose, subject)`; single purpose, expiry and use count enforced inside |
+| Login (membership list) | User picks a tenant | `my_memberships(user_id)` returns only the authenticated user's own memberships |
+| Outbox relay | Publishes all tenants' events | Role `app_relay`: SELECT/UPDATE(`published_at`, `attempts`) on `outbox.event` only, via a policy that applies to that role on that table only; no other grants |
+| Schedulers (`time.*`), flight polling, expiries, retention | Work for every tenant | A dispatcher reads the list of ACTIVE tenant ids (non-PII, global `tenancy.tenant` view) and enqueues **one job per tenant**; each job sets the tenant context and runs under normal RLS |
+| Platform metrics / billing | Aggregates across tenants | Per-tenant jobs write non-PII aggregates into a `platform` schema; platform roles read only that schema |
+| Pre-tenant audit | Login attempts, link resolutions, break-glass | `audit.platform_event` (non-tenant, append-only, platform security roles only) — tenant tables never hold NULL tenant ids |
 
 ## 3. Global (non-tenant) data
 
@@ -99,3 +116,9 @@ flag.
   canaries).
 - Privilege map, ownership, role attributes and default privileges pinned (no runtime owner,
   no BYPASSRLS).
+- Every §2a definer/resolver: exact set of definer functions pinned; each returns only its
+  documented columns; wrong/expired/reused tokens and unknown endpoints return nothing; the relay
+  role can touch nothing but `outbox.event`; scheduler jobs without a tenant fail closed.
+- Shared reference data (`catalog.reference_location`, currencies, FX reference rates) holds no
+  tenant data; tenant tables never reference another tenant's rows (composite FKs) and reference
+  global tables only through plain FKs to those reference tables.

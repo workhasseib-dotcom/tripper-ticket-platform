@@ -21,8 +21,9 @@ Nothing here claims compliance; it defines the controls the architecture provide
 
 ## 2. Authentication
 
-- Email + password (Argon2id, breached-password check), **magic links** (one-time, purpose-bound,
-  short TTL, hashed at rest), **2FA** (TOTP and WebAuthn/passkeys), SSO (SAML/OIDC) later per
+- Email + password (Argon2id, breached-password check), **magic links** (purpose-bound, short
+  TTL, hashed at rest, limited uses; opening shows a confirm step before the session is created,
+  so e-mail link scanners cannot consume them), **2FA** (TOTP and WebAuthn/passkeys), SSO (SAML/OIDC) later per
   tenant.
 - **Server-side sessions** in PostgreSQL (revocable, listable per user, bound to surface),
   HttpOnly + Secure + SameSite cookies, rotation on privilege change, idle and absolute
@@ -31,6 +32,9 @@ Nothing here claims compliance; it defines the controls the architecture provide
 - Field app: device enrolment by staff-issued one-time code; lost device → revoke sessions.
 - Self-hosted library-based auth vs managed identity provider: OD-06 (trade-off: control/data
   residency vs effort).
+
+- Identifiers are UUIDv7: they reveal creation time and are not secrets — authorization never
+  relies on an id being hard to guess.
 
 ## 3. Application security
 
@@ -55,12 +59,13 @@ Nothing here claims compliance; it defines the controls the architecture provide
 - Encryption in transit (TLS 1.2+) and at rest (managed DB/storage encryption).
 - **Field-level encryption** for passport numbers, document images, payment-adjacent data and
   raw provider payloads containing PII; per-tenant data keys enable crypto-shredding on
-  offboarding.
+  offboarding **after** legally retained records (financial, audit) are re-encrypted under a
+  separate archive key held for the retention period.
 
 ## 5. Audit
 
 - `audit.audit_event` append-only (trigger + grants), written in the same transaction as the
-  change: who (actor type/id, on-behalf-of approver for AI), what (action, resource), when
+  change: who (actor type/id, requested_by / approved_by for AI and automation), what (action, resource), when
   (server time), before/after (redacted per classification), source (UI/API/integration/AI/
   automation), reason, session, request id, trace id; IP stored hashed or truncated per policy.
 - Financial and security audit records are retained per retention policy and excluded from
@@ -73,7 +78,7 @@ Nothing here claims compliance; it defines the controls the architecture provide
 | Public | Product descriptions | — |
 | Internal | Operational notes, assignments | Tenant-scoped |
 | Personal | Names, contact points, travel dates, hotels, flights | Minimization, masks, consent-aware messaging |
-| Sensitive personal | Passport numbers/images, special-needs requirements | Field encryption, purpose-bound access, access logs, never sent to AI providers |
+| Sensitive personal | Passport numbers/images, special-needs requirements | Field encryption, purpose-bound access, access logs; recommended never sent to AI providers |
 | Financial | Payments, refunds, ledger | Append-only, four-eyes, restricted roles |
 | Secret | Credentials, keys | Secrets manager only |
 

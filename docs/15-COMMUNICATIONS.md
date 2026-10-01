@@ -47,16 +47,20 @@ encrypted with classification; logs carry ids only.
 
 ## 5. Consent and suppression
 
-- Operational messages (pickup, changes, reminders) rely on the contract/legitimate interest
-  basis as defined by the tenant's legal review; marketing (upsell, review requests if
-  classified as marketing) requires recorded consent per channel (OQ-SEC-1).
+- Two separate checks: the **lawful basis** for the purpose (operational messages such as pickup,
+  changes, reminders typically rely on the contract — to be confirmed by the tenant's legal
+  review, OQ-SEC-1; marketing such as upsell or review requests requires recorded consent) and the
+  **channel's own rule** (WhatsApp requires the customer's opt-in to receive messages from the
+  business, independent of the lawful basis).
 - Withdrawal is immediate and global for that purpose/channel; suppression is checked at send
   time, not only at draft time.
 
 ## 6. Reliability
 
-- Outbox-driven dispatch; idempotency key per (message id) so retries never double-send;
-  provider message id unique.
+- Outbox-driven dispatch with **at-least-once** semantics: retries reuse the message id as the
+  idempotency key where the provider supports one, and provider message ids are unique; a
+  provider timeout after acceptance can still, rarely, produce a duplicate on providers without
+  idempotency support — such retries are limited and visible in monitoring.
 - Retry with backoff on transient errors; permanent failures raise an issue on the booking if
   the message was operationally critical (e.g. pickup confirmation).
 - Quiet hours per tenant/customer locale; urgent operational messages may override per policy.

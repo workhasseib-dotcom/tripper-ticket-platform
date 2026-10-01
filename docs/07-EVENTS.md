@@ -4,15 +4,28 @@ Status: PROPOSED (ADR-0006, ADR-0028).
 
 ## 1. Principles
 
-1. **Domain events are facts that already happened**, named `<context>.<aggregate>.<past_verb>`
-   in lower case (e.g. `booking.item.confirmed`). Commands (requests) are not events.
+1. **Domain events are facts that already happened**, named `<context>.<aggregate>.<fact>` in
+   lower case, where `<fact>` is a past-tense verb or the state reached (e.g.
+   `booking.item.confirmed`, `ops.job.en_route`). Commands (requests) are not events.
+   **Completeness rule:** every state transition in `23-STATE-MACHINES.md` emits
+   `<context>.<aggregate>.status_changed` (`from`, `to`, `reason`); the named events below are
+   additional, business-meaningful facts. The context prefixes are canonical for the whole
+   documentation set: `tenancy, iam, audit, rules, customer, catalog, supply, sales, quote,
+   booking, ops, pay, fin, fx, comm, doc, integ, intake, wf, ai, time, platform`.
 2. **Transactional outbox**: the event row is written in the same transaction as the state
    change and the audit record. A relay in `worker` publishes committed events to consumers
    (BullMQ queues per consumer group). No dual writes, no "publish then commit".
+   Relay mechanics: it selects `WHERE published_at IS NULL ORDER BY id LIMIT n FOR UPDATE SKIP
+   LOCKED` (no id cursor, so late-committing transactions are never skipped), enqueues, then
+   sets `published_at`. It runs under a dedicated role whose only cross-tenant privilege is on
+   `outbox.event` (`05-TENANCY.md` §2a). Queue names are per consumer, **not** per tenant; the
+   tenant travels in the job data.
 3. **At-least-once delivery, idempotent consumers**: each consumer records processed
    `event_id`s (`outbox.inbox_dedup`); handlers are written to be safe on replay.
-4. **Ordering**: guaranteed per aggregate (events carry `aggregate_version`; consumers that
-   need order process per aggregate key); no global ordering is assumed.
+4. **Ordering**: BullMQ does not order per key, so consumers that need order check
+   `aggregate.version` against the last version they processed for that aggregate; an event
+   arriving ahead of a gap is retried with backoff (bounded), then raised to monitoring. No
+   global ordering is assumed.
 5. **No hidden side effects between modules**: a module reacts to another module's events or
    calls its public application service; it never writes another module's tables.
 6. **Versioned payloads**: `type` + `version`; additive changes keep the version; breaking
@@ -28,11 +41,12 @@ Status: PROPOSED (ADR-0006, ADR-0028).
   "event_id": "uuidv7",
   "type": "booking.item.confirmed",
   "version": 1,
-  "tenant_id": "uuid",
+  "tenant_id": "uuid (null only for platform.* and fx.* reference events)",
   "occurred_at": "2026-11-03T12:20:00Z",
   "recorded_at": "2026-11-03T12:20:00.120Z",
   "aggregate": { "type": "booking", "id": "uuid", "version": 7 },
-  "actor": { "type": "user|ai|system|integration|automation", "id": "uuid", "on_behalf_of": "uuid|null" },
+  "actor": { "type": "user|ai|system|integration|automation|api_client", "id": "uuid|null",
+             "requested_by": "uuid|null", "approved_by": "uuid|null" },
   "correlation_id": "uuid",
   "causation_id": "uuid|null",
   "idempotency_key": "string|null",
@@ -56,7 +70,7 @@ Status: PROPOSED (ADR-0006, ADR-0028).
 | **Sales / quote** | | | |
 | `sales.lead.created` / `.qualified` / `.converted` / `.disqualified` | Lead lifecycle | lead_id, source | CRM, reporting |
 | `sales.inquiry.opened` / `.won` / `.lost` | Inquiry lifecycle | inquiry_id, reason | reporting |
-| `sales.offer.proposed` / `.sent` / `.accepted` / `.declined` | Upsell lifecycle | offer_id, booking_id, amount | booking (on accepted), reporting |
+| `sales.offer.drafted` / `.sent` / `.accepted` / `.declined` / `.expired` | Upsell lifecycle | offer_id, booking_id, amount | booking (on accepted), reporting |
 | `quote.version.approved` / `.sent` / `.accepted` / `.declined` / `.expired` | Quote lifecycle | quote_id, version | booking (on accepted), comm, reporting |
 | **Booking** | | | |
 | `booking.booking.created` | Booking created (any source) | booking_id, source_channel, integration_id | ops (jobs), CRM, comm (welcome workflow), finance (receivable), AI (upsell evaluation), search |
@@ -69,18 +83,21 @@ Status: PROPOSED (ADR-0006, ADR-0028).
 | `ops.job.created` / `.updated` / `.cancelled` | Job lifecycle from segments | job_id, segment_id | dispatch board (SSE), rules |
 | `ops.job.ready` / `.blocked` | Readiness changed | job_id, failing_rules | ops inbox, AI ops brief |
 | `ops.job.assigned` / `.unassigned` | Assignment change | job_id, assignment_id, resource | comm (driver notification), manifest |
-| `ops.job.acknowledged` / `.en_route` / `.arrived` / `.client_on_board` / `.completed` / `.no_show` | Field transitions | job_id, at | live board, comm (pickup info), finance (on completed: cost postings), CRM (follow-up), review request workflow |
+| `ops.job.acknowledged` / `.en_route` / `.arrived` / `.client_on_board` / `.completed` / `.no_show` / `.aborted` | Field transitions | job_id, at, device_seq | live board, comm (pickup info), finance (on completed: cost postings), CRM (follow-up), review request workflow |
+| `ops.assignment.offered` / `.accepted` / `.declined` / `.expired` / `.withdrawn` | Assignment lifecycle | assignment_id, job_id, resource | dispatch board, comm, supplier portal |
+| `ops.run.dispatched` / `.completed` | Vehicle run lifecycle | run_id, job_ids | manifest, finance (driver cost per run) |
+| `ops.job_event.conflicted` | A field event arrived that conflicts with the current job state (recorded, not discarded) | job_id, job_event_id | ops inbox (issue) |
 | `ops.issue.opened` / `.resolved` / `.reopened` | Issue lifecycle | issue_id, subject, severity | ops inbox, management alerts |
 | `ops.incident.reported` | Safety/security event | incident_id, severity | restricted alerting |
 | `ops.flight.changed` | Flight status/time change detected | flight_watch_id, before/after, affected segments | ops (re-plan suggestion), comm (draft), AI |
-| `ops.cash.recorded` / `.handed_over` / `.confirmed` / `.disputed` | Driver cash | cash_collection_id, amount | finance |
+| `pay.cash.recorded` / `.handed_over` / `.confirmed` / `.disputed` / `.written_off` | Driver cash (Commerce owns CashCollection) | cash_collection_id, amount | finance, ops (driver balance) |
 | **Commerce / finance** | | | |
 | `pay.payment.captured` / `.settled` / `.failed` / `.reversed` | Payment lifecycle | payment_id, amount, currency, booking_id | finance (posting), booking payment status read model, comm (receipt) |
 | `pay.refund.requested` / `.approved` / `.completed` / `.rejected` / `.failed` | Refund lifecycle | refund_id, amount | finance, comm, audit |
 | `fin.entry.posted` | Journal entry posted | entry_id, source | reporting, reconciliation |
 | `fin.receivable.opened` / `.settled` · `fin.payable.opened` / `.settled` | Open items | id, party, amount | reporting, reminders |
 | `fin.period.closed` | Period closed | period_id | reporting snapshots |
-| `fx.rate.published` | New reference rate | pair, rate, source, as_of | quotes, reporting |
+| `fx.rate.published` | New reference rate (global, `tenant_id` null) | pair, rate, source, as_of | quotes, reporting |
 | **Communication / documents** | | | |
 | `comm.message.drafted` / `.approved` / `.queued` / `.sent` / `.delivered` / `.read` / `.failed` | Outbound lifecycle | message_id, channel, template_version | timeline, monitoring |
 | `comm.message.received` | Inbound message | message_id, conversation_id | intake (if booking-like), CRM, AI support |
@@ -89,14 +106,14 @@ Status: PROPOSED (ADR-0006, ADR-0028).
 | `integ.external_record.received` / `.changed` / `.orphaned` | Provider object received/changed/removed | external_record_id, provider, type | intake |
 | `integ.external_record.conflict` | Provider change collides with Travel-OS-owned data | external_record_id, fields | review queue |
 | `integ.integration.degraded` / `.recovered` / `.paused` | Connector health | integration_id, error | management alert, ops banner |
-| `intake.item.received` / `.proposed` / `.needs_review` / `.committed` / `.rejected` / `.duplicate_detected` | Intake pipeline | intake_item_id, confidence, booking_id | review queue, booking |
+| `intake.item.received` / `.proposed` / `.needs_review` / `.committed` / `.rejected` / `.duplicate_detected` / `.failed` | Intake pipeline | intake_item_id, intent, confidence, booking_id | review queue, booking |
 | **Rules / automation / AI** | | | |
 | `rules.violation.raised` / `.cleared` | Rule result changed for a subject | subject, rule_id, effect | ops inbox, risk queue |
 | `wf.automation.executed` / `.failed` | Automation run | policy_id, action, result | audit, monitoring |
-| `ai.action.proposed` / `.approved` / `.rejected` / `.executed` / `.failed` / `.expired` | AI action lifecycle | ai_action_id, risk_class, action_name | approval inbox, audit, AI metrics |
+| `ai.action.proposed` / `.invalid` / `.pending_approval` / `.approved` / `.rejected` / `.executed` / `.failed` / `.expired` / `.stale` | AI action lifecycle | ai_action_id, risk_class, action_name, requested_by, approved_by | approval inbox, audit, AI metrics, security monitoring (`.invalid`) |
 | **Scheduled (time) events** | | | |
 | `time.segment.due_in` (`T-48h`, `T-24h`, `T-2h`, configurable) | Scheduler for upcoming segments | segment_id, offset | rules (room number before departure), comm (reminders), ops brief |
-| `time.day.opened` (per tenant, local midnight) | Daily rollover | tenant_id, local_date | daily operations brief, manifests |
+| `time.day.opened` (per tenant **branch**, local midnight in the branch's time zone) | Daily rollover | tenant_id, branch_id, local_date | daily operations brief, manifests |
 
 ## 4. Reference workflows (event → reaction)
 
@@ -108,3 +125,11 @@ Status: PROPOSED (ADR-0006, ADR-0028).
 | `ops.job.assigned` | notify driver (push/WhatsApp per policy) → regenerate manifest → (policy) customer pickup confirmation draft |
 | `ops.job.completed` | post driver/supplier cost accruals → close segment → booking status derivation → follow-up task / review request (policy) |
 | `pay.payment.captured` | post journal entry (cash/bank ↔ receivable) → recompute booking payment status → receipt document → receipt message (policy) |
+
+## 5. Live updates (SSE) carry no data
+
+Events fanned out to browsers are **invalidation notices only**: `{type, aggregate type, id,
+version}`. The client re-fetches the record or view through the normal authorized query, so
+scope filters and field masks apply. A notice is only sent to sessions of the same tenant;
+nothing about amounts, prices or personal data travels over the live channel.
+

@@ -10,13 +10,16 @@ Removing the adapter must not require any change to the canonical schema or othe
 
 ## 2. Owner decision required first (OD-02)
 
-A separate project named **Tripper Ticket** (B2B2C distribution, contracting, CRM, marketing
-and revenue system) exists as an independent business with its own Phase 0. Before any design
+Per the owner's own context as of 2026-10-01 (work done for the owner in another project, **to
+be confirmed in OD-02** — not verifiable from this repository), a separate project named
+**Tripper Ticket** (B2B2C distribution, contracting, CRM, marketing and revenue system) exists as
+an independent business with its own Phase 0. Before any design
 work on this adapter, the owner must state:
 
 1. Is the "TripperTicket" in this mission **that same platform**, or an unrelated third-party
    product? (Design and timing differ completely.)
-2. If it is the same platform: it currently has **no application code and no API**; this
+2. If it is the same platform: per that context it has, as of 2026-10-01, **no application code
+   and no API yet** (to be confirmed); this
    adapter can only be built after Tripper Ticket publishes a versioned API/webhook contract.
    Both products would then overlap in CRM and revenue functions — the owner must define which
    system is authoritative for which capability (e.g. Tripper Ticket for distribution and
@@ -49,7 +52,8 @@ explicit owner approval.
 |---|---|---|
 | Provider booking id, provider status, provider created/updated timestamps | provider | Source facts |
 | Service ordered, service date/time, pickup/drop-off as booked, flight as booked, pax as booked | provider | Booking source facts; changes trigger re-plan and a BookingChange |
-| Lead traveller name and provider-supplied contact | provider (copied to Customer on first link; later edits in Travel OS are `travel_os`) | Avoid overwriting verified contact data |
+| Lead traveller name as booked | provider | Source fact on the booking |
+| Provider-supplied contact (phone, e-mail) | `append` (added as a contact point with source = provider; never replaces verified contact points) | Avoid overwriting verified contact data |
 | Selling price / currency charged by the provider | provider | Commercial source fact; finance posts from it |
 | Room number, refined pickup point, verified phone, special handling, internal notes | travel_os | Operational enrichment |
 | Assignments, drivers, vehicles, suppliers, issues, communications, upsells, internal status, costs, margins | travel_os | Owned by Travel OS operations/finance |

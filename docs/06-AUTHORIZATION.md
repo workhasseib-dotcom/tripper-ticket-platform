@@ -20,7 +20,8 @@ same decisions the API enforces; hiding a button is never the control.
 
 - **Permissions** are fine-grained keys (`booking.read`, `booking.create`,
   `booking.cancel`, `finance.cost.view`, `pay.refund.request`, `pay.refund.approve`,
-  `ops.dispatch`, `customer.pii.view`, `ai.action.approve.high`, …).
+  `ops.dispatch`, `customer.pii.view`, `ai.approvals.view`, …). Approving an AI proposal requires
+  the proposed action's own permission (`09` §3) — there is no generic "approve AI" permission.
 - **Roles** are tenant-editable bundles of permissions, created from system templates:
   Owner, Manager, Sales Agent, Reservations, Operations Dispatcher, Operations Manager,
   Finance, Accountant (read), Driver, Representative, Guide, Supplier User, Customer
@@ -74,13 +75,13 @@ Expressed as code in the `auth` package (versioned, unit-tested, reviewable), no
 | Principal | Allowed |
 |---|---|
 | Driver / rep / guide | Read own assigned jobs (minimum fields per tenant privacy policy, OD-12); job state transitions; issue reports; cash collection records; own profile/availability |
-| Supplier user | Assigned reservations/jobs for their supplier only; accept/decline; upload voucher/invoice (later); never other suppliers' data, never selling prices unless configured |
+| Supplier user | Assigned reservations/jobs for their supplier only (read-only in the first release); accept/decline, voucher/invoice upload later (`12` §8) — until then the dispatcher records the supplier's response on its behalf; never other suppliers' data, never selling prices unless configured |
 | Customer (portal) | Own trip via magic link or account: bookings, segments, vouchers, invoices, messages, support requests; never internal notes, costs, supplier data |
 | Integration client | Only its connector's endpoints and its tenant; scopes per integration |
 
 ## 6. AI principals
 
-- Every AI run executes **on behalf of a human principal** (the requesting user) or a
+- Every AI run executes **for a requesting principal** (`requested_by`: the user) or a
   **tenant automation policy** (which itself has an approving owner and a narrow action list).
 - Read tools use the same query services and therefore the same scope filters and field
   masks: the AI cannot "see" net cost if the user cannot.

@@ -28,7 +28,7 @@ Status: PROPOSED (ADR-0018).
 
 | SLO | Target |
 |---|---|
-| Console API availability (business hours, monthly) | 99.9% |
+| Console and API availability (24/7 — arrivals and departures run around the clock; monthly) | 99.9% |
 | Field app command success (excluding client offline) | 99.9% |
 | Webhook intake: receipt → ExternalRecord stored | p95 < 5 s |
 | Booking event → job visible on board | p95 < 30 s |

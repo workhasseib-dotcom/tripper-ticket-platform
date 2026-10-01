@@ -17,7 +17,7 @@ is an ADR in `ADR/` awaiting owner approval (OD-05).
   Module boundaries are drawn so a module can be extracted later if load or team size
   justifies it (ADR-0001).
 
-Challenge to the mission's `/apps/ai`: a separately deployed AI service is not recommended
+Challenge to the mission's `/apps/ai` (owner approval OD-21): a separately deployed AI service is not recommended
 for Phase 0–11. The AI Brain must act **only** through the same authorization and action
 layer as humans; running it inside `api`/`worker` as the `ai` module keeps one enforcement
 point. A dedicated `ai` deployable (or a Python service for document intelligence) is a
@@ -126,7 +126,7 @@ HTTP / webhook / job  ──►  Interface layer (controllers, webhook handlers,
 | Long human waits | Modelled as **state machines in PostgreSQL** (approvals, confirmations), not as sleeping workflows | Survives deploys, queryable, auditable | 0007 |
 | Search | PostgreSQL full-text + trigram (RLS applies automatically); dedicated engine only later with proven tenant filtering | Avoids a second copy of PII outside the tenant boundary | 0012 |
 | Vector retrieval | pgvector in the same database, tenant-scoped by RLS | Knowledge retrieval inherits the tenant boundary; no separate vector SaaS holding tenant data | 0010 |
-| Real-time | Server-Sent Events from `api`, fan-out via Redis pub/sub, sourced from outbox events | Simpler than WebSockets for one-way live status; reconnect with last-event-id | 0013 |
+| Real-time | Server-Sent Events from `api`, fan-out via Redis pub/sub, sourced from outbox events; notices carry only ids (clients re-fetch through authorized queries, `07` §5) | Simpler than WebSockets for one-way live status; reconnect with last-event-id; no data bypasses authorization | 0013 |
 | AI | Provider-agnostic AI Gateway module + typed tool/action layer | Swap providers per task; per-task model class, budget, latency, data policy | 0009 |
 | Files | S3-compatible object storage, private, signed URLs, per-tenant prefixes + per-object access check | Standard; no public buckets | 0015 |
 | Documents/PDF | Deterministic HTML templates → PDF renderer in `worker` (headless Chromium), template version pinned per document | Reproducible output; document hash stored | 0016 |

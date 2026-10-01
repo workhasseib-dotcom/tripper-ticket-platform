@@ -70,10 +70,14 @@ source (provider record · e-mail · WhatsApp · upload · paste · API)
   → Validation (rules engine: required fields per service type, impossible values)
   → Duplicate detection (exact external id; fuzzy: lead traveller + date overlap + flight/route + hotel)
   → IntakeProposal (fields, confidence, missing info, duplicates, questions to ask)
-  → COMMIT automatically only if: source is structured OR every critical field ≥ threshold,
-       no duplicate candidate, tenant policy allows auto-commit for this source
+  → intent: NEW / AMEND / CANCEL (amendments and cancellations target an existing booking)
+  → COMMIT automatically only when ALL auto-commit conditions in 23 §10 hold (single definition);
+     amendments/cancellations follow 23 §10.1 (unauthenticated channels → always review)
      otherwise NEEDS_REVIEW (human edits/accepts; edits feed the eval dataset)
 ```
+
+Intake idempotency: provider records by `(provider, external_id, version)`; e-mails by
+`Message-ID` + body hash; WhatsApp by provider message id; uploads by file hash.
 
 Critical fields (never committed on low confidence): service date, local time, pickup/drop-off
 location, flight number/date, pax counts, lead traveller name, hotel, price/currency (when

@@ -7,8 +7,8 @@ Status: PROPOSED (ADR-0014, ADR-0024, ADR-0025).
 ```
 Provider ──(API · webhook · scheduled pull · file import · manual import)──► Connector instance
    Connector = ProviderAdapter (code, per provider) + Integration (config, per tenant)
-        │ 1. receive / fetch raw          → WebhookInbox / SyncRun (raw stored, encrypted)
-        │ 2. verify (signature, schema)   → reject or quarantine
+        │ 1. receive / fetch raw          → WebhookInbox (QUARANTINED, size-limited, encrypted) / SyncRun
+        │ 2. verify (signature, timestamp, schema) → VERIFIED, or REJECTED (quarantine purged on schedule)
         │ 3. upsert ExternalRecord        → (tenant, provider, record_type, external_id) unique; payload hash
         │ 4. normalize → CanonicalDraft   → adapter's mapping, versioned
         │ 5. hand to Intake               → IntakeItem → proposal → commit (or update via field ownership)
@@ -57,6 +57,8 @@ connector is degraded or silent beyond its expected interval (`17-OBSERVABILITY.
 
 ## 5. Idempotency and replay
 
+- Webhook secrets rotate with a dual-secret overlap window (old and new both accepted until the
+  provider switches), recorded per integration.
 - Webhooks: `(integration_id, provider_event_id or body hash)` unique in `webhook_inbox`;
   duplicate deliveries return 2xx without reprocessing; signature + timestamp window checked
   before anything else (replay protection).
@@ -86,6 +88,12 @@ Every mapped field has an owner per integration (`integ.field_ownership_policy`)
 | `provider` | Provider value wins; change applied as a BookingChange with source = integration; downstream events fire (e.g. segment time changed → ops re-plan) |
 | `travel_os` | Provider value is stored in the ExternalRecord only; canonical value unchanged |
 | `shared` | If canonical value was changed locally after the last sync → `CONFLICT`, review queue; otherwise apply |
+| `append` | Provider value is added alongside existing values and never replaces them (e.g. a provider-supplied phone number becomes an extra contact point with `source = provider`; verified contact points stay primary) |
+
+**Dispatched work is never changed silently:** a provider-owned change (time, place, flight,
+pax) to a segment whose job is `ASSIGNED` or later, or inside the dispatch cut-off, is held as a
+`CONFLICT` for operations review and raises an Issue — even for authenticated providers. Changes
+arriving through unauthenticated channels (e-mail, WhatsApp) always go to review (`23` §10.1).
 
 Cancellations from a provider never delete anything: they transition the item/booking through
 the state machine (with cancellation fees handled by finance policy) and raise an ops issue if

@@ -18,18 +18,21 @@ payload valid against its schema. There is no "execute arbitrary SQL / API" tool
 |---|---|---|
 | **LOW** | summarize, search, explain, recommend, draft (not sent), compute a brief | Executed immediately for the requesting user (read-only or draft-only effects) |
 | **MEDIUM** | create internal task/note, prepare quote (draft), prepare assignment (proposal), tag a customer, create an issue, propose intake commit | Requires one click confirmation by the user (or auto by policy) |
-| **HIGH** | send a customer/driver/supplier message, change booking data, change price, cancel, refund, record/void a payment, make a payment, dispatch/assign a driver, change a supplier confirmation | **Explicit human approval** by a user holding the action's permission (four-eyes where the action itself requires it) |
-| **CRITICAL** | bulk changes (>N records), money movements above a tenant threshold, data export, permission changes | Never proposed by agents in v1; human-only with step-up MFA |
+| **HIGH** | send a customer/driver/supplier message, change booking data, change price, cancel, refund, record or reverse a payment, make a payment, dispatch/assign a driver, change a supplier confirmation | **Explicit human approval** by a user holding the action's permission (four-eyes where the action itself requires it) |
+| **CRITICAL** *(added by the architect — owner approval OD-21)* | bulk changes (>N records), money movements above a tenant threshold, data export, permission changes | Never proposed by agents in v1; human-only with step-up MFA |
 
 The risk class belongs to the **action**, not to the agent: the same `comm.send_message` is
 HIGH whether proposed by AI or by an automation.
 
 ## 3. Approval rules
 
-1. Approver must hold the action's permission and scope **at execution time**.
+1. One approval model: the approver must hold **the action's own permission and scope** at
+   execution time (there is no separate "approve AI" permission; `ai.approvals.view` only lets a
+   user see the approval inbox). Records keep `requested_by` (the user or policy the AI acted
+   for) and `approved_by` separately.
 2. Approver may edit the payload; the edited payload is re-validated, and both versions are kept.
 3. Proposals carry `as_of` versions of the records they rely on; if a record changed, execution
-   is refused (`STALE`) and the AI may re-propose.
+   is refused (AiAction state `STALE`, `23` §11) and the AI may re-propose.
 4. Proposals expire (default: before the operational deadline they relate to, max 24 h).
 5. Bulk approval of many proposals is allowed only for MEDIUM actions and only when each
    proposal individually validates.
@@ -41,15 +44,16 @@ HIGH whether proposed by AI or by an automation.
 A tenant owner may approve an **AutomationPolicy**: `trigger (event + conditions) → one typed
 action with fixed template/parameters`, e.g.
 
-> When `ops.job.assigned` and segment kind = arrival and customer has operational-message
-> consent and template `pickup_confirmation@v3` exists in the customer's language → send
+> When `ops.job.assigned` and segment kind = arrival and the customer's WhatsApp contact has
+> channel opt-in (lawful basis per legal review, OQ-SEC-1) and template `pickup_confirmation@v3` exists in the customer's language → send
 > `pickup_confirmation@v3` via WhatsApp.
 
 - Policies are deterministic (no model decides whether to fire), versioned, owned by a named
   approver, rate-limited, and can be paused instantly.
 - A policy may use AI only for LOW-risk personalization inside a fixed template (variables
   only), never to choose recipients, amounts or actions.
-- Money movements (refunds, payments) and cancellations cannot be automated in v1.
+- Money movements (refunds, payments) and cancellations cannot be automated in v1 (architect
+  proposal — owner approval OD-21).
 
 ## 5. What is logged (AiRun + AiAction + audit)
 

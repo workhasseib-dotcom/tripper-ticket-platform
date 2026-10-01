@@ -26,4 +26,4 @@ ADR-0001 … ADR-0030, listed in `docs/ADR/README.md`.
 
 ## Owner decisions — OPEN
 
-OD-01 … OD-20 in `OPEN_QUESTIONS.md`.
+OD-01 … OD-21 in `OPEN_QUESTIONS.md`.

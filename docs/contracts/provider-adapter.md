@@ -23,7 +23,7 @@ credentials and idempotency are handled by the Integration Hub, not by the adapt
 2. Capabilities (pull / webhook / push status / push cancel / import formats)
 3. Authentication method; credential owner; rotation
 4. Rate limits; quotas; retry semantics
-5. Webhook signature algorithm; timestamp tolerance; event types
+5. Webhook signature algorithm; timestamp tolerance; event types; secret rotation (dual-secret overlap window)
 6. Identifier stability; amendment model; cancellation model
 7. Field list with types, time-zone semantics, and **field ownership** proposal
 8. Sandbox/test availability; anonymized sample payloads

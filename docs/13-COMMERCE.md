@@ -49,9 +49,13 @@ margin = selling − net cost − commission − (non-recoverable tax)
 - Package template = components (airport transfer, hotel stay, tours, activities, guide,
   transportation, meals, tickets, permits, extras; flights only as a reference/component
   without ticketing) + date rules (e.g. tour on day 2, transfer on arrival) + pricing formula.
-- Building a package for a customer instantiates the template into quote lines, resolving
-  supplier, cost and selling price per component; the margin of the whole package is visible
-  (to permitted users).
+- Building a package for a customer instantiates the template into quote lines (a package line
+  with component child lines), resolving supplier, cost and selling price per component; the
+  margin of the whole package is visible (to permitted users).
+- On acceptance the package becomes one BookingItem of type `package` with **child items** per
+  component (`parent_item_id`): each child is executed and costed normally, and the package's
+  selling price is allocated to the children by the template's allocation rule, so revenue by
+  service type stays correct (`03` §3.5).
 
 ## 5. Payments (Commerce module)
 
@@ -62,13 +66,17 @@ margin = selling − net cost − commission − (non-recoverable tax)
   B2B invoice payments, marketplace payouts (one payout may settle many bookings → allocation).
 - Provider webhooks verified (signature + timestamp) and idempotent on provider transaction id.
 - Refunds: requested → approved (four-eyes) → processed (provider) → completed; partial refunds
-  allowed up to what was paid net of prior refunds — enforced in the database layer as well as
-  in the application (cap under concurrency).
+  allowed. **Cap:** the sum of all refunds of a payment in `REQUESTED`, `APPROVED`, `PROCESSING`
+  and `COMPLETED` (i.e. not `REJECTED`/`CANCELLED`, and `FAILED` only until cancelled) may not
+  exceed the payment amount minus its reversal, evaluated in the payment's currency while
+  holding a row lock on the payment — enforced in the database layer as well as in the
+  application, proven under concurrency. Refunds paid out in another currency post through FX
+  position accounts (`14` §5.1).
 - Every payment/refund event posts to the ledger (`14`). Booking payment status is derived.
 
 ## 6. Offers / upselling
 
-Offers are commerce objects with a lifecycle (`23` §14); accepting an offer adds a BookingItem
+Offers are Sales aggregates with a lifecycle (`23` §14); accepting an offer adds a BookingItem
 through the normal booking command (price from rates, approval as for any price), creating jobs
 and payment intents like any other item. Conversion, rejection reason, revenue and margin are
 tracked per offer and per recommendation source (human, AI).

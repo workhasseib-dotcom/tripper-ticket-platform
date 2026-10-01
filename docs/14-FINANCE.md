@@ -8,8 +8,10 @@ must be confirmed with the tenant's accountant (OD-08); the architecture support
 1. **Financial truth is the ledger**, not the booking price. Booking/quote prices are
    commercial snapshots; finance posts what actually happened (sales, costs, payments, refunds,
    settlements, commissions, FX differences).
-2. **Double-entry, append-only.** Every posting is a `JournalEntry` whose lines balance (per
-   currency and in base currency). Entries are never updated or deleted; corrections are
+2. **Double-entry, append-only.** Every posting is a `JournalEntry` whose lines balance **per
+   currency** and **in base currency**. Cross-currency events are posted through **FX position
+   accounts** (one per currency) so each currency balances on its own, and any base-currency
+   rounding residue goes to an **FX rounding** account (worked example in §5.1). Entries are never updated or deleted; corrections are
    reversing entries (`reverses_entry_id` unique — one reversal per entry).
 3. **Integer minor units + ISO currency.** No floats. Currency exponent from ISO 4217 (e.g.
    EGP 2, EUR 2, USD 2, GBP 2; JPY 0 if ever needed).
@@ -35,8 +37,11 @@ must be confirmed with the tenant's accountant (OD-08); the architecture support
 | Provider payout to bank | Bank | Provider clearing (− fees → Payment fees expense) |
 | Service completed (recognition policy = on service, default proposal) | Customer deposits / Receivable | Revenue (service type) |
 | Supplier cost accrued on completion | Cost of sales | Supplier payable |
-| Driver cash collected | Cash in transit | Customer deposits / Receivable |
-| Driver hands over cash, finance confirms | Cash on hand | Cash in transit |
+| Driver cash collected (CashCollection RECORDED; CASH payment CAPTURED) | Cash in transit (driver sub-ledger) | Customer deposits / Receivable |
+| Driver hands over cash, finance confirms (payment SETTLED) | Cash on hand | Cash in transit |
+| Cash disputed | — (no posting; the open cash-in-transit balance stays visible and ages) | — |
+| Disputed cash written off (four-eyes) | Write-offs expense (or Driver receivable, per policy) | Cash in transit |
+| Marketplace payout with commission withheld (gross 100, commission 15, net 85) | Bank 85 · Commission expense 15 | Marketplace receivable 100 |
 | Refund completed | Customer deposits / Revenue (per timing) | Provider clearing / Bank |
 | Supplier settlement | Supplier payable | Bank |
 | Commission accrued | Commission expense | Commissions payable |
@@ -61,8 +66,27 @@ posting rules, not code forks.
   **base amount + fx_rate_id**; `fx.exchange_rate` stores rate, source, timestamp and kind.
 - Historical amounts are never rewritten when rates change. Revaluation of open foreign-currency
   balances (if the accountant requires it) posts separate FX gain/loss entries.
-- Quote/booking FX: the rate used at quoting is stored on the quote line; payment in another
-  currency than the booking records the conversion and the FX difference.
+- Quote/booking FX: the rate used at quoting is stored on the quote line (`fx_rate_id`); payment
+  in another currency than the booking records the conversion and the FX difference.
+
+### 5.1 Worked example: EGP cash against a EUR receivable
+
+Base currency EUR. Receivable EUR 50.00 (5,000 minor). Driver collects EGP 2,650.00 (265,000
+minor); conversion rate at collection 1 EUR = 53.00 EGP (→ EUR 50.00). One journal entry:
+
+| Account | Currency | Debit | Credit | Base (EUR) |
+|---|---|---|---|---|
+| Cash in transit | EGP | 265,000 | | 5,000 Dr |
+| FX position (EGP) | EGP | | 265,000 | 5,000 Cr |
+| FX position (EUR) | EUR | 5,000 | | 5,000 Dr |
+| Customer receivable | EUR | | 5,000 | 5,000 Cr |
+
+EGP lines balance (265,000 = 265,000), EUR lines balance (5,000 = 5,000), base lines balance.
+If the conversion produced a fraction of a minor unit, the rounded difference is posted to
+**FX rounding** in base currency. When the EGP is later deposited and converted at a different
+rate, the FX position accounts carry the difference into **FX gain/loss**. Refunds in a
+currency different from the original payment use the same pattern; the refund cap (`13` §5)
+is evaluated in the payment's currency.
 
 ## 6. Derived views (read models, never edited)
 

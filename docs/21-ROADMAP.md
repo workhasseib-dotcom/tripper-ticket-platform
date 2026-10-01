@@ -23,16 +23,16 @@ and money tests green, independent review, owner acceptance on the agreed demo.
 |---|---|---|---|
 | **P0** | Architecture, contracts, repo foundation | This package → owner approval → contracts (OpenAPI, events, adapter, action registry) → monorepo skeleton, CI, local env, DB conventions, migration tooling | — |
 | **P1** | Tenancy, identity, RBAC/scopes, audit, platform plumbing | Tenants/branches, users/memberships, sessions + MFA + magic links, roles/scopes policy engine, audit, outbox + worker, observability baseline, RLS framework + adversarial test harness | P0 |
-| **P2** | Customer + canonical booking (transfer-first) + catalog-lite | Customers/travellers/contact points/consent, locations/zones/routes, transfer products and rates, Booking/Item/Segment with transfer detail, manual booking entry, booking timeline, search (PostgreSQL) | P1 |
+| **P2** | Customer + canonical booking (transfer-first) + catalog-lite + supply master data | Customers/travellers/contact points/consent, reference + tenant locations/zones/routes, transfer products and rates, **suppliers, drivers, vehicles** (master data), Booking/Item/Segment with transfer detail, manual booking entry, booking timeline, search (PostgreSQL) | P1 |
 | **P3** | Integration Hub + intake (non-AI) | Connector framework, ExternalRecord, webhook inbox, structured import (CSV/XLSX), e-mail intake capture, dedup (exact + candidates), review queue, first real source connector after discovery | P2 |
-| **P4** | Operations + field app (transfers) | Job generator, rules engine (readiness), Operations Control Center (today/tomorrow/arrivals/departures/unassigned), assignment, manifests, driver PWA (incl. offline), issues, flight watch (provider OD-11) | P2 (P3 for real volume) |
-| **P5** | Communication hub v1 | WhatsApp + e-mail connectors, templates (EN/AR/DE/RU), consent, drafts + approval, delivery tracking; operational templates (pickup confirmation, room-number request, driver details, reminders) | P4 |
+| **P4** | Operations + field app (transfers) | Job generator (parts, runs), rules engine (readiness), Operations Control Center (today/tomorrow/arrivals/departures/unassigned), assignment (own drivers + supplier offers recorded by dispatcher), **minimal Reservations** (supplier confirmation for supplier-fulfilled transfers), manifests, driver PWA (incl. offline), issues, flight watch (provider OD-11) | P2 (P3 for real volume) |
+| **P5** | Communication hub v1 + documents v1 + deterministic automation | WhatsApp + e-mail connectors, templates (EN/AR/DE/RU), consent/opt-in, drafts + approval, delivery tracking; operational templates (pickup confirmation, room-number request, driver details, reminders); **transfer vouchers, name boards, manifests (PDF)**; **deterministic AutomationPolicies** (no AI) for operational messages | P4 |
 | **P6** | Finance core + payments | Ledger, chart of accounts, receivables/payables, payments (manual + provider links), refunds (four-eyes), driver cash collection, supplier/driver cost accrual, FX rates, daily reconciliation | P2, P4 |
 | **P7** | AI foundation + booking intake brain | AI gateway, context engine, AiRun/AiAction/approval inbox, knowledge base (pgvector), AI extraction in intake (review-first), command bar (read + propose), eval harness | P3, P5 |
 | **P8** | CRM | Leads, inquiries, opportunities, tasks/follow-ups, customer timeline, segmentation, offers (manual) | P2, P5 |
 | **P9** | Tours / activities / excursions | Products, departures/capacity, tour segments → jobs (guides), vouchers | P4, P6 |
-| **P10** | Quotes, packages, stays/hotels | Quotation engine, package builder, pricing formulas, reservations (supplier confirmations), supplier portal (read-only) | P6, P9 |
-| **P11** | AI operations / CRM / sales intelligence | Ops brief, risk queue explanations, assignment suggestions, flight re-plan proposals, upsell recommender, message personalization, automation policies | P7, P8, P10 |
+| **P10** | Quotes, packages, stays/hotels | Quotation engine, package builder, pricing formulas, full reservations (hotel confirmations, amendments), supplier portal (read-only, then responses) | P6, P9 |
+| **P11** | AI operations / CRM / sales intelligence | Ops brief, risk queue explanations, assignment suggestions, flight re-plan proposals, upsell recommender, message personalization (inside approved templates) | P7, P8, P10 |
 | **P12** | Reporting + Management AI | Semantic metrics layer, dashboards, management Q&A with traceability, exports, Sheets export | P6, P8 |
 | **P13** | Additional adapters (TripperTicket per OD-02, marketplaces per OD-17, B2B partner API) | Each after its discovery + contract | P3 (any time an API is confirmed) |
 | **P14** | Travel Hub migration rehearsal | Discovery → mapping → dry runs → sign-off (`20`) | P2–P6 at minimum |
@@ -71,12 +71,16 @@ tests green, independent security review PASS, owner demo accepted.
 This is a **large** product: roughly 20 bounded contexts, 4 front-end surfaces, a dozen
 external connectors, double-entry finance, multi-tenant security and a governed AI layer.
 
-| Scope | Indicative effort (assumptions: senior team, decisions made on time, provider APIs available) |
-|---|---|
-| P0 (contracts + skeleton after approval) | 3–5 weeks |
-| P1 foundation | 6–10 weeks |
-| MVP for Tenant Zero transfers (P2–P6 + minimum of P7 intake) | 6–9 months for a team of 3–4 senior engineers + product/ops input |
-| Full scope in this mission (P8–P15) | additional 9–15 months, more with many connectors |
+| Scope | Team A: 3–4 senior engineers + product/ops input | Team B: owner + 1 engineer working with AI agents |
+|---|---|---|
+| P0 (contracts + skeleton after approval) | 3–5 weeks | 4–8 weeks |
+| P1 foundation | 6–10 weeks (≈6 if WebAuthn and magic links move to P2) | 3–5 months |
+| MVP for Tenant Zero transfers (P0–P6 + minimum of P7 intake), **total incl. P0/P1** | ≈ 9–12 months | ≈ 18–30 months |
+| Full scope in this mission (P8–P15), additional | 9–15 months | not realistic without growing the team |
+
+Assumptions: decisions answered on time (OD list), provider APIs available, Tenant Zero process
+standardized. The real team is OD-15; the Team B range will be re-estimated from measured
+P1 velocity rather than trusted up front.
 
 These are ranges, not commitments: they move with team size, decisions (OD list), provider
 API availability and how much of Tenant Zero's process is standardized. AI-assisted development

@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-Status of every ADR below: **PROPOSED** — awaiting owner architecture review. Accepted ADRs change only through a new ADR that supersedes them.
+Status of every ADR below: **PROPOSED** — awaiting owner architecture review. Accepted ADRs change only through a new ADR that supersedes them. These are **summary ADRs** pointing to the detailed rationale in the referenced document; each is expanded to full form (context, options with trade-offs, consequences) when the owner accepts it.
 
 | ADR | Title | Doc |
 |---|---|---|

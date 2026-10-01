@@ -9,6 +9,7 @@ The mission lists Transfer, Tour, Hotel and Package as possible bounded contexts
 its own "booking", the platform would get four incompatible booking models, four payment
 paths and four operations flows. Instead:
 
+- (This is a deviation from the mission's suggested contexts; owner approval OD-21.)
 - **Booking** owns the commercial container (who bought what, from which source, for how
   much) and a generic **BookingItem** (one sold service).
 - Each **service type** (transfer, tour/excursion/activity, stay, package, extra, guide,
@@ -90,26 +91,26 @@ Relationship types: **upstream → downstream** arrows. Integration Hub and Inta
 
 | Context | Owns (aggregates) | Depends on | Publishes |
 |---|---|---|---|
-| Tenancy | Tenant, Branch, TenantSettings, FeatureFlag, TenantBranding | — | tenant.* |
-| Identity & Access | User, Membership, Role, RoleAssignment, Team, Session, Credential, MfaFactor, ApiClient, MagicLink | Tenancy | user.*, membership.*, session.* |
+| Tenancy | Tenant, Branch, TenantSettings, FeatureFlag, TenantBranding | — | tenancy.tenant.* |
+| Identity & Access | User, Membership, Role, RoleAssignment, Team, Session, Credential, MfaFactor, ApiClient, MagicLink | Tenancy | iam.membership.*, iam.session.*, iam.role_assignment.* |
 | Audit | AuditEvent (append-only) | — (written by all) | — |
-| Rules Engine | RuleSet, Rule, RuleEvaluation | Tenancy | rule.violated |
-| Customer | Customer, Traveller, ContactPoint, Organization (B2B partner/company), Consent, CustomerPreference | Tenancy | customer.*, consent.* |
-| Catalog & Pricing | Product, ProductVariant, ServiceType registry, Route, Location, PriceList, Rate, Markup rules, Commission rules | Supply (supplier refs) | catalog.*, rate.* |
-| Supply | Supplier, SupplierContract, SupplierRate, Driver, Representative, Guide, Vehicle, Availability/Blackout | Tenancy | supplier.*, driver.* |
-| Sales & CRM | Lead, Inquiry, Opportunity, FollowUp, Task, Offer (upsell) | Customer, Catalog | lead.*, inquiry.*, offer.* |
-| Quotation & Packaging | Quote, QuoteVersion, QuoteLine, PackageTemplate, PricingFormula | Catalog, Customer, FX | quote.* |
-| Booking | Booking, BookingItem, ServiceSegment, BookingTraveller, Reservation (supplier confirmation), BookingChange | Customer, Catalog, Quote | booking.*, booking_item.*, segment.* |
-| Operations | OperationJob, Assignment, Manifest, Issue, Incident, FlightWatch | Booking, Supply | job.*, assignment.*, issue.*, flight.* |
-| Commerce / Payments | PaymentIntent, Payment, Refund, PaymentLink, ProviderTransaction, CashCollection | Booking, Customer | payment.*, refund.* |
-| Finance / Ledger | LedgerAccount, JournalEntry, JournalLine, Receivable, Payable, Settlement, Commission, FinancialPeriod | Commerce, Booking, Operations, FX | ledger.*, settlement.* |
-| FX | Currency, ExchangeRate | — | fx.rate_published |
-| Communication | Conversation, Message, MessageTemplate, TemplateVersion, ChannelAccount, Notification, DeliveryReceipt | Customer, Booking, Operations | message.*, conversation.* |
-| Documents & Files | File, DocumentTemplate, DocumentTemplateVersion, GeneratedDocument (voucher, invoice, receipt, itinerary, name board, quote PDF) | Booking, Finance | document.* |
-| Integration Hub | Integration (connector instance), ExternalRecord, ExternalMapping, SyncRun, WebhookInbox, FieldOwnershipPolicy | Tenancy | integration.*, external_record.* |
-| Intake | IntakeItem, ExtractionResult, IntakeProposal, DuplicateCandidate | Integration, Customer, Booking, AI | intake.* |
-| Workflow / Automation | AutomationPolicy, WorkflowRun, ScheduledTrigger | Events, Actions | automation.* |
-| AI Brain | AiRun, AiAction (proposal), AiApproval, KnowledgeSource, KnowledgeChunk, AiMemory (customer/conversation), AgentDefinition, AiPolicy | everything via queries/actions | ai.* |
+| Rules Engine | RuleSet, Rule, RuleEvaluation | Tenancy | rules.violation.raised / .cleared |
+| Customer | Customer, Traveller, ContactPoint, Organization (B2B partner/company), Consent, CustomerPreference | Tenancy | customer.customer.*, customer.consent.* |
+| Catalog & Pricing | Product, ProductVariant, ServiceType registry, Route, Location, PriceList, Rate, Markup rules, Commission rules | Supply (supplier refs) | catalog.*.status_changed (+ rate changes) |
+| Supply | Supplier, SupplierContract, SupplierRate, Driver, Representative, Guide, Vehicle, Availability/Blackout | Tenancy | supply.*.status_changed |
+| Sales & CRM | Lead, Inquiry, Opportunity, FollowUp, Task, Offer (upsell) | Customer, Catalog | sales.lead.*, sales.inquiry.*, sales.offer.* |
+| Quotation & Packaging | Quote, QuoteVersion, QuoteLine, PackageTemplate, PricingFormula | Catalog, Customer, FX | quote.version.* |
+| Booking | Booking, BookingItem, ServiceSegment, BookingTraveller, Reservation (supplier confirmation), BookingChange | Customer, Catalog, Quote | booking.booking.*, booking.item.*, booking.segment.*, booking.reservation.*, booking.price.changed |
+| Operations | OperationJob, Run (vehicle trip), Assignment, Manifest, Issue, Incident, FlightWatch | Booking, Supply | ops.job.*, ops.assignment.*, ops.run.*, ops.issue.*, ops.incident.*, ops.flight.changed |
+| Commerce / Payments | PaymentIntent, Payment, Refund, PaymentLink, ProviderTransaction, CashCollection | Booking, Customer | pay.payment.*, pay.refund.*, pay.cash.* |
+| Finance / Ledger | LedgerAccount, JournalEntry, JournalLine, Receivable, Payable, Settlement, Commission, FinancialPeriod | Commerce, Booking, Operations, FX | fin.entry.posted, fin.receivable.*, fin.payable.*, fin.settlement.*, fin.period.closed |
+| FX | Currency, ExchangeRate | — | fx.rate.published |
+| Communication | Conversation, Message, MessageTemplate, TemplateVersion, ChannelAccount, Notification, DeliveryReceipt | Customer, Booking, Operations | comm.message.*, comm.conversation.* |
+| Documents & Files | File, DocumentTemplate, DocumentTemplateVersion, GeneratedDocument (voucher, invoice, receipt, itinerary, name board, quote PDF) | Booking, Finance | doc.document.generated |
+| Integration Hub | Integration (connector instance), ExternalRecord, ExternalMapping, SyncRun, WebhookInbox, FieldOwnershipPolicy | Tenancy | integ.external_record.*, integ.integration.* |
+| Intake | IntakeItem, ExtractionResult, IntakeProposal, DuplicateCandidate | Integration, Customer, Booking, AI | intake.item.* |
+| Workflow / Automation | AutomationPolicy, WorkflowRun, ScheduledTrigger | Events, Actions | wf.automation.* |
+| AI Brain | AiRun, AiAction (proposal), AiApproval, KnowledgeSource, KnowledgeChunk, AiMemory (customer/conversation), AgentDefinition, AiPolicy | everything via queries/actions | ai.action.* |
 | Reporting | Read models, metric definitions, snapshots | events | — |
 | Search | Search projections | events | — |
 
@@ -145,8 +146,9 @@ listed; full columns are in `04-ERD.md`.
   free-text inference of sensitive attributes (`08-AI-BRAIN.md` §7).
 
 ### 3.3 Catalog, pricing, supply
-- **Location (A)**: airports (IATA), hotels, ports, cities, points of interest; geo point,
-  zone, time zone.
+- **Location (A)**: tenant locations (airports, hotels, ports, cities, points of interest,
+  addresses); geo point, zone, time zone. Shared reference data (airports by IATA) lives in a
+  global **ReferenceLocation** table that tenant locations point to.
 - **Route (A)** (transfer): origin zone → destination zone, distance/duration estimate,
   permit/passport requirement flags (rules input).
 - **Product (A)** with **ProductVariant (E)**: a sellable service definition (e.g. "Private
@@ -166,7 +168,7 @@ listed; full columns are in `04-ERD.md`.
 - **Opportunity (A)**: a pipeline object with expected value, stage, owner (B2B and
   high-value).
 - **FollowUp / Task (A)**: due-dated actions linked to any record.
-- **Offer (A)**: a proposed additional service (upsell) for an existing booking/customer, with
+- **Offer (A)** (owned by Sales): a proposed additional service (upsell) for an existing booking/customer, with
   outcome tracking (sent, accepted, rejected + reason, revenue, margin).
 - **Quote (A)** → **QuoteVersion (E)** → **QuoteLine (E)**: multi-service quotation with selling
   price, net cost, markup, discount, commission, tax (where applicable), margin; validity;
@@ -186,7 +188,12 @@ listed; full columns are in `04-ERD.md`.
 - **ServiceSegment (E)**: a dated executable part of an item — e.g. *arrival transfer
   2026-11-03 14:20 HRG → Hotel X*, *departure transfer 2026-11-10*, *Luxor tour day*. Holds
   local date/time + zone, origin/destination location refs, flight ref, pax count, special
-  requirements. Operations creates **one OperationJob per executable segment**.
+  requirements. Operations creates **one OperationJob per executable segment, or one per part**
+  when a large group is split across vehicles; jobs executed together by one vehicle are grouped
+  in a **Run** (shared shuttle across bookings). Local date/time + zone are authoritative.
+- Packages: a package is one BookingItem of type `package` whose components are **child items**
+  (`parent_item_id`) — each component is executed and costed like any item; revenue is allocated
+  to components by the package's allocation rule so revenue by service type stays correct.
 - **BookingTraveller (E)**: traveller ↔ booking (+ optional ↔ item/segment), lead flag,
   age band.
 - **Reservation (E)**: a supplier-side confirmation (hotel booking, boat seat, guide) with
@@ -199,7 +206,8 @@ Intake adds fuzzy duplicate detection (same lead traveller + overlapping dates +
 flight/route) producing **DuplicateCandidate** records for human resolution (`10` §6).
 
 ### 3.6 Operations
-- **OperationJob (A)**: execution unit for one segment — scheduled local time + zone, pickup
+- **Run (A)**: a vehicle trip grouping jobs (shared shuttle, split groups); optional.
+- **OperationJob (A)**: execution unit for one segment (or one part of it) — scheduled local time + zone, pickup
   and drop-off, pax, flight, required resources (vehicle type, driver language, guide), status
   (`23` §6), risk level, readiness checklist (rules engine output), dispatch cut-off.
 - **Assignment (E)**: job ↔ driver/rep/guide/vehicle/supplier with its own acknowledgement
@@ -216,8 +224,8 @@ flight/route) producing **DuplicateCandidate** records for human resolution (`10
 - **Payment (A)**: money actually received (card, bank, cash collected by driver, B2B
   transfer) — immutable once settled; corrections by reversal.
 - **Refund (A)**: money returned; four-eyes approval; references the payment.
-- **CashCollection (E)**: cash recorded by a driver on a job; remains *unreconciled* until
-  handed over and confirmed by finance.
+- **CashCollection (A)** (owned by Commerce): cash recorded by a driver on a job; creates a CASH
+  Payment in `CAPTURED`, which is `SETTLED` only when finance confirms the handover (`23` §7.3).
 - **LedgerAccount (A)**, **JournalEntry (A)** with balanced **JournalLine (E)**s: the financial
   truth (double-entry, append-only).
 - **Receivable / Payable (A)**: open items per customer / supplier / driver, settled by

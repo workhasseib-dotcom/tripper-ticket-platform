@@ -20,5 +20,8 @@ once the team exists.
 | R13 | Time-zone / local-time errors in pickups and flights | 3 | 4 | Local time + IANA zone stored with every travel event; tests across DST changes and zones | Pickup-time complaints |
 | R14 | Tax / e-invoicing obligations unknown (Egypt e-invoice/e-receipt, VAT on tourism) | 3 | 4 | Accountant decision OD-08 before P6 go-live; exportable ledger | Unanswered by P6 |
 | R15 | Vendor lock-in on cloud/managed services | 2 | 3 | Containers, PostgreSQL, S3-compatible storage, OTel, IaC | — |
+| R16 | **Owner-decision backlog** (21 open ODs gate phases) | 4 | 4 | Decisions grouped by the phase they block (`CURRENT_STATE.md`); weekly decision review | A phase waits on an OD |
+| R17 | Lost/stolen field devices with cached customer data | 3 | 3 | Minimal cache window, encrypted at rest, wipe on revoke, TTL, re-auth after offline grace | Device loss reports |
+| R18 | Short-notice time-zone / DST rule changes (Egypt has changed DST rules at short notice) | 3 | 4 | Local time authoritative, instants recomputed on tzdata updates, tzdata update runbook | Government DST announcement |
 
-**Top 10 for owner attention:** R1, R3, R2, R4, R6, R7, R5, R9, R8, R10.
+**Top 10 for owner attention:** R1, R3, R2, R4, R6, R7, R5, R16, R9, R10.

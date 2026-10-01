@@ -10,7 +10,7 @@ interface ActionDefinition<I, O> {
   input: JSONSchema;                    // validated at the edge and again before execution
   permission: string;                   // "ops.dispatch"
   scope: (input: I) => ScopeTarget;     // which record(s) the scope check applies to
-  riskClass: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+  riskClass: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";   // CRITICAL pending owner approval (OD-21)
   fourEyes?: boolean;                   // approver must differ from requester
   stepUpMfa?: boolean;
   preconditions: RuleRef[];             // rules engine checks (e.g. dispatch readiness)

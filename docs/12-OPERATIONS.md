@@ -9,10 +9,11 @@ BookingItem (sold service) ─► ServiceSegment(s) (dated, executable parts)
      transfer: arrival leg, departure leg, inter-hotel leg
      tour/activity: one segment per service day
      stay: check-in segment (rep welcome / hotel confirmation), check-out (optional)
-ServiceSegment ─► OperationJob (1:1, created by the job generator on booking/segment events)
+ServiceSegment ─► OperationJob(s) (one per segment, or one per part when a group is split across vehicles;
+                   created by the job generator on booking/segment events; optionally grouped in a Run)
 OperationJob ─► Assignment(s) (driver, rep, guide, vehicle, supplier) ─► JobEvents from the field
 ```
-- The **job generator** is idempotent per segment (`service_segment_id` unique on jobs).
+- The **job generator** is idempotent per segment part (`UNIQUE (service_segment_id, part_no)`).
 - Segment changes (time, flight, place, pax, room) update the job and **re-evaluate readiness**;
   if a job is already assigned/acknowledged, the change raises an issue and notifies the
   assignee per policy (no silent changes to someone's job).
@@ -32,7 +33,7 @@ Deterministic rules per service type / segment kind / route, configured per tena
 | Driver has no overlapping assignment incl. travel time between locations | BLOCK |
 | Supplier reservation confirmed for supplier-fulfilled items | WARN → BLOCK at cut-off |
 | Pickup point resolved to a location | WARN |
-| Customer has a reachable contact point with operational consent | WARN |
+| Customer has a reachable contact point (and, for WhatsApp, channel opt-in) | WARN |
 
 Rules produce `rules.violation.raised/cleared` events and feed the risk score. AI explains rule
 results; it cannot override them (an override is a human action with permission + reason).
@@ -58,8 +59,13 @@ results; it cannot override them (an override is a human action with permission 
   language, licence/permit, conflicts, travel time between consecutive jobs via maps estimate,
   supplier contracts); AI may rank and explain; the dispatcher (or an approved automation for
   own drivers) assigns.
-- Supplier assignments use `OFFERED → ACCEPTED/DECLINED` with a response deadline; declined or
-  expired offers return the job to `UNASSIGNED` and raise risk.
+- Supplier assignments use `OFFERED → ACCEPTED | DECLINED | EXPIRED` with a response deadline;
+  declined or expired offers return the job to `UNASSIGNED` and raise risk. Until the supplier
+  portal supports responses (P10), the dispatcher records the supplier's answer (received by
+  phone/WhatsApp) on the supplier's behalf, with the source noted.
+- **Runs**: jobs executed together by one vehicle (shared airport shuttle across bookings, or
+  one part of a large group split across vehicles — one job per part) are grouped in a Run; the
+  driver works the run, each job keeps its own state and customer.
 - Manifests (per driver / supplier / day) are versioned documents regenerated on change; the
   driver always sees the latest version.
 
@@ -72,9 +78,15 @@ results; it cannot override them (an override is a human action with permission 
   policy).
 - Actions: `ACKNOWLEDGE · START · ARRIVED · CLIENT PICKED UP · COMPLETE · NO SHOW · REPORT
   ISSUE · RECORD COLLECTED CASH`. Each is an idempotent command with a client-generated id.
-- **Offline tolerance**: actions are queued locally with device timestamps and replayed when
-  online; server orders by server receipt but stores device time; conflicting transitions are
-  rejected with a clear message.
+- **Offline tolerance**: actions are queued locally, each with a per-device sequence number and
+  device timestamp, and replayed in sequence when online (`UNIQUE (device_id, device_seq)` makes
+  replays idempotent). An event that conflicts with the current job state (e.g. "picked up" for
+  a job cancelled meanwhile) is **recorded as a job event marked conflicted and raises an Issue**
+  — a real-world fact (pickup, cash collected) is never discarded.
+- **Data on the device**: only the driver's jobs for a short window (e.g. today/tomorrow),
+  encrypted at rest with a non-extractable key; wiped on logout, on session revocation (next
+  contact) and after a TTL; an offline session may continue for a bounded grace period, after
+  which the app requires re-authentication before showing customer data.
 - Location sharing (optional, policy-controlled, time-boxed to active jobs only) — never
   continuous tracking of staff outside jobs.
 - Name board rendering (customer name, tenant branding) on screen and as a printable document.
