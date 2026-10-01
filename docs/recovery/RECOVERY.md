@@ -12,7 +12,7 @@ Update this file at the end of every working session and at every gate.
 | Gates closed | 0 / 14 |
 | G0 Initialization | Owner reports canonical repo at `D:\tripper-ticket-platform` with logos imported; **local evidence pending** (`scripts/verify-phase0.ps1`) |
 | G1 Architecture Gate | **Independent review PASS** (round 10 on `2190db7` + confirmations); OD-02…OD-08 answered 2026-09-26 |
-| G2 Security Gate | Owner decisions OD-01…OD-16 answered (2026-09-26). Money and security gates reviewed independently each round (records in `docs/decisions/reviews/`, history in DECISION-LOG). Security PASS on `899b81b`, `f15211d`, `4ecd4dc`; both BLOCK on `bda6c2f`, `c57d282`, `c2861c0`, `dfaad40` and `df23740` for test gaps only (no code defect); on `49743f5` and `d8554fe` money PASS, security BLOCK; on `6538f5b` both BLOCK (reconciliation amount awareness; same-tenant ledger booking FK — test gaps only), fixed on `phase0/money-fix-15`; confirmation of the final SHA by both reviewers pending |
+| G2 Security Gate | Owner decisions OD-01…OD-16 answered (2026-09-26). Money and security gates reviewed independently each round (records in `docs/decisions/reviews/`, history in DECISION-LOG). Security PASS on `899b81b`, `f15211d`, `4ecd4dc`; both BLOCK on `bda6c2f`, `c57d282`, `c2861c0`, `dfaad40` and `df23740` for test gaps only (no code defect); on `49743f5` and `d8554fe` money PASS, security BLOCK; on `6538f5b` both BLOCK (test gaps only). **Money and security PASS on the same frozen SHA `97654d0` (2026-10-01)**; later commits are documentation only |
 | Production | Does not exist; nothing deployed |
 
 ## 2. Resume procedure (any new session)

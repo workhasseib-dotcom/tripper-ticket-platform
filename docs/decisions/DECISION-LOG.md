@@ -223,4 +223,20 @@ is privileged under that rule and therefore needs MFA. Alternatives: accept MFA 
   active-member actor check or G4 proves it at the API; the audit actor is bound to the asserted
   session user, not to an active membership (actor provenance, G3/G4); same-pool connections can
   read each other's query text (parameterised SQL; production revokes visibility where possible).
+- 2026-10-01 — **G2 money and security confirmation PASS on the same frozen SHA `97654d0`**
+  (branch `phase0/money-fix-15`): money PASS (0 critical, 0 block; 241 valid mutants, every
+  survivor unreachable or masked by a tested layer), security PASS (0 critical, 0 block; 186
+  valid mutants, 180 killed, survivors masked or without effect; managed-platform-like setup
+  passes). Record: `reviews/G2-confirm-97654d0.md`. Commits after `97654d0` change documentation
+  only. Phase 0 closes when the owner's local evidence (`scripts/verify-phase0.ps1
+  -ExpectedPhase0Commit 97654d0412ff47e1d713717f62bdac5f715556aa`) also passes.
+- 2026-10-01 — Batch 1 carry-over (accepted, from the `97654d0` reviews):
+  **mandatory** — the API rejects non-integer minor units before they reach the database
+  (PostgreSQL's assignment cast silently rounds 1.5 to 2 in a `bigint` column); add a payment-side
+  reversal-of-a-reversal reconciliation fault; F27's fixture cites requests that do not exist
+  (replace with real ones); pin view `reloptions` (`security_invoker`); behavioural tests for the six
+  composite FKs that guards mask today (pinned by S6f); id-existence oracles (booking primary key,
+  `invite_member` FK error) stay low impact with random ids and invitee resolution by e-mail;
+  `tt.business_entity` codes and status are readable by every pool (review before a second
+  business is onboarded, OD-15).
 
