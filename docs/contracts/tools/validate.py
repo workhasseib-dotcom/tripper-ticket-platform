@@ -27,8 +27,9 @@ def load(rel: str):
 
 
 def run() -> int:
-    results = [("finance vectors", check_vectors.check(
-        load("finance/posting-vectors.v1.yaml"), load("finance/chart-of-accounts.template.v1.yaml")))]
+    results = [("finance vectors (journal, status, guards)", check_vectors.check(
+        load("finance/posting-vectors.v1.yaml"), load("finance/chart-of-accounts.template.v1.yaml"),
+        load("finance/status-vectors.v1.yaml")))]
     results += check_contracts.run_all(CONTRACTS, DOCS, load)
     for name, mod in (("mutation tests: finance checks", test_check_vectors),
                       ("mutation tests: contract checks", test_check_contracts)):

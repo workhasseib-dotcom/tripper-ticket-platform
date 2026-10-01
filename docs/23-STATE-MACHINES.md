@@ -95,8 +95,9 @@ Only the invitee accepts an invitation; nobody changes their own membership stat
 - **Outcome changes reach finance:** whenever a segment's or item's final outcome changes (by the
   outcome command), `booking.segment.outcome_corrected` / `booking.item.outcome_corrected`
   (`from`, `to`, `reason`) are **always** emitted (not first-entry-only). Finance keeps **one
-  effective recognition per item** and handles every item-final event idempotently (`14` §3), so
-  a named event and an `outcome_corrected` event for the same change never post twice.
+  effective recognition per unit** (each segment, each cancellation charge) and recomputes it
+  idempotently from current facts (`contracts/finance/posting-rules.v1.md` §5), so a named event
+  and an `outcome_corrected` event for the same change never post twice.
 - **Events:** `status_changed` fires on every change; named events (`07`) fire only on the
   **first** entry into a state, so a derived value moving back and forth never re-triggers
   communication or finance consumers.
@@ -274,7 +275,8 @@ entry.
 `DRAFT → REQUESTED → CONFIRMED` · `REQUESTED → DECLINED | EXPIRED` ·
 `CONFIRMED → AMENDMENT_REQUESTED → CONFIRMED` (amendment accepted, or declined by the supplier —
 the original confirmation stands; event `booking.reservation.amendment_declined`) ·
-`CONFIRMED|AMENDMENT_REQUESTED → CANCELLATION_REQUESTED → CANCELLED`
+`CONFIRMED|AMENDMENT_REQUESTED → CANCELLATION_REQUESTED → CANCELLED` · `CONFIRMED → CANCELLED` (the
+supplier cancels on its own, e.g. overbooking — an Issue opens)
 - A supplier decline after service has started does not change the item: operations records
   what actually happened with the outcome command and opens an Issue.
 
@@ -294,7 +296,7 @@ the original confirmation stands; event `booking.reservation.amendment_declined`
 DRAFT → PENDING_APPROVAL → QUEUED → SENT → DELIVERED → READ
 DRAFT → QUEUED                    (no approval needed: user-authored, or covered by an AutomationPolicy)
 PENDING_APPROVAL → REJECTED | DRAFT (returned for edits)
-QUEUED|SENT → FAILED → QUEUED     (retry policy)   FAILED → CANCELLED
+QUEUED|SENT → FAILED → QUEUED     (retry policy)   FAILED → CANCELLED   DRAFT → CANCELLED (discarded)
 inbound: RECEIVED
 ```
 - AI-drafted customer messages are always `DRAFT → PENDING_APPROVAL` unless an AutomationPolicy
@@ -319,8 +321,10 @@ RECEIVED|EXTRACTING|PROPOSED|NEEDS_REVIEW → DUPLICATE   (linked to existing bo
 ```
 **Auto-commit conditions (single definition, referenced by `08` §4):**
 1. intent is `NEW` (amendments and cancellations follow §10.1);
-2. the source is authenticated and structured (signed webhook / API pull / known import format)
-   **or** every critical field meets the confidence threshold (OQ-AI-2);
+2. the source is authenticated and structured (signed webhook / API pull / partner API / known
+   import format). Unauthenticated channels (e-mail, WhatsApp, paste, upload) never auto-commit:
+   creating a booking is HIGH risk and untrusted input needs human approval (`09` §6); extraction
+   confidence (OQ-AI-2) only decides how much is pre-filled for review;
 3. no duplicate candidate above threshold;
 4. the tenant policy enables auto-commit for this source.
 

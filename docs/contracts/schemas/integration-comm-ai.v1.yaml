@@ -310,7 +310,16 @@ schemas:
             pickup_info: {type: string, description: Shown once the pickup is confirmed}
             driver_info: {type: string, description: When tenant policy allows and close to service time}
             status: {type: string, x-status-machine: service_segment}
-      documents: {type: array, items: {$ref: '#/components/schemas/Document'}}
+      documents: {type: array, items: {$ref: '#/components/schemas/PortalDocument'}}
+      payment_links:
+        type: array
+        items:
+          type: object
+          properties:
+            payment_intent_id: {$ref: '#/components/schemas/Uuid'}
+            amount: {$ref: '#/components/schemas/PositiveMoney'}
+            due_at: {$ref: '#/components/schemas/Instant'}
+            url: {type: string}
   SupplierPortalItem:
     description: Supplier user view (read-only first release, `12` §8) — no selling prices unless configured, minimal customer data.
     type: object
@@ -327,7 +336,7 @@ schemas:
       requirements: {type: string}
       status: {type: string}
       voucher_document_id: {$ref: '#/components/schemas/Uuid'}
-  PortalMessage:
+  PortalMessageCreate:
     type: object
     additionalProperties: false
     required: [body]
@@ -353,3 +362,61 @@ schemas:
       status: {type: string, x-status-machine: intake_item}
       booking_reference: {$ref: '#/components/schemas/Reference'}
       booking_status: {type: string, x-status-machine: booking}
+  PortalMessageView:
+    description: Customer view — only SENT/DELIVERED/READ outbound and own inbound messages; no internal ids or authors.
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      direction: {type: string, enum: [inbound, outbound]}
+      body: {type: string}
+      sent_at: {$ref: '#/components/schemas/Instant'}
+  PortalDocument:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      kind: {type: string, enum: [voucher, invoice, receipt, itinerary]}
+      generated_at: {$ref: '#/components/schemas/Instant'}
+  TemplateMessageSend:
+    type: object
+    additionalProperties: false
+    required: [subject, recipient_role, template_key, channel]
+    properties:
+      subject: {$ref: '#/components/schemas/RecordRef'}
+      recipient_role: {type: string, enum: [booking_customer, lead_traveller, assigned_driver, assigned_supplier]}
+      template_key: {type: string, pattern: "^[a-z0-9_]{2,60}$"}
+      channel: {type: string, enum: [whatsapp, email, sms]}
+      language: {type: string, maxLength: 10}
+  TripLinkIssue:
+    type: object
+    additionalProperties: false
+    required: [recipient_role, channel]
+    properties:
+      recipient_role: {type: string, enum: [booking_customer, lead_traveller]}
+      channel: {type: string, enum: [whatsapp, email, sms]}
+  UploadRequest:
+    type: object
+    additionalProperties: false
+    required: [classification, content_type, size_bytes, sha256]
+    properties:
+      classification: {type: string, enum: [voucher, supplier_confirmation, supplier_invoice, passport, consent_evidence, import, attachment]}
+      content_type: {type: string, maxLength: 100}
+      size_bytes: {type: integer, minimum: 1, maximum: 26214400}
+      sha256: {type: string, pattern: "^[0-9a-f]{64}$"}
+      subject: {$ref: '#/components/schemas/RecordRef'}
+  UploadTicket:
+    type: object
+    readOnly: true
+    properties:
+      file_id: {$ref: '#/components/schemas/Uuid'}
+      upload_url: {type: string}
+      expires_at: {$ref: '#/components/schemas/Instant'}
+  DocumentTemplateVersionCreate:
+    type: object
+    additionalProperties: false
+    required: [kind, language, body]
+    properties:
+      kind: {type: string, enum: [voucher, invoice, receipt, itinerary, quote, name_board, supplier_confirmation, manifest]}
+      language: {type: string, maxLength: 10}
+      body: {type: string, minLength: 1, maxLength: 200000, description: Deterministic HTML template (25 §4)}

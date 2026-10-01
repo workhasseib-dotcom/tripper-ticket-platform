@@ -59,9 +59,10 @@ schemas:
     additionalProperties: false
     required: [code, device_label]
     properties:
-      code: {type: string, minLength: 8, maxLength: 64, writeOnly: true}
+      code: {type: string, pattern: "^[A-Z2-7]{26}$", writeOnly: true, description: "≥ 128-bit one-time code (base32); attempts rate-limited and capped"}
       device_label: {type: string, maxLength: 80}
   InvitationAcceptRequest:
+    description: For users without an account only. An existing user accepts after logging in (the password is never set through an invitation for an existing account).
     type: object
     additionalProperties: false
     required: [token, password]
@@ -232,3 +233,9 @@ schemas:
       reason: {type: string}
       source: {type: string, enum: [ui, api, integration, ai, automation, system]}
       request_id: {type: string}
+  InvitationTokenRequest:
+    type: object
+    additionalProperties: false
+    required: [token]
+    properties:
+      token: {type: string, minLength: 32, maxLength: 256, writeOnly: true}

@@ -1,6 +1,6 @@
 # Database contract v1 (conventions for every migration)
 
-Status: **DRAFT v1 — for owner review.** Physical DDL is written in P1 as reviewed SQL migrations
+Status: **DRAFT v1 (revision 2, after independent reviews) — for owner review.** Physical DDL is written in P1 as reviewed SQL migrations
 (ADR-0005); this file fixes the rules those migrations must follow and the proofs that gate them.
 It refines `04` §1 and `05`.
 
@@ -9,9 +9,10 @@ It refines `04` §1 and `05`.
 | Role | LOGIN | Owns objects | BYPASSRLS | Used by | Privileges |
 |---|---|---|---|---|---|
 | `tos_owner` | no | all schemas, tables, functions | no | migrations only (assumed by the migration runner) | DDL |
-| `app_api` | yes | nothing | no | `api` (console, partner, webhook ingress after resolution) | per-table DML grants; no DDL; no TRUNCATE; no REFERENCES |
+| `app_api` | yes | nothing | no | `api` console surface | per-table DML grants; no DDL; no TRUNCATE; no REFERENCES |
+| `app_ingress` | yes | nothing | no | partner API and webhook ingress | INSERT on intake, webhook inbox and external records; SELECT only on what those paths need |
 | `app_worker` | yes | nothing | no | `worker` consumers, schedulers per tenant | per-table DML grants |
-| `app_field` | yes | nothing | no | field-surface requests | SELECT on field views only; INSERT on `ops.job_event`, `pay.cash_collection` through functions |
+| `app_field` | yes | nothing | no | field-surface requests | SELECT on field views only; writes (`ops.job_event`, cash collection and hand-over) only through definer functions |
 | `app_portal` | yes | nothing | no | portal-surface requests | SELECT on portal views only; INSERT on `comm.message` (inbound) |
 | `app_reporting` | yes | nothing | no | read models, exports | SELECT on reporting views |
 | `app_relay` | yes | nothing | no | outbox relay | SELECT, UPDATE(`published_at`, `attempts`) on `outbox.event` only (`05` §2a) |
@@ -42,7 +43,14 @@ CREATE POLICY tenant_isolation ON booking.booking_item
   WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::uuid);
 ```
 
-- Missing context (`app.tenant_id` unset) → the policy compares to NULL → no rows, no writes.
+- Missing context → no rows, no writes. Policies read the context as
+  `NULLIF(current_setting('app.tenant_id', true), '')::uuid` so that an empty value left on a
+  pooled connection also yields NULL (not a cast error).
+- **Definer functions** (resolvers `05` §2a, field writes): owned by a NOLOGIN role, `SECURITY
+  DEFINER` with `SET search_path = pg_catalog, <schema>`, re-check tenant context and the
+  principal's assignment (field: the job's assignment to the membership; cash: collected by the
+  principal) inside the function, return only documented columns; the exact set is pinned by
+  tests.
 - Every FK between tenant tables is composite with `tenant_id` first (catalog check).
 - Tenant tables reference global reference tables only with plain FKs (`05` §8).
 - Field/portal pools add assignment- or ownership-based policies and read through views exposing
@@ -53,7 +61,7 @@ CREATE POLICY tenant_isolation ON booking.booking_item
 
 | Kind | Rule |
 |---|---|
-| Money | `<name>_minor bigint NOT NULL` + `<name>_currency char(3) NOT NULL CHECK (<name>_currency ~ '^[A-Z]{3}$')`; never `numeric`, never float |
+| Money | `<name>_minor bigint NOT NULL` with a currency column: either its own `<name>_currency char(3)` or one shared column declared for a group (e.g. an item's `currency` for sell/markup/discount/commission and `cost_currency` for cost); `CHECK (… ~ '^[A-Z]{3}$')`; never `numeric`, never float |
 | FX rate | `numeric(20,10)` with `CHECK (rate > 0)` |
 | Status | `text NOT NULL CHECK (status IN (...))` listing exactly `common/state-machines.v1.yaml` values (generated check, compared in CI) |
 | Travel time | `local_date date`, `local_time time`, `tz text` (validated against `pg_timezone_names` by trigger), derived `starts_at timestamptz` recomputed on tzdata change |
@@ -66,11 +74,13 @@ CREATE POLICY tenant_isolation ON booking.booking_item
 | Table | Guard |
 |---|---|
 | `fin.journal_entry`, `fin.journal_line` | no UPDATE/DELETE (trigger + grants); deferred constraint trigger: each entry balances per currency and in base (posting-rules L1/L2); `reverses_entry_id` UNIQUE; mirror check on reversal (L3); `posting_key` UNIQUE per tenant (K1); refuse a `CLOSED` period (L4) |
-| `fin.item_recognition` | one row per item; `current_entry_id` points to a non-reversed `item_recognition` entry of that item (R1) |
+| `fin.recognition_unit` | one row per unit; `generation` strictly increasing; `current_entry_id` points to the unit's non-reversed recognition entry (R1, K1) |
 | customer position | deferred constraint trigger per transaction: for every touched (booking, currency) `D ≥ 0`, `R ≥ 0`, `min(D, R) = 0` (posting-rules CP) |
 | `pay.payment` | no UPDATE of amount/currency/method after `CAPTURED`; `reverses_payment_id` UNIQUE; `(tenant_id, method, provider, provider_txn_id)` UNIQUE |
 | `pay.refund` | cap trigger under a row lock on the payment (`13` §5); status transitions guarded |
-| `booking.service_charge`, `booking.booking_change`, `ops.job_event`, `audit.audit_event`, `integ.external_record_version`, `doc.file_access_log` | INSERT only |
+| `booking.service_charge`, `booking.booking_change`, `ops.job_event`, `audit.audit_event`, `audit.platform_event`, `ai.ai_run`, `ai.ai_approval`, `integ.external_record_version`, `integ.webhook_inbox` raw bodies, `doc.file_access_log`, `fin.credit_note` | INSERT only |
+| `ai.ai_action`, `wf.approval_request` | only status/decision columns change, through guarded transitions; payload and requester never change |
+| `comm.message` | body, recipient and template fields immutable once `QUEUED` |
 | status columns of money/audit-critical aggregates | transition guard trigger reading the edge list (commanded machines) |
 
 ## 5. Outbox and idempotency
@@ -93,5 +103,6 @@ CREATE POLICY tenant_isolation ON booking.booking_item
   `service_segment.cancellation_charge_id`, `service_segment.outcome_charge_id`,
   `booking.service_charge` (table), `ops.assignment.agreed_cost_minor`,
   `ops.assignment.late_cancel_cost_minor`, `ops.assignment.rate_basis`, `pay.refund.reason_kind`,
-  `fin.journal_entry.posting_key`, `fin.item_recognition` (table), `quote.availability_hold`
-  (table), `wf.approval_request` (table) — see `04` §3.
+  `fin.journal_entry.posting_key`, `fin.recognition_unit` (table), `fin.journal_line.unit_id`,
+  `fin.credit_note`, `fin.reconciliation_run`, `field_device`, `quote.availability_hold` (table),
+  `wf.approval_request` (table) — see `04` §3.

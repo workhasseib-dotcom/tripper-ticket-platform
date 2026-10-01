@@ -11,8 +11,9 @@ currency, tax and e-invoicing remain to be confirmed with the accountant (OD-08)
    settlements, commissions, FX differences).
 2. **Double-entry, append-only.** Every posting is a `JournalEntry` whose lines balance **per
    currency** and **in base currency**. Cross-currency events are posted through **FX position
-   accounts** (one per currency) so each currency balances on its own, and any base-currency
-   rounding residue goes to an **FX rounding** account (worked example in §5.1). Entries are never updated or deleted; corrections are
+   accounts** (one per currency) so each currency balances on its own; base amounts are
+   allocated so that no rounding residue arises, and realized FX results are the sum of the FX
+   position base balances (`contracts/finance/posting-rules.v1.md` §2, §11; worked example §5.1). Entries are never updated or deleted; corrections are
    reversing entries (`reverses_entry_id` unique — one reversal per entry).
 3. **Integer minor units + ISO currency.** No floats. Currency exponent from ISO 4217 (e.g.
    EGP 2, EUR 2, USD 2, GBP 2; JPY 0 if ever needed).
@@ -43,7 +44,7 @@ currency, tax and e-invoicing remain to be confirmed with the accountant (OD-08)
 | Cash disputed | — (no posting; the open cash-in-transit balance stays visible and ages) | — |
 | Cash written off (customer paid, cash lost / not handed over; four-eyes) — the CASH payment stays `CAPTURED` (debt paid, never settled into company cash) | Write-offs expense (or Driver receivable, per policy) | Cash in transit |
 | Item outcome corrected (e.g. `COMPLETED` → `NO_SHOW`) | Reverse the previous recognition (revenue **and** cost accruals); post the new one (fee per policy) | (mirror) |
-| Cancellation / no-show fee retained (per product or hotel policy) | Customer deposits / Receivable (if unpaid, e.g. B2B) | Cancellation fees (income); for hotels also Cost of sales against Supplier payable for what the hotel charges |
+| Cancellation / no-show fee retained (per product or hotel policy) | Customer deposits / Receivable (if unpaid, e.g. B2B) | Cancellation fees (income); for hotels also Supplier cancellation/no-show charges (expense, `5100`) against Supplier payable for what the hotel charges |
 | Cash not collected (dispute: customer never paid; four-eyes) — reversal payment of the CASH payment, no write-off | Customer deposits / Receivable | Cash in transit |
 | Marketplace payout with commission withheld (gross 100, commission 15, net 85) | Bank 85 · Commission expense 15 | Marketplace receivable 100 |
 | Refund completed | `DEPOSIT_RETURN`: Customer deposits (then Receivable if no deposit is left) · `ALLOWANCE`: Customer allowances (contra-revenue) — `contracts/finance/posting-rules.v1.md` §10 | Provider clearing / Bank |
@@ -57,34 +58,29 @@ end), the revenue is recognized at delivery against a **receivable** on that cus
 tenants may configure another policy; it is implemented as posting rules, not code forks.
 Base currency, VAT and e-invoicing remain open (OD-08, with the accountant).
 
-*Proposed mechanism (architect — to be confirmed with the accountant, OD-08; specified exactly in `contracts/finance/posting-rules.v1.md` with executable vectors):*
-**One effective recognition per item:** finance keeps, per component item, one current
-recognition = revenue or fee **plus** the related cost-of-sales / supplier-payable accrual. Every
-item-final event (`booking.item.completed`, `.no_show`, `.failed`, `.outcome_corrected`) is handled
-idempotently per item: compute the target recognition; if it differs from the current one,
-reverse the current one (revenue **and** cost accruals) and post the target. Example (prepaid
-hotel stay, guest paid 100, hotel cost 70; the hotel later reports a no-show and charges 23,
-company fee optional): completion → revenue 100, cost 70; correction → reverse both; post fee
-income 23 (+ optional company fee) and cost 23 payable to the hotel; refund the rest of the
-deposit. Cancelled legs of an item that ends `COMPLETED` contribute only their cancellation fee
-(posted on `booking.segment.cancelled`); their price is excluded from recognized revenue. (The
-"fee retained" row above **is** the `NO_SHOW` recognition or the segment's cancellation fee —
-never an extra posting on top of them.)
+*Proposed mechanism (architect — to be confirmed with the accountant, OD-08; specified exactly in
+`contracts/finance/posting-rules.v1.md` with executable vectors — that file prevails):*
+**One effective recognition per unit:** a unit is a segment (its revenue and cost when `DONE`, its
+no-show charge when `NO_SHOW`) or a cancellation charge. Recognition is recomputed from current
+facts whenever they change: if the target differs from the current entry, the current entry is
+reversed (revenue **and** cost accruals) and the target posted. Example (prepaid hotel stay, guest
+paid 100, hotel cost 70; the hotel later reports a no-show and charges 23, company fee optional):
+delivery → revenue 100, cost 70; correction → reverse both; post fee income 23 (+ optional company
+fee) and cost 23 payable to the hotel; refund the rest of the deposit. Cancelled legs contribute
+only their cancellation charge; their price is never recognized. (The "fee retained" row above
+**is** the `NO_SHOW` recognition or the cancellation charge — never an extra posting.)
 Recognition held by an "unconfirmed service" Issue is released when that Issue is resolved
 **or dismissed** (`ops.issue.resolved` / `ops.issue.dismissed`); reopening it does not reverse a
 released recognition — later changes go through the outcome command.
 
-*Proposed details (architect — to be confirmed with the accountant, OD-08):* recognition runs on
-every item-final event of **component items only** (a package's parent item recognizes nothing;
-its price is allocated to the children by `revenue_allocation`); an item `COMPLETED` with one
-failed leg recognizes its revenue and the failed leg's refund/credit is a separate posting per
-policy; for `NO_SHOW`, revenue is the no-show/cancellation fee per the applicable policy (for
-hotels, owner decision OD-23: the hotel's charge plus the optional company fee, and the rest of
-the deposit is refunded) and, for other products, the rest is refunded or retained per policy; `FAILED` recognizes no revenue. Recognition is **held** while an "unconfirmed service"
-Issue is open on the item. On `booking.item.outcome_corrected` finance reverses the item's
-previous recognition (revenue **and** cost accruals) and posts the new one. A receivable opens at recognition only for the
-unpaid amount; before delivery, expected payments are tracked as PaymentIntents (not
-receivables).
+*Proposed details (architect — to be confirmed with the accountant, OD-08):* a package's parent
+item recognizes nothing (its price is allocated to the children by `revenue_allocation`); a failed
+leg recognizes nothing and its money stays a deposit to be returned (a delivered leg is billed
+even if another leg failed); for `NO_SHOW`, the leg's revenue is its no-show charge per the
+applicable policy (for hotels, owner decision OD-23: the hotel's charge plus the optional company
+fee, and the rest of the deposit is refunded). Recognition is **held** while an "unconfirmed
+service" Issue is open on the item. A receivable opens at recognition only for the unpaid amount;
+before delivery, expected payments are tracked as PaymentIntents (not receivables).
 
 ## 4. Receivables, payables, settlements
 

@@ -1,4 +1,7 @@
-"""Mutation tests for check_vectors: each mutant must be rejected. Run: python test_check_vectors.py"""
+"""Mutation tests for check_vectors: each mutant must be rejected. Run: python test_check_vectors.py
+
+Includes every surviving mutant reported by the independent money review (2026-10-01).
+"""
 import copy
 import pathlib
 import sys
@@ -9,99 +12,145 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import check_vectors  # noqa: E402
 
-DOC = yaml.safe_load(open(HERE.parent / "finance/posting-vectors.v1.yaml", encoding="utf-8"))
-CHART = yaml.safe_load(open(HERE.parent / "finance/chart-of-accounts.template.v1.yaml", encoding="utf-8"))
+LOAD = lambda rel: yaml.safe_load(open(HERE.parent / rel, encoding="utf-8"))  # noqa: E731
+DOC = LOAD("finance/posting-vectors.v1.yaml")
+CHART = LOAD("finance/chart-of-accounts.template.v1.yaml")
+STATUS = LOAD("finance/status-vectors.v1.yaml")
 
 
-def vec(doc, vid):
-    return next(v for v in doc["vectors"] if v["id"] == vid)
+def vec(d, vid):
+    return next(v for v in d["vectors"] if v["id"] == vid)
 
 
 def step(v, sid):
     return next(s for s in v["steps"] if s["id"] == sid)
 
 
-def m_unbalanced(d):  # L1
-    step(vec(d, "V01"), "s1")["entries"][0]["lines"][0][2] = 10001
+def entry(d, vid, sid, i):
+    return step(vec(d, vid), sid)["entries"][i]
 
 
-def m_base_ne_amount(d):  # L2
-    step(vec(d, "V01"), "s1")["entries"][0]["lines"][0][4] = 9999
+# ── journal mutants ──
+def m_unbalanced(d): entry(d, "V01", "s1", 0)["lines"][0][2] = 10001
+def m_base_ne_amount(d): entry(d, "V01", "s1", 0)["lines"][0][4] = 9999
+def m_base_only_line(d): entry(d, "V09", "s1", 0)["lines"].append(["1900-EGP", "EGP", 0, 0, 5, {}])
+def m_float_amount(d): entry(d, "V02", "s1", 0)["lines"][0][2] = 5000.0
+def m_unknown_account(d): entry(d, "V02", "s3", 0)["lines"][0][0] = "1000-USD"
+def m_expected_wrong(d): vec(d, "V01")["expected"][2][3] = 2700
 
 
-def m_base_only_outside_reval(d):  # L2
-    step(vec(d, "V09"), "s5")["entries"][0]["source_type"] = "fx_result"
+def m_double_reversal(d):
+    step(vec(d, "V01"), "s3")["entries"].insert(1, {"key": "recognition:S1:g1:reversal2", "reverses": "recognition:S1:g1"})
 
 
-def m_double_reversal(d):  # L3
-    s = step(vec(d, "V01"), "s3")
-    s["entries"].insert(1, {"key": "item_recognition:I1:g1:reversal2", "reverses": "item_recognition:I1:g1"})
+def m_split_wrong(d):
+    lines = entry(d, "V03a", "s4", 1)["lines"]
+    lines[0][2], lines[1][2], lines[0][4], lines[1][4] = 0, 10000, 0, 10000
 
 
-def m_split_wrong(d):  # §4 split: recognition must draw deposits first
-    lines = step(vec(d, "V03a"), "s4")["entries"][1]["lines"]
-    lines[0][2], lines[1][2] = 0, 10000
-    lines[0][4], lines[1][4] = 0, 10000
+def m_cp_violation(d): step(vec(d, "V07"), "s3")["entries"].pop(1)
 
 
-def m_cp_violation(d):  # CP: drop normalization
-    s = step(vec(d, "V07"), "s3")
-    s["entries"].pop(1)
+def m_noshow_on_cancelled_leg(d):
+    segs = step(vec(d, "V11"), "s2")["recognize"]["facts"]["segments"]
+    segs[1]["outcome_charge"] = "C11b"
 
 
-def m_wrong_target(d):  # R1: no-show charge counted on the cancelled leg too
-    s = step(vec(d, "V11"), "s2")
-    s["recognize"]["facts"]["segments"][1]["outcome_charge"] = "C11b"
-    s["recognize"]["facts"]["segments"][1].pop("cancelled")
+def m_two_recognitions(d): step(vec(d, "V05"), "s4")["entries"].pop(0)
 
 
-def m_two_recognitions(d):  # R1: new recognition without reversing the old one
-    step(vec(d, "V05"), "s4")["entries"].pop(0)
+def m_package_parent_recognizes(d):
+    step(vec(d, "V10"), "s2")["entries"] = [{"key": "recognition:IPX:g1", "source_type": "recognition", "lines": [
+        [2100, "EUR", 100, 0, 100, {"booking": "B10"}], [4000, "EUR", 0, 100, -100, {"booking": "B10", "item": "IP", "unit": "IPX"}]]}]
 
 
-def m_package_parent_recognizes(d):  # R3
-    s = step(vec(d, "V10"), "s2")
-    s["entries"] = [{"key": "item_recognition:IP:g1", "source_type": "item_recognition",
-                     "lines": [[2100, "EUR", 100, 0, 100, {"booking": "B10"}], [4000, "EUR", 0, 100, -100, {"item": "IP"}]]}]
+def m_exec_cost_reversed(d):
+    step(vec(d, "V05"), "s4")["entries"].insert(0, {"key": "execution_cost:J5b:late_cancelled:reversal",
+                                                   "reverses": "execution_cost:J5b:late_cancelled"})
 
 
-def m_exec_cost_reversed(d):  # X1
-    s = step(vec(d, "V05"), "s4")
-    s["entries"].insert(0, {"key": "execution_cost:J5b:late_cancelled:reversal", "reverses": "execution_cost:J5b:late_cancelled"})
-
-
-def m_duplicate_key(d):  # K1
+def m_duplicate_key(d):
     s = step(vec(d, "V08"), "s3")
     s["entries"][1]["key"] = s["entries"][0]["key"]
 
 
-def m_order_dependent(d):  # same_final_as
-    step(vec(d, "V03b"), "s4")["entries"][0]["lines"] = [
-        [4900, "EUR", 7700, 0, 7700, {}], [1120, "EUR", 0, 7700, -7700, {"provider": "PSP"}]]
+def m_order_dependent(d):
+    entry(d, "V03b", "s4", 0)["lines"] = [[4900, "EUR", 7700, 0, 7700, {}], [1120, "EUR", 0, 7700, -7700, {"provider": "PSP"}]]
 
 
-def m_float_amount(d):
-    step(vec(d, "V02"), "s1")["entries"][0]["lines"][0][2] = 5000.0
+# ── mutants that survived the first checker (money review M10) ──
+def m_cost_to_bank(d):  # V10: stay cost credited to 1010 instead of 2000
+    entry(d, "V10", "s4", 0)["lines"][3] = [1010, "EUR", 0, 6000, -6000, {"bank_account": "BA1"}]
 
 
-def m_unknown_account(d):
-    step(vec(d, "V02"), "s3")["entries"][0]["lines"][0][0] = "1000-USD"
+def m_rogue_recognition_outside_step(d):
+    step(vec(d, "V04"), "s4")["entries"].append({"key": "recognition:S4x:g1", "source_type": "recognition", "lines": [
+        [1100, "EUR", 100, 0, 100, {"booking": "B4"}], [4000, "EUR", 0, 100, -100, {"booking": "B4", "item": "I4", "unit": "S4x"}]]})
 
 
-def m_expected_wrong(d):
-    vec(d, "V01")["expected"][2][3] = 2700
+def m_revenue_other_item(d):
+    entry(d, "V08", "s1", 0)["lines"][1][5] = {"booking": "B8a", "item": "I8b", "unit": "S8a"}
+
+
+def m_payable_wrong_supplier(d):
+    entry(d, "V01", "s2", 0)["lines"][3][5] = {"supplier": "H2", "booking": "B1", "item": "I1", "unit": "S1"}
+
+
+def m_cash_to_revenue(d):
+    entry(d, "V06", "s1", 0)["lines"][1] = [4000, "EUR", 0, 4000, -4000, {}]
+    vec(d, "V06")["expected"] = []
+
+
+def m_normalization_to_4900(d):
+    entry(d, "V07", "s3", 1)["lines"][1] = [4900, "EUR", 0, 4000, -4000, {"booking": "B7"}]
+    vec(d, "V07")["expected"] = []
+
+
+def m_hotel_charge_differs(d):
+    step(vec(d, "V01"), "s3")["recognize"]["facts"]["charges"]["C1"]["customer_charge"] = 2500
+
+
+def m_generation_collision(d):  # A→B→A reusing g1 (review M1)
+    s = step(vec(d, "V12"), "s4")
+    s["entries"][1]["key"] = "recognition:S12:g1"
+
+
+def m_fx_close_wrong(d):  # closing the whole 1900-EUR balance (review M5)
+    e = entry(d, "V09", "s5", 0)
+    e["lines"] = [[5400, "EUR", 2093, 0, 2093, {}], [1900, "EUR", 0, 2093, -2093, {}]]
+    e["lines"][1][0] = "1900-EUR"
+
+
+def m_relief_at_spot(d):  # cash relieved at the spot base instead of book base
+    e = entry(d, "V09", "s4", 0)
+    e["lines"][2][4], e["lines"][3][4] = 4907, -4907
+
+
+def m_fx_refund_wrong_rate(d):  # refund converted at a new rate leaves a residue (review M6)
+    e = entry(d, "V13", "s3", 0)
+    e["lines"][0][2], e["lines"][0][4] = 4907, 4907
+    e["lines"][1][3], e["lines"][1][4] = 4907, -4907
+
+
+# ── status / guard mutants ──
+def m_status_counts_allowance(d): STATUS_M["payment_status"][9]["expect"] = "PARTIALLY_PAID"
+def m_status_negative_n(d): STATUS_M["payment_status"][8]["expect"] = "PARTIALLY_PAID"
+def m_guard_b2b_uses_n(d): STATUS_M["guards"][4]["expect"] = True
 
 
 MUTANTS = [v for k, v in sorted(globals().items()) if k.startswith("m_")]
+STATUS_M = None
 
 
-def main() -> int:
-    assert not check_vectors.check(DOC, CHART), "baseline must pass"
+def main():
+    global STATUS_M
+    assert not check_vectors.check(DOC, CHART, STATUS), "baseline must pass"
     survivors = []
     for mutant in MUTANTS:
         doc = copy.deepcopy(DOC)
+        STATUS_M = copy.deepcopy(STATUS)
         mutant(doc)
-        if not check_vectors.check(doc, CHART):
+        if not check_vectors.check(doc, CHART, STATUS_M):
             survivors.append(mutant.__name__)
     print(f"{len(MUTANTS) - len(survivors)}/{len(MUTANTS)} mutants killed")
     for s in survivors:

@@ -1,373 +1,355 @@
 # Posting rules v1 (Finance contract)
 
-Status: **DRAFT v1 — for owner review; every rule marked (A) is an architect proposal to be
-confirmed with the accountant (OD-08).** Owner decisions applied: recognition at delivery,
-receivable if unpaid, deposits before delivery (OD-08 partial); B2C hotel stays paid in full
-before confirmation, B2B per agreement terms (prepayment %, credit limit, due days); customer
-charged the hotel's cancellation/no-show charge plus an optional company fee (OD-23); no
-automation of money movements or cancellations (OD-21(e)).
+Status: **DRAFT v1 (revision 2, after independent money review) — for owner review; every rule
+marked (A) is an architect proposal to be confirmed with the accountant (OD-08).** Owner
+decisions applied: recognition at delivery, receivable if unpaid, deposits before delivery
+(OD-08 partial); B2C hotel stays paid in full before confirmation, B2B per agreement terms
+(prepayment %, credit limit, due days); customer charged the hotel's cancellation/no-show
+charge plus an optional company fee (OD-23); no automation of money movements or cancellations
+(OD-21(e)).
 
 This file closes the P0 contracts backlog of `CURRENT_STATE.md`:
 
 | Backlog item | Where |
 |---|---|
-| Recognition rule details (compare income/cost lines only; order-independent target; already-refunded deposit becomes a receivable when an item returns to `COMPLETED`) | §4, §5 |
+| Recognition rule details (compare income/cost lines only; order-independent target; already-refunded deposit becomes a receivable when service is finally delivered) | §4, §5 |
 | Fee destination when one job of a multi-job segment is cancelled late | §7 |
-| Driver/run costs and reservation commitments vs item recognition | §8, §9 |
+| Driver/run costs and reservation commitments vs recognition | §8, §9 |
 | Company fee rule snapshot on the item | §6.3 |
 | Hotel availability hold model | `23` §8a, §9 here |
 | No-show fee only on legs that were not cancelled | §5.3, §6.2 |
 
-Executable vectors: `posting-vectors.v1.yaml` (checked by `tools/validate.py`, including a
-reference implementation of the recognition target `T` in `tools/reference_recognition.py`,
-used only as a contract-test oracle).
+Executable checks: `posting-vectors.v1.yaml` (journal scenarios) and `status-vectors.v1.yaml`
+(payment status and confirmation guards), checked by `tools/validate.py` against the reference
+functions in `tools/reference_finance.py` (contract-test oracles only, not product code).
 
 ## 1. Ledger shape (recap of `14`)
 
 - `fin.journal_entry` (append-only; `reverses_entry_id` unique) with `fin.journal_line`s:
   `account`, `currency`, `debit_minor`, `credit_minor`, `base_amount_minor` (signed: debit
-  positive), `fx_rate_id`, dimensions (`booking_id`, `booking_item_id`, `party_type`, `party_id`,
-  `job_id`, `run_id`).
+  positive), `fx_rate_id`, dimensions (`booking_id`, `booking_item_id`, `unit_id`, `party_type`,
+  `party_id`, `job_id`, `run_id`).
 - Every entry has `source_type`, `source_id`, `effective_date`, `period_id`, `correlation_id`
-  (the event that caused it) and a **posting key** (unique per tenant) that makes the posting
-  idempotent (§12).
-- Account codes below are those of the default chart template `chart-of-accounts.template.v1.yaml`.
+  (the event that caused it) and a **posting key** (unique per tenant, §12).
+- Account codes are those of `chart-of-accounts.template.v1.yaml`.
 
 ## 2. Arithmetic
 
 1. Amounts are integers in minor units. Rates are decimals (`numeric(20,10)`, strings in JSON).
-2. **Conversion** of `x` minor units of currency `s` (exponent `e_s`) into currency `t`
-   (exponent `e_t`) at rate `r` (units of `t` per unit of `s`):
-   `convert(x) = round(x × r × 10^(e_t − e_s))`.
+2. **Conversion** of `x` minor units of currency `s` (exponent `e_s`) into `t` (exponent `e_t`)
+   at rate `r` (units of `t` per unit of `s`): `convert(x) = round(x × r × 10^(e_t − e_s))`.
    Rounding mode: **half away from zero** (A — tenant setting, accountant to confirm).
-3. **Allocation** of an integer total over weights (price shares, nights, lines): largest
-   remainder method; ties go to the earlier item in the declared order key (segment
-   `local_start_date`, then `local_time`, then `id`).
-4. **Base amounts:** for each entry, each currency group, each side (debit / credit): convert the
-   side total once, then allocate it over that side's lines by §2.3. Because every currency group
-   balances in its own currency, both sides convert to the same base total, so every group — and
-   therefore the entry — balances in base **without residue lines**. Lines in the base currency
-   have `base = amount`. (This replaces the "rounding line pair" sentence of `14` §5.1.)
-5. **Base-only lines** (`debit = credit = 0`, `base ≠ 0`) are allowed **only** in FX
-   revaluation / close-out entries (`source_type = fx_revaluation`, §11.3), and only on lines
-   whose currency is **not** the base currency (a base-currency line always has
-   `base = amount`). Invariants: every entry balances per currency; every entry balances in
-   base over all lines.
+3. **Allocation** of an integer total over weights: largest remainder; ties go to the earlier
+   item in the order key (segment `local_start_date`, `local_time`, `id`).
+4. **Base amounts:** per entry, per currency group, per side: convert the side total once and
+   allocate it over that side's lines (§2.3); every group therefore balances in base without
+   residue lines. Exception: lines that **relieve a foreign-currency holding** carry its book
+   base and the group's other lines mirror it (§11.2).
+5. **Base-only lines** (`debit = credit = 0`, `base ≠ 0`) appear only in `fx_revaluation`
+   entries and only in non-base currencies. Invariants: every entry balances per currency and in
+   base over all lines; base-currency lines have `base = amount`.
 
 ## 3. Accounts used here (template)
 
-| Code | Account | Kind |
-|---|---|---|
-| 1000 | Cash on hand (per currency) | asset |
-| 1010 | Bank (per bank account) | asset |
-| 1020 | Cash in transit (dimension: driver) | asset |
-| 1100 | Customer receivables (dimension: booking) | asset |
-| 1110 | Marketplace receivables (dimension: party) | asset |
-| 1120 | Payment provider clearing (dimension: provider) | asset |
-| 1130 | Driver receivables (dimension: driver) | asset |
-| 1140 | Supplier advances (dimension: supplier) | asset |
-| 1900-XXX | FX position, one per currency | asset/liability (balancing) |
-| 2000 | Supplier payables (dimension: supplier) | liability |
-| 2010 | Driver payables (dimension: driver) | liability |
-| 2100 | Customer deposits (dimension: booking) | liability |
-| 2120 | Commissions payable | liability |
-| 4000–4060 | Revenue by service type (transfer, tour, activity, stay, extra, guide, ticket) | income |
-| 4100 | Cancellation and no-show fees | income |
-| 4110 | Company fees (cancellation/no-show) | income |
-| 4200 | FX gains | income |
-| 4900 | Customer allowances (contra-revenue: goodwill, compensation) | income (debit balance) |
-| 5000–5060 | Cost of sales by service type | expense |
-| 5100 | Supplier cancellation and no-show charges | expense |
-| 5200 | Commission expense | expense |
-| 5300 | Payment fees | expense |
-| 5400 | FX losses | expense |
-| 5410 | FX rounding | expense |
-| 5500 | Write-offs | expense |
+| Code | Account | Code | Account |
+|---|---|---|---|
+| 1000 | Cash on hand (per currency) | 2000 | Supplier payables |
+| 1010 | Bank | 2010 | Driver payables |
+| 1020 | Cash in transit (driver) | 2100 | Customer deposits (booking) |
+| 1100 | Customer receivables (booking) | 2120 | Commissions payable |
+| 1110 | Marketplace receivables | 4000–4060 | Revenue by service type |
+| 1120 | Payment provider clearing | 4100 | Cancellation and no-show fees |
+| 1130 | Driver receivables | 4110 | Company fees |
+| 1140 | Supplier advances | 4200 / 5400 | FX gains / FX losses |
+| 1900-XXX | FX position per currency | 4900 | Customer allowances (contra-revenue) |
+| 5000–5060 | Cost of sales by service type | 5100 | Supplier cancellation/no-show charges |
+| 5200 | Commission expense | 5300 / 5500 | Payment fees / Write-offs |
 
 ## 4. Customer position (deposits vs receivable)
 
-Per **(booking, booking currency)** the customer position is held on exactly two accounts:
-`2100 Customer deposits` (money received and not yet earned) and `1100 Customer receivables`
-(earned and not yet paid). All customer-side lines are in the **booking currency**; money in
-another currency is converted through FX position accounts in the same entry (§11.1).
+Per **(booking, booking currency)** the customer position is held on `2100 Customer deposits`
+(received, not yet earned) and `1100 Customer receivables` (earned, not yet paid). All
+customer-side lines are in the booking currency; other currencies convert through FX position
+accounts in the same entry (§11).
 
-**Invariant CP (checked after every posting transaction):** `D ≥ 0`, `R ≥ 0` and
-`min(D, R) = 0`, where `D` = credit balance of 2100 and `R` = debit balance of 1100 for that
-booking and currency.
+**Invariant CP (after every posting transaction):** `D ≥ 0`, `R ≥ 0`, `min(D, R) = 0`, with `D` =
+credit balance of 2100 and `R` = debit balance of 1100 for that booking and currency.
 
-**Split rule** — any posting that moves the customer position by `Δ` (positive = the customer
-owes us less, e.g. a payment; negative = the customer owes us more, e.g. recognition):
+**Split rule** for an entry that moves the position by `Δ` (positive = the customer owes us less):
+`Δ > 0` → credit 1100 by `min(Δ, R)`, credit 2100 by the rest; `Δ < 0` → debit 2100 by
+`min(|Δ|, D)`, debit 1100 by the rest.
 
-- `Δ > 0` (payment, cash recorded): credit `1100` by `min(Δ, R)`, credit `2100` by the rest.
-- `Δ < 0` (recognition, deposit return): debit `2100` by `min(|Δ|, D)`, debit `1100` by the rest.
+**Normalization** — a reversal is an exact mirror (auditable), so it may leave `D` or `R`
+negative. The same transaction then appends one entry (`source_type =
+customer_position_normalization`) that touches **only** 1100 and 2100 of that one booking and
+nets to zero: if `R < 0` or `D < 0` move the negative amount to the other account; then if
+`D > 0` and `R > 0` offset `min(D, R)`. Afterwards CP holds.
 
-**Normalization** — a **reversal** is an exact mirror of the reversed entry (that is what makes
-reversals auditable), so it can leave a negative `D` or `R`. The same transaction then appends
-one normalization entry (`source_type = customer_position_normalization`): if `R < 0` debit
-`1100`/credit `2100` by `|R|`; if `D < 0` debit `1100`/credit `2100` by `|D|`; then if `D > 0`
-and `R > 0` debit `2100`/credit `1100` by `min(D, R)`. After it, invariant CP holds.
+Consequence: the customer position depends only on the net of the facts, never on their order
+(vectors `V03a`/`V03b`).
 
-Consequence (backlog item "already-refunded deposit becomes a receivable"): the end state
-depends only on the facts, not on their order — see vectors `V03a`/`V03b`.
+## 5. Recognition (one effective recognition per unit)
 
-## 5. Item recognition (one effective recognition per item)
+### 5.1 Fulfilment mode (commanded fact on `booking.booking_item`, set at creation)
 
-### 5.1 Fulfilment mode (new commanded fact on `booking.booking_item`, set at creation)
-
-| `fulfilment_mode` | Meaning | Cost in the item's recognition |
+| `fulfilment_mode` | Meaning | Costs in recognition |
 |---|---|---|
-| `SUPPLIER` | A supplier delivers the item under a reservation (hotel stay, boat trip, third-party tour) | Yes: the item's supplier cost (`cost_share` per segment) and supplier cancellation/no-show charges |
-| `OPERATIONS` | The tenant executes it through operation jobs (own drivers/guides, or job-level supplier assignments) | No: execution costs accrue from operations facts (§8) |
+| `SUPPLIER` | A supplier delivers the item under a reservation (hotel, boat trip, third-party tour) | Yes: `cost_share` of delivered segments and supplier charges |
+| `OPERATIONS` | The tenant executes it through jobs (own resources or job-level supplier assignments) | No: execution costs accrue from operations facts (§8) |
 
-### 5.2 Inputs of `T(item)` (all commanded facts or snapshots — never derived from postings)
+**No double cost:** a job of a `SUPPLIER` item may be assigned to the item's own supplier only
+with no agreed cost (its cost is already the item's `cost_share`); other resources (e.g. an own
+driver doing the pickup for a boat trip) are genuine execution costs.
 
-- Item: `status` (derived, `23` §5.2), `service_type`, `fulfilment_mode`, `currency`,
-  `cost_currency`, `parent_item_id`, `revenue_allocation_minor` (package children).
-- Segments: `cancelled_at` + `cancellation_charge_id`; `outcome` + `outcome_charge_id`;
-  `price_share_minor` and `cost_share_minor` — **new columns**: the item's selling amount (or
-  `revenue_allocation_minor` for a package child) and cost amount allocated to its segments at
-  creation (default §2.3 by segment, editable by the creating command; `booking.change_price`
-  re-allocates). CHECK: shares of an item sum to its amounts.
-- Charges: `booking.service_charge` records (§6), each in the item currency with its supplier
-  side in the cost currency.
-- Hold flag: an open Issue of kind `UNCONFIRMED_SERVICE` on the item.
+### 5.2 Recognition units
 
-### 5.3 Target function `T(item)` (total, pure)
+An item's recognition is the sum of its **units**; each unit has at most one effective
+recognition entry, dated by its own fact:
 
-`T` returns a multiset of P&L lines `(account, currency, amount)` plus the matching supplier
-side (`2000`) for supplier costs. Let `C` = the item's cancelled segments, `A` = the others,
-`charges(S)` = the **distinct** charge records referenced by segments in `S`.
-
-| Item status | Revenue / fee lines (item currency) | Cost lines (only `fulfilment_mode = SUPPLIER`, cost currency) |
+| Unit | Recognizes | Effective date |
 |---|---|---|
-| any status | for each charge in `charges(C)`: `4100` customer_charge, `4110` company_fee | for each charge in `charges(C)`: `5100` supplier_charge |
-| `COMPLETED` | + revenue account of the service type: `Σ price_share(A)` | + cost of sales of the service type: `Σ cost_share(A)` |
-| `NO_SHOW` | + for each no-show charge in `charges(A)`: `4100` customer_charge, `4110` company_fee | + for each no-show charge in `charges(A)`: `5100` supplier_charge |
-| `FAILED`, `CANCELLED`, `DECLINED`, non-final | nothing more | nothing more |
+| each **segment** of a non-package item | its service revenue (and cost) when `DONE`, or its no-show charge when `NO_SHOW` | `DONE`: the segment's last service date (`local_end_date`, else `local_start_date`); `NO_SHOW`: its `local_start_date` |
+| each **cancellation charge** record (`booking.service_charge`, kind `CANCELLATION`) | the charge (customer charge, company fee, supplier charge) | the charge's `computed_at` local date |
 
-- `FAILED` recognizes no service revenue (`14` §3). A leg that failed inside an item that ended
-  `COMPLETED` is still in `A`: compensation is a separate, approved allowance refund (§10).
-- The no-show charge covers **only the legs in `A`**: legs already cancelled late contribute
-  only their own cancellation charge (backlog item "no double charge").
-- Package parent items return an empty `T`; children recognize their `revenue_allocation_minor`
-  through their own segments' `price_share` (`13` §4).
-- Lines with amount 0 are dropped. `T` is computed in the item currency / cost currency; no FX
-  happens inside recognition.
+Dates are never later than the posting date; a date in a `CLOSED` period moves to the first open
+period with a reference to the original date. A reversal carries the effective date of the entry
+it reverses, or the first open period if that one is closed.
 
-### 5.4 Comparison and posting (recognizer, worker)
+Inputs (all commanded facts or snapshots, never postings): item `service_type`,
+`fulfilment_mode`, `currency`, `cost_currency`, `parent_item_id`; per segment its **derived**
+status (`23` §5.1), `price_share_minor`, `cost_share_minor` (item amounts allocated to segments,
+sums equal the item amounts; package children use `revenue_allocation`), `outcome_charge_id`
+(NO_SHOW charge, one segment each); charge records (§6).
 
-1. Lock `fin.item_recognition (tenant_id, booking_item_id)` with `FOR UPDATE` (row created on
-   first use). This serializes all recognition work for one item.
-2. If the item is held (§5.2 hold flag) → do nothing.
-3. Compute `T` from the **current** facts (read in the same transaction).
-4. Let `E` = the item's current effective recognition entry (at most one non-reversed entry with
-   `source_type = item_recognition`). Compare **only the P&L lines** (income and expense
-   accounts, with amounts) of `E` with `T`. The balance-sheet side (2100/1100/2000) is never
-   compared — so a payment received after recognition never triggers re-recognition.
-5. Equal → no posting. Different → in one transaction: reverse `E` (exact mirror), post the new
-   entry for `T` (customer side by the split rule of §4, supplier side `2000`), run §4
-   normalization, update `fin.item_recognition.current_entry_id`.
-6. Effective date: the item's delivery date (last segment's `local_end_date`, or the outcome /
-   cancellation date if later); if that period is `CLOSED`, the first open period, with a
-   reference to the original date (`23` §7.9).
+### 5.3 Target function `T(unit)` (total, pure)
 
-Triggers (all idempotent; payloads are not used — `T` reads current state):
-`booking.item.completed | .no_show | .failed | .cancelled | .declined | .outcome_corrected`,
-`booking.segment.cancelled`, `booking.price.changed`, `ops.issue.resolved | .dismissed`
-(releases a hold; reopening does not reverse, `14` §3), plus a **daily sweep** per tenant that
-recomputes every item changed since the last sweep. Convergence is therefore guaranteed even if
-an event is lost or arrives out of order.
+| Unit and state | Revenue / fee lines (item currency) | Cost lines (`SUPPLIER` only, cost currency) |
+|---|---|---|
+| segment `DONE` | revenue of the service type: `price_share` | cost of sales of the service type: `cost_share` |
+| segment `NO_SHOW` with a NO_SHOW charge | `4100` customer charge, `4110` company fee | `5100` supplier charge |
+| segment `NO_SHOW` without a charge, `FAILED`, `CANCELLED`, not final | nothing | nothing |
+| cancellation charge | `4100` customer charge, `4110` company fee | `5100` supplier charge |
 
-**Invariant R1:** per item, at most one non-reversed `item_recognition` entry, and its P&L lines
-equal `T(item)` after the recognizer has run.
+- The item's derived status plays no role: a no-show day inside an item that otherwise completed
+  is charged as a no-show, a failed leg is never billed, a delivered leg is billed even if
+  another leg failed.
+- A failed leg recognizes nothing; the money paid for it stays a deposit and is returned as a
+  `DEPOSIT_RETURN` refund, or kept only through an explicit commercial decision.
+- No-show charges exist only on segments that were not cancelled (no double charge).
+- Package parents have no units; package-level cancellations create one charge per child item
+  (§6.1).
+- Lines with amount 0 are dropped.
 
-## 6. Cancellation and no-show charges (`booking.service_charge`, new, append-only)
+### 5.4 Recognizer (worker)
+
+1. Lock `fin.recognition_unit (tenant_id, unit_id)` `FOR UPDATE` (created on first use; holds
+   `generation`, `current_entry_id`, `last_target_hash`).
+2. If the unit's item is **held** (open `UNCONFIRMED_SERVICE` Issue) → do nothing: the unit keeps
+   its last posted recognition until the hold is released.
+3. Compute `T(unit)` from current facts in the same transaction.
+4. Compare only the P&L lines of the current entry with `T` (the balance-sheet side is never
+   compared, so a payment after recognition never re-recognizes).
+5. Equal → nothing. Different → in one transaction: reverse the current entry (exact mirror),
+   increment `generation`, post `T` (customer side by the §4 split; supplier side `2000`;
+   dimensions booking, item, unit), run §4 normalization, store the new entry and target hash.
+
+Triggers (idempotent; payloads unused): `booking.segment.status_changed`,
+`booking.segment.cancelled`, `booking.segment.outcome_corrected`,
+`booking.item.outcome_corrected`, `booking.price.changed`, `ops.issue.resolved | .dismissed`, and a
+**daily sweep** per tenant over every unit whose facts changed or whose date-driven status moved.
+
+**Invariant R1:** for every unit of an item that is not held, at most one non-reversed
+recognition entry exists and its P&L lines equal `T(unit)` once the recognizer has run.
+
+## 6. Cancellation and no-show charges (`booking.service_charge`, append-only)
 
 ### 6.1 Record
 
-`tenant_id, id, booking_item_id, kind (CANCELLATION | NO_SHOW), segment_ids (≥ 1, same item),
-command_id, computed_at, policy_snapshot_ref, customer_charge_minor, company_fee_minor, currency
-(item currency), supplier_charge_minor, supplier_currency (item cost currency, null when
-fulfilment_mode = OPERATIONS), fx_rate_id (when the customer charge is converted from the
-supplier charge), override_reason, override_approved_by`.
+`tenant_id, id, booking_item_id, kind (CANCELLATION | NO_SHOW), segment_ids (CANCELLATION ≥ 1 of
+the same item; NO_SHOW exactly 1), command_id, computed_at, policy_snapshot_ref,
+customer_charge_minor, company_fee_minor, currency (item currency), supplier_charge_minor,
+supplier_currency (null for OPERATIONS), fx_rate_id, override_reason, override_approved_by`.
 
-A segment references the charge of its cancellation (`cancellation_charge_id`) and of its
-current outcome (`outcome_charge_id`, only for `NO_SHOW`). Charge records are never updated; a
-corrected outcome points to a new record (or none), and `T` only counts records referenced by
-current facts.
+Segments reference charges (`cancellation_charge_id`, `outcome_charge_id`). Records are never
+updated; a corrected outcome points to a new record or none, and `T` only reads records
+referenced by current facts. A package cancellation writes one charge per child item from that
+child's own policy snapshot.
 
 ### 6.2 Computation (deterministic, inside the command)
 
-1. Policy: the snapshot taken at booking time — hotel/supplier policy on the item
-   (`cancellation_policy_snapshot`) for the supplier side; the product's selling policy for the
-   customer side. For **hotel stays** the customer charge equals the hotel's charge (OD-23):
-   `customer_charge = supplier_charge` converted into the item currency (§2.2) when currencies
-   differ (`fx_rate_id` recorded).
-2. Tiers are evaluated against the time between the cancellation instant and the segment's
-   start (`local_start_date` + `local_time` in `tz`), using the policy's tier table:
-   `FULL`, `NIGHTS (n)`, `PERCENT (basis points, integer)`, `FIXED (minor units)`, `NONE`.
-   Night amounts = the segment's share allocated over its nights by §2.3.
-3. No-show: the policy's no-show tier applied **only to segments in `A`** (not cancelled).
-4. **Override:** the command may replace the computed supplier charge with the amount the
-   hotel actually charged (reason required). If the override changes the customer charge, the
-   command needs four-eyes approval (A).
-5. **Acceptance check:** cancellation and no-show commands carry the charges the user saw
-   (`accepted_charges`); if the server's computation differs → `409 charges_changed`.
-   The preview comes from `GET …/cancellation-quote` (same function).
+1. Policy: snapshot taken at booking time — supplier policy (`cancellation_policy_snapshot`) for
+   the supplier side, the product's selling policy for the customer side. **Hotel stays:**
+   `customer_charge = supplier_charge`, converted into the item currency at the booking's stored
+   rate when the currencies differ (OD-23; checked by the vectors, H1).
+2. Tiers are evaluated on the time between the cancellation instant and the segment's local
+   start; charge kinds `FULL`, `NIGHTS (n)`, `PERCENT (basis points)`, `FIXED (minor)`, `NONE`.
+   Night amounts = the segment's share allocated over its nights (§2.3).
+3. No-show: the policy's no-show tier on that one segment. `ops.confirm_no_show` (job-executed
+   segments) and `booking.record_outcome` (stays, other services) write it in the same
+   transaction.
+4. **Override:** the hotel's actual charge may replace the computed supplier charge (reason
+   required); if it changes the customer charge the command needs four-eyes.
+5. **Acceptance check:** commands carry `accepted_charges`; a server computation that differs →
+   `409 charges_changed`. The preview uses the same function (`…/cancellation-quote`,
+   `…/no-show-quote`).
 
 ### 6.3 Company fee (OD-23) — snapshot
 
-At item creation the tenant's active `catalog.company_fee_rule`s that match the item
-(service type / product) are **copied into `booking_item.company_fee_rule_snapshot`** (JSON,
-schema-validated: `kind CANCELLATION|NO_SHOW`, `calc FIXED|PERCENT_OF_CHARGE|PERCENT_OF_PRICE`,
-`value` (minor units or basis points), `currency`). Later rule changes never affect existing
-items. The fee is computed once per charge record of the matching kind, only when the charge's
-customer amount is > 0 (A), and stored in `company_fee_minor`. No snapshot → no fee.
+At item creation the active matching `catalog.company_fee_rule`s are copied into
+`booking_item.company_fee_rule_snapshot`; later rule changes never affect existing items. The fee
+is computed once per charge record of the matching kind when its customer charge is > 0 (A),
+stored in `company_fee_minor`; a `FIXED` fee in another currency is converted into the item
+currency at the booking's stored rate. No snapshot → no fee.
 
 ## 7. One job of a multi-job segment cancelled late
 
-A segment split across vehicles has one job per part (`12` §1). When **one** part is cancelled
-late (`EN_ROUTE`/`ARRIVED`) while another part of the same segment is `CLIENT_ON_BOARD` or later,
-`23` §5.0 cancels only that job and the segment stays (it ends `DONE` if any part completed).
+When one part of a split group is cancelled late (`EN_ROUTE`/`ARRIVED`) while another part of the
+same segment is `CLIENT_ON_BOARD` or later, only that job is cancelled (`23` §5.0) and the
+segment ends `DONE`. **Customer side:** no automatic charge or price change (OQ-CON-4); staff may
+change the price (`booking.change_price`), which re-recognizes the segment. **Execution side:**
+the cancelled part's late-cancel cost accrues (§8). An Issue opens.
 
-- **Customer side:** no automatic charge and no automatic price change: the segment is
-  delivered. Any price reduction is a commercial decision through `booking.change_price` (HIGH,
-  audited), which changes `T` and therefore re-recognizes the item.
-- **Execution side:** the cancelled part's late-cancellation cost (driver or supplier
-  assignment rate, if the rate defines one) accrues as an execution cost (§8) on the job.
-- An Issue is opened on the segment (`12` §7).
+`booking.change_price` re-allocates only over segments that are not cancelled; cancelled
+segments keep their shares (their money is the charge).
 
-## 8. Execution costs (not part of item recognition)
+## 8. Execution costs (outside recognition)
 
-| Fact | Posting (cost of sales of the job's service type; dimensions job, run, booking item) |
+| Fact | Posting (cost of sales of the job's service type; dimensions job, run, item) |
 |---|---|
-| `ops.job.completed`, assignment to an own driver/rep/guide paid **per job** | Dr `50x0` / Cr `2010 Driver payables` (rate snapshot on the assignment) |
-| `ops.job.completed`, assignment to a **supplier** (subcontracted job) | Dr `50x0` / Cr `2000 Supplier payables` (`assignment.agreed_cost_minor` snapshot) |
-| `ops.job.cancelled` while `EN_ROUTE`/`ARRIVED` and the assignment rate has a late-cancel amount | Dr `50x0` / Cr `2010` or `2000` |
-| `ops.run.completed`, resource paid **per run** | Dr `50x0` / Cr `2010` or `2000`; booking-item dimension left empty; margin reports allocate by pax (A) |
-| Per-day driver rates | Daily accrual job per driver and local date with ≥ 1 completed job (A, OQ-OPS-3) |
+| `ops.job.completed`, own resource paid per job | Dr `50x0` / Cr `2010` (rate snapshot on the assignment) |
+| `ops.job.completed`, subcontracted job | Dr `50x0` / Cr `2000` (`assignment.agreed_cost_minor`) |
+| `ops.job.cancelled` while `EN_ROUTE`/`ARRIVED` with a late-cancel amount | Dr `50x0` / Cr `2010` or `2000` |
+| `ops.run.completed`, resource paid per run | Dr `50x0` / Cr `2010` or `2000`; margin reports allocate by pax (A) |
+| Per-day driver rates | Daily accrual per driver and date with ≥ 1 completed job (A, OQ-OPS-3) |
 
-- Execution costs are **not** reversed by item outcome corrections: the work was done. They are
-  corrected only by `fin.adjust_execution_cost` (reason, four-eyes), which posts a reversal and
-  a new accrual.
-- New columns: `ops.assignment.agreed_cost_minor`, `agreed_cost_currency`,
-  `late_cancel_cost_minor`, `rate_basis (PER_JOB | PER_RUN | PER_DAY | NONE)` — snapshots taken
-  when the assignment is created.
+Execution costs are never reversed by recognition or outcome corrections (the work was done);
+`fin.adjust_execution_cost` (four-eyes) reverses and re-accrues.
 
 ## 9. Commitments are not journal entries
 
-- A confirmed reservation, an availability hold (`23` §8a) and an accepted supplier offer are
-  **commitments**: tracked as open records with expected amounts, never posted. The supplier
-  payable arises at recognition (`SUPPLIER` items, §5) or at execution (§8).
-- If the tenant pays a supplier **before** delivery (prepaid hotel): Dr `1140 Supplier advances` /
-  Cr `1010 Bank`. Settlement allocation (`fin.settlement_allocation`) applies advances against
-  the payable once recognition creates it; no automatic netting.
-- Reversing or correcting an item's recognition never touches commitments; releasing a hold or
-  cancelling a reservation posts nothing (charges come only from `booking.service_charge`).
+Confirmed reservations, availability holds and accepted supplier offers are commitments (open
+records, not postings). A supplier prepayment before delivery: Dr `1140` / Cr `1010`; settlement
+allocation applies advances against payables later. Releasing a hold or cancelling a reservation
+posts nothing; charges come only from `booking.service_charge`.
 
-## 10. Payments, refunds and cash
+## 10. Payments, refunds, cash, settlements, credit notes, write-offs
 
 | Fact | Entry |
 |---|---|
-| `pay.payment.captured` (non-cash: card, bank, B2B, marketplace) | Dr clearing account of the method (`1120` provider / `1010` bank / `1110` marketplace) / customer side by §4 split (Δ > 0) |
-| `pay.payment.settled` (provider payout to bank) | Dr `1010` (net) + Dr `5300` (fees) / Cr `1120` |
-| `pay.payment.reversed` (reversal payment, non-cash) | Exact mirror of the captured entry, then §4 normalization |
-| `pay.refund.completed`, `reason_kind = DEPOSIT_RETURN` | Customer side by §4 split (Δ < 0: from deposits, then receivable) / Cr payout account (`1120` or `1010`) |
-| `pay.refund.completed`, `reason_kind = ALLOWANCE` | Dr `4900 Customer allowances` / Cr payout account — approved goodwill or compensation, outside item recognition |
-| CashCollection `RECORDED` (CASH payment `CAPTURED`) | Dr `1020` (collection currency) / customer side by §4 split (FX §11.1 when currencies differ) |
-| CashCollection `CONFIRMED` (CASH payment `SETTLED`) | Dr `1000` / Cr `1020` |
-| CashCollection `WRITTEN_OFF` (four-eyes) | Dr `5500` (or `1130 Driver receivables` per policy) / Cr `1020` |
-| CashCollection `NOT_COLLECTED` (four-eyes; reversal payment of the CASH payment) | Mirror of the `RECORDED` entry, then §4 normalization (the customer owes again) |
-| Marketplace payout settling many bookings | Dr `1010` net + Dr `5200` commission / Cr `1110` gross (allocated per booking by `fin.settlement_allocation`) |
+| `pay.payment.captured` (CARD, BANK, B2B, MARKETPLACE) | Dr clearing (`1120` / `1010` / `1110`) / customer side by §4 split (Δ > 0) |
+| `pay.payment.settled` (provider payout) | Dr `1010` net + Dr `5300` fees / Cr `1120` |
+| `pay.payment.reversed` | Exact mirror of the captured entry, then §4 normalization |
+| `pay.refund.completed`, `DEPOSIT_RETURN` | Customer side by §4 split (Δ < 0) / Cr payout account |
+| `pay.refund.completed`, `ALLOWANCE` | Dr `4900` / Cr payout account (approved goodwill or compensation) |
+| CashCollection `RECORDED` | Dr `1020` / customer side by §4 split |
+| CashCollection `CONFIRMED` | Dr `1000` / Cr `1020` (holding relief at book base) |
+| CashCollection `WRITTEN_OFF` (four-eyes) | Dr `5500` (or `1130`) / Cr `1020` |
+| CashCollection `NOT_COLLECTED` (four-eyes) | Mirror of the `RECORDED` entry, then normalization |
+| Credit note (`fin.issue_credit_note`, four-eyes) — allowance on an unpaid booking | Dr `4900` / customer side by §4 split (Δ > 0) |
+| Receivable write-off (`fin.write_off_open_item`, four-eyes) | Dr `5500` / customer side by §4 split (Δ > 0) |
+| Settlement executed | marketplace payout: Dr `1010` net + Dr `5200` / Cr `1110`; supplier payment: Dr `2000` / Cr `1010` |
 
-- **Refund `reason_kind` is a commanded fact** of the refund (`DEPOSIT_RETURN` or `ALLOWANCE`),
-  chosen when requested and visible to the four-eyes approver. This is what makes the end state
-  order-independent: a deposit return never becomes P&L, an allowance always is.
-- CASH payments post only through CashCollection transitions (`23` §7.3); their payment events
-  post nothing.
-- Refund cap: unchanged (`13` §5), evaluated in the payment currency under a row lock.
+- **Refund `reason_kind`** is a commanded fact chosen at request time and shown to the approver:
+  a deposit return never becomes P&L, an allowance always is — this makes the ledger
+  order-independent.
+- **Refunds of foreign-currency payments:** a refund is paid in the payment currency; its
+  booking-currency equivalent is the refunded share of the payment's own booking-currency amount
+  (`round(refund × booking_amount / payment_amount)`), and the refund that brings the cumulative
+  total to the full payment takes the exact remainder. A full refund therefore returns the
+  customer position exactly to where it was (vector `V13`).
+- **Customer settlements:** a lump sum from a customer or marketplace covering several bookings
+  creates **one Payment per allocated booking** (method `B2B` or `MARKETPLACE`); only those
+  payments post on the customer side. The settlement posts only the payout entry above.
+- CASH payments post only through CashCollection transitions (`23` §7.3).
+- Refund cap unchanged (`13` §5), in the payment currency under a row lock.
 
 ## 11. Foreign currency
 
-### 11.1 Customer money in another currency
-One entry: the received currency is debited on the asset account and credited on its FX position
-account; the booking currency is debited on its FX position account and credited on the
-customer side (§4). The booking-currency amount is `convert(received)` at the recorded rate
-(`14` §5.1 example, vector `V02`).
+### 11.1 Conversions
+Customer and supplier money in another currency converts into the booking (or supplier)
+currency in the same entry through FX position accounts, at the rate stored on the transaction
+(payment and its refunds: the payment's rate; settlement: its own rate).
 
-### 11.2 Supplier money in another currency
-Same pattern on the supplier side.
+### 11.2 Holding relief at book base
+When a line **relieves** a foreign-currency holding (cash, bank, cash in transit in a non-base
+currency), its base is the holding's book base: `round(amount × base_balance / currency_balance)`
+of that account, or the full remaining base when the whole balance leaves. The group's other
+lines (FX position) mirror that base, so the group still balances (§2.4).
 
-### 11.3 FX results and close-out (A)
-Base amounts are computed at each entry's own rate (§2.4), so foreign-currency accounts carry
-historical base values. Two mechanisms turn the differences into FX results:
-1. **FX position in the base currency** (`1900-<base>`) accumulates the real gain or loss in
-   base money (e.g. a customer credited EUR 50.00 for EGP that later sold for EUR 49.07). It is
-   closed by an ordinary entry to `4200`/`5400` (vector `V09`, step 4).
-2. **Base residues** — a non-base-currency account whose currency balance is zero but whose
-   base balance is not — are cleared by an `fx_revaluation` entry of base-only lines (§2.5);
-   any net base amount goes to a base-only line on `4200`/`5400` in that currency (vector `V09`,
-   step 5). Period-end revaluation of open foreign balances, if the accountant requires it, uses
-   the same entry form.
+### 11.3 Realized FX result (A)
+Every conversion records equal and opposite base on `1900-<c>` and `1900-<base>`, so open
+positions always net to zero in base, and **the realized FX result is the sum of the base
+balances of all FX position accounts**. A closing entry (daily or at period end) posts that sum to
+`5400` (loss) or `4200` (gain) against `1900-<base>` with ordinary base-currency lines (vector
+`V09` keeps another booking's position open and books only the realized 0.93; FX1).
+
+### 11.4 Revaluation (A)
+If the accountant requires revaluation of open foreign balances, it uses `fx_revaluation` entries
+of base-only lines (§2.5).
 
 ## 12. Idempotency of postings
 
-Posting key = `<source_type>:<source_id>:<fact>` (e.g. `payment:<id>:captured`,
-`cash_collection:<id>:confirmed`), and for recognition `item_recognition:<item id>:<sha256 of the
-canonical T>`; normalization uses `<parent posting key>:normalize`. The key is UNIQUE per tenant,
-so a replayed event cannot post twice.
+Posting key = `<source_type>:<source_id>:<fact>` (e.g. `payment:<id>:captured`); recognition
+`recognition:<unit id>:g<generation>` with the generation incremented under the §5.4 lock (an
+outcome that goes A → B → A posts g1, g2, g3 — never a key collision, vector `V12`); a reversal
+`<key>:reversal`; a normalization `<key>:normalize`. Keys are UNIQUE per tenant.
 
 ## 13. Derived booking payment status (`23` §7.4) — definition (A)
 
-Per booking, in the booking currency, from ledger lines on the customer position:
-`P` = customer money received (payments + cash recorded, net of payment reversals),
-`F` = deposit returns and allowances refunded, `N = P − F`.
-`Adue` = amount due = `Σ` over the booking's items of: for a non-final active item its
-`price_share` total (allocation for package children); for a final item its current `T`
-revenue + fee lines (item currency).
+Per booking, booking currency, from ledger lines on the customer position:
+`P` = money received (payments and cash recorded, net of payment reversals and `NOT_COLLECTED`),
+`F` = `DEPOSIT_RETURN` refunds, `W` = receivable write-offs, `C` = credit notes,
+`N = P − F + W + C`. Allowance refunds do not touch the position and are not counted.
+`Adue` = `Σ` over units: a segment not final and not cancelled → its `price_share`; a final segment
+or a charge → its `T` revenue + fee lines.
 
-Precedence (total):
-1. `P = 0` and `Adue = 0` → `PAID`; `P = 0` → `UNPAID`;
-2. `F > 0` and `N = 0` → `REFUNDED`;
-3. `N > Adue` → `OVERPAID`;
-4. `N = Adue` and `F > 0` → `PARTIALLY_REFUNDED`;
-5. `N = Adue` → `PAID`;
-6. otherwise (`0 ≤ N < Adue`) → `PARTIALLY_PAID`.
+Precedence (total over all integers; vectors in `status-vectors.v1.yaml`):
+1. `P = 0` → `PAID` if `Adue = 0`, else `UNPAID`;
+2. `N > Adue` → `OVERPAID`;
+3. `N = Adue` → `PAID` if `F = 0`; else `REFUNDED` if `N = 0`; else `PARTIALLY_REFUNDED`;
+4. `N ≤ 0` → `UNPAID` (e.g. a chargeback after a refund);
+5. otherwise → `PARTIALLY_PAID`.
 
-## 14. Confirmation guards derived from money (`23` §5.2)
+## 14. Confirmation guards (`23` §5.2) — checked in the confirm command under a booking lock
 
-- **B2C stay** may enter `CONFIRMED` only if the booking's customer position covers every
-  active B2C stay item of the booking in full: `D − R ≥ Σ sell amounts of those items not yet
-  recognized` (booking currency).
-- **B2B stay** (customer belongs to an organization with an agreement): confirmed only if
-  (a) net money received for the booking (`N`, §13) ≥ `ceil(prepayment_pct_bp × Σ sell of its unrecognized
-  active stay items / 10000)`, and (b) the organization's exposure after confirmation — open
-  receivables of all its bookings plus unpaid remainders of its confirmed, unrecognized items,
-  converted at the reference rate into the agreement currency — is ≤ `credit_limit_minor`.
-  Payment is due `due_days` after delivery (open item due date).
-- These guards are checked inside the confirm command under row locks on the booking; a failure
-  returns `422 guard_failed` with the missing amount.
+- **B2C stay:** `D − R ≥ Σ sell of the booking's active B2C stay items not yet recognized`
+  (booking currency). This is a point-in-time check of money held for the booking. Money is
+  pooled per booking: if another item (e.g. a transfer paid on arrival) is delivered first it
+  draws on the same deposit, and the customer then owes that item's amount — the open amount
+  equals the unpaid transfer, not an unpaid hotel (vector `V14`). Whether mixed bookings must
+  instead be paid in full before the stay is confirmed is an owner decision (OQ-CON-1).
+- **B2B stay** (customer belongs to an organization **with** an agreement; without one the B2C
+  rule applies): (a) `D − R ≥ ceil(prepayment_bp × Σ sell of the booking's unrecognized active
+  stay items / 10000)`, and (b) the organization's exposure after confirmation (receivables of
+  all its bookings + unpaid remainders of its confirmed, unrecognized items, at the reference
+  rate in the agreement currency) ≤ `credit_limit`. Due date = delivery + `due_days`.
+- A later chargeback or price increase does not undo a confirmation; it opens a
+  `PAYMENT_PROBLEM` Issue. Failures return `422 guard_failed` with the missing amount.
 
-## 15. Invariants (each becomes a database or contract test)
+## 15. Invariants (database or contract tests)
 
 | Id | Invariant |
 |---|---|
-| L1 | Every entry balances per currency; every entry balances in base over all lines |
-| L2 | Lines in the base currency have `base = amount`; base-only lines only in `fx_revaluation` entries and only in non-base currencies |
-| L3 | Entries are append-only; a reversal mirrors its original exactly; one reversal per entry |
+| L1 | Every entry balances per currency and in base over all lines; every currency group balances in base except in `fx_revaluation` entries |
+| L2 | Base-currency lines have `base = amount`; base-only lines only in `fx_revaluation` entries, non-base currencies |
+| L3 | Append-only; a reversal mirrors its original exactly; one reversal per entry |
 | L4 | No entry in a `CLOSED` period |
-| CP | Customer position: `D ≥ 0`, `R ≥ 0`, `min(D, R) = 0` per booking and currency after every transaction |
-| R1 | At most one effective recognition per item; its P&L lines equal `T(item)` after the recognizer ran |
-| R2 | Recognition never posts while the item is held; release posts the current `T` |
-| R3 | Package parent items never carry recognition lines |
+| CP | Customer position per booking and currency after every transaction (§4) |
+| N1 | Normalization entries touch only 1100/2100 of one booking and net to zero |
+| R1 | Per unit of a non-held item: ≤ 1 effective recognition; its P&L lines = `T(unit)` |
+| R2 | Recognition of a held item neither posts nor reverses |
+| R3 | Package parents have no recognition |
+| R4 | Recognition entries touch only P&L accounts, 2100/1100 and 2000, with their own booking/item/unit dimensions |
 | X1 | Execution-cost entries are never reversed by recognition |
-| K1 | Posting keys are unique per tenant |
-| F1 | Refund cap per payment (`13` §5) under concurrency |
+| K1 | Posting keys unique per tenant; recognition generations strictly increase per unit |
+| H1 | Hotel charges: customer charge = supplier charge (converted) |
+| FX1 | The FX closing entry posts exactly the sum of FX position base balances |
+| P1 | P&L accounts are posted only by their own sources: revenue, fees and supplier charges by recognition; cost of sales by recognition or execution costs; `4900` by allowance refunds and credit notes; FX results by FX entries; `5500` by cash write-offs and write-offs (manual journals excepted, four-eyes) |
+| F1 | Refund cap per payment under concurrency |
 
 ## 16. Open for the accountant (OD-08)
 
-Base currency of Tenant Zero; rounding mode; commission recognition (accrual at item
-recognition proportional to recognized revenue is the architect's default proposal); VAT and
-e-invoicing (OQ-FIN-2); whether allowances post to contra-revenue `4900` or an expense account;
-company fee when the charge is zero; per-day driver cost accrual (OQ-OPS-3); FX revaluation
-policy.
+Base currency of Tenant Zero; rounding mode; commission recognition (default proposal: accrue at
+recognition, proportional to recognized revenue); VAT and e-invoicing (OQ-FIN-2); allowance
+account (`4900` contra-revenue proposed); company fee when the charge is zero; per-day driver
+costs (OQ-OPS-3); FX close-out frequency and revaluation policy; credit-note numbering.

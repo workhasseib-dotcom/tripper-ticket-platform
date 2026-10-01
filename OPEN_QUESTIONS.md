@@ -57,10 +57,12 @@ recommendation where one exists; the owner decides.
 | OQ-OPS-2 | Cut-off times and readiness rules for Tenant Zero (room number deadline, permit routes, no-show wait time) | P4 |
 | OQ-OPS-3 | Driver cost model (per job, per day, per km) and cash handover process | P6 |
 | OQ-INT-1 | E-mail intake: per-tenant inbound domain/addresses and forwarding setup | P3 |
-| OQ-CON-1 | Contracts v1: booking payment status function (`contracts/finance/posting-rules.v1.md` §13) and the exact B2B confirmation guard (§14: prepayment % on unrecognized stay items + organization exposure ≤ credit limit) — owner/accountant to confirm | P6 / P10 |
+| OQ-CON-1 | Contracts v1: booking payment status function (`contracts/finance/posting-rules.v1.md` §13) and the confirmation guards (§14). Money is pooled per booking: a B2C stay is confirmed when the money held covers the stay; if a transfer paid on arrival is delivered first, the customer then owes the transfer (vector V14). Alternative: require the whole booking paid before a stay is confirmed — owner to choose | P6 / P10 |
 | OQ-CON-2 | Contracts v1 proposes four-eyes also for: payment reversal, a cancellation/no-show charge that differs from the policy, settlement approval/reversal, execution-cost adjustment (`06` §3) | P6 |
 | OQ-CON-3 | Each refund declares `DEPOSIT_RETURN` (returns unearned money; never P&L) or `ALLOWANCE` (goodwill/compensation; P&L) when requested — this makes the ledger order-independent (posting-rules §10, vectors V03a/V03b) | P6 |
 | OQ-CON-4 | When one vehicle of a split group is cancelled late but the group was served, no automatic customer charge or price change; staff decide a price change (`booking.change_price`) (posting-rules §7) | P4 / P6 |
 | OQ-CON-5 | Driver and subcontractor (execution) costs accrue from operations facts and are **not** reversed by later outcome corrections; adjustments are separate four-eyes commands (posting-rules §8) | P6 |
 | OQ-CON-6 | Technical defaults set by the architect (change on request): idempotency retention 24 h / 30 days for money, one API host with surface paths, error code list, 200-item page limit, 1 MiB default webhook body limit | P1 |
+| OQ-CON-8 | Should CRITICAL identity actions (invite with roles, role changes, member suspension) also need a second person's approval (four-eyes), in addition to step-up MFA and the no-escalation rule? | P1 |
+| OQ-CON-9 | Value of `money.critical_threshold` per tenant: refunds, payment links and settlements above it become CRITICAL (human-only, step-up, never proposed by AI) | P6 |
 | OQ-CON-7 | Hotel availability holds are never released automatically: when a quote ends the system opens a staff task to release the hold with the hotel (consistent with OD-21(e)) (`23` §8a) | P10 |

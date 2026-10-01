@@ -10,8 +10,10 @@ same decisions the API enforces; hiding a button is never the control.
 - **Principal**: user + membership (tenant, kind, branch, teams) + role assignments with
   scopes; or an API client (integration) with scopes; or the AI Brain **acting for** a user
   (it inherits that user's permissions, never more — §6).
-- **Action**: a typed command or query name, e.g. `booking.update_segment`,
-  `ops.assign_driver`, `pay.refund.approve`, `report.finance.view`.
+- **Action**: a typed command or query name from `contracts/actions/registry.v1.yaml` or
+  `contracts/api/queries.v1.yaml`, e.g. `booking.amend_segment`, `ops.assign`,
+  `pay.approve_refund`, `fin.list_entries`. Escalation, approval and automation rules are
+  normative in `contracts/CONVENTIONS.md` §16.
 - **Resource**: type + id + attributes needed for the decision (tenant, branch, owner,
   assignment, status, amount).
 - **Context**: surface (console/field/portal/api), MFA freshness, time, risk class.

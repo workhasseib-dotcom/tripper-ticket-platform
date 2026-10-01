@@ -93,6 +93,7 @@ erDiagram
 | `role`, `role_permission` | tenant_id, id, name, template_id / permission key |
 | `role_assignment` | tenant_id, membership_id, role_id, scope (GLOBAL/BRANCH/TEAM/ASSIGNED/OWN), scope_ref (branch/team id) |
 | `session` | id, user_id, tenant_id, token_hash, surface (console/field/portal/api), mfa_verified_at, reauth_at, expires_at, revoked_at, ip_hash, user_agent_hash |
+| `field_device` | tenant_id, id, membership_id, label, enrolled_at, revoked_at — sessions of the field surface are bound to a device |
 | `magic_link` | tenant_id, id, token_hash, purpose (trip_access/login/supplier_job), subject_ref, expires_at, used_at, max_uses |
 | `api_client` | tenant_id, id, integration_id, key_hash, scopes, status, last_used_at |
 
@@ -156,7 +157,7 @@ erDiagram
 | `booking.service_segment` | tenant_id, id, booking_item_id, kind (arrival/departure/inter_hotel/tour_day/stay/activity/rep_service/extra), requires_job, local_start_date, local_time, local_end_date, tz, starts_at (derived), origin_location_id, destination_location_id, flight_number, flight_date, pax, requirements, room_number (where relevant), price_share_minor, cost_share_minor (item amounts allocated to segments; shares sum to the item amounts), cancelled_at, cancellation_charge_id, outcome, outcome_by, outcome_at, outcome_reason, outcome_charge_id, status (derived) |
 | `booking.service_charge` | tenant_id, id, booking_item_id, kind (CANCELLATION/NO_SHOW), segment_ids, command_id, computed_at, policy_snapshot_ref, customer_charge_minor, company_fee_minor, currency, supplier_charge_minor, supplier_currency, fx_rate_id, override_reason, override_approved_by — append-only (posting-rules §6) |
 | `booking.booking_traveller` | tenant_id, booking_id, traveller_id, booking_item_id (nullable), is_lead |
-| `booking.reservation` | tenant_id, id, booking_item_id, supplier_id, supplier_reference, status, confirmed_at, document_id |
+| `booking.reservation` | tenant_id, id, booking_item_id, supplier_id, supplier_reference, status, confirmed_at, document_id, hold_id (from `quote.availability_hold`) |
 | `booking.booking_change` | tenant_id, id, booking_id, changed_at, actor_type, actor_id, ai_action_id, field_path, before, after, source, reason — append-only |
 
 ### ops
@@ -164,29 +165,31 @@ erDiagram
 |---|---|
 | `ops.operation_job` | tenant_id, id, service_segment_id, part_no (UNIQUE (service_segment_id, part_no): a large group split across vehicles = one job per part), run_id (nullable), branch_id, kind, scheduled_at, local_date, local_time, tz, pickup_location_id, pickup_point_text, dropoff_location_id, pax, vehicle_type_required, language_required, status, risk_level, dispatch_cutoff_at |
 | `ops.run` | tenant_id, id, local_date, vehicle_id, driver_id, status, planned_start_at — groups jobs executed together (shared shuttle across bookings) |
-| `ops.assignment` | tenant_id, id, job_id, resource_type (driver/rep/guide/vehicle/supplier), resource_id, status, assigned_by, acknowledged_at, superseded_by, response_deadline, rate_basis (PER_JOB/PER_RUN/PER_DAY/NONE), agreed_cost_minor, late_cancel_cost_minor, cost_currency (snapshots, posting-rules §8) |
+| `ops.assignment` | tenant_id, id, job_id, resource_type (driver/representative/guide/vehicle/supplier), resource_id, status, assigned_by, acknowledged_at, superseded_by, response_deadline, rate_basis (PER_JOB/PER_RUN/PER_DAY/NONE), agreed_cost_minor, late_cancel_cost_minor, cost_currency (snapshots, posting-rules §8) |
 | `ops.job_event` | tenant_id, id, job_id, kind (acknowledged/en_route/arrived/client_on_board/completed/no_show/aborted/issue_reported/cash_recorded), device_id, device_seq (UNIQUE (device_id, device_seq)), device_at, received_at, applied (bool), conflict_reason, actor, geo (optional, policy-controlled), note — append-only; conflicting events are recorded, never discarded |
 | `ops.manifest` | tenant_id, id, kind (driver/supplier/day), subject_id, local_date, version, document_id |
 | `ops.issue` | tenant_id, id, subject_type, subject_id, kind, severity, status, owner_membership_id, sla_due_at, resolution |
 | `ops.incident` | tenant_id, id, job_id, kind, severity, status — restricted access |
-| `ops.flight_watch` | tenant_id, id, flight_number, flight_date, last_status, last_scheduled_at, last_estimated_at, provider_ref |
+| `ops.flight_watch` | tenant_id, id, flight_number, flight_date, last_status, last_scheduled_at, last_estimated_at, checked_at, provider_ref — segments link through `flight_watch_segment` (tenant_id, flight_watch_id, segment_id) |
 
 ### pay, fin, fx
 | Table | Defining columns |
 |---|---|
 | `pay.payment_intent` | tenant_id, id, booking_id, amount_minor, currency, due_at, provider, link_ref, status |
-| `pay.payment` | tenant_id, id, booking_id, customer_id, method (card/bank/cash/b2b/marketplace), amount_minor, currency, provider, provider_txn_id (unique per provider), received_at, status, reverses_payment_id (unique) |
-| `pay.refund` | tenant_id, id, payment_id, amount_minor, currency, reason_kind (DEPOSIT_RETURN/ALLOWANCE, posting-rules §10), reason, status, requested_by, approved_by, provider_refund_id |
-| `pay.cash_collection` | tenant_id, id, job_id, driver_id, payment_id, amount_minor, currency, collected_at, status (RECORDED/HANDED_OVER/CONFIRMED/DISPUTED/WRITTEN_OFF/NOT_COLLECTED) |
+| `pay.payment` | tenant_id, id, booking_id, customer_id, method (CARD/BANK/CASH/B2B/MARKETPLACE), amount_minor, currency, booking_currency_amount_minor, fx_rate_id, provider, provider_txn_id / reference (unique per tenant, method and provider), payment_intent_id, received_at, status, reverses_payment_id (unique) |
+| `pay.refund` | tenant_id, id, payment_id, amount_minor, currency, booking_currency_amount_minor, reason_kind (DEPOSIT_RETURN/ALLOWANCE, posting-rules §10), reason, payout (original_method/bank_transfer/cash), status, requested_by, approved_by, provider_refund_id, failure_reason |
+| `pay.cash_collection` | tenant_id, id, job_id, driver_id, booking_id, payment_id, amount_minor, currency, collected_at, handed_over_at, handed_to, confirmed_by, status (RECORDED/HANDED_OVER/CONFIRMED/DISPUTED/WRITTEN_OFF/NOT_COLLECTED) |
 | `fin.ledger_account` | tenant_id, id, code, name, kind (asset/liability/equity/income/expense), currency (or multi), parent_id |
 | `fin.journal_entry` | tenant_id, id, posted_at, effective_date, source_type, source_id, posting_key (unique per tenant), description, reverses_entry_id (unique), period_id — append-only |
-| `fin.item_recognition` | tenant_id, booking_item_id (unique), current_entry_id, held (bool), last_target_hash, updated_at — lock row of the recognizer (posting-rules §5.4) |
-| `fin.journal_line` | tenant_id, id, entry_id, account_id, debit_minor, credit_minor, currency, base_amount_minor, fx_rate_id, booking_id, booking_item_id, party_type, party_id — entry balances per currency and in base currency |
+| `fin.recognition_unit` | tenant_id, unit_id (segment or cancellation charge, unique), booking_item_id, generation, current_entry_id, last_target_hash, updated_at — lock row of the recognizer (posting-rules §5.4) |
+| `fin.journal_line` | tenant_id, id, entry_id, account_id, debit_minor, credit_minor, currency, base_amount_minor, fx_rate_id, booking_id, booking_item_id, unit_id, job_id, run_id, party_type, party_id — entry balances per currency and in base currency |
 | `fin.receivable`, `fin.payable` | tenant_id, id, party, booking_id / booking_item_id, amount_minor, currency, due_at, status |
-| `fin.settlement` | tenant_id, id, party_type, party_id, amount_minor, currency, method, settled_at, status (`23` §7.7), reverses_settlement_id (unique) |
+| `fin.settlement` | tenant_id, id, party_type, party_id, amount_minor, fees_minor, currency, method, bank_account_id, settled_at, status (`23` §7.7), reverses_settlement_id (unique) — a customer/marketplace settlement creates one payment per allocated booking |
 | `fin.settlement_allocation` | tenant_id, id, settlement_id, open_item_type (receivable/payable), open_item_id, allocated_minor, currency, fx_rate_id — one settlement (e.g. a marketplace payout) can close many open items |
 | `fin.commission` | tenant_id, id, beneficiary_type, beneficiary_id, booking_item_id, amount_minor, currency, status |
 | `fin.financial_period` | tenant_id, id, starts_on, ends_on, status (OPEN/CLOSING/CLOSED) |
+| `fin.credit_note` | tenant_id, id, booking_id, amount_minor, currency, reason, requested_by, approved_by, entry_id, number — four-eyes |
+| `fin.reconciliation_run` | tenant_id, id, local_date, checks, mismatches, completed_at |
 | `fx.exchange_rate` | id, base, quote, rate numeric(20,10), source, kind (reference/booking/settlement), as_of — tenant overrides in `fx.tenant_rate` |
 
 ### comm, doc
@@ -197,7 +200,7 @@ erDiagram
 | `comm.message` | tenant_id, id, conversation_id, direction, channel, customer_id, booking_id, template_version_id, language, body_ref, author_type (user/ai_draft_approved/ai_concierge (OD-22)/automation/system/inbound), author_id, ai_action_id, status, provider_message_id, sent_at |
 | `comm.message_template`, `comm.template_version` | tenant_id, id, key, channel, status / language, body, variables schema, provider_approval_status (`23` §9), version |
 | `comm.notification` | tenant_id, id, membership_id, kind, subject_ref, read_at |
-| `doc.file` | tenant_id, id, storage_key, classification, content_type, size, sha256, retention_class, uploaded_by, subject_ref |
+| `doc.file` | tenant_id, id, storage_key, classification, content_type, size, sha256, retention_class, uploaded_by, subject_ref, upload_status (PENDING/SCANNING/AVAILABLE/REJECTED) |
 | `doc.file_access_log` | tenant_id, file_id, accessed_by, purpose, at — append-only |
 | `doc.document_template`, `doc.template_version` | tenant_id, id, kind (voucher/invoice/receipt/itinerary/quote/name_board/supplier_confirmation/manifest), status / language, version, body |
 | `doc.generated_document` | tenant_id, id, kind, template_version_id, subject_ref, input_snapshot_hash, file_id, number (for invoices, gap-free per tenant series if required) |

@@ -79,6 +79,7 @@ Status: PROPOSED (ADR-0006, ADR-0028).
 | `catalog.location.created` · `catalog.route.created` · `catalog.product.created` / `.updated` | Catalog master data | id | search, pricing |
 | `catalog.rate.created` · `catalog.company_fee_rule.created` | Selling rates; optional company fee rule (OD-23) | id | pricing, booking (snapshot at item creation) |
 | `supply.supplier.created` · `supply.supplier_rate.created` · `supply.driver.created` · `supply.vehicle.created` | Supply master data (supplier rates after four-eyes approval) | id | ops (candidates), finance (cost snapshots) |
+| `supply.representative.created` · `supply.guide.created` | Field resources created | id | ops (candidates) |
 | `supply.availability.changed` | Availability or block recorded | resource_type, resource_id | ops (candidates, conflicts) |
 | **Sales / quote** | | | |
 | `sales.lead.created` / `.qualified` / `.converted` / `.disqualified` | Lead lifecycle | lead_id, source | CRM, reporting |
@@ -90,7 +91,7 @@ Status: PROPOSED (ADR-0006, ADR-0028).
 | `booking.booking.created` | Booking created (any source) | booking_id, source_channel, integration_id | ops (jobs), CRM, comm (welcome workflow), commerce (payment intents; receivables open only at delivery if unpaid, `14` §3), AI (upsell evaluation), search |
 | `booking.booking.confirmed` / `.in_service` / `.completed` / `.cancelled` / `.rejected` | Booking status | booking_id, reason | ops, finance, comm, reporting |
 | `booking.booking.travellers_changed` / `.note_added` | Travellers linked/unlinked; internal note added | booking_id | ops (manifests), timeline |
-| `booking.item.added` / `.confirmed` / `.declined` / `.in_service` / `.cancelled` / `.completed` / `.no_show` / `.failed` / `.outcome_corrected` | Item lifecycle (`.outcome_corrected` always emitted on an outcome change, `23` §5.0; finance handles all item-final events idempotently per item, one effective recognition, `14` §3) | booking_item_id, service_type | ops, finance, reservation |
+| `booking.item.added` / `.confirmed` / `.declined` / `.in_service` / `.cancelled` / `.completed` / `.no_show` / `.failed` / `.outcome_corrected` | Item lifecycle (`.outcome_corrected` always emitted on an outcome change, `23` §5.0; finance recomputes recognition idempotently, one effective recognition per segment or charge — `contracts/finance/posting-rules.v1.md` §5) | booking_item_id, service_type | ops, finance, reservation |
 | `booking.segment.outcome_corrected` | Outcome command changed a segment outcome | segment_id, from, to, reason | finance, ops, audit |
 | `booking.segment.scheduled` / `.changed` / `.ready` / `.cancelled` | Segment created/changed (time, place, flight, pax, room) | segment_id, changed_fields | finance (on `.cancelled`: cancellation fee), ops (job update), rules, comm (change notice draft) |
 | `booking.reservation.requested` / `.confirmed` / `.declined` / `.amendment_declined` / `.cancelled` | Supplier confirmation | reservation_id, supplier_id | ops, finance (payable), docs |
@@ -111,15 +112,18 @@ Status: PROPOSED (ADR-0006, ADR-0028).
 | **Commerce / finance** | | | |
 | `pay.payment.captured` / `.settled` / `.failed` / `.reversed` | Payment lifecycle | payment_id, method, amount, currency, booking_id | finance (posting for **non-CASH** methods; cash posts on `pay.cash.*`, `23` §7.3), booking payment status read model, comm (receipt) |
 | `pay.payment_intent.opened` | Expected payment / link created | payment_intent_id, booking_id, amount | comm (payment link message draft), booking payment status |
+| `pay.payment_intent.paid` / `.expired` | Intent fully paid by payments, or expired | payment_intent_id, booking_id | comm (reminder policies), booking payment status |
 | `pay.refund.requested` / `.approved` / `.completed` / `.rejected` / `.failed` | Refund lifecycle | refund_id, amount | finance, comm, audit |
 | `fin.entry.posted` | Journal entry posted | entry_id, source | reporting, reconciliation |
 | `fin.receivable.opened` / `.settled` · `fin.payable.opened` / `.settled` | Open items | id, party, amount | reporting, reminders |
 | `fin.period.closed` | Period closed | period_id | reporting snapshots |
 | `fin.settlement.approved` / `.executed` / `.reversed` | Settlement lifecycle | settlement_id, amount | finance (postings), reporting |
+| `fin.reconciliation.completed` · `fin.credit_note.issued` | Daily reconciliation finished (mismatches open `RECONCILIATION_MISMATCH` issues); credit note posted (four-eyes) | id, counts / booking_id, amount | finance inbox, reporting |
 | **Communication / documents** | | | |
 | `comm.message.drafted` / `.approved` / `.queued` / `.sent` / `.delivered` / `.read` / `.failed` | Outbound lifecycle | message_id, channel, template_version | timeline, monitoring |
 | `comm.message.received` | Inbound message | message_id, conversation_id | intake (if booking-like), CRM, AI support |
 | `doc.document.generated` | Voucher/invoice/etc. rendered | document_id, kind, subject | comm (attach), portal |
+| `doc.file.uploaded` · `comm.trip_link.issued` | Upload completed (scanned); single-use My Trip link sent by template | file_id / booking_id, message_id | intake, audit |
 | **Integration / intake** | | | |
 | `integ.external_record.received` / `.changed` / `.orphaned` | Provider object received/changed/removed | external_record_id, provider, type | intake |
 | `integ.external_record.conflict` | Provider change collides with Travel-OS-owned data | external_record_id, fields | review queue |

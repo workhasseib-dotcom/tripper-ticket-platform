@@ -30,7 +30,7 @@ export interface AdapterCapabilities {
 }
 
 export type VerifyResult =
-  | { ok: true; providerEventId: string | null; signedAt: string }               // ISO instant from the signature
+  | { ok: true; providerEventId: string | null; signedAt: string }  // null id → the hub dedupes on the body hash
   | { ok: false; reason: "bad_signature" | "outside_time_window" | "malformed" | "unknown_key" };
 
 export interface RawInput {
@@ -87,9 +87,13 @@ export interface ProviderAdapter {
 
   capabilities(): AdapterCapabilities;
 
-  /** Pure. Signature over the raw body + timestamp window; supports two active secrets during rotation. */
+  /**
+   * Pure. Signature over the raw body + timestamp window (±5 min); supports two active secrets during a
+   * rotation (≤ 7 days). The hub resolves the secret material from the secrets manager and passes it per
+   * call; the adapter must not log, store or return it. Called before anything is persisted.
+   */
   verifyWebhook(headers: Readonly<Record<string, string>>, rawBody: Uint8Array,
-                secrets: readonly SecretRef[], now: string): VerifyResult;
+                secretKeys: readonly Uint8Array[], now: string): VerifyResult;
 
   /** Pure. Splits raw input into provider records; throws only on malformed input. */
   parse(raw: RawInput): ProviderRecord[];

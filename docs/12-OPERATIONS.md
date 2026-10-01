@@ -63,7 +63,9 @@ results; it cannot override them (an override is a human action with permission 
 - Supplier assignments use `OFFERED → ACCEPTED | DECLINED | EXPIRED` with a response deadline;
   declined or expired offers return the job to `UNASSIGNED` and raise risk. Until the supplier
   portal supports responses (P10), the dispatcher records the supplier's answer (received by
-  phone/WhatsApp) on the supplier's behalf, with the source noted.
+  phone/WhatsApp) on the supplier's behalf, with the source noted. Likewise a subcontracted job
+  (or a resource without the app) is progressed by the dispatcher on its behalf
+  (`ops.record_job_progress`, source and reason recorded), so it can reach `COMPLETED`.
 - **Runs**: jobs executed together by one vehicle (shared airport shuttle across bookings, or
   one part of a large group split across vehicles — one job per part) are grouped in a Run; the
   driver works the run, each job keeps its own state and customer.
@@ -80,8 +82,9 @@ results; it cannot override them (an override is a human action with permission 
 - Actions: `ACKNOWLEDGE · START · ARRIVED · CLIENT PICKED UP · COMPLETE · NO SHOW · REPORT
   ISSUE · RECORD COLLECTED CASH`. Each is an idempotent command with a client-generated id.
 - **Offline tolerance**: actions are queued locally, each with a per-device sequence number and
-  device timestamp, and replayed in sequence when online (`UNIQUE (device_id, device_seq)` makes
-  replays idempotent). An event that conflicts with the current job state (e.g. "picked up" for
+  device timestamp, and replayed in sequence when online (`UNIQUE (tenant, membership, device,
+  device_seq)` makes replays idempotent; the device is taken from the enrolled field session, never
+  from the request). An event that conflicts with the current job state (e.g. "picked up" for
   a job cancelled meanwhile) is **recorded as a job event marked conflicted and raises an Issue**
   — a real-world fact (pickup, cash collected) is never discarded.
 - **Data on the device**: only the driver's jobs for a short window (e.g. today/tomorrow),

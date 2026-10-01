@@ -26,10 +26,13 @@ schemas:
       id: {$ref: '#/components/schemas/Uuid'}
       booking_id: {$ref: '#/components/schemas/Uuid'}
       customer_id: {$ref: '#/components/schemas/Uuid'}
-      method: {type: string, enum: [card, bank, cash, b2b, marketplace]}
+      method: {type: string, enum: [CARD, BANK, CASH, B2B, MARKETPLACE]}
       amount: {$ref: '#/components/schemas/PositiveMoney'}
       booking_currency_amount: {$ref: '#/components/schemas/PositiveMoney'}
+      fx_rate_id: {$ref: '#/components/schemas/Uuid'}
       fx_rate: {$ref: '#/components/schemas/DecimalRate'}
+      reference: {type: string}
+      payment_intent_id: {$ref: '#/components/schemas/Uuid'}
       provider: {type: string}
       provider_txn_id: {type: string}
       received_at: {$ref: '#/components/schemas/Instant'}
@@ -44,7 +47,7 @@ schemas:
     required: [booking_id, method, amount, received_at, reference]
     properties:
       booking_id: {$ref: '#/components/schemas/Uuid'}
-      method: {type: string, enum: [bank, b2b, marketplace]}
+      method: {type: string, enum: [BANK, B2B, MARKETPLACE]}
       amount: {$ref: '#/components/schemas/PositiveMoney'}
       fx_rate_id: {$ref: '#/components/schemas/Uuid'}
       received_at: {$ref: '#/components/schemas/Instant'}
@@ -260,3 +263,27 @@ schemas:
       decided_at: {$ref: '#/components/schemas/Instant'}
       expires_at: {$ref: '#/components/schemas/Instant'}
       as_of_version: {type: integer}
+  CreditNoteCreate:
+    type: object
+    additionalProperties: false
+    required: [amount, reason]
+    properties:
+      amount: {$ref: '#/components/schemas/PositiveMoney'}
+      reason: {$ref: '#/components/schemas/Reason'}
+  PeriodOpen:
+    type: object
+    additionalProperties: false
+    required: [starts_on, ends_on]
+    properties:
+      starts_on: {$ref: '#/components/schemas/LocalDate'}
+      ends_on: {$ref: '#/components/schemas/LocalDate'}
+  ReconciliationRun:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      local_date: {$ref: '#/components/schemas/LocalDate'}
+      checks: {type: array, items: {type: string, enum: [ledger_vs_payments, ledger_vs_provider_reports, cash_in_transit_ageing, open_items_vs_ledger, customer_position_invariant]}}
+      mismatches: {type: integer}
+      issue_ids: {type: array, items: {$ref: '#/components/schemas/Uuid'}}
+      completed_at: {$ref: '#/components/schemas/Instant'}

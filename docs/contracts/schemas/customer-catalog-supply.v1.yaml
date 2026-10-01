@@ -425,3 +425,16 @@ schemas:
       ends_at: {$ref: '#/components/schemas/Instant'}
       kind: {type: string, enum: [available, blocked]}
       reason: {$ref: '#/components/schemas/Reason'}
+  FieldResourceCreate:
+    description: Representative or guide (drivers use DriverCreate).
+    type: object
+    additionalProperties: false
+    required: [display_name, employer, branch_id]
+    properties:
+      display_name: {type: string, minLength: 1, maxLength: 120}
+      employer: {type: string, enum: [own, supplier]}
+      supplier_id: {$ref: '#/components/schemas/Uuid'}
+      languages: {type: array, items: {type: string, maxLength: 10}}
+      branch_id: {$ref: '#/components/schemas/Uuid'}
+      rate: {$ref: '#/components/schemas/ResourceRate'}
+      contact_points: {type: array, items: {$ref: '#/components/schemas/ContactPointInput'}, maxItems: 5}

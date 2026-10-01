@@ -61,7 +61,9 @@ connector is degraded or silent beyond its expected interval (`17-OBSERVABILITY.
   provider switches), recorded per integration.
 - Webhooks: `(integration_id, provider_event_id or body hash)` unique in `webhook_inbox`;
   duplicate deliveries return 2xx without reprocessing; signature + timestamp window checked
-  before anything else (replay protection).
+  in memory before anything is stored (replay protection; rejected deliveries are kept as
+  metadata only); unknown endpoints and bad signatures get the same answer
+  (`contracts/CONVENTIONS.md` §13).
 - Pulls: cursor-based; re-pulling the same window is a no-op when payload hashes match.
 - Imports: file hash + row key; re-uploading the same file changes nothing.
 - Canonical writes from intake use idempotency keys derived from the external record version,

@@ -30,7 +30,7 @@ margin = selling − net cost − commission − (non-recoverable tax)
   used) so a quote/booking line can always be explained.
 - Pricing formulas for packages are configurable expressions with a safe, sandboxed evaluator
   (no code execution), unit-tested per tenant before activation.
-- Price below the margin floor requires the `price.override` permission and approval
+- Price below the margin floor requires approval by a holder of `booking.price.override.approve`
   (four-eyes per tenant policy).
 
 ## 3. Quotation engine
@@ -107,8 +107,10 @@ margin = selling − net cost − commission − (non-recoverable tax)
   and `COMPLETED` (i.e. not `REJECTED`/`CANCELLED`, and `FAILED` only until cancelled) may not
   exceed the payment amount minus its reversal, evaluated in the payment's currency while
   holding a row lock on the payment — enforced in the database layer as well as in the
-  application, proven under concurrency. Refunds paid out in another currency post through FX
-  position accounts (`14` §5.1).
+  application, proven under concurrency. A refund is paid in the payment's currency; its
+  booking-currency equivalent is the refunded share of the payment's own converted amount, so a
+  full refund returns the customer position exactly (`contracts/finance/posting-rules.v1.md` §10).
+  Paying a refund out in yet another currency is not in v1.
 - Every payment/refund event posts to the ledger (`14`), except CASH payments, which post through
   CashCollection transitions (`23` §7.3). Booking payment status is derived.
 

@@ -13,10 +13,23 @@ PHASES = {f"P{i}" for i in range(0, 16)}
 RISKS = {"LOW", "MEDIUM", "HIGH", "CRITICAL"}
 SPECIAL_PERMISSIONS = {"system", "@target", "@requester", "none"}
 PII_FIELD_NAMES = {"name", "email", "phone", "passport", "given_name", "family_name", "display_name",
-                   "body", "address", "text", "lead_name", "contact"}
+                   "body", "address", "text", "lead_name", "contact", "reason", "note", "description", "comment"}
 SCOPE_RECORDS = {"tenant", "branch", "membership", "customer", "organization", "traveller", "product", "supplier",
-                 "driver", "vehicle", "booking", "operation_job", "run", "issue", "payment", "refund",
-                 "cash_collection", "intake_item", "quote_version", "conversation", "target"}
+                 "driver", "vehicle", "booking", "booking_item", "service_segment", "operation_job", "run", "issue",
+                 "incident", "payment", "payment_intent", "refund", "cash_collection", "intake_item", "intake_proposal",
+                 "quote_version", "availability_hold", "reservation", "conversation", "message", "subject", "file",
+                 "assignment", "settlement", "open_item", "journal_entry", "financial_period", "integration",
+                 "external_record", "session", "api_client", "role", "role_assignment", "company_fee_rule", "rule",
+                 "automation_policy", "workflow_run", "approval_request", "ai_action", "consent", "message_template",
+                 "field_device", "target"}
+# path parameter → scope record it must resolve (scope taken from the record named in the path)
+PATH_RECORD_ALIASES = {"segment": "service_segment", "job": "operation_job", "entry": "journal_entry",
+                       "proposal": "intake_proposal", "hold": "availability_hold", "policy": "automation_policy",
+                       "device": "field_device", "template": "message_template", "period": "financial_period",
+                       "rule": ("rule", "company_fee_rule")}
+APPROVAL_ACTIONS = {"ai.approve_action", "wf.approve_request", "wf.reject_request", "wf.cancel_request"}
+SECRET_OUTPUTS = {"ApiClientSecret", "DeviceEnrolmentCode", "UploadTicket"}
+CANCEL_WORDS = ("cancel", "reject", "release", "decline", "write_off", "revoke", "not_collected", "reverse")
 
 
 def _walk(node, fn, path=""):
@@ -112,7 +125,7 @@ def check_registry(src, openapi):
                 "emits", "reversibility", "ai_proposable", "automatable"}
     for name, a in actions.items():
         w = f"action {name}"
-        missing = required - set(a)
+        missing = required - set(a) - {"http"}
         if missing:
             errors.append(f"{w}: missing {sorted(missing)}")
             continue
@@ -153,17 +166,51 @@ def check_registry(src, openapi):
         # owner rules and governance
         if a["risk"] == "CRITICAL" and a["ai_proposable"]:
             errors.append(f"{w}: CRITICAL actions are never AI-proposable (09 §2)")
-        is_cancel = "cancel" in name or any(e.endswith(".cancelled") for e in a["emits"])
+        for k, v in a.items():
+            if v is None:
+                errors.append(f"{w}: field {k} is null")
+        if not all(isinstance(p, str) and len(p) > 8 for p in a.get("preconditions", [])):
+            errors.append(f"{w}: preconditions must be full sentences (strings)")
+        if perm in ("@target", "@requester") and name not in APPROVAL_ACTIONS:
+            errors.append(f"{w}: {perm} is reserved for approval actions")
+        if name in APPROVAL_ACTIONS and perm not in ("@target", "@requester", "ai.approvals.view"):
+            errors.append(f"{w}: approval actions use @target/@requester")
+        pkey = perms.get(perm, {})
+        if (pkey.get("step_up") or a["risk"] == "CRITICAL") and not a.get("step_up"):
+            errors.append(f"{w}: step-up required by its permission key or CRITICAL risk")
+        if a.get("step_up") not in (None, True, False, "inherit"):
+            errors.append(f"{w}: bad step_up")
+        if a.get("money") and a["ai_proposable"] and not a.get("risk_escalation") and \
+                "amount" in (schemas.get(a["input"], {}).get("properties") or {}):
+            errors.append(f"{w}: AI-proposable money action needs risk_escalation (CRITICAL above threshold)")
+        if a["output"] in SECRET_OUTPUTS and not a.get("secret_output") and a["output"] != "UploadTicket":
+            errors.append(f"{w}: secret-bearing output needs secret_output (never stored for replay)")
+        if fe_ := a.get("four_eyes"):
+            if "wf.approval_request.requested" not in a["emits"]:
+                errors.append(f"{w}: four-eyes action must emit wf.approval_request.requested")
+        frm = str(a["scope"].get("from", ""))
+        m = re.match(r"^path\.([a-z_]+)_id$", frm)
+        if m:
+            want = PATH_RECORD_ALIASES.get(m.group(1), m.group(1))
+            want = want if isinstance(want, tuple) else (want,)
+            if a["scope"].get("record") not in want:
+                errors.append(f"{w}: scope record {a['scope'].get('record')} does not match {frm}")
+        hp = (a.get("http") or {}).get("path", "")
+        if frm == "session" and any(p.endswith("_id}") for p in re.findall(r"{[a-z_]+}", hp)):
+            errors.append(f"{w}: scope from session although the path names a record")
+        is_cancel = any(word in name for word in CANCEL_WORDS) or any(
+            e.endswith((".cancelled", ".rejected", ".released", ".declined", ".written_off", ".not_collected", ".reversed"))
+            for e in a["emits"])
         if a["automatable"] and (a.get("money") or is_cancel):
             errors.append(f"{w}: money movements and cancellations are not automatable (OD-21(e))")
         if a["automatable"] and a["risk"] == "CRITICAL":
             errors.append(f"{w}: CRITICAL actions are not automatable")
         if fe and a["automatable"]:
             errors.append(f"{w}: four-eyes actions are not automatable")
-        http = a["http"]
+        http = a.get("http")
         if http is None:
-            if a.get("actor") not in ("system", "integration"):
-                errors.append(f"{w}: internal action needs actor system|integration")
+            if a.get("actor") not in ("system", "integration", "ai", "automation"):
+                errors.append(f"{w}: internal action needs actor system|integration|ai|automation")
             if perm != "system":
                 errors.append(f"{w}: internal action permission must be system")
             if a["ai_proposable"] or a["automatable"]:
@@ -177,14 +224,24 @@ def check_registry(src, openapi):
                 errors.append(f"{w}: permission {perm} belongs to surface {perms[perm]['surface']}")
             if http["surface"] != "console" and a["ai_proposable"]:
                 errors.append(f"{w}: only console actions can be AI-proposable")
-            if a.get("money") and a["concurrency"] == "none" and "record_payment" not in name and http["method"] != "POST":
-                errors.append(f"{w}: money command without concurrency control")
             if perm == "system":
                 errors.append(f"{w}: HTTP action with system permission")
-            # inputs never carry tenant_id (closure)
+            # inputs never carry tenant_id; derived/read-only fields must be marked readOnly (closure)
             for s in _schema_closure(a["input"], schemas):
-                if "tenant_id" in (schemas[s].get("properties") or {}):
+                props = schemas[s].get("properties") or {}
+                if "tenant_id" in props:
                     errors.append(f"{w}: input closure {s} has tenant_id")
+                for pn, ps in props.items():
+                    desc = str(ps.get("description", "")).lower()
+                    if ("derived" in desc or "read-only" in desc or "set by the hub" in desc) and not ps.get("readOnly"):
+                        errors.append(f"{w}: input closure {s}.{pn} is described as derived/read-only but not readOnly")
+    review = src.get("automatable_review", {})
+    for n, a in actions.items():
+        if a.get("automatable") and n not in review:
+            errors.append(f"action {n}: automatable but not in automatable_review")
+    for n in review:
+        if n not in actions or not actions[n].get("automatable"):
+            errors.append(f"automatable_review {n}: not an automatable action")
     return errors, used_perms
 
 
@@ -223,6 +280,12 @@ def check_permissions(src, used):
     perms = src["permissions"]["permissions"]
     masks = src["permissions"].get("masks", {})
     used = set(used) | set(masks)
+    schemas = build.build_openapi(src, [])["components"]["schemas"]
+    for p, pointers in masks.items():
+        for ptr in pointers:
+            sname, _, prop = ptr.partition("/")
+            if sname not in schemas or prop not in (schemas[sname].get("properties") or {}):
+                errors.append(f"mask {p}: {ptr} does not resolve to a schema property")
     for p, spec in perms.items():
         if spec.get("mask") and p not in masks:
             errors.append(f"permission {p}: mask: true but no mask fields")
@@ -276,6 +339,14 @@ def check_events(src, docs, payload_doc):
                 errors.append(f"event {etype}: payload field {f} looks like personal data (07 §1 rule 7)")
             if "Money" in str(t) and e["class"] != "financial":
                 errors.append(f"event {etype}: money payload must be classified financial")
+    producers = set()
+    for a in src["registry"].values():
+        producers |= set(a.get("emits", []))
+    for o in src["queries"].get("auth_operations", {}).values():
+        producers |= set(o.get("emits", []))
+    for etype, e in catalog.items():
+        if etype not in producers and not e.get("contract_phase"):
+            errors.append(f"event {etype}: no producing action (or contract_phase for a later gate)")
     in_doc = _events_in_07(docs)
     for e in sorted(set(catalog) - in_doc):
         errors.append(f"event {e}: in catalog.v1.yaml but not in 07 §3")

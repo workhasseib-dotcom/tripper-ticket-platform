@@ -31,6 +31,7 @@ tags:
 - name: payments
 - name: portal
 - name: quote
+- name: search
 - name: supply
 - name: tenancy
 - name: webhooks
@@ -57,6 +58,8 @@ paths:
           $ref: '#/components/responses/Problem429'
       x-auth-operation: auth.enrol_field_device
       x-phase: P4
+      x-emits:
+      - iam.session.created
       security: []
       requestBody:
         required: true
@@ -86,13 +89,49 @@ paths:
           $ref: '#/components/responses/Problem429'
       x-auth-operation: auth.accept_invitation
       x-phase: P1
+      x-emits:
+      - iam.membership.activated
       security: []
+      description: new users only; existing users accept after login
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/InvitationAcceptRequest'
+  /auth/v1/invitations/accept-existing:
+    post:
+      operationId: auth_accept_invitation_existing
+      summary: auth.accept_invitation_existing
+      tags:
+      - auth
+      parameters: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MembershipChoice'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-auth-operation: auth.accept_invitation_existing
+      x-phase: P1
+      x-emits:
+      - iam.membership.activated
+      security:
+      - preAuthSession: []
+      description: an already-registered user accepts while logged in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvitationTokenRequest'
   /auth/v1/login:
     post:
       operationId: auth_login
@@ -115,6 +154,7 @@ paths:
           $ref: '#/components/responses/Problem429'
       x-auth-operation: auth.login
       x-phase: P1
+      x-emits: []
       security: []
       requestBody:
         required: true
@@ -144,7 +184,13 @@ paths:
           $ref: '#/components/responses/Problem429'
       x-auth-operation: auth.logout
       x-phase: P1
-      security: []
+      x-emits:
+      - iam.session.revoked
+      security:
+      - preAuthSession: []
+      - consoleSession: []
+      - fieldSession: []
+      - portalSession: []
   /auth/v1/magic-links/redeem:
     post:
       operationId: auth_redeem_magic_link
@@ -167,7 +213,10 @@ paths:
           $ref: '#/components/responses/Problem429'
       x-auth-operation: auth.redeem_magic_link
       x-phase: P5
+      x-emits:
+      - iam.session.created
       security: []
+      description: single use; creates a device-bound portal session
       requestBody:
         required: true
         content:
@@ -196,7 +245,9 @@ paths:
           $ref: '#/components/responses/Problem429'
       x-auth-operation: auth.list_memberships
       x-phase: P1
-      security: []
+      x-emits: []
+      security:
+      - preAuthSession: []
   /auth/v1/mfa/verify:
     post:
       operationId: auth_verify_mfa
@@ -219,6 +270,7 @@ paths:
           $ref: '#/components/responses/Problem429'
       x-auth-operation: auth.verify_mfa
       x-phase: P1
+      x-emits: []
       security: []
       requestBody:
         required: true
@@ -248,7 +300,11 @@ paths:
           $ref: '#/components/responses/Problem429'
       x-auth-operation: auth.create_session
       x-phase: P1
-      security: []
+      x-emits:
+      - iam.session.created
+      security:
+      - preAuthSession: []
+      description: membership kind must match the surface; the session id rotates
       requestBody:
         required: true
         content:
@@ -396,11 +452,11 @@ paths:
       x-phase: P7
       x-permission: '@target'
       x-scope:
-        record: target
+        record: ai_action
         from: path.ai_action_id
       x-risk-class: HIGH
       x-four-eyes: null
-      x-step-up: false
+      x-step-up: inherit
       x-money: false
       x-concurrency: if_match
       x-emits:
@@ -411,9 +467,12 @@ paths:
       x-ai-proposable: false
       x-automatable: false
       x-preconditions:
-      - approver holds the target action's permission and scope at execution time
+      - the approver holds the target action's permission and scope at execution time (CONVENTIONS §16.2)
+      - step-up and additional_permissions of the target action apply to the approver
+      - a four-eyes target needs an approver holding its approve_permission and different from requested_by
+      - an edit changes no record identifier; an edited payload of a four-eyes target becomes a new ApprovalRequest requested
+        by the editor
       - as_of versions unchanged (else STALE)
-      - four-eyes target actions need approver ≠ requested_by
       requestBody:
         required: true
         content:
@@ -464,7 +523,7 @@ paths:
       x-phase: P7
       x-permission: ai.approvals.view
       x-scope:
-        record: target
+        record: ai_action
         from: path.ai_action_id
       x-risk-class: LOW
       x-four-eyes: null
@@ -577,6 +636,7 @@ paths:
       - iam.api_client.created
       x-ai-proposable: false
       x-automatable: false
+      x-secret-output: true
       requestBody:
         required: true
         content:
@@ -622,8 +682,8 @@ paths:
       x-phase: P3
       x-permission: iam.api_clients.manage
       x-scope:
-        record: tenant
-        from: session
+        record: api_client
+        from: path.api_client_id
       x-risk-class: HIGH
       x-four-eyes: null
       x-step-up: true
@@ -679,7 +739,7 @@ paths:
         '429':
           $ref: '#/components/responses/Problem429'
       x-query: wf.list_approval_requests
-      x-phase: P6
+      x-phase: P2
       x-permission: none
       security: *id001
   /console/v1/approval-requests/{approval_request_id}/approve:
@@ -722,14 +782,14 @@ paths:
         '429':
           $ref: '#/components/responses/Problem429'
       x-action: wf.approve_request
-      x-phase: P6
+      x-phase: P2
       x-permission: '@target'
       x-scope:
-        record: target
+        record: approval_request
         from: path.approval_request_id
       x-risk-class: HIGH
       x-four-eyes: null
-      x-step-up: true
+      x-step-up: inherit
       x-money: false
       x-concurrency: if_match
       x-emits:
@@ -739,7 +799,8 @@ paths:
       x-automatable: false
       x-preconditions:
       - approver ≠ requester
-      - approver holds the action's approve_permission
+      - the approver holds both the action's own permission (and scope) and its approve_permission (CONVENTIONS §16.2)
+      - step-up of the action applies
       - target version unchanged (else STALE)
       security: *id001
   /console/v1/approval-requests/{approval_request_id}/cancel:
@@ -782,10 +843,10 @@ paths:
         '429':
           $ref: '#/components/responses/Problem429'
       x-action: wf.cancel_request
-      x-phase: P6
+      x-phase: P2
       x-permission: '@requester'
       x-scope:
-        record: target
+        record: approval_request
         from: path.approval_request_id
       x-risk-class: LOW
       x-four-eyes: null
@@ -843,10 +904,10 @@ paths:
         '429':
           $ref: '#/components/responses/Problem429'
       x-action: wf.reject_request
-      x-phase: P6
+      x-phase: P2
       x-permission: '@target'
       x-scope:
-        record: target
+        record: approval_request
         from: path.approval_request_id
       x-risk-class: LOW
       x-four-eyes: null
@@ -857,6 +918,8 @@ paths:
       - wf.approval_request.rejected
       x-ai-proposable: false
       x-automatable: false
+      x-preconditions:
+      - the rejecter holds the action's approve_permission
       requestBody:
         required: true
         content:
@@ -864,10 +927,69 @@ paths:
             schema:
               $ref: '#/components/schemas/ReasonOnly'
       security: *id001
+  /console/v1/assignments:
+    get:
+      operationId: ops_list_pending_offers
+      summary: ops.list_pending_offers
+      tags:
+      - operations
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - OFFERED
+          - ACCEPTED
+          - ACTIVE
+          - RELEASED
+          - DECLINED
+          - EXPIRED
+          - WITHDRAWN
+      - name: resource_type
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - driver
+          - representative
+          - guide
+          - vehicle
+          - supplier
+      - name: deadline_before
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/LocalDate'
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentPage'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-query: ops.list_pending_offers
+      x-phase: P4
+      x-permission: ops.read
+      security: *id001
   /console/v1/assignments/{assignment_id}/record-response:
     post:
       operationId: ops_record_assignment_response
-      summary: Record a supplier's/driver's accept or decline received outside the system
+      summary: Record a supplier's/driver's accept or decline received outside the system (decline returns the job to UNASSIGNED)
       tags:
       - operations
       parameters:
@@ -907,7 +1029,7 @@ paths:
       x-phase: P4
       x-permission: ops.dispatch
       x-scope:
-        record: operation_job
+        record: assignment
         from: path.assignment_id
       x-risk-class: HIGH
       x-four-eyes: null
@@ -917,6 +1039,7 @@ paths:
       x-emits:
       - ops.assignment.accepted
       - ops.assignment.declined
+      - ops.job.unassigned
       x-ai-proposable: false
       x-automatable: false
       x-preconditions:
@@ -971,7 +1094,7 @@ paths:
       x-phase: P4
       x-permission: ops.dispatch
       x-scope:
-        record: operation_job
+        record: assignment
         from: path.assignment_id
       x-risk-class: HIGH
       x-four-eyes: null
@@ -982,6 +1105,8 @@ paths:
       - ops.assignment.withdrawn
       x-ai-proposable: true
       x-automatable: false
+      x-preconditions:
+      - job EN_ROUTE or later (before that use ops.unassign)
       requestBody:
         required: true
         content:
@@ -1096,7 +1221,8 @@ paths:
       x-automatable: false
       x-preconditions:
       - action_name has automatable = true in this registry
-      - template fixed for message actions (09 §4)
+      - action_params is limited to that action's policy_params
+      - message actions use a fixed, approved template version (09 §4)
       requestBody:
         required: true
         content:
@@ -1187,8 +1313,8 @@ paths:
       x-phase: P5
       x-permission: wf.policies.approve
       x-scope:
-        record: tenant
-        from: session
+        record: automation_policy
+        from: path.policy_id
       x-risk-class: HIGH
       x-four-eyes: null
       x-step-up: true
@@ -1198,6 +1324,10 @@ paths:
       - wf.automation.activated
       x-ai-proposable: false
       x-automatable: false
+      x-preconditions:
+      - approver ≠ the policy's creator (four-eyes)
+      - the approver holds the policy action's own permission and scope
+      - action_params use only the action's policy_params; recipients always come from the trigger record
       security: *id001
   /console/v1/automation-policies/{policy_id}/pause:
     post:
@@ -1237,8 +1367,8 @@ paths:
       x-phase: P5
       x-permission: wf.policies.manage
       x-scope:
-        record: tenant
-        from: session
+        record: automation_policy
+        from: path.policy_id
       x-risk-class: LOW
       x-four-eyes: null
       x-step-up: false
@@ -1298,11 +1428,11 @@ paths:
       x-phase: P5
       x-permission: wf.policies.approve
       x-scope:
-        record: tenant
-        from: session
+        record: automation_policy
+        from: path.policy_id
       x-risk-class: MEDIUM
       x-four-eyes: null
-      x-step-up: false
+      x-step-up: true
       x-money: false
       x-concurrency: if_match
       x-emits: []
@@ -1358,8 +1488,8 @@ paths:
       x-phase: P5
       x-permission: wf.policies.manage
       x-scope:
-        record: tenant
-        from: session
+        record: automation_policy
+        from: path.policy_id
       x-risk-class: MEDIUM
       x-four-eyes: null
       x-step-up: false
@@ -1464,9 +1594,9 @@ paths:
       x-phase: P10
       x-permission: booking.reservation.manage
       x-scope:
-        record: quote_version
+        record: availability_hold
         from: path.hold_id
-      x-risk-class: MEDIUM
+      x-risk-class: HIGH
       x-four-eyes: null
       x-step-up: false
       x-money: false
@@ -1525,7 +1655,7 @@ paths:
       x-phase: P10
       x-permission: booking.reservation.manage
       x-scope:
-        record: quote_version
+        record: availability_hold
         from: path.hold_id
       x-risk-class: HIGH
       x-four-eyes: null
@@ -1587,7 +1717,7 @@ paths:
       x-phase: P2
       x-permission: booking.cancel
       x-scope:
-        record: booking
+        record: booking_item
         from: path.booking_item_id
       x-risk-class: HIGH
       x-four-eyes:
@@ -1600,6 +1730,7 @@ paths:
       - booking.item.cancelled
       - booking.segment.cancelled
       - ops.job.cancelled
+      - wf.approval_request.requested
       x-ai-proposable: true
       x-automatable: false
       x-preconditions:
@@ -1689,7 +1820,7 @@ paths:
       x-phase: P2
       x-permission: booking.price.change
       x-scope:
-        record: booking
+        record: booking_item
         from: path.booking_item_id
       x-risk-class: HIGH
       x-four-eyes:
@@ -1700,6 +1831,7 @@ paths:
       x-concurrency: if_match
       x-emits:
       - booking.price.changed
+      - wf.approval_request.requested
       x-ai-proposable: true
       x-automatable: false
       x-preconditions:
@@ -1755,7 +1887,7 @@ paths:
       x-phase: P2
       x-permission: booking.confirm
       x-scope:
-        record: booking
+        record: booking_item
         from: path.booking_item_id
       x-risk-class: HIGH
       x-four-eyes: null
@@ -1767,8 +1899,8 @@ paths:
       x-ai-proposable: true
       x-automatable: false
       x-preconditions:
-      - confirmation guard on every entry into CONFIRMED — B2C stay paid in full
-      - B2B stay within agreement terms (posting-rules §14)
+      - 'confirmation guard on every entry into CONFIRMED: B2C stay — money held covers the booking''s unrecognized B2C stays;
+        B2B stay — agreement prepayment and credit limit (posting-rules §14)'
       requestBody:
         required: true
         content:
@@ -1819,7 +1951,7 @@ paths:
       x-phase: P2
       x-permission: booking.confirm
       x-scope:
-        record: booking
+        record: booking_item
         from: path.booking_item_id
       x-risk-class: HIGH
       x-four-eyes: null
@@ -1882,7 +2014,7 @@ paths:
       x-phase: P2
       x-permission: booking.confirm
       x-scope:
-        record: booking
+        record: booking_item
         from: path.booking_item_id
       x-risk-class: HIGH
       x-four-eyes: null
@@ -1936,7 +2068,7 @@ paths:
       x-phase: P4
       x-permission: booking.reservation.manage
       x-scope:
-        record: booking
+        record: booking_item
         from: path.booking_item_id
       x-risk-class: HIGH
       x-four-eyes: null
@@ -1997,7 +2129,7 @@ paths:
       x-phase: P2
       x-permission: booking.create
       x-scope:
-        record: booking
+        record: booking_item
         from: path.booking_item_id
       x-risk-class: HIGH
       x-four-eyes: null
@@ -2064,6 +2196,8 @@ paths:
       - booking.booking.created
       - booking.item.added
       - booking.segment.scheduled
+      - booking.item.confirmed
+      - wf.approval_request.requested
       x-ai-proposable: true
       x-automatable: false
       x-preconditions:
@@ -2269,6 +2403,7 @@ paths:
       - booking.segment.cancelled
       - booking.booking.cancelled
       - ops.job.cancelled
+      - wf.approval_request.requested
       x-ai-proposable: true
       x-automatable: false
       x-preconditions:
@@ -2347,6 +2482,68 @@ paths:
       x-query: booking.list_changes
       x-phase: P2
       x-permission: booking.read
+      security: *id001
+  /console/v1/bookings/{booking_id}/credit-notes:
+    post:
+      operationId: fin_issue_credit_note
+      summary: Credit note on an unpaid or partly paid booking (allowance) — four-eyes
+      tags:
+      - finance
+      parameters:
+      - name: booking_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Command result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandAccepted'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '422':
+          $ref: '#/components/responses/Problem422'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-action: fin.issue_credit_note
+      x-phase: P6
+      x-permission: fin.credit_note
+      x-scope:
+        record: booking
+        from: path.booking_id
+      x-risk-class: HIGH
+      x-four-eyes:
+        approve_permission: fin.credit_note.approve
+        when: always
+      x-step-up: true
+      x-money: true
+      x-concurrency: none
+      x-emits:
+      - fin.credit_note.issued
+      - fin.entry.posted
+      - wf.approval_request.requested
+      x-ai-proposable: false
+      x-automatable: false
+      x-preconditions:
+      - amount ≤ the booking's open receivable (posting-rules §10)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreditNoteCreate'
       security: *id001
   /console/v1/bookings/{booking_id}/finance:
     get:
@@ -2436,6 +2633,8 @@ paths:
       x-emits:
       - booking.item.added
       - booking.segment.scheduled
+      - booking.item.confirmed
+      - wf.approval_request.requested
       x-ai-proposable: true
       x-automatable: false
       x-preconditions:
@@ -2627,6 +2826,69 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/TravellerLink'
+      security: *id001
+  /console/v1/bookings/{booking_id}/trip-link:
+    post:
+      operationId: portal_issue_trip_link
+      summary: Issue a single-use My Trip link and send it with an approved template
+      tags:
+      - portal
+      parameters:
+      - name: booking_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Command result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandAccepted'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '422':
+          $ref: '#/components/responses/Problem422'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-action: portal.issue_trip_link
+      x-phase: P5
+      x-permission: comm.send
+      x-scope:
+        record: booking
+        from: path.booking_id
+      x-risk-class: HIGH
+      x-four-eyes: null
+      x-step-up: false
+      x-money: false
+      x-concurrency: none
+      x-emits:
+      - comm.trip_link.issued
+      - comm.message.queued
+      x-ai-proposable: true
+      x-automatable: true
+      x-policy-params:
+      - recipient_role
+      - channel
+      x-preconditions:
+      - the link is never returned in the response; it is delivered only through the template message to the resolved recipient
+      - single use, short TTL, purpose trip_access (16 §2)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TripLinkIssue'
       security: *id001
   /console/v1/branches:
     post:
@@ -2825,6 +3087,44 @@ paths:
       x-phase: P6
       x-permission: pay.read
       security: *id001
+  /console/v1/cash-collections/{cash_collection_id}:
+    get:
+      operationId: pay_get_cash_collection
+      summary: pay.get_cash_collection
+      tags:
+      - payments
+      parameters:
+      - name: cash_collection_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashCollection'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: Aggregate version
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-query: pay.get_cash_collection
+      x-phase: P6
+      x-permission: pay.read
+      security: *id001
   /console/v1/cash-collections/{cash_collection_id}/confirm:
     post:
       operationId: pay_confirm_cash
@@ -2878,8 +3178,12 @@ paths:
       x-emits:
       - pay.cash.confirmed
       - pay.payment.settled
+      - pay.cash.handed_over
       x-ai-proposable: false
       x-automatable: false
+      x-preconditions:
+      - collection HANDED_OVER or DISPUTED; a RECORDED collection received directly by finance is moved RECORDED → HANDED_OVER
+        → CONFIRMED in this command
       security: *id001
   /console/v1/cash-collections/{cash_collection_id}/dispute:
     post:
@@ -2997,6 +3301,7 @@ paths:
       x-emits:
       - pay.cash.not_collected
       - pay.payment.reversed
+      - wf.approval_request.requested
       x-ai-proposable: false
       x-automatable: false
       requestBody:
@@ -3060,6 +3365,7 @@ paths:
       x-concurrency: if_match
       x-emits:
       - pay.cash.written_off
+      - wf.approval_request.requested
       x-ai-proposable: false
       x-automatable: false
       requestBody:
@@ -3114,8 +3420,7 @@ paths:
       x-ai-proposable: false
       x-automatable: false
       x-preconditions:
-      - rules apply only to items created after activation (snapshot
-      - posting-rules §6.3)
+      - applies only to items created after activation (snapshot, posting-rules §6.3)
       requestBody:
         required: true
         content:
@@ -3195,8 +3500,8 @@ paths:
       x-phase: P10
       x-permission: catalog.fees.manage
       x-scope:
-        record: tenant
-        from: session
+        record: company_fee_rule
+        from: path.rule_id
       x-risk-class: HIGH
       x-four-eyes: null
       x-step-up: true
@@ -3250,7 +3555,7 @@ paths:
       x-phase: P2
       x-permission: customer.consent.manage
       x-scope:
-        record: customer
+        record: consent
         from: path.consent_id
       x-risk-class: MEDIUM
       x-four-eyes: null
@@ -3619,6 +3924,40 @@ paths:
             schema:
               $ref: '#/components/schemas/ConsentGrant'
       security: *id001
+    get:
+      operationId: customer_list_consents
+      summary: customer.list_consents
+      tags:
+      - customer
+      parameters:
+      - name: customer_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentPage'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-query: customer.list_consents
+      x-phase: P2
+      x-permission: customer.read
+      security: *id001
   /console/v1/customers/{customer_id}/contact-points:
     post:
       operationId: customer_add_contact_point
@@ -3864,6 +4203,56 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CustomerUpdate'
+      security: *id001
+  /console/v1/document-templates:
+    post:
+      operationId: doc_create_document_template_version
+      summary: Create an immutable document template version (voucher, name board, manifest …)
+      tags:
+      - documents
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Command result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandAccepted'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '422':
+          $ref: '#/components/responses/Problem422'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-action: doc.create_document_template_version
+      x-phase: P4
+      x-permission: doc.templates.manage
+      x-scope:
+        record: tenant
+        from: session
+      x-risk-class: HIGH
+      x-four-eyes: null
+      x-step-up: true
+      x-money: false
+      x-concurrency: none
+      x-emits: []
+      x-ai-proposable: false
+      x-automatable: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentTemplateVersionCreate'
       security: *id001
   /console/v1/documents:
     post:
@@ -4161,8 +4550,8 @@ paths:
       x-phase: P6
       x-permission: fin.execution_cost.adjust
       x-scope:
-        record: tenant
-        from: session
+        record: journal_entry
+        from: path.entry_id
       x-risk-class: HIGH
       x-four-eyes:
         approve_permission: fin.execution_cost.adjust.approve
@@ -4172,6 +4561,7 @@ paths:
       x-concurrency: none
       x-emits:
       - fin.entry.posted
+      - wf.approval_request.requested
       x-ai-proposable: false
       x-automatable: false
       requestBody:
@@ -4277,8 +4667,8 @@ paths:
       x-phase: P3
       x-permission: integ.conflicts.resolve
       x-scope:
-        record: tenant
-        from: session
+        record: external_record
+        from: path.external_record_id
       x-risk-class: HIGH
       x-four-eyes: null
       x-step-up: false
@@ -4335,16 +4725,72 @@ paths:
       x-phase: P3
       x-permission: integ.manage
       x-scope:
-        record: tenant
-        from: session
+        record: external_record
+        from: path.external_record_id
       x-risk-class: MEDIUM
       x-four-eyes: null
-      x-step-up: false
+      x-step-up: true
       x-money: false
       x-concurrency: none
       x-emits: []
       x-ai-proposable: true
       x-automatable: false
+      security: *id001
+  /console/v1/field-devices/{device_id}/revoke:
+    post:
+      operationId: iam_revoke_field_device
+      summary: Revoke a field device (sessions end; cached data wiped on next contact)
+      tags:
+      - iam
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Command result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandAccepted'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '422':
+          $ref: '#/components/responses/Problem422'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-action: iam.revoke_field_device
+      x-phase: P4
+      x-permission: iam.field_devices.manage
+      x-scope:
+        record: field_device
+        from: path.device_id
+      x-risk-class: HIGH
+      x-four-eyes: null
+      x-step-up: false
+      x-money: false
+      x-concurrency: none
+      x-emits:
+      - iam.session.revoked
+      x-ai-proposable: false
+      x-automatable: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonOnly'
       security: *id001
   /console/v1/files/{file_id}/access:
     post:
@@ -4384,7 +4830,7 @@ paths:
       x-phase: P2
       x-permission: doc.read
       x-scope:
-        record: tenant
+        record: file
         from: path.file_id
       x-risk-class: LOW
       x-four-eyes: null
@@ -4396,9 +4842,10 @@ paths:
       x-automatable: false
       x-additional-permissions:
       - permission: doc.sensitive.access
-        when: the file's classification is sensitive (passport
-        document images): null
+        when: the file's classification is sensitive (passport, document images)
       x-preconditions:
+      - scope is the file's owning record (subject_ref); files without a subject are visible only to their uploader and doc.sensitive.access
+        holders
       - access logged in doc.file_access_log with the purpose
       requestBody:
         required: true
@@ -4406,6 +4853,54 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/FileAccessRequest'
+      security: *id001
+  /console/v1/flight-watches:
+    get:
+      operationId: ops_list_flight_watches
+      summary: ops.list_flight_watches
+      tags:
+      - operations
+      parameters:
+      - name: flight_date
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/LocalDate'
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - SCHEDULED
+          - DELAYED
+          - DEPARTED
+          - LANDED
+          - CANCELLED
+          - DIVERTED
+          - UNKNOWN
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlightWatchPage'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-query: ops.list_flight_watches
+      x-phase: P4
+      x-permission: ops.read
       security: *id001
   /console/v1/fx-rates:
     post:
@@ -4504,6 +4999,57 @@ paths:
       x-query: fx.list_rates
       x-phase: P6
       x-permission: fin.read
+      security: *id001
+  /console/v1/guides:
+    post:
+      operationId: supply_create_guide
+      summary: Create a guide
+      tags:
+      - supply
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Command result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandAccepted'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '422':
+          $ref: '#/components/responses/Problem422'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-action: supply.create_guide
+      x-phase: P9
+      x-permission: supply.manage
+      x-scope:
+        record: branch
+        from: body.branch_id
+      x-risk-class: MEDIUM
+      x-four-eyes: null
+      x-step-up: false
+      x-money: false
+      x-concurrency: none
+      x-emits:
+      - supply.guide.created
+      x-ai-proposable: false
+      x-automatable: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FieldResourceCreate'
       security: *id001
   /console/v1/imports:
     post:
@@ -4691,7 +5237,7 @@ paths:
       x-phase: P4
       x-permission: ops.incidents.manage
       x-scope:
-        record: tenant
+        record: incident
         from: path.incident_id
       x-risk-class: MEDIUM
       x-four-eyes: null
@@ -5014,7 +5560,7 @@ paths:
       x-phase: P3
       x-permission: intake.review
       x-scope:
-        record: intake_item
+        record: intake_proposal
         from: path.proposal_id
       x-risk-class: HIGH
       x-four-eyes: null
@@ -5077,7 +5623,7 @@ paths:
       x-phase: P3
       x-permission: intake.review
       x-scope:
-        record: intake_item
+        record: intake_proposal
         from: path.proposal_id
       x-risk-class: MEDIUM
       x-four-eyes: null
@@ -5140,8 +5686,7 @@ paths:
       x-ai-proposable: false
       x-automatable: false
       x-preconditions:
-      - connector contract approved by the owner (10 §2
-      - ADR-0014)
+      - connector contract approved by the owner (10 §2, ADR-0014)
       requestBody:
         required: true
         content:
@@ -5216,6 +5761,122 @@ paths:
       x-phase: P3
       x-permission: integ.read
       security: *id001
+  /console/v1/integrations/{integration_id}/connect:
+    post:
+      operationId: integ_connect_integration
+      summary: DRAFT|DISCONNECTED → CONNECTING → ACTIVE after a successful credential check
+      tags:
+      - integrations
+      parameters:
+      - name: integration_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Command result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandAccepted'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '412':
+          $ref: '#/components/responses/Problem412'
+        '422':
+          $ref: '#/components/responses/Problem422'
+        '428':
+          $ref: '#/components/responses/Problem428'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-action: integ.connect_integration
+      x-phase: P3
+      x-permission: integ.manage
+      x-scope:
+        record: integration
+        from: path.integration_id
+      x-risk-class: HIGH
+      x-four-eyes: null
+      x-step-up: true
+      x-money: false
+      x-concurrency: if_match
+      x-emits:
+      - integ.integration.recovered
+      x-ai-proposable: false
+      x-automatable: false
+      security: *id001
+  /console/v1/integrations/{integration_id}/disconnect:
+    post:
+      operationId: integ_disconnect_integration
+      summary: any → DISCONNECTED (credentials revoked in the secrets manager)
+      tags:
+      - integrations
+      parameters:
+      - name: integration_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Command result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandAccepted'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '412':
+          $ref: '#/components/responses/Problem412'
+        '422':
+          $ref: '#/components/responses/Problem422'
+        '428':
+          $ref: '#/components/responses/Problem428'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-action: integ.disconnect_integration
+      x-phase: P3
+      x-permission: integ.manage
+      x-scope:
+        record: integration
+        from: path.integration_id
+      x-risk-class: HIGH
+      x-four-eyes: null
+      x-step-up: true
+      x-money: false
+      x-concurrency: if_match
+      x-emits:
+      - integ.integration.paused
+      x-ai-proposable: false
+      x-automatable: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonOnly'
+      security: *id001
   /console/v1/integrations/{integration_id}/pause:
     post:
       operationId: integ_pause_integration
@@ -5259,11 +5920,11 @@ paths:
       x-phase: P3
       x-permission: integ.manage
       x-scope:
-        record: tenant
-        from: session
+        record: integration
+        from: path.integration_id
       x-risk-class: HIGH
       x-four-eyes: null
-      x-step-up: false
+      x-step-up: true
       x-money: false
       x-concurrency: if_match
       x-emits:
@@ -5320,11 +5981,11 @@ paths:
       x-phase: P3
       x-permission: integ.manage
       x-scope:
-        record: tenant
-        from: session
+        record: integration
+        from: path.integration_id
       x-risk-class: HIGH
       x-four-eyes: null
-      x-step-up: false
+      x-step-up: true
       x-money: false
       x-concurrency: if_match
       x-emits:
@@ -5381,8 +6042,8 @@ paths:
       x-phase: P3
       x-permission: integ.secrets.manage
       x-scope:
-        record: tenant
-        from: session
+        record: integration
+        from: path.integration_id
       x-risk-class: HIGH
       x-four-eyes: null
       x-step-up: true
@@ -5431,7 +6092,7 @@ paths:
       x-phase: P4
       x-permission: ops.issues.manage
       x-scope:
-        record: tenant
+        record: subject
         from: body.subject
       x-risk-class: MEDIUM
       x-four-eyes: null
@@ -5442,6 +6103,8 @@ paths:
       - ops.issue.opened
       x-ai-proposable: true
       x-automatable: true
+      x-preconditions:
+      - the subject is resolved under the principal's scope; an unknown or out-of-scope subject answers 404
       requestBody:
         required: true
         content:
@@ -5818,10 +6481,17 @@ paths:
       - ops.assignment.accepted
       x-ai-proposable: true
       x-automatable: true
+      x-additional-permissions:
+      - permission: finance.cost.view
+        when: agreed_cost or late_cancel_cost is given
+      x-policy-params:
+      - resource_type
       x-preconditions:
       - no failing BLOCK readiness rule without an override (12 §2)
-      - resource ACTIVE and available
-      - no overlapping assignment including travel time
+      - resource ACTIVE, available, and without an overlapping assignment including travel time
+      - a supplier offer starts OFFERED and requires response_deadline
+      - a job of a SUPPLIER item assigned to the item's own supplier carries no agreed cost (posting-rules §5.1)
+      - under an AutomationPolicy only own drivers, representatives and guides can be assigned (12 §4)
       requestBody:
         required: true
         content:
@@ -5885,12 +6555,8 @@ paths:
       x-ai-proposable: true
       x-automatable: false
       x-preconditions:
-      - job UNASSIGNED
-      - ASSIGNED
-      - ACKNOWLEDGED
-      - EN_ROUTE or ARRIVED
-      - late cancellation accrues the assignment's late-cancel cost (posting-rules §7
-      - §8)
+      - job is UNASSIGNED, ASSIGNED, ACKNOWLEDGED, EN_ROUTE or ARRIVED
+      - a late cancellation (EN_ROUTE, ARRIVED) accrues the assignment's late-cancel cost (posting-rules §7, §8)
       requestBody:
         required: true
         content:
@@ -5989,14 +6655,86 @@ paths:
       x-ai-proposable: true
       x-automatable: false
       x-preconditions:
-      - job ARRIVED
-      - policy wait time elapsed since arrival
+      - job ARRIVED and the policy wait time has elapsed since arrival
+      - when this makes the segment NO_SHOW, one NO_SHOW service_charge for the segment is written from the policy snapshot
+        in the same transaction (posting-rules §6.2)
+      - 'accepted_charges equal the server computation (preview: booking.quote_no_show)'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ReasonOnly'
+              $ref: '#/components/schemas/NoShowConfirm'
+      security: *id001
+  /console/v1/jobs/{job_id}/record-progress:
+    post:
+      operationId: ops_record_job_progress
+      summary: Record job progress on behalf of a subcontractor or a resource without the app (phone, WhatsApp, in person)
+      tags:
+      - operations
+      parameters:
+      - name: job_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Command result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandAccepted'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '412':
+          $ref: '#/components/responses/Problem412'
+        '422':
+          $ref: '#/components/responses/Problem422'
+        '428':
+          $ref: '#/components/responses/Problem428'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-action: ops.record_job_progress
+      x-phase: P4
+      x-permission: ops.dispatch
+      x-scope:
+        record: operation_job
+        from: path.job_id
+      x-risk-class: HIGH
+      x-four-eyes: null
+      x-step-up: false
+      x-money: false
+      x-concurrency: if_match
+      x-emits:
+      - ops.job.acknowledged
+      - ops.job.en_route
+      - ops.job.arrived
+      - ops.job.client_on_board
+      - ops.job.completed
+      - ops.job.aborted
+      x-ai-proposable: true
+      x-automatable: false
+      x-preconditions:
+      - each step is an allowed job edge, applied in order (23 §6.2)
+      - the active assignment is a supplier, or a field resource recorded as without the app
+      - source and reason are recorded; cash cannot be recorded here
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobProgressRecord'
       security: *id001
   /console/v1/jobs/{job_id}/rule-overrides:
     post:
@@ -6165,6 +6903,7 @@ paths:
       x-concurrency: none
       x-emits:
       - fin.entry.posted
+      - wf.approval_request.requested
       x-ai-proposable: false
       x-automatable: false
       x-preconditions:
@@ -6303,8 +7042,8 @@ paths:
       x-phase: P6
       x-permission: fin.journal.manual
       x-scope:
-        record: tenant
-        from: session
+        record: journal_entry
+        from: path.entry_id
       x-risk-class: HIGH
       x-four-eyes:
         approve_permission: fin.journal.manual.approve
@@ -6314,6 +7053,7 @@ paths:
       x-concurrency: none
       x-emits:
       - fin.entry.posted
+      - wf.approval_request.requested
       x-ai-proposable: false
       x-automatable: false
       x-preconditions:
@@ -6482,7 +7222,7 @@ paths:
         '429':
           $ref: '#/components/responses/Problem429'
       x-action: ops.generate_manifest
-      x-phase: P5
+      x-phase: P4
       x-permission: ops.manifests.generate
       x-scope:
         record: tenant
@@ -6623,8 +7363,14 @@ paths:
       - iam.membership.invited
       x-ai-proposable: false
       x-automatable: false
+      x-additional-permissions:
+      - permission: iam.roles.manage
+        when: role_assignments is not empty
       x-preconditions:
       - external kinds (field/supplier/customer) can only receive roles whose permissions belong to their surface
+      - 'no escalation: every granted (permission, scope, scope_ref) is held by the inviter (CONVENTIONS §16.1)'
+      - owner and system-template roles can be granted only by an owner
+      - membership kind matches the roles' surface
       requestBody:
         required: true
         content:
@@ -6774,6 +7520,7 @@ paths:
       - iam.device.enrolment_issued
       x-ai-proposable: false
       x-automatable: false
+      x-secret-output: true
       x-preconditions:
       - membership kind is field and ACTIVE
       security: *id001
@@ -6833,6 +7580,8 @@ paths:
       x-automatable: false
       x-preconditions:
       - nobody changes their own membership status (23 §2)
+      - the last ACTIVE owner cannot be suspended or revoked
+      - the actor's grants cover the target member's grants (no acting on more privileged members)
       requestBody:
         required: true
         content:
@@ -6897,7 +7646,8 @@ paths:
       x-automatable: false
       x-preconditions:
       - nobody changes their own membership status (23 §2)
-      - the last ACTIVE owner cannot be revoked
+      - the last ACTIVE owner cannot be suspended or revoked
+      - the actor's grants cover the target member's grants (no acting on more privileged members)
       requestBody:
         required: true
         content:
@@ -6960,8 +7710,9 @@ paths:
       x-ai-proposable: false
       x-automatable: false
       x-preconditions:
-      - no self-escalation — a principal cannot grant a permission it does not hold
-      - the role's permissions match the membership kind's surface
+      - no escalation over (permission, scope, scope_ref), including the actor's own memberships (CONVENTIONS §16.1)
+      - owner and system-template roles can be granted only by an owner
+      - the role's permissions belong to the membership kind's surface
       requestBody:
         required: true
         content:
@@ -7026,6 +7777,8 @@ paths:
       x-automatable: false
       x-preconditions:
       - nobody changes their own membership status (23 §2)
+      - the last ACTIVE owner cannot be suspended or revoked
+      - the actor's grants cover the target member's grants (no acting on more privileged members)
       requestBody:
         required: true
         content:
@@ -7112,6 +7865,66 @@ paths:
       x-phase: P5
       x-permission: comm.read
       security: *id001
+  /console/v1/message-templates/{template_id}/status:
+    post:
+      operationId: comm_change_template_status
+      summary: Activate, deactivate or archive a message template
+      tags:
+      - communication
+      parameters:
+      - name: template_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Command result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandAccepted'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '412':
+          $ref: '#/components/responses/Problem412'
+        '422':
+          $ref: '#/components/responses/Problem422'
+        '428':
+          $ref: '#/components/responses/Problem428'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-action: comm.change_template_status
+      x-phase: P5
+      x-permission: comm.templates.manage
+      x-scope:
+        record: message_template
+        from: path.template_id
+      x-risk-class: HIGH
+      x-four-eyes: null
+      x-step-up: true
+      x-money: false
+      x-concurrency: if_match
+      x-emits: []
+      x-ai-proposable: false
+      x-automatable: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MasterStatusChange'
+      security: *id001
   /console/v1/messages:
     post:
       operationId: comm_draft_message
@@ -7155,9 +7968,10 @@ paths:
       x-emits:
       - comm.message.drafted
       x-ai-proposable: true
-      x-automatable: true
+      x-automatable: false
       x-preconditions:
-      - recipient resolved from the contact point (never free text)
+      - every referenced id (conversation, booking, contact point, template) is resolved under the principal's scope
+      - the contact point belongs to the booking's customer or travellers, or to the conversation's party
       - consent and channel window rules evaluated
       requestBody:
         required: true
@@ -7254,7 +8068,7 @@ paths:
       x-phase: P5
       x-permission: comm.approve
       x-scope:
-        record: conversation
+        record: message
         from: path.message_id
       x-risk-class: HIGH
       x-four-eyes: null
@@ -7270,7 +8084,7 @@ paths:
   /console/v1/messages/{message_id}/cancel:
     post:
       operationId: comm_cancel_message
-      summary: FAILED → CANCELLED
+      summary: DRAFT|FAILED → CANCELLED
       tags:
       - communication
       parameters:
@@ -7310,7 +8124,7 @@ paths:
       x-phase: P5
       x-permission: comm.send
       x-scope:
-        record: conversation
+        record: message
         from: path.message_id
       x-risk-class: LOW
       x-four-eyes: null
@@ -7370,7 +8184,7 @@ paths:
       x-phase: P5
       x-permission: comm.approve
       x-scope:
-        record: conversation
+        record: message
         from: path.message_id
       x-risk-class: LOW
       x-four-eyes: null
@@ -7430,7 +8244,7 @@ paths:
       x-phase: P5
       x-permission: comm.send
       x-scope:
-        record: conversation
+        record: message
         from: path.message_id
       x-risk-class: HIGH
       x-four-eyes: null
@@ -7440,7 +8254,7 @@ paths:
       x-emits:
       - comm.message.queued
       x-ai-proposable: true
-      x-automatable: true
+      x-automatable: false
       x-preconditions:
       - AI-drafted messages go to PENDING_APPROVAL instead (23 §9) unless an AutomationPolicy or the concierge controls (09
         §4a) cover them
@@ -7489,7 +8303,7 @@ paths:
       x-phase: P5
       x-permission: comm.draft
       x-scope:
-        record: conversation
+        record: message
         from: path.message_id
       x-risk-class: LOW
       x-four-eyes: null
@@ -7602,8 +8416,8 @@ paths:
       x-phase: P6
       x-permission: fin.write_off
       x-scope:
-        record: tenant
-        from: session
+        record: open_item
+        from: path.open_item_id
       x-risk-class: HIGH
       x-four-eyes:
         approve_permission: fin.write_off.approve
@@ -7613,6 +8427,7 @@ paths:
       x-concurrency: if_match
       x-emits:
       - fin.entry.posted
+      - wf.approval_request.requested
       x-ai-proposable: false
       x-automatable: false
       requestBody:
@@ -7851,6 +8666,9 @@ paths:
       - pay.payment_intent.opened
       x-ai-proposable: true
       x-automatable: false
+      x-risk-escalation:
+        to: CRITICAL
+        when: amount above the tenant setting money.critical_threshold (09 §2)
       requestBody:
         required: true
         content:
@@ -7903,6 +8721,44 @@ paths:
       x-phase: P6
       x-permission: pay.read
       security: *id001
+  /console/v1/payment-intents/{payment_intent_id}:
+    get:
+      operationId: pay_get_payment_intent
+      summary: pay.get_payment_intent
+      tags:
+      - payments
+      parameters:
+      - name: payment_intent_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentIntent'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: Aggregate version
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-query: pay.get_payment_intent
+      x-phase: P6
+      x-permission: pay.read
+      security: *id001
   /console/v1/payment-intents/{payment_intent_id}/cancel:
     post:
       operationId: pay_cancel_payment_intent
@@ -7946,7 +8802,7 @@ paths:
       x-phase: P6
       x-permission: pay.intent.manage
       x-scope:
-        record: booking
+        record: payment_intent
         from: path.payment_intent_id
       x-risk-class: HIGH
       x-four-eyes: null
@@ -8005,8 +8861,11 @@ paths:
       x-concurrency: none
       x-emits:
       - pay.payment.captured
-      x-ai-proposable: true
+      x-ai-proposable: false
       x-automatable: false
+      x-risk-escalation:
+        to: CRITICAL
+        when: amount above the tenant setting money.critical_threshold (09 §2)
       x-preconditions:
       - reference unique per tenant and method
       - currency allowed
@@ -8172,6 +9031,9 @@ paths:
       - pay.refund.requested
       x-ai-proposable: true
       x-automatable: false
+      x-risk-escalation:
+        to: CRITICAL
+        when: amount above the tenant setting money.critical_threshold (09 §2)
       x-preconditions:
       - refund cap under a row lock on the payment (13 §5)
       - currency = payment currency
@@ -8236,6 +9098,7 @@ paths:
       x-concurrency: if_match
       x-emits:
       - pay.payment.reversed
+      - wf.approval_request.requested
       x-ai-proposable: false
       x-automatable: false
       x-preconditions:
@@ -8306,6 +9169,57 @@ paths:
       - method is not CASH (cash settles through CashCollection)
       security: *id001
   /console/v1/periods:
+    post:
+      operationId: fin_open_period
+      summary: Open the next financial period
+      tags:
+      - finance
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Command result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandAccepted'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '422':
+          $ref: '#/components/responses/Problem422'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-action: fin.open_period
+      x-phase: P6
+      x-permission: fin.period.close
+      x-scope:
+        record: tenant
+        from: session
+      x-risk-class: HIGH
+      x-four-eyes: null
+      x-step-up: true
+      x-money: false
+      x-concurrency: none
+      x-emits: []
+      x-ai-proposable: false
+      x-automatable: false
+      x-preconditions:
+      - periods are contiguous and do not overlap
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PeriodOpen'
+      security: *id001
     get:
       operationId: fin_list_periods
       summary: fin.list_periods
@@ -8378,8 +9292,8 @@ paths:
       x-phase: P6
       x-permission: fin.period.close
       x-scope:
-        record: tenant
-        from: session
+        record: financial_period
+        from: path.period_id
       x-risk-class: HIGH
       x-four-eyes: null
       x-step-up: true
@@ -8435,8 +9349,8 @@ paths:
       x-phase: P6
       x-permission: fin.period.close
       x-scope:
-        record: tenant
-        from: session
+        record: financial_period
+        from: path.period_id
       x-risk-class: HIGH
       x-four-eyes: null
       x-step-up: true
@@ -8877,9 +9791,7 @@ paths:
       x-ai-proposable: false
       x-automatable: false
       x-preconditions:
-      - no overlapping rate for the same variant
-      - channel
-      - partner and pax band
+      - no overlapping rate for the same variant, channel, partner and pax band
       requestBody:
         required: true
         content:
@@ -8940,6 +9852,41 @@ paths:
       x-phase: P2
       x-permission: catalog.read
       security: *id001
+  /console/v1/reconciliations:
+    get:
+      operationId: fin_list_reconciliations
+      summary: fin.list_reconciliations
+      tags:
+      - finance
+      parameters:
+      - name: local_date
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/LocalDate'
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReconciliationRunPage'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-query: fin.list_reconciliations
+      x-phase: P6
+      x-permission: fin.read
+      security: *id001
   /console/v1/refunds:
     get:
       operationId: pay_list_refunds
@@ -8985,6 +9932,44 @@ paths:
         '429':
           $ref: '#/components/responses/Problem429'
       x-query: pay.list_refunds
+      x-phase: P6
+      x-permission: pay.read
+      security: *id001
+  /console/v1/refunds/{refund_id}:
+    get:
+      operationId: pay_get_refund
+      summary: pay.get_refund
+      tags:
+      - payments
+      parameters:
+      - name: refund_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: Aggregate version
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-query: pay.get_refund
       x-phase: P6
       x-permission: pay.read
       security: *id001
@@ -9034,9 +10019,7 @@ paths:
         record: refund
         from: path.refund_id
       x-risk-class: HIGH
-      x-four-eyes:
-        approve_permission: pay.refund.approve
-        when: always
+      x-four-eyes: null
       x-step-up: true
       x-money: true
       x-concurrency: if_match
@@ -9044,8 +10027,9 @@ paths:
       - pay.refund.approved
       x-ai-proposable: false
       x-automatable: false
+      x-approver-rule: approver ≠ requester, also when an AI run requested the refund for that user (09 §3.6)
       x-preconditions:
-      - approver ≠ requester (09 §3.6)
+      - the refund is REQUESTED
       security: *id001
   /console/v1/refunds/{refund_id}/cancel:
     post:
@@ -9284,6 +10268,57 @@ paths:
             schema:
               $ref: '#/components/schemas/RefundResult'
       security: *id001
+  /console/v1/representatives:
+    post:
+      operationId: supply_create_representative
+      summary: Create a representative
+      tags:
+      - supply
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Command result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandAccepted'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '422':
+          $ref: '#/components/responses/Problem422'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-action: supply.create_representative
+      x-phase: P2
+      x-permission: supply.manage
+      x-scope:
+        record: branch
+        from: body.branch_id
+      x-risk-class: MEDIUM
+      x-four-eyes: null
+      x-step-up: false
+      x-money: false
+      x-concurrency: none
+      x-emits:
+      - supply.representative.created
+      x-ai-proposable: false
+      x-automatable: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FieldResourceCreate'
+      security: *id001
   /console/v1/reservations:
     get:
       operationId: booking_list_reservations
@@ -9386,7 +10421,7 @@ paths:
       x-phase: P10
       x-permission: booking.reservation.manage
       x-scope:
-        record: booking
+        record: reservation
         from: path.reservation_id
       x-risk-class: HIGH
       x-four-eyes: null
@@ -9448,7 +10483,7 @@ paths:
       x-phase: P4
       x-permission: booking.reservation.manage
       x-scope:
-        record: booking
+        record: reservation
         from: path.reservation_id
       x-risk-class: HIGH
       x-four-eyes: null
@@ -9509,7 +10544,7 @@ paths:
       x-phase: P4
       x-permission: booking.reservation.manage
       x-scope:
-        record: booking
+        record: reservation
         from: path.reservation_id
       x-risk-class: HIGH
       x-four-eyes: null
@@ -9570,7 +10605,7 @@ paths:
       x-phase: P4
       x-permission: booking.reservation.manage
       x-scope:
-        record: booking
+        record: reservation
         from: path.reservation_id
       x-risk-class: HIGH
       x-four-eyes: null
@@ -9579,8 +10614,11 @@ paths:
       x-concurrency: if_match
       x-emits:
       - booking.reservation.cancelled
+      - ops.issue.opened
       x-ai-proposable: false
       x-automatable: false
+      x-preconditions:
+      - reservation CANCELLATION_REQUESTED, or CONFIRMED when the supplier cancels on its own (23 §8) — then an Issue opens
       requestBody:
         required: true
         content:
@@ -9631,7 +10669,7 @@ paths:
       x-phase: P10
       x-permission: booking.reservation.manage
       x-scope:
-        record: booking
+        record: reservation
         from: path.reservation_id
       x-risk-class: HIGH
       x-four-eyes: null
@@ -9691,7 +10729,7 @@ paths:
       x-phase: P4
       x-permission: booking.reservation.manage
       x-scope:
-        record: booking
+        record: reservation
         from: path.reservation_id
       x-risk-class: HIGH
       x-four-eyes: null
@@ -9721,6 +10759,7 @@ paths:
         schema:
           $ref: '#/components/schemas/Uuid'
       - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
       responses:
         '200':
           description: Command result
@@ -9738,27 +10777,32 @@ paths:
           $ref: '#/components/responses/Problem404'
         '409':
           $ref: '#/components/responses/Problem409'
+        '412':
+          $ref: '#/components/responses/Problem412'
         '422':
           $ref: '#/components/responses/Problem422'
+        '428':
+          $ref: '#/components/responses/Problem428'
         '429':
           $ref: '#/components/responses/Problem429'
       x-action: iam.remove_role_assignment
       x-phase: P1
       x-permission: iam.roles.manage
       x-scope:
-        record: membership
+        record: role_assignment
         from: path.role_assignment_id
       x-risk-class: CRITICAL
       x-four-eyes: null
       x-step-up: true
       x-money: false
-      x-concurrency: none
+      x-concurrency: if_match
       x-emits:
       - iam.role_assignment.changed
       x-ai-proposable: false
       x-automatable: false
       x-preconditions:
       - the last owner role assignment cannot be removed
+      - the actor's grants cover the target member's grants (no acting on more privileged members)
       requestBody:
         required: true
         content:
@@ -9812,7 +10856,7 @@ paths:
       x-automatable: false
       x-preconditions:
       - permissions exist in permissions.v1.yaml
-      - no self-escalation
+      - no escalation (CONVENTIONS §16.1)
       requestBody:
         required: true
         content:
@@ -9892,8 +10936,8 @@ paths:
       x-phase: P1
       x-permission: iam.roles.manage
       x-scope:
-        record: tenant
-        from: session
+        record: role
+        from: path.role_id
       x-risk-class: CRITICAL
       x-four-eyes: null
       x-step-up: true
@@ -9904,8 +10948,9 @@ paths:
       x-ai-proposable: false
       x-automatable: false
       x-preconditions:
-      - no self-escalation
-      - sessions of affected members re-evaluate permissions on next request
+      - no escalation for any holder of the role (CONVENTIONS §16.1)
+      - the owner role and system-template roles cannot be changed except by an owner, and the owner role never loses a permission
+      - affected sessions re-evaluate permissions on their next request
       requestBody:
         required: true
         content:
@@ -10057,6 +11102,105 @@ paths:
             schema:
               $ref: '#/components/schemas/RuleCreate'
       security: *id001
+    get:
+      operationId: rules_list
+      summary: rules.list
+      tags:
+      - operations
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - DRAFT
+          - ACTIVE
+          - INACTIVE
+          - ARCHIVED
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RuleResultPage'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-query: rules.list
+      x-phase: P4
+      x-permission: ops.read
+      security: *id001
+  /console/v1/rules/{rule_id}/status:
+    post:
+      operationId: rules_change_rule_status
+      summary: Activate, deactivate or archive a rule
+      tags:
+      - operations
+      parameters:
+      - name: rule_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Command result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandAccepted'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '412':
+          $ref: '#/components/responses/Problem412'
+        '422':
+          $ref: '#/components/responses/Problem422'
+        '428':
+          $ref: '#/components/responses/Problem428'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-action: rules.change_rule_status
+      x-phase: P4
+      x-permission: rules.manage
+      x-scope:
+        record: rule
+        from: path.rule_id
+      x-risk-class: HIGH
+      x-four-eyes: null
+      x-step-up: false
+      x-money: false
+      x-concurrency: if_match
+      x-emits: []
+      x-ai-proposable: false
+      x-automatable: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MasterStatusChange'
+      security: *id001
   /console/v1/runs:
     post:
       operationId: ops_create_run
@@ -10092,7 +11236,7 @@ paths:
       x-scope:
         record: tenant
         from: session
-      x-risk-class: MEDIUM
+      x-risk-class: HIGH
       x-four-eyes: null
       x-step-up: false
       x-money: false
@@ -10363,7 +11507,7 @@ paths:
       x-scope:
         record: run
         from: path.run_id
-      x-risk-class: MEDIUM
+      x-risk-class: HIGH
       x-four-eyes: null
       x-step-up: false
       x-money: false
@@ -10378,6 +11522,48 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/RunJobsChange'
+      security: *id001
+  /console/v1/search:
+    get:
+      operationId: search_global
+      summary: Universal search (25 §3); results limited to records readable under the principal's scope, masks applied
+      tags:
+      - search
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 200
+      - name: types
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 200
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResultPage'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-query: search.global
+      x-phase: P2
+      x-permission: none
       security: *id001
   /console/v1/segments/{segment_id}/amend:
     post:
@@ -10422,7 +11608,7 @@ paths:
       x-phase: P2
       x-permission: booking.update
       x-scope:
-        record: booking
+        record: service_segment
         from: path.segment_id
       x-risk-class: HIGH
       x-four-eyes: null
@@ -10431,6 +11617,7 @@ paths:
       x-concurrency: if_match
       x-emits:
       - booking.segment.changed
+      - ops.issue.opened
       x-ai-proposable: true
       x-automatable: false
       x-preconditions:
@@ -10486,7 +11673,7 @@ paths:
       x-phase: P2
       x-permission: booking.cancel
       x-scope:
-        record: booking
+        record: service_segment
         from: path.segment_id
       x-risk-class: HIGH
       x-four-eyes:
@@ -10498,6 +11685,7 @@ paths:
       x-emits:
       - booking.segment.cancelled
       - ops.job.cancelled
+      - wf.approval_request.requested
       x-ai-proposable: true
       x-automatable: false
       x-preconditions:
@@ -10619,7 +11807,7 @@ paths:
       x-phase: P2
       x-permission: booking.outcome.record
       x-scope:
-        record: booking
+        record: service_segment
         from: path.segment_id
       x-risk-class: HIGH
       x-four-eyes:
@@ -10631,14 +11819,14 @@ paths:
       x-emits:
       - booking.segment.outcome_corrected
       - booking.item.outcome_corrected
+      - wf.approval_request.requested
       x-ai-proposable: true
       x-automatable: false
       x-preconditions:
-      - segment actually started
-      - has an outcome
-      - or is unserved past its start (FAILED only) — 23 §5.0
-      - refused on a cancelled segment or under a commanded final fact of item/package/booking
-      - accepted_charges equal the server computation
+      - the segment has actually started, already has an outcome, or is unserved past its start (FAILED only) — 23 §5.0
+      - refused on a cancelled segment and under a commanded final fact of the item, package or booking
+      - NO_SHOW writes one NO_SHOW service_charge for this segment from the policy snapshot (posting-rules §6.2)
+      - accepted_charges equal the server computation (else 409 charges_changed)
       requestBody:
         required: true
         content:
@@ -10719,7 +11907,7 @@ paths:
       x-phase: P1
       x-permission: iam.sessions.manage
       x-scope:
-        record: membership
+        record: session
         from: path.session_id
       x-risk-class: HIGH
       x-four-eyes: null
@@ -10872,9 +12060,12 @@ paths:
       x-emits: []
       x-ai-proposable: true
       x-automatable: false
+      x-risk-escalation:
+        to: CRITICAL
+        when: amount above the tenant setting money.critical_threshold (09 §2)
       x-preconditions:
-      - allocations ≤ open amounts
-      - Σ allocations = amount + fees
+      - allocations ≤ open amounts; Σ allocations = amount + fees
+      - a customer or marketplace settlement creates one Payment per allocated booking on execution (posting-rules §10)
       requestBody:
         required: true
         content:
@@ -11008,12 +12199,10 @@ paths:
       x-phase: P6
       x-permission: fin.settlement.approve
       x-scope:
-        record: tenant
-        from: session
+        record: settlement
+        from: path.settlement_id
       x-risk-class: HIGH
-      x-four-eyes:
-        approve_permission: fin.settlement.approve
-        when: always
+      x-four-eyes: null
       x-step-up: true
       x-money: true
       x-concurrency: if_match
@@ -11021,6 +12210,7 @@ paths:
       - fin.settlement.approved
       x-ai-proposable: false
       x-automatable: false
+      x-approver-rule: approver ≠ the settlement's creator
       security: *id001
   /console/v1/settlements/{settlement_id}/cancel:
     post:
@@ -11065,8 +12255,8 @@ paths:
       x-phase: P6
       x-permission: fin.settlement.manage
       x-scope:
-        record: tenant
-        from: session
+        record: settlement
+        from: path.settlement_id
       x-risk-class: HIGH
       x-four-eyes: null
       x-step-up: false
@@ -11125,8 +12315,8 @@ paths:
       x-phase: P6
       x-permission: fin.settlement.manage
       x-scope:
-        record: tenant
-        from: session
+        record: settlement
+        from: path.settlement_id
       x-risk-class: HIGH
       x-four-eyes: null
       x-step-up: true
@@ -11137,6 +12327,7 @@ paths:
       - fin.entry.posted
       - fin.receivable.settled
       - fin.payable.settled
+      - pay.payment.captured
       x-ai-proposable: false
       x-automatable: false
       security: *id001
@@ -11183,8 +12374,8 @@ paths:
       x-phase: P6
       x-permission: fin.settlement.manage
       x-scope:
-        record: tenant
-        from: session
+        record: settlement
+        from: path.settlement_id
       x-risk-class: HIGH
       x-four-eyes:
         approve_permission: fin.settlement.approve
@@ -11195,6 +12386,7 @@ paths:
       x-emits:
       - fin.settlement.reversed
       - fin.entry.posted
+      - wf.approval_request.requested
       x-ai-proposable: false
       x-automatable: false
       requestBody:
@@ -11207,7 +12399,8 @@ paths:
   /console/v1/stream:
     get:
       operationId: console_stream
-      summary: console.stream
+      summary: Notices only for aggregates the session can read under its scope; incident notices only with ops.incidents.view
+        (CONVENTIONS §12)
       tags:
       - live
       parameters: []
@@ -11277,6 +12470,7 @@ paths:
       x-concurrency: none
       x-emits:
       - supply.supplier_rate.created
+      - wf.approval_request.requested
       x-ai-proposable: false
       x-automatable: false
       x-preconditions:
@@ -11532,6 +12726,65 @@ paths:
             schema:
               $ref: '#/components/schemas/MasterStatusChange'
       security: *id001
+  /console/v1/template-messages:
+    post:
+      operationId: comm_send_template_message
+      summary: Send an approved template to a recipient resolved by role from a record (the only automatable send)
+      tags:
+      - communication
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Command result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandAccepted'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '422':
+          $ref: '#/components/responses/Problem422'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-action: comm.send_template_message
+      x-phase: P5
+      x-permission: comm.send
+      x-scope:
+        record: subject
+        from: body.subject
+      x-risk-class: HIGH
+      x-four-eyes: null
+      x-step-up: false
+      x-money: false
+      x-concurrency: none
+      x-emits:
+      - comm.message.queued
+      x-ai-proposable: true
+      x-automatable: true
+      x-policy-params:
+      - template_key
+      - recipient_role
+      - channel
+      x-preconditions:
+      - the recipient is resolved from the subject record by recipient_role (never free text)
+      - template version approved for the channel (23 §9), variables filled only from records
+      - consent and channel window rules evaluated; otherwise the message stays DRAFT for staff
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateMessageSend'
+      security: *id001
   /console/v1/travellers:
     post:
       operationId: customer_create_traveller
@@ -11582,6 +12835,46 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/TravellerCreate'
+      security: *id001
+    get:
+      operationId: customer_list_travellers
+      summary: customer.list_travellers
+      tags:
+      - customer
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 200
+      - name: booking_id
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TravellerPage'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-query: customer.list_travellers
+      x-phase: P2
+      x-permission: customer.read
       security: *id001
   /console/v1/travellers/{traveller_id}:
     get:
@@ -11743,6 +13036,110 @@ paths:
             schema:
               $ref: '#/components/schemas/TravellerUpdate'
       security: *id001
+  /console/v1/uploads:
+    post:
+      operationId: doc_request_upload
+      summary: Authorize an upload — returns a file id and a short-lived pre-signed URL
+      tags:
+      - documents
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Command result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadTicket'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '422':
+          $ref: '#/components/responses/Problem422'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-action: doc.request_upload
+      x-phase: P2
+      x-permission: doc.upload
+      x-scope:
+        record: subject
+        from: body.subject
+      x-risk-class: LOW
+      x-four-eyes: null
+      x-step-up: false
+      x-money: false
+      x-concurrency: none
+      x-emits: []
+      x-ai-proposable: false
+      x-automatable: false
+      x-preconditions:
+      - classification, content type and size within the tenant limits
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadRequest'
+      security: *id001
+  /console/v1/uploads/{file_id}/complete:
+    post:
+      operationId: doc_complete_upload
+      summary: Complete an upload — hash and malware scan, then the file becomes usable
+      tags:
+      - documents
+      parameters:
+      - name: file_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Command result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandAccepted'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '422':
+          $ref: '#/components/responses/Problem422'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-action: doc.complete_upload
+      x-phase: P2
+      x-permission: doc.upload
+      x-scope:
+        record: file
+        from: path.file_id
+      x-risk-class: LOW
+      x-four-eyes: null
+      x-step-up: false
+      x-money: false
+      x-concurrency: none
+      x-emits:
+      - doc.file.uploaded
+      x-ai-proposable: false
+      x-automatable: false
+      x-preconditions:
+      - only the uploader completes; the stored hash must match
+      security: *id001
   /console/v1/vehicles:
     post:
       operationId: supply_create_vehicle
@@ -11898,6 +13295,62 @@ paths:
             schema:
               $ref: '#/components/schemas/MasterStatusChange'
       security: *id001
+  /console/v1/workflow-runs/{workflow_run_id}/retry:
+    post:
+      operationId: wf_retry_workflow_run
+      summary: FAILED → RUNNING
+      tags:
+      - automation
+      parameters:
+      - name: workflow_run_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Command result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandAccepted'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '412':
+          $ref: '#/components/responses/Problem412'
+        '422':
+          $ref: '#/components/responses/Problem422'
+        '428':
+          $ref: '#/components/responses/Problem428'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-action: wf.retry_workflow_run
+      x-phase: P5
+      x-permission: wf.policies.manage
+      x-scope:
+        record: workflow_run
+        from: path.workflow_run_id
+      x-risk-class: MEDIUM
+      x-four-eyes: null
+      x-step-up: false
+      x-money: false
+      x-concurrency: if_match
+      x-emits: []
+      x-ai-proposable: false
+      x-automatable: false
+      x-preconditions:
+      - the policy is still ACTIVE
+      security: *id001
   /field/v1/assignments/{assignment_id}/respond:
     post:
       operationId: field_respond_assignment
@@ -11941,7 +13394,7 @@ paths:
       x-phase: P4
       x-permission: field.assignments.respond
       x-scope:
-        record: operation_job
+        record: assignment
         from: path.assignment_id
       x-risk-class: MEDIUM
       x-four-eyes: null
@@ -11951,8 +13404,12 @@ paths:
       x-emits:
       - ops.assignment.accepted
       - ops.assignment.declined
+      - ops.job.unassigned
       x-ai-proposable: false
       x-automatable: false
+      x-preconditions:
+      - the assignment's resource is the principal (or the principal's supplier)
+      - assignment OFFERED and before its deadline
       requestBody:
         required: true
         content:
@@ -12048,6 +13505,8 @@ paths:
       - pay.cash.handed_over
       x-ai-proposable: false
       x-automatable: false
+      x-preconditions:
+      - every collection was recorded by the principal and is RECORDED (app_field definer function)
       requestBody:
         required: true
         content:
@@ -12159,10 +13618,14 @@ paths:
       x-ai-proposable: false
       x-automatable: false
       x-preconditions:
-      - each event targets a job with an OFFERED/ACCEPTED/ACTIVE assignment to the principal (DB-enforced)
+      - device_id comes from the field session's enrolled device, never from the body; dedupe key (tenant, membership, device,
+        device_seq)
+      - each event targets a job with an ACCEPTED or ACTIVE assignment to the principal (DB-enforced); OFFERED assignments
+        are answered first (field.respond_assignment)
       - conflicting events are recorded and raise FIELD_EVENT_CONFLICT issues (never discarded)
       - no_show_reported waits for ops.confirm_no_show
-      - cash_recorded needs field.cash.record and creates a CashCollection RECORDED + CASH payment CAPTURED
+      - cash_recorded needs field.cash.record, is available from P6, and creates a CashCollection RECORDED + CASH payment
+        CAPTURED
       requestBody:
         required: true
         content:
@@ -12243,6 +13706,39 @@ paths:
         '429':
           $ref: '#/components/responses/Problem429'
       x-query: field.get_job
+      x-phase: P4
+      x-permission: field.jobs.read
+      security: *id002
+  /field/v1/manifest:
+    get:
+      operationId: field_get_manifest
+      summary: Latest manifest version of the driver for a date
+      tags:
+      - field
+      parameters:
+      - name: local_date
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/LocalDate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Manifest'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-query: field.get_manifest
       x-phase: P4
       x-permission: field.jobs.read
       security: *id002
@@ -12354,7 +13850,9 @@ paths:
       x-automatable: false
       x-preconditions:
       - partner_reference unique per API client
-      - intent AMEND/CANCEL follow 23 §10.1
+      - AMEND/CANCEL targets are resolved only among bookings created from this API client's own requests (by partner_reference
+        or external_booking_id); draft.target.booking_reference is refused with 400; anything else answers 404
+      - auto-apply of AMEND/CANCEL follows 23 §10.1
       requestBody:
         required: true
         content:
@@ -12515,7 +14013,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PortalMessage'
+              $ref: '#/components/schemas/PortalMessageCreate'
       security: *id004
     get:
       operationId: portal_list_messages
@@ -12531,7 +14029,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MessagePage'
+                $ref: '#/components/schemas/PortalMessageViewPage'
         '400':
           $ref: '#/components/responses/Problem400'
         '401':
@@ -12915,6 +14413,8 @@ components:
           - DECLINED
           - EXPIRED
           - WITHDRAWN
+        assigned_by:
+          $ref: '#/components/schemas/Uuid'
         response_deadline:
           $ref: '#/components/schemas/Instant'
         acknowledged_at:
@@ -13240,6 +14740,8 @@ components:
           - REFUNDED
         rejected_at:
           $ref: '#/components/schemas/Instant'
+        reject_reason:
+          type: string
         source_channel:
           $ref: '#/components/schemas/SourceChannel'
         integration_id:
@@ -13898,6 +15400,21 @@ components:
           description: How consent was obtained
         evidence_file_id:
           $ref: '#/components/schemas/Uuid'
+    ConsentPage:
+      type: object
+      additionalProperties: false
+      required:
+      - data
+      - next_cursor
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Consent'
+        next_cursor:
+          type:
+          - string
+          - 'null'
     ContactPoint:
       type: object
       readOnly: true
@@ -13982,6 +15499,17 @@ components:
           type:
           - string
           - 'null'
+    CreditNoteCreate:
+      type: object
+      additionalProperties: false
+      required:
+      - amount
+      - reason
+      properties:
+        amount:
+          $ref: '#/components/schemas/PositiveMoney'
+        reason:
+          $ref: '#/components/schemas/Reason'
     Currency:
       type: string
       pattern: ^[A-Z]{3}$
@@ -14116,9 +15644,9 @@ components:
       properties:
         code:
           type: string
-          minLength: 8
-          maxLength: 64
+          pattern: ^[A-Z2-7]{26}$
           writeOnly: true
+          description: ≥ 128-bit one-time code (base32); attempts rate-limited and capped
         device_label:
           type: string
           maxLength: 80
@@ -14198,6 +15726,33 @@ components:
           type:
           - string
           - 'null'
+    DocumentTemplateVersionCreate:
+      type: object
+      additionalProperties: false
+      required:
+      - kind
+      - language
+      - body
+      properties:
+        kind:
+          type: string
+          enum:
+          - voucher
+          - invoice
+          - receipt
+          - itinerary
+          - quote
+          - name_board
+          - supplier_confirmation
+          - manifest
+        language:
+          type: string
+          maxLength: 10
+        body:
+          type: string
+          minLength: 1
+          maxLength: 200000
+          description: Deterministic HTML template (25 §4)
     Driver:
       type: object
       properties:
@@ -14427,15 +15982,13 @@ components:
         geo:
           $ref: '#/components/schemas/GeoPoint'
     FieldEventBatch:
-      description: Ordered offline queue replay (12 §5). Idempotent per (device_id, device_seq).
+      description: Ordered offline queue replay (12 §5). The device comes from the field session (never the body); idempotent
+        per (tenant, membership, device, device_seq).
       type: object
       additionalProperties: false
       required:
-      - device_id
       - events
       properties:
-        device_id:
-          $ref: '#/components/schemas/Uuid'
         events:
           type: array
           items:
@@ -14505,6 +16058,7 @@ components:
           type: integer
         execution_notes:
           type: string
+          description: From segment requirements and pickup notes only — never internal booking notes
         contact:
           type: object
           properties:
@@ -14562,6 +16116,40 @@ components:
           type:
           - string
           - 'null'
+    FieldResourceCreate:
+      description: Representative or guide (drivers use DriverCreate).
+      type: object
+      additionalProperties: false
+      required:
+      - display_name
+      - employer
+      - branch_id
+      properties:
+        display_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        employer:
+          type: string
+          enum:
+          - own
+          - supplier
+        supplier_id:
+          $ref: '#/components/schemas/Uuid'
+        languages:
+          type: array
+          items:
+            type: string
+            maxLength: 10
+        branch_id:
+          $ref: '#/components/schemas/Uuid'
+        rate:
+          $ref: '#/components/schemas/ResourceRate'
+        contact_points:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContactPointInput'
+          maxItems: 5
     FileAccessRequest:
       type: object
       additionalProperties: false
@@ -14614,6 +16202,49 @@ components:
           pattern: ^[A-Z0-9]{2,3}[0-9]{1,4}[A-Z]?$
         date:
           $ref: '#/components/schemas/LocalDate'
+    FlightWatch:
+      type: object
+      readOnly: true
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        flight:
+          $ref: '#/components/schemas/FlightRef'
+        segment_ids:
+          type: array
+          items:
+            $ref: '#/components/schemas/Uuid'
+        last_status:
+          type: string
+          enum:
+          - SCHEDULED
+          - DELAYED
+          - DEPARTED
+          - LANDED
+          - CANCELLED
+          - DIVERTED
+          - UNKNOWN
+        last_scheduled_at:
+          $ref: '#/components/schemas/Instant'
+        last_estimated_at:
+          $ref: '#/components/schemas/Instant'
+        checked_at:
+          $ref: '#/components/schemas/Instant'
+    FlightWatchPage:
+      type: object
+      additionalProperties: false
+      required:
+      - data
+      - next_cursor
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/FlightWatch'
+        next_cursor:
+          type:
+          - string
+          - 'null'
     FulfilmentMode:
       type: string
       enum:
@@ -15049,6 +16680,8 @@ components:
           - string
           - 'null'
     InvitationAcceptRequest:
+      description: For users without an account only. An existing user accepts after logging in (the password is never set
+        through an invitation for an existing account).
       type: object
       additionalProperties: false
       required:
@@ -15068,6 +16701,17 @@ components:
         display_name:
           type: string
           maxLength: 120
+    InvitationTokenRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - token
+      properties:
+        token:
+          type: string
+          minLength: 32
+          maxLength: 256
+          writeOnly: true
     Issue:
       type: object
       properties:
@@ -15148,6 +16792,9 @@ components:
       - FIELD_EVENT_CONFLICT
       - PARTIAL_DELIVERY
       - PROVIDER_CONFLICT
+      - MESSAGE_DELIVERY_FAILED
+      - RECONCILIATION_MISMATCH
+      - SUPPLIER_CANCELLED
       - OTHER
     IssuePage:
       type: object
@@ -15431,6 +17078,46 @@ components:
           type:
           - string
           - 'null'
+    JobProgressRecord:
+      description: Progress recorded on behalf of a subcontractor or a resource without the app (12 §4).
+      type: object
+      additionalProperties: false
+      required:
+      - steps
+      - source
+      - reason
+      properties:
+        steps:
+          type: array
+          minItems: 1
+          maxItems: 6
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - to
+            - at
+            properties:
+              to:
+                type: string
+                enum:
+                - ACKNOWLEDGED
+                - EN_ROUTE
+                - ARRIVED
+                - CLIENT_ON_BOARD
+                - COMPLETED
+                - ABORTED
+              at:
+                $ref: '#/components/schemas/Instant'
+        source:
+          type: string
+          enum:
+          - phone
+          - whatsapp
+          - email
+          - in_person
+        reason:
+          $ref: '#/components/schemas/Reason'
     JournalEntry:
       type: object
       readOnly: true
@@ -16126,6 +17813,18 @@ components:
           $ref: '#/components/schemas/MinorAmount'
         currency:
           $ref: '#/components/schemas/Currency'
+    NoShowConfirm:
+      type: object
+      additionalProperties: false
+      required:
+      - reason
+      properties:
+        reason:
+          $ref: '#/components/schemas/Reason'
+        accepted_charges:
+          type: array
+          items:
+            $ref: '#/components/schemas/AcceptedCharge'
     NonNegativeMinorAmount:
       type: integer
       minimum: 0
@@ -16400,17 +18099,23 @@ components:
         method:
           type: string
           enum:
-          - card
-          - bank
-          - cash
-          - b2b
-          - marketplace
+          - CARD
+          - BANK
+          - CASH
+          - B2B
+          - MARKETPLACE
         amount:
           $ref: '#/components/schemas/PositiveMoney'
         booking_currency_amount:
           $ref: '#/components/schemas/PositiveMoney'
+        fx_rate_id:
+          $ref: '#/components/schemas/Uuid'
         fx_rate:
           $ref: '#/components/schemas/DecimalRate'
+        reference:
+          type: string
+        payment_intent_id:
+          $ref: '#/components/schemas/Uuid'
         provider:
           type: string
         provider_txn_id:
@@ -16524,9 +18229,9 @@ components:
         method:
           type: string
           enum:
-          - bank
-          - b2b
-          - marketplace
+          - BANK
+          - B2B
+          - MARKETPLACE
         amount:
           $ref: '#/components/schemas/PositiveMoney'
         fx_rate_id:
@@ -16544,6 +18249,17 @@ components:
           $ref: '#/components/schemas/Uuid'
         payment_intent_id:
           $ref: '#/components/schemas/Uuid'
+    PeriodOpen:
+      type: object
+      additionalProperties: false
+      required:
+      - starts_on
+      - ends_on
+      properties:
+        starts_on:
+          $ref: '#/components/schemas/LocalDate'
+        ends_on:
+          $ref: '#/components/schemas/LocalDate'
     PolicyCharge:
       type: object
       additionalProperties: false
@@ -16565,7 +18281,22 @@ components:
           $ref: '#/components/schemas/BasisPoints'
         fixed:
           $ref: '#/components/schemas/NonNegativeMoney'
-    PortalMessage:
+    PortalDocument:
+      type: object
+      readOnly: true
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        kind:
+          type: string
+          enum:
+          - voucher
+          - invoice
+          - receipt
+          - itinerary
+        generated_at:
+          $ref: '#/components/schemas/Instant'
+    PortalMessageCreate:
       type: object
       additionalProperties: false
       required:
@@ -16575,6 +18306,37 @@ components:
           type: string
           minLength: 1
           maxLength: 4000
+    PortalMessageView:
+      description: Customer view — only SENT/DELIVERED/READ outbound and own inbound messages; no internal ids or authors.
+      type: object
+      readOnly: true
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        direction:
+          type: string
+          enum:
+          - inbound
+          - outbound
+        body:
+          type: string
+        sent_at:
+          $ref: '#/components/schemas/Instant'
+    PortalMessageViewPage:
+      type: object
+      additionalProperties: false
+      required:
+      - data
+      - next_cursor
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/PortalMessageView'
+        next_cursor:
+          type:
+          - string
+          - 'null'
     PositiveMoney:
       type: object
       additionalProperties: false
@@ -16927,6 +18689,47 @@ components:
       properties:
         reason:
           $ref: '#/components/schemas/Reason'
+    ReconciliationRun:
+      type: object
+      readOnly: true
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        local_date:
+          $ref: '#/components/schemas/LocalDate'
+        checks:
+          type: array
+          items:
+            type: string
+            enum:
+            - ledger_vs_payments
+            - ledger_vs_provider_reports
+            - cash_in_transit_ageing
+            - open_items_vs_ledger
+            - customer_position_invariant
+        mismatches:
+          type: integer
+        issue_ids:
+          type: array
+          items:
+            $ref: '#/components/schemas/Uuid'
+        completed_at:
+          $ref: '#/components/schemas/Instant'
+    ReconciliationRunPage:
+      type: object
+      additionalProperties: false
+      required:
+      - data
+      - next_cursor
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReconciliationRun'
+        next_cursor:
+          type:
+          - string
+          - 'null'
     RecordRef:
       type: object
       additionalProperties: false
@@ -16954,6 +18757,7 @@ components:
           - quote_version
           - intake_item
           - conversation
+          - file
         id:
           $ref: '#/components/schemas/Uuid'
     Reference:
@@ -17433,6 +19237,21 @@ components:
           $ref: '#/components/schemas/Uuid'
         message_key:
           type: string
+    RuleResultPage:
+      type: object
+      additionalProperties: false
+      required:
+      - data
+      - next_cursor
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/RuleResult'
+        next_cursor:
+          type:
+          - string
+          - 'null'
     Run:
       type: object
       properties:
@@ -17524,6 +19343,34 @@ components:
       - TEAM
       - ASSIGNED
       - OWN
+    SearchResult:
+      description: Universal search hit (25 §3) — only records the principal can read; masks apply.
+      type: object
+      readOnly: true
+      properties:
+        record:
+          $ref: '#/components/schemas/RecordRef'
+        title:
+          type: string
+        subtitle:
+          type: string
+        rank:
+          type: integer
+    SearchResultPage:
+      type: object
+      additionalProperties: false
+      required:
+      - data
+      - next_cursor
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchResult'
+        next_cursor:
+          type:
+          - string
+          - 'null'
     SegmentAmend:
       description: Changes to a segment whose job is ASSIGNED or later raise an Issue and notify the assignee (12 §1); never
         silent.
@@ -17616,6 +19463,8 @@ components:
       properties:
         id:
           $ref: '#/components/schemas/Uuid'
+        booking_item_id:
+          $ref: '#/components/schemas/Uuid'
         kind:
           type: string
           enum:
@@ -17625,12 +19474,18 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Uuid'
+        command_id:
+          $ref: '#/components/schemas/Uuid'
+        policy_snapshot_ref:
+          type: string
         customer_charge:
           $ref: '#/components/schemas/NonNegativeMoney'
         company_fee:
           $ref: '#/components/schemas/NonNegativeMoney'
         supplier_charge:
           $ref: '#/components/schemas/NonNegativeMoney'
+        fx_rate_id:
+          $ref: '#/components/schemas/Uuid'
         computed_at:
           $ref: '#/components/schemas/Instant'
         override_reason:
@@ -17694,6 +19549,8 @@ components:
           - FAILED
         outcome_reason:
           type: string
+        outcome_by:
+          $ref: '#/components/schemas/Uuid'
         outcome_at:
           $ref: '#/components/schemas/Instant'
         outcome_charge_id:
@@ -17944,8 +19801,9 @@ components:
           enum:
           - B2C
           - B2B
-          description: Drives the confirmation guard (posting-rules §14); derived from the customer at creation
-          read-only: null
+          readOnly: true
+          description: Derived by the server from the customer (organization with an agreement → B2B); a request carrying
+            it is refused (CONVENTIONS §3)
     StreamNotice:
       description: SSE invalidation notice — ids only (CONVENTIONS §12).
       type: object
@@ -18145,6 +20003,36 @@ components:
       - field
       - portal
       - api
+    TemplateMessageSend:
+      type: object
+      additionalProperties: false
+      required:
+      - subject
+      - recipient_role
+      - template_key
+      - channel
+      properties:
+        subject:
+          $ref: '#/components/schemas/RecordRef'
+        recipient_role:
+          type: string
+          enum:
+          - booking_customer
+          - lead_traveller
+          - assigned_driver
+          - assigned_supplier
+        template_key:
+          type: string
+          pattern: ^[a-z0-9_]{2,60}$
+        channel:
+          type: string
+          enum:
+          - whatsapp
+          - email
+          - sms
+        language:
+          type: string
+          maxLength: 10
     TemplateVersionCreate:
       type: object
       additionalProperties: false
@@ -18395,6 +20283,21 @@ components:
           maxLength: 40
         booking_item_id:
           $ref: '#/components/schemas/Uuid'
+    TravellerPage:
+      type: object
+      additionalProperties: false
+      required:
+      - data
+      - next_cursor
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Traveller'
+        next_cursor:
+          type:
+          - string
+          - 'null'
     TravellerUpdate:
       type: object
       additionalProperties: false
@@ -18489,7 +20392,79 @@ components:
         documents:
           type: array
           items:
-            $ref: '#/components/schemas/Document'
+            $ref: '#/components/schemas/PortalDocument'
+        payment_links:
+          type: array
+          items:
+            type: object
+            properties:
+              payment_intent_id:
+                $ref: '#/components/schemas/Uuid'
+              amount:
+                $ref: '#/components/schemas/PositiveMoney'
+              due_at:
+                $ref: '#/components/schemas/Instant'
+              url:
+                type: string
+    TripLinkIssue:
+      type: object
+      additionalProperties: false
+      required:
+      - recipient_role
+      - channel
+      properties:
+        recipient_role:
+          type: string
+          enum:
+          - booking_customer
+          - lead_traveller
+        channel:
+          type: string
+          enum:
+          - whatsapp
+          - email
+          - sms
+    UploadRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - classification
+      - content_type
+      - size_bytes
+      - sha256
+      properties:
+        classification:
+          type: string
+          enum:
+          - voucher
+          - supplier_confirmation
+          - supplier_invoice
+          - passport
+          - consent_evidence
+          - import
+          - attachment
+        content_type:
+          type: string
+          maxLength: 100
+        size_bytes:
+          type: integer
+          minimum: 1
+          maximum: 26214400
+        sha256:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        subject:
+          $ref: '#/components/schemas/RecordRef'
+    UploadTicket:
+      type: object
+      readOnly: true
+      properties:
+        file_id:
+          $ref: '#/components/schemas/Uuid'
+        upload_url:
+          type: string
+        expires_at:
+          $ref: '#/components/schemas/Instant'
     Uuid:
       type: string
       format: uuid
@@ -18648,6 +20623,10 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
   securitySchemes:
+    preAuthSession:
+      type: apiKey
+      in: cookie
+      name: __Host-tos_auth
     consoleSession:
       type: apiKey
       in: cookie

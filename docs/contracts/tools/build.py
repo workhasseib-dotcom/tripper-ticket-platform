@@ -42,6 +42,7 @@ def load_sources():
     src = {
         "machines": load("common/state-machines.v1.yaml")["machines"],
         "registry": load("actions/registry.v1.yaml")["actions"],
+        "automatable_review": load("actions/registry.v1.yaml").get("automatable_review", {}),
         "queries": load("api/queries.v1.yaml"),
         "permissions": load("actions/permissions.v1.yaml"),
         "events": load("events/catalog.v1.yaml"),
@@ -91,6 +92,8 @@ def param_schema(spec, machines):
         s = ref("Instant")
     elif spec == "string":
         s = {"type": "string", "maxLength": 200}
+    elif spec == "code":
+        s = {"type": "string", "pattern": "^[a-z0-9_]{1,60}$"}
     elif spec == "integer":
         s = {"type": "integer"}
     elif spec == "boolean":
@@ -189,15 +192,16 @@ def build_openapi(src, errors):
             "x-scope": a["scope"],
             "x-risk-class": a["risk"],
             "x-four-eyes": a.get("four_eyes"),
-            "x-step-up": bool(a.get("step_up")),
+            "x-step-up": a.get("step_up") if a.get("step_up") == "inherit" else bool(a.get("step_up")),
             "x-money": bool(a.get("money")),
             "x-concurrency": a.get("concurrency"),
             "x-emits": a.get("emits", []),
             "x-ai-proposable": a["ai_proposable"],
             "x-automatable": a["automatable"],
         }
-        if a.get("additional_permissions"):
-            op["x-additional-permissions"] = a["additional_permissions"]
+        for field in ("additional_permissions", "risk_escalation", "approver_rule", "secret_output", "policy_params"):
+            if a.get(field):
+                op["x-" + field.replace("_", "-")] = a[field]
         if a.get("preconditions"):
             op["x-preconditions"] = a["preconditions"]
         if a["input"] != "Empty":
@@ -255,8 +259,13 @@ def build_openapi(src, errors):
                           **problem_responses(["400", "401", "429"])},
             "x-auth-operation": name,
             "x-phase": o["phase"],
-            "security": [],
+            "x-emits": o.get("emits", []),
+            "security": [{"preAuthSession": []}] if o.get("requires") == "pre_tenant_session" else (
+                [{"preAuthSession": []}, {"consoleSession": []}, {"fieldSession": []}, {"portalSession": []}]
+                if o.get("requires") == "any_session" else []),
         }
+        if o.get("note"):
+            op["description"] = o["note"]
         if http["method"] == "POST" and o.get("input") and o["input"] != "Empty":
             op["requestBody"] = {"required": True, "content": {"application/json": {"schema": ref(o["input"])}}}
         add_op(full, http["method"].lower(), op, f"auth {name}")
@@ -308,6 +317,7 @@ def build_openapi(src, errors):
             "responses": {f"Problem{c}": {"description": d, "content": {"application/problem+json": {"schema": ref("Problem")}}}
                           for c, d in PROBLEM_CODES.items()},
             "securitySchemes": {
+                "preAuthSession": {"type": "apiKey", "in": "cookie", "name": "__Host-tos_auth"},
                 "consoleSession": {"type": "apiKey", "in": "cookie", "name": "__Host-tos_console"},
                 "fieldSession": {"type": "apiKey", "in": "cookie", "name": "__Host-tos_field"},
                 "portalSession": {"type": "apiKey", "in": "cookie", "name": "__Host-tos_portal"},

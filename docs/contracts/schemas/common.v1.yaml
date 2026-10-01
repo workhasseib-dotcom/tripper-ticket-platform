@@ -80,7 +80,7 @@ schemas:
     additionalProperties: false
     required: [type, id]
     properties:
-      type: {type: string, enum: [booking, booking_item, service_segment, operation_job, customer, traveller, supplier, driver, reservation, payment, refund, cash_collection, issue, run, quote_version, intake_item, conversation]}
+      type: {type: string, enum: [booking, booking_item, service_segment, operation_job, customer, traveller, supplier, driver, reservation, payment, refund, cash_collection, issue, run, quote_version, intake_item, conversation, file]}
       id: {$ref: '#/components/schemas/Uuid'}
   Can:
     description: Server-computed flags for rendering only (CONVENTIONS §11).
@@ -225,3 +225,12 @@ schemas:
       aggregate_type: {type: string}
       id: {$ref: '#/components/schemas/Uuid'}
       version: {type: integer}
+  SearchResult:
+    description: Universal search hit (25 §3) — only records the principal can read; masks apply.
+    type: object
+    readOnly: true
+    properties:
+      record: {$ref: '#/components/schemas/RecordRef'}
+      title: {type: string}
+      subtitle: {type: string}
+      rank: {type: integer}

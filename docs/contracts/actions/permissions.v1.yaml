@@ -90,6 +90,8 @@ permissions:
   fin.write_off.approve: {surface: console, desc: Approve open-item write-offs (four-eyes)}
   fin.execution_cost.adjust: {surface: console, desc: Request execution-cost adjustments}
   fin.execution_cost.adjust.approve: {surface: console, desc: Approve execution-cost adjustments (four-eyes)}
+  fin.credit_note: {surface: console, desc: Request credit notes (allowances on unpaid bookings)}
+  fin.credit_note.approve: {surface: console, desc: Approve credit notes (four-eyes)}
   fin.period.close: {surface: console, desc: Close financial periods, step_up: true}
   fx.rates.manage: {surface: console, desc: Set tenant FX rates}
   # integration / intake
@@ -108,6 +110,8 @@ permissions:
   comm.templates.manage: {surface: console, desc: Manage message templates, step_up: true}
   doc.read: {surface: console, desc: Read generated documents and file metadata}
   doc.generate: {surface: console, desc: Generate documents}
+  doc.upload: {surface: console, desc: Upload files (pre-signed, scanned) attached to records in scope}
+  doc.templates.manage: {surface: console, desc: Manage document template versions, step_up: true}
   doc.sensitive.access: {surface: console, desc: Open files of sensitive classes (purpose required, access-logged)}
   # AI / automation
   ai.approvals.view: {surface: console, desc: See the AI approval inbox (approving needs the action's own permission)}
@@ -121,12 +125,34 @@ permissions:
   partner.bookings.submit: {surface: partner, desc: Submit booking requests, amendments and cancellations}
   partner.bookings.read: {surface: partner, desc: Read own submitted requests and their bookings}
 
-# Field masks: response fields omitted unless the principal holds the key (CONVENTIONS §11).
+# Field masks (CONVENTIONS §11): JSON pointers into response schemas, omitted unless the principal
+# holds the key. tools/validate.py checks that every pointer resolves. The same classification is
+# applied to history and payload documents (BookingChange.before/after, AuditEvent.before/after,
+# AiAction.payload, ApprovalRequest.payload) by field path.
 masks:
-  finance.cost.view: [cost, cost_minor, cost_share_minor, net_amount, agreed_cost, supplier_charge_minor, late_cancel_cost]
-  finance.margin.view: [margin, margin_minor]
-  customer.pii.view: [contact_points, email, phone, given_name, family_name, birth_year]
-  traveller.passport.view: [passport]
+  finance.cost.view:
+    - BookingItem/cost
+    - BookingItem/markup
+    - BookingItem/commission
+    - BookingTotals/cost
+    - ServiceSegment/cost_share
+    - ServiceCharge/supplier_charge
+    - ChargePreview/supplier_charge
+    - Assignment/agreed_cost
+    - Assignment/late_cancel_cost
+    - Driver/rate
+    - SupplierRate/net_amount
+  finance.margin.view:
+    - BookingTotals/margin
+  customer.pii.view:
+    - Customer/contact_points
+    - Traveller/given_name
+    - Traveller/family_name
+    - Traveller/birth_year
+    - Traveller/nationality
+    - Supplier/contact_points
+  traveller.passport.view:
+    - Traveller/passport
 
 # Default role templates (PROPOSED). `*` suffix = every key with that prefix.
 role_templates:
@@ -147,7 +173,7 @@ role_templates:
     permissions: [customer.read, customer.create, customer.update, customer.pii.view, catalog.read, supply.read,
                   booking.read, booking.create, booking.update, booking.confirm, booking.cancel,
                   booking.reservation.manage, intake.read, intake.submit, intake.review, comm.read, comm.draft,
-                  comm.send, doc.read, doc.generate, ai.approvals.view]
+                  comm.send, doc.read, doc.generate, doc.upload, ai.approvals.view]
   operations_dispatcher:
     scope_default: BRANCH
     permissions: [customer.read, customer.pii.view, catalog.read, supply.read, booking.read, booking.update,

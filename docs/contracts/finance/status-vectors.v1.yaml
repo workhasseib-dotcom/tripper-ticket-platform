@@ -1,0 +1,25 @@
+# Status and guard vectors — posting-rules.v1.md §13 (payment status) and §14 (confirmation guards).
+# Checked by tools/validate.py against tools/reference_finance.py. Amounts in minor units.
+version: 1
+payment_status:
+  - {case: nothing paid, nothing due, P: 0, F: 0, W: 0, C: 0, Adue: 0, expect: PAID}
+  - {case: nothing paid, amount due, P: 0, F: 0, W: 0, C: 0, Adue: 10000, expect: UNPAID}
+  - {case: fully paid, P: 10000, F: 0, W: 0, C: 0, Adue: 10000, expect: PAID}
+  - {case: deposit only, P: 3000, F: 0, W: 0, C: 0, Adue: 10000, expect: PARTIALLY_PAID}
+  - {case: paid twice, P: 20000, F: 0, W: 0, C: 0, Adue: 10000, expect: OVERPAID}
+  - {case: no-show fee kept, rest returned (V01), P: 10000, F: 7200, W: 0, C: 0, Adue: 2800, expect: PARTIALLY_REFUNDED}
+  - {case: cancelled free, all returned, P: 10000, F: 10000, W: 0, C: 0, Adue: 0, expect: REFUNDED}
+  - {case: refund before correction to COMPLETED (V03a), P: 10000, F: 7700, W: 0, C: 0, Adue: 10000, expect: PARTIALLY_PAID}
+  - {case: chargeback after refund (review M7), P: 5000, F: 10000, W: 0, C: 0, Adue: 15000, expect: UNPAID}
+  - {case: allowance is not counted, P: 10000, F: 0, W: 0, C: 0, Adue: 10000, expect: PAID}
+  - {case: receivable written off, P: 6000, F: 0, W: 4000, C: 0, Adue: 10000, expect: PAID}
+  - {case: credit note on unpaid B2B, P: 8000, F: 0, W: 0, C: 2000, Adue: 10000, expect: PAID}
+  - {case: refund larger than due after cancellation, P: 10000, F: 9000, W: 0, C: 0, Adue: 2000, expect: PARTIALLY_PAID}
+guards:
+  - {case: B2C stay fully prepaid, kind: b2c, D: 20000, R: 0, unrecognized_b2c_stays: 20000, expect: true}
+  - {case: B2C stay underpaid, kind: b2c, D: 19999, R: 0, unrecognized_b2c_stays: 20000, expect: false}
+  - {case: B2C with open receivable from a delivered transfer, kind: b2c, D: 0, R: 10000, unrecognized_b2c_stays: 20000, expect: false}
+  - {case: B2B 50% prepaid within limit, kind: b2b, D: 50000, R: 0, prepayment_bp: 5000, unrecognized_stays: 100000, exposure_after: 50000, credit_limit: 60000, expect: true}
+  - {case: B2B money already used by a delivered item (review M2), kind: b2b, D: 0, R: 0, prepayment_bp: 5000, unrecognized_stays: 100000, exposure_after: 100000, credit_limit: 200000, expect: false}
+  - {case: B2B over credit limit, kind: b2b, D: 50000, R: 0, prepayment_bp: 5000, unrecognized_stays: 100000, exposure_after: 70000, credit_limit: 60000, expect: false}
+  - {case: B2B prepayment rounds up, kind: b2b, D: 3333, R: 0, prepayment_bp: 3333, unrecognized_stays: 10001, exposure_after: 0, credit_limit: 0, expect: false}

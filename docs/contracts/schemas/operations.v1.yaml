@@ -69,6 +69,7 @@ schemas:
       resource_id: {$ref: '#/components/schemas/Uuid'}
       resource_display_name: {type: string, readOnly: true}
       status: {type: string, x-status-machine: assignment}
+      assigned_by: {$ref: '#/components/schemas/Uuid'}
       response_deadline: {$ref: '#/components/schemas/Instant'}
       acknowledged_at: {$ref: '#/components/schemas/Instant'}
       agreed_cost: {$ref: '#/components/schemas/NonNegativeMoney'}
@@ -179,7 +180,8 @@ schemas:
     type: string
     enum: [MISSING_DATA, FLIGHT_CHANGE, SUPPLIER_DECLINE, NO_SHOW, COMPLAINT, VEHICLE_PROBLEM, PAYMENT_PROBLEM,
            UNSERVED_SEGMENT, UNCONFIRMED_SERVICE, SERVICE_WITHOUT_CONFIRMATION, CHANGE_TO_DISPATCHED_WORK,
-           FIELD_EVENT_CONFLICT, PARTIAL_DELIVERY, PROVIDER_CONFLICT, OTHER]
+           FIELD_EVENT_CONFLICT, PARTIAL_DELIVERY, PROVIDER_CONFLICT, MESSAGE_DELIVERY_FAILED,
+           RECONCILIATION_MISMATCH, SUPPLIER_CANCELLED, OTHER]
   IssueCreate:
     type: object
     additionalProperties: false
@@ -238,7 +240,7 @@ schemas:
       dropoff_text: {type: string}
       flight: {$ref: '#/components/schemas/FlightRef'}
       pax: {type: integer}
-      execution_notes: {type: string}
+      execution_notes: {type: string, description: "From segment requirements and pickup notes only — never internal booking notes"}
       contact: {type: object, properties: {method: {type: string, enum: [direct, relay, none]}, value: {type: string}}}
       status: {type: string, x-status-machine: operation_job}
       assignment_id: {$ref: '#/components/schemas/Uuid'}
@@ -246,12 +248,11 @@ schemas:
       cash_to_collect: {$ref: '#/components/schemas/NonNegativeMoney'}
       version: {type: integer}
   FieldEventBatch:
-    description: Ordered offline queue replay (12 §5). Idempotent per (device_id, device_seq).
+    description: Ordered offline queue replay (12 §5). The device comes from the field session (never the body); idempotent per (tenant, membership, device, device_seq).
     type: object
     additionalProperties: false
-    required: [device_id, events]
+    required: [events]
     properties:
-      device_id: {$ref: '#/components/schemas/Uuid'}
       events: {type: array, items: {$ref: '#/components/schemas/FieldEvent'}, minItems: 1, maxItems: 200}
   FieldEvent:
     type: object
@@ -306,3 +307,40 @@ schemas:
       effect: {type: string, enum: [BLOCK, WARN, REQUIRE_FIELD, REQUIRE_APPROVAL]}
       escalate_to_block_at: {type: string, enum: [DISPATCH_CUTOFF], description: e.g. REQUIRE_FIELD → BLOCK at cut-off (12 §2)}
       message_key: {type: string, maxLength: 120}
+  NoShowConfirm:
+    type: object
+    additionalProperties: false
+    required: [reason]
+    properties:
+      reason: {$ref: '#/components/schemas/Reason'}
+      accepted_charges: {type: array, items: {$ref: '#/components/schemas/AcceptedCharge'}}
+  JobProgressRecord:
+    description: Progress recorded on behalf of a subcontractor or a resource without the app (12 §4).
+    type: object
+    additionalProperties: false
+    required: [steps, source, reason]
+    properties:
+      steps:
+        type: array
+        minItems: 1
+        maxItems: 6
+        items:
+          type: object
+          additionalProperties: false
+          required: [to, at]
+          properties:
+            to: {type: string, enum: [ACKNOWLEDGED, EN_ROUTE, ARRIVED, CLIENT_ON_BOARD, COMPLETED, ABORTED]}
+            at: {$ref: '#/components/schemas/Instant'}
+      source: {type: string, enum: [phone, whatsapp, email, in_person]}
+      reason: {$ref: '#/components/schemas/Reason'}
+  FlightWatch:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      flight: {$ref: '#/components/schemas/FlightRef'}
+      segment_ids: {type: array, items: {$ref: '#/components/schemas/Uuid'}}
+      last_status: {type: string, enum: [SCHEDULED, DELAYED, DEPARTED, LANDED, CANCELLED, DIVERTED, UNKNOWN]}
+      last_scheduled_at: {$ref: '#/components/schemas/Instant'}
+      last_estimated_at: {$ref: '#/components/schemas/Instant'}
+      checked_at: {$ref: '#/components/schemas/Instant'}

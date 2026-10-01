@@ -327,6 +327,7 @@ machines:
       - [CONFIRMED, CANCELLATION_REQUESTED]
       - [AMENDMENT_REQUESTED, CANCELLATION_REQUESTED]
       - [CANCELLATION_REQUESTED, CANCELLED]
+      - [CONFIRMED, CANCELLED]      # the supplier cancels on its own (overbooking); an Issue opens
   availability_hold:
     section: "8a"
     columns: [quote.availability_hold.status]
@@ -360,6 +361,7 @@ machines:
       - [SENT, FAILED]
       - [FAILED, QUEUED]
       - [FAILED, CANCELLED]
+      - [DRAFT, CANCELLED]          # a draft is discarded
   template_provider_approval:
     section: "9"
     columns: [comm.template_version.provider_approval_status]

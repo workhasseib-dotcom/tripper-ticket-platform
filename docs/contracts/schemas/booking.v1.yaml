@@ -11,6 +11,7 @@ schemas:
       status: {type: string, x-status-machine: booking, readOnly: true}
       payment_status: {type: string, x-status-machine: booking_payment_status, readOnly: true}
       rejected_at: {$ref: '#/components/schemas/Instant'}
+      reject_reason: {type: string}
       source_channel: {$ref: '#/components/schemas/SourceChannel'}
       integration_id: {$ref: '#/components/schemas/Uuid'}
       quote_version_id: {$ref: '#/components/schemas/Uuid'}
@@ -103,7 +104,7 @@ schemas:
       room_type: {type: string, maxLength: 60}
       rooms: {type: integer, minimum: 1}
       board: {type: string, enum: [RO, BB, HB, FB, AI]}
-      customer_segment: {type: string, enum: [B2C, B2B], description: Drives the confirmation guard (posting-rules §14); derived from the customer at creation, read-only}
+      customer_segment: {type: string, enum: [B2C, B2B], readOnly: true, description: "Derived by the server from the customer (organization with an agreement → B2B); a request carrying it is refused (CONVENTIONS §3)"}
   TourDetail:
     type: object
     additionalProperties: false
@@ -142,6 +143,7 @@ schemas:
       cancellation_charge_id: {$ref: '#/components/schemas/Uuid'}
       outcome: {type: string, x-status-machine: segment_outcome}
       outcome_reason: {type: string}
+      outcome_by: {$ref: '#/components/schemas/Uuid'}
       outcome_at: {$ref: '#/components/schemas/Instant'}
       outcome_charge_id: {$ref: '#/components/schemas/Uuid'}
       status: {type: string, x-status-machine: service_segment, readOnly: true}
@@ -160,11 +162,15 @@ schemas:
     readOnly: true
     properties:
       id: {$ref: '#/components/schemas/Uuid'}
+      booking_item_id: {$ref: '#/components/schemas/Uuid'}
       kind: {type: string, enum: [CANCELLATION, NO_SHOW]}
       segment_ids: {type: array, items: {$ref: '#/components/schemas/Uuid'}}
+      command_id: {$ref: '#/components/schemas/Uuid'}
+      policy_snapshot_ref: {type: string}
       customer_charge: {$ref: '#/components/schemas/NonNegativeMoney'}
       company_fee: {$ref: '#/components/schemas/NonNegativeMoney'}
       supplier_charge: {$ref: '#/components/schemas/NonNegativeMoney'}
+      fx_rate_id: {$ref: '#/components/schemas/Uuid'}
       computed_at: {$ref: '#/components/schemas/Instant'}
       override_reason: {type: string}
       override_approved_by: {$ref: '#/components/schemas/Uuid'}

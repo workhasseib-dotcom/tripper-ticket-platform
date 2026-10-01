@@ -3,16 +3,19 @@
 # refused by the validator. Field type syntax: uuid | date | instant | string | integer | boolean |
 # <SchemaName> | status:<machine> | enum:[a,b]; a trailing "?" marks an optional field.
 # Every state transition also emits <context>.<aggregate>.status_changed with `generic.status_changed`.
+# `code` = short machine code (^[a-z0-9_]{1,60}$); free-text reasons stay in the audit record, never in events.
+# `contract_phase` marks events whose producing actions are contracted at a later phase gate (validator
+# requires every other event to have a producer in the registry or the auth operations).
 version: 1
 generic:
   status_changed:
-    payload: {from: string, to: string, reason: "string?", actor_type: ActorType}
+    payload: {from: string, to: string, reason_code: "code?", actor_type: ActorType}
 events:
   # tenancy / identity
-  tenancy.tenant.provisioned: {aggregate: tenant, class: internal, payload: {tenant_id: uuid}}
-  tenancy.tenant.suspended: {aggregate: tenant, class: internal, payload: {tenant_id: uuid, reason: string}}
-  tenancy.tenant.reactivated: {aggregate: tenant, class: internal, payload: {tenant_id: uuid}}
-  tenancy.tenant.offboarding_started: {aggregate: tenant, class: internal, payload: {tenant_id: uuid}}
+  tenancy.tenant.provisioned: {aggregate: tenant, class: internal, payload: {tenant_id: uuid}, contract_phase: platform}
+  tenancy.tenant.suspended: {aggregate: tenant, class: internal, payload: {tenant_id: uuid, reason_code: code}, contract_phase: platform}
+  tenancy.tenant.reactivated: {aggregate: tenant, class: internal, payload: {tenant_id: uuid}, contract_phase: platform}
+  tenancy.tenant.offboarding_started: {aggregate: tenant, class: internal, payload: {tenant_id: uuid}, contract_phase: platform}
   tenancy.setting.changed: {aggregate: tenant_setting, class: internal, payload: {key: string, version: integer}}
   tenancy.branch.created: {aggregate: branch, class: internal, payload: {branch_id: uuid}}
   iam.membership.invited: {aggregate: membership, class: internal, payload: {membership_id: uuid, kind: MembershipKind}}
@@ -46,30 +49,32 @@ events:
   supply.supplier.created: {aggregate: supplier, class: internal, payload: {supplier_id: uuid}}
   supply.supplier_rate.created: {aggregate: supplier_rate, class: financial, payload: {supplier_rate_id: uuid, supplier_id: uuid}}
   supply.driver.created: {aggregate: driver, class: internal, payload: {driver_id: uuid}}
+  supply.representative.created: {aggregate: representative, class: internal, payload: {representative_id: uuid}}
+  supply.guide.created: {aggregate: guide, class: internal, payload: {guide_id: uuid}}
   supply.vehicle.created: {aggregate: vehicle, class: internal, payload: {vehicle_id: uuid}}
   supply.availability.changed: {aggregate: availability, class: internal, payload: {resource_type: string, resource_id: uuid}}
   # sales / quote (contracts detailed in P8/P10)
-  sales.lead.created: {aggregate: lead, class: personal, payload: {lead_id: uuid, source: string}}
-  sales.lead.qualified: {aggregate: lead, class: internal, payload: {lead_id: uuid}}
-  sales.lead.converted: {aggregate: lead, class: internal, payload: {lead_id: uuid, customer_id: uuid}}
-  sales.lead.disqualified: {aggregate: lead, class: internal, payload: {lead_id: uuid, reason: string}}
-  sales.inquiry.opened: {aggregate: inquiry, class: internal, payload: {inquiry_id: uuid}}
-  sales.inquiry.won: {aggregate: inquiry, class: internal, payload: {inquiry_id: uuid, booking_id: "uuid?"}}
-  sales.inquiry.lost: {aggregate: inquiry, class: internal, payload: {inquiry_id: uuid, reason: string}}
-  sales.offer.drafted: {aggregate: offer, class: internal, payload: {offer_id: uuid, booking_id: uuid}}
-  sales.offer.sent: {aggregate: offer, class: internal, payload: {offer_id: uuid, booking_id: uuid}}
-  sales.offer.accepted: {aggregate: offer, class: financial, payload: {offer_id: uuid, booking_id: uuid, amount: Money}}
-  sales.offer.declined: {aggregate: offer, class: internal, payload: {offer_id: uuid, booking_id: uuid, reason: "string?"}}
-  sales.offer.expired: {aggregate: offer, class: internal, payload: {offer_id: uuid, booking_id: uuid}}
-  quote.version.approved: {aggregate: quote, class: internal, payload: {quote_id: uuid, quote_version_id: uuid, version: integer}}
-  quote.version.sent: {aggregate: quote, class: internal, payload: {quote_id: uuid, quote_version_id: uuid, version: integer}}
-  quote.version.accepted: {aggregate: quote, class: internal, payload: {quote_id: uuid, quote_version_id: uuid, version: integer}}
-  quote.version.declined: {aggregate: quote, class: internal, payload: {quote_id: uuid, quote_version_id: uuid, version: integer}}
-  quote.version.expired: {aggregate: quote, class: internal, payload: {quote_id: uuid, quote_version_id: uuid, version: integer}}
+  sales.lead.created: {aggregate: lead, class: personal, payload: {lead_id: uuid, source: string}, contract_phase: P8}
+  sales.lead.qualified: {aggregate: lead, class: internal, payload: {lead_id: uuid}, contract_phase: P8}
+  sales.lead.converted: {aggregate: lead, class: internal, payload: {lead_id: uuid, customer_id: uuid}, contract_phase: P8}
+  sales.lead.disqualified: {aggregate: lead, class: internal, payload: {lead_id: uuid, reason_code: code}, contract_phase: P8}
+  sales.inquiry.opened: {aggregate: inquiry, class: internal, payload: {inquiry_id: uuid}, contract_phase: P8}
+  sales.inquiry.won: {aggregate: inquiry, class: internal, payload: {inquiry_id: uuid, booking_id: "uuid?"}, contract_phase: P8}
+  sales.inquiry.lost: {aggregate: inquiry, class: internal, payload: {inquiry_id: uuid, reason_code: code}, contract_phase: P8}
+  sales.offer.drafted: {aggregate: offer, class: internal, payload: {offer_id: uuid, booking_id: uuid}, contract_phase: P8}
+  sales.offer.sent: {aggregate: offer, class: internal, payload: {offer_id: uuid, booking_id: uuid}, contract_phase: P8}
+  sales.offer.accepted: {aggregate: offer, class: financial, payload: {offer_id: uuid, booking_id: uuid, amount: Money}, contract_phase: P8}
+  sales.offer.declined: {aggregate: offer, class: internal, payload: {offer_id: uuid, booking_id: uuid, reason_code: "code?"}, contract_phase: P8}
+  sales.offer.expired: {aggregate: offer, class: internal, payload: {offer_id: uuid, booking_id: uuid}, contract_phase: P8}
+  quote.version.approved: {aggregate: quote, class: internal, payload: {quote_id: uuid, quote_version_id: uuid, version: integer}, contract_phase: P10}
+  quote.version.sent: {aggregate: quote, class: internal, payload: {quote_id: uuid, quote_version_id: uuid, version: integer}, contract_phase: P10}
+  quote.version.accepted: {aggregate: quote, class: internal, payload: {quote_id: uuid, quote_version_id: uuid, version: integer}, contract_phase: P10}
+  quote.version.declined: {aggregate: quote, class: internal, payload: {quote_id: uuid, quote_version_id: uuid, version: integer}, contract_phase: P10}
+  quote.version.expired: {aggregate: quote, class: internal, payload: {quote_id: uuid, quote_version_id: uuid, version: integer}, contract_phase: P10}
   quote.availability_hold.requested: {aggregate: availability_hold, class: internal, payload: {hold_id: uuid, quote_version_id: uuid, supplier_id: uuid}}
   quote.availability_hold.held: {aggregate: availability_hold, class: internal, payload: {hold_id: uuid, held_until: instant}}
   quote.availability_hold.not_available: {aggregate: availability_hold, class: internal, payload: {hold_id: uuid}}
-  quote.availability_hold.released: {aggregate: availability_hold, class: internal, payload: {hold_id: uuid, reason: string}}
+  quote.availability_hold.released: {aggregate: availability_hold, class: internal, payload: {hold_id: uuid, reason_code: code}}
   quote.availability_hold.expired: {aggregate: availability_hold, class: internal, payload: {hold_id: uuid}}
   quote.availability_hold.converted: {aggregate: availability_hold, class: internal, payload: {hold_id: uuid, reservation_id: uuid, booking_item_id: uuid}}
   # booking
@@ -77,24 +82,24 @@ events:
   booking.booking.confirmed: {aggregate: booking, class: internal, payload: {booking_id: uuid}}
   booking.booking.in_service: {aggregate: booking, class: internal, payload: {booking_id: uuid}}
   booking.booking.completed: {aggregate: booking, class: internal, payload: {booking_id: uuid}}
-  booking.booking.cancelled: {aggregate: booking, class: internal, payload: {booking_id: uuid, reason: string}}
-  booking.booking.rejected: {aggregate: booking, class: internal, payload: {booking_id: uuid, reason: string, duplicate_of_booking_id: "uuid?"}}
+  booking.booking.cancelled: {aggregate: booking, class: internal, payload: {booking_id: uuid, reason_code: code}}
+  booking.booking.rejected: {aggregate: booking, class: internal, payload: {booking_id: uuid, reason_code: code, duplicate_of_booking_id: "uuid?"}}
   booking.booking.travellers_changed: {aggregate: booking, class: internal, payload: {booking_id: uuid}}
   booking.booking.note_added: {aggregate: booking, class: internal, payload: {booking_id: uuid}}
   booking.item.added: {aggregate: booking, class: internal, payload: {booking_id: uuid, booking_item_id: uuid, service_type: ServiceType, fulfilment_mode: FulfilmentMode}}
   booking.item.confirmed: {aggregate: booking, class: internal, payload: {booking_id: uuid, booking_item_id: uuid}}
-  booking.item.declined: {aggregate: booking, class: internal, payload: {booking_id: uuid, booking_item_id: uuid, reason: string}}
+  booking.item.declined: {aggregate: booking, class: internal, payload: {booking_id: uuid, booking_item_id: uuid, reason_code: code}}
   booking.item.in_service: {aggregate: booking, class: internal, payload: {booking_id: uuid, booking_item_id: uuid}}
   booking.item.cancelled: {aggregate: booking, class: internal, payload: {booking_id: uuid, booking_item_id: uuid, charge_ids: "uuid[]"}}
   booking.item.completed: {aggregate: booking, class: internal, payload: {booking_id: uuid, booking_item_id: uuid}}
   booking.item.no_show: {aggregate: booking, class: internal, payload: {booking_id: uuid, booking_item_id: uuid}}
   booking.item.failed: {aggregate: booking, class: internal, payload: {booking_id: uuid, booking_item_id: uuid}}
-  booking.item.outcome_corrected: {aggregate: booking, class: internal, payload: {booking_id: uuid, booking_item_id: uuid, from: "status:booking_item", to: "status:booking_item", reason: string}}
+  booking.item.outcome_corrected: {aggregate: booking, class: internal, payload: {booking_id: uuid, booking_item_id: uuid, from: "status:booking_item", to: "status:booking_item", reason_code: code}}
   booking.segment.scheduled: {aggregate: booking, class: internal, payload: {booking_id: uuid, segment_id: uuid, kind: SegmentKind, local_date: date}}
   booking.segment.changed: {aggregate: booking, class: internal, payload: {booking_id: uuid, segment_id: uuid, changed_fields: "string[]"}}
   booking.segment.ready: {aggregate: booking, class: internal, payload: {booking_id: uuid, segment_id: uuid}}
   booking.segment.cancelled: {aggregate: booking, class: internal, payload: {booking_id: uuid, segment_id: uuid, late: boolean, charge_id: "uuid?"}}
-  booking.segment.outcome_corrected: {aggregate: booking, class: internal, payload: {booking_id: uuid, segment_id: uuid, from: "status:service_segment", to: "status:service_segment", reason: string}}
+  booking.segment.outcome_corrected: {aggregate: booking, class: internal, payload: {booking_id: uuid, segment_id: uuid, from: "status:service_segment", to: "status:service_segment", reason_code: code}}
   booking.reservation.requested: {aggregate: booking, class: internal, payload: {booking_id: uuid, reservation_id: uuid, supplier_id: uuid}}
   booking.reservation.confirmed: {aggregate: booking, class: internal, payload: {booking_id: uuid, reservation_id: uuid, supplier_id: uuid}}
   booking.reservation.declined: {aggregate: booking, class: internal, payload: {booking_id: uuid, reservation_id: uuid, supplier_id: uuid}}
@@ -104,7 +109,7 @@ events:
   # operations
   ops.job.created: {aggregate: operation_job, class: internal, payload: {job_id: uuid, segment_id: uuid, part_no: integer}}
   ops.job.updated: {aggregate: operation_job, class: internal, payload: {job_id: uuid, changed_fields: "string[]"}}
-  ops.job.cancelled: {aggregate: operation_job, class: internal, payload: {job_id: uuid, late: boolean, reason: string}}
+  ops.job.cancelled: {aggregate: operation_job, class: internal, payload: {job_id: uuid, late: boolean, reason_code: code}}
   ops.job.ready: {aggregate: operation_job, class: internal, payload: {job_id: uuid}}
   ops.job.blocked: {aggregate: operation_job, class: internal, payload: {job_id: uuid, failing_rules: "uuid[]"}}
   ops.job.assigned: {aggregate: operation_job, class: internal, payload: {job_id: uuid, assignment_id: uuid, resource_type: string, resource_id: uuid}}
@@ -115,7 +120,7 @@ events:
   ops.job.client_on_board: {aggregate: operation_job, class: internal, payload: {job_id: uuid, at: instant, device_seq: "integer?"}}
   ops.job.completed: {aggregate: operation_job, class: internal, payload: {job_id: uuid, at: instant, device_seq: "integer?"}}
   ops.job.no_show: {aggregate: operation_job, class: internal, payload: {job_id: uuid, at: instant}}
-  ops.job.aborted: {aggregate: operation_job, class: internal, payload: {job_id: uuid, at: instant, reason: string}}
+  ops.job.aborted: {aggregate: operation_job, class: internal, payload: {job_id: uuid, at: instant, reason_code: code}}
   ops.assignment.offered: {aggregate: operation_job, class: internal, payload: {assignment_id: uuid, job_id: uuid, resource_type: string, resource_id: uuid, response_deadline: "instant?"}}
   ops.assignment.accepted: {aggregate: operation_job, class: internal, payload: {assignment_id: uuid, job_id: uuid}}
   ops.assignment.declined: {aggregate: operation_job, class: internal, payload: {assignment_id: uuid, job_id: uuid}}
@@ -141,6 +146,8 @@ events:
   pay.cash.written_off: {aggregate: cash_collection, class: financial, payload: {cash_collection_id: uuid, amount: Money}}
   pay.cash.not_collected: {aggregate: cash_collection, class: financial, payload: {cash_collection_id: uuid, amount: Money, reversal_payment_id: uuid}}
   pay.payment_intent.opened: {aggregate: payment_intent, class: financial, payload: {payment_intent_id: uuid, booking_id: uuid, amount: Money}}
+  pay.payment_intent.paid: {aggregate: payment_intent, class: financial, payload: {payment_intent_id: uuid, booking_id: uuid}}
+  pay.payment_intent.expired: {aggregate: payment_intent, class: financial, payload: {payment_intent_id: uuid, booking_id: uuid}}
   pay.payment.captured: {aggregate: payment, class: financial, payload: {payment_id: uuid, booking_id: uuid, method: string, amount: Money}}
   pay.payment.settled: {aggregate: payment, class: financial, payload: {payment_id: uuid, booking_id: uuid, method: string, amount: Money}}
   pay.payment.failed: {aggregate: payment, class: financial, payload: {payment_id: uuid, booking_id: uuid, method: string}}
@@ -160,6 +167,8 @@ events:
   fin.settlement.executed: {aggregate: settlement, class: financial, payload: {settlement_id: uuid, amount: Money}}
   fin.settlement.reversed: {aggregate: settlement, class: financial, payload: {settlement_id: uuid, reversing_settlement_id: uuid}}
   fin.period.closed: {aggregate: financial_period, class: financial, payload: {period_id: uuid}}
+  fin.reconciliation.completed: {aggregate: reconciliation_run, class: financial, payload: {reconciliation_run_id: uuid, local_date: date, mismatches: integer}}
+  fin.credit_note.issued: {aggregate: booking, class: financial, payload: {credit_note_id: uuid, booking_id: uuid, amount: Money}}
   # communication / documents
   comm.message.drafted: {aggregate: message, class: personal, payload: {message_id: uuid, conversation_id: "uuid?", channel: string, author_type: string}}
   comm.message.approved: {aggregate: message, class: internal, payload: {message_id: uuid}}
@@ -169,7 +178,9 @@ events:
   comm.message.read: {aggregate: message, class: internal, payload: {message_id: uuid}}
   comm.message.failed: {aggregate: message, class: internal, payload: {message_id: uuid, error_code: string}}
   comm.message.received: {aggregate: message, class: personal, payload: {message_id: uuid, conversation_id: uuid}}
+  comm.trip_link.issued: {aggregate: booking, class: internal, payload: {booking_id: uuid, message_id: uuid}}
   doc.document.generated: {aggregate: document, class: internal, payload: {document_id: uuid, kind: string, subject_type: string, subject_id: uuid}}
+  doc.file.uploaded: {aggregate: file, class: internal, payload: {file_id: uuid, classification: code}}
   # integration / intake
   integ.integration.created: {aggregate: integration, class: internal, payload: {integration_id: uuid, provider: string}}
   integ.integration.degraded: {aggregate: integration, class: internal, payload: {integration_id: uuid, error_code: string}}

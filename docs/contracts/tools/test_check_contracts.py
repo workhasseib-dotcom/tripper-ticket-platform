@@ -138,6 +138,72 @@ def m_query_tenant_param(s):
     s["queries"]["queries"]["booking.list"]["params"]["tenant_id"] = "uuid"
 
 
+# ── checks added after the independent security/consistency reviews ──
+def m_step_up_dropped(s):
+    s["registry"]["integ.pause_integration"].pop("step_up", None)
+
+
+def m_critical_without_step_up(s):
+    s["registry"]["iam.assign_role"]["step_up"] = False
+
+
+def m_mask_unresolved(s):
+    s["permissions"]["masks"]["finance.cost.view"].append("BookingItem/cost_minor")
+
+
+def m_automatable_not_reviewed(s):
+    s["registry"]["booking.add_segment"]["automatable"] = True
+
+
+def m_reject_automatable(s):
+    s["registry"]["booking.reject_booking"]["automatable"] = True
+    s["automatable_review"]["booking.reject_booking"] = "x"
+
+
+def m_file_scope_tenant(s):
+    s["registry"]["doc.request_file_access"]["scope"] = {"record": "tenant", "from": "path.file_id"}
+
+
+def m_session_scope_with_path(s):
+    s["registry"]["fin.write_off_open_item"]["scope"] = {"record": "tenant", "from": "session"}
+
+
+def m_readonly_input_field(s):
+    s["schemas"]["StayDetail"]["properties"]["customer_segment"].pop("readOnly")
+
+
+def m_event_without_producer(s):
+    s["registry"]["pay.apply_provider_event"]["emits"].remove("pay.payment.failed")
+
+
+def m_four_eyes_without_request_event(s):
+    s["registry"]["pay.write_off_cash"]["emits"].remove("wf.approval_request.requested")
+
+
+def m_secret_output_missing(s):
+    s["registry"]["iam.create_api_client"].pop("secret_output")
+
+
+def m_money_proposable_without_escalation(s):
+    s["registry"]["pay.request_refund"].pop("risk_escalation")
+
+
+def m_null_field(s):
+    s["registry"]["booking.create"]["summary"] = None
+
+
+def m_target_permission_misused(s):
+    s["registry"]["booking.create"]["permission"] = "@target"
+
+
+def m_event_free_text_reason(s):
+    s["events"]["events"]["booking.booking.cancelled"]["payload"]["reason"] = "string"
+
+
+def m_split_precondition(s):
+    s["registry"]["catalog.create_rate"]["preconditions"] = ["no overlapping rate for the same variant", "channel"]
+
+
 MUTANTS = [v for k, v in sorted(globals().items()) if k.startswith("m_")]
 
 

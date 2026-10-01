@@ -236,7 +236,7 @@ flight/route) producing **DuplicateCandidate** records for human resolution (`10
 ### 3.8 Communication and documents
 - **Conversation (A)**: a thread with a party on one channel, linked to customer/booking.
 - **Message (A)**: direction, channel, template + version, language, author (user / AI draft
-  approved by user / system automation), delivery state (`23` §9), provider message id.
+  approved by user / AI concierge reply under `09` §4a / system automation), delivery state (`23` §9), provider message id.
 - **MessageTemplate (A)** → **TemplateVersion (E)**: per tenant, per language, channel-specific
   (WhatsApp template approval status tracked).
 - **Notification (A)**: internal alert to users.

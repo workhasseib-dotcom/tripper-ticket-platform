@@ -1,6 +1,6 @@
 # API and contract conventions (v1)
 
-Status: **DRAFT v1 — for owner review.** Normative for every HTTP operation, schema, action and
+Status: **DRAFT v1 (revision 2, after independent security and consistency reviews) — for owner review.** Normative for every HTTP operation, schema, action and
 event in `docs/contracts/`. "MUST" statements become contract tests in P0 skeleton / P1.
 
 ## 1. Surfaces and base paths
@@ -21,7 +21,19 @@ answered `404` (never `403`, so the endpoint's existence is not confirmed).
 Front-end origins (`app.`, `field.`, `portal.` on the OD-20 domain) reach the API through a
 same-origin proxy path, so each surface's cookie stays first-party to its own origin.
 CSRF: a state-changing request on a cookie surface MUST carry `X-CSRF-Token` equal to the
-session's CSRF secret; the partner surface uses bearer credentials and no cookies.
+session's CSRF secret **and** an `Origin` header of that surface's own origin; the partner surface
+uses bearer credentials and no cookies.
+
+**Auth surface rules.** Before a tenant is chosen the user holds a pre-tenant session cookie
+`__Host-tos_auth` (`Secure`, `HttpOnly`, `SameSite=Strict`, short TTL) used only by
+`/auth/v1/memberships`, `/auth/v1/sessions` and `/auth/v1/invitations/accept-existing`; every
+`/auth/v1` POST checks `Origin`. The session id **rotates** after MFA and on session creation.
+`/auth/v1/sessions` refuses a membership whose kind does not match the requested surface. Magic
+links are **single use**, short-lived, purpose-bound, hashed at rest and redeemed through a
+confirm step (`16` §2); a new device needs a new link. Field-device enrolment codes are one-time,
+≥ 128-bit (26 base32 characters), short-lived and attempt-capped. An invitation sets a password
+only for a new user; an existing user accepts after logging in. Login answers identically for
+unknown e-mail and wrong password.
 
 ## 2. Tenant context
 
@@ -31,6 +43,11 @@ session's CSRF secret; the partner surface uses bearer credentials and no cookie
   `SET LOCAL` per transaction (`05` §2).
 - A record of another tenant, or outside the principal's scope, is answered `404` exactly like a
   missing record (IDOR suite, `06` §7).
+- **Every identifier in a request** (path, query or body — e.g. `customer_id`, `supplier_id`,
+  `contact_point_id`, `file_id`, `payment_intent_id`, `subject`) is resolved under the principal's
+  scope before use; an unresolvable id answers `404`. An action's `scope` names the record whose
+  scope decides (`actions/registry.v1.yaml`); records named in the path are always the scope
+  record, never "tenant from session".
 - Platform administration (tenant lifecycle, no tenant data) is a separate surface defined with
   the platform module; it is out of contracts v1.
 
@@ -44,6 +61,8 @@ session's CSRF secret; the partner surface uses bearer credentials and no cookie
   - command on a record: `POST /<collection>/{id}/<verb>` (e.g. `POST /booking-items/{booking_item_id}/cancel`)
   - there are **no** `PUT`, `PATCH` or `DELETE` operations; amendments are named commands so that
     each change has its own permission, risk class, audit template and events.
+  - a request that carries a `readOnly` property (e.g. a derived status or `customer_segment`)
+    is refused with `400 unknown_field`; derived facts are always computed by the server.
 - One command = one database transaction: state change + audit row + outbox events (`07` §1).
 
 ## 4. Idempotency (MUST on every command)
@@ -55,7 +74,11 @@ session's CSRF secret; the partner surface uses bearer credentials and no cookie
 - Same key + different request hash → `409` with problem code `idempotency_key_reused`.
 - Retention: at least 24 hours; **at least 30 days for money actions** (`actions/registry`
   `money: true`) and for partner/webhook writes.
-- Field-app events are idempotent by `(device_id, device_seq)` (`12` §5) in addition to the key.
+- Field-app events are idempotent by `(tenant, membership, device, device_seq)` (`12` §5), where the
+  device comes from the enrolled field session, never from the request body.
+- **Secret-bearing responses** (actions with `secret_output`, e.g. a new API key or an enrolment
+  code) are never stored for replay: a replay answers `409 idempotency_key_reused` without the
+  secret, and the client issues a new request.
 
 ## 5. Optimistic concurrency
 
@@ -135,8 +158,12 @@ session's CSRF secret; the partner surface uses bearer credentials and no cookie
 ## 11. Field masks and `can`
 
 - A field the principal may not see is **omitted** (not `null`), and its JSON pointer is listed in
-  `meta.masked` so the UI can render "hidden". Mask rules are in `actions/permissions.v1.yaml`
-  (`masks`).
+  `meta.masked` so the UI can render "hidden". Mask rules are schema pointers in
+  `actions/permissions.v1.yaml` (`masks`), checked to resolve by `tools/validate.py`.
+- Masks apply equally to **history and payload documents**: `BookingChange.before/after`,
+  `AuditEvent.before/after`, `AiAction.payload` and `ApprovalRequest.payload` omit masked field
+  paths for principals without the key (cost and margin never leak through history or the
+  approval inbox).
 - Records carry `can: { "<action name>": true|false }` computed server-side for rendering only.
   The UI never decides permissions (`06` §4).
 
@@ -145,20 +172,32 @@ session's CSRF secret; the partner surface uses bearer credentials and no cookie
 `GET /console/v1/stream` and `GET /field/v1/stream` (`text/event-stream`, `Last-Event-ID`
 supported). Every message is an invalidation notice only:
 `{ "type": "booking.item.confirmed", "aggregate_type": "booking", "id": "…", "version": 7 }` —
-no amounts, prices or personal data; same-tenant and same-surface sessions only; field streams
-only carry notices for jobs the driver can see (`07` §5).
+no amounts, prices or personal data; same-tenant and same-surface sessions only, and only for
+aggregates the session can read under its scope (incident notices only with
+`ops.incidents.view`); field streams only carry notices for jobs the driver can see (`07` §5).
 
 ## 13. Webhooks
 
 - **Inbound** (`/hooks/v1/{public_endpoint_id}`): body limit per integration (default 1 MiB,
-  `413` above). The raw body is quarantined, then signature + timestamp window are verified
-  before parsing (`10` §5). Responses: `202` (accepted, including duplicates), `401` (signature or
-  timestamp invalid; empty body), `404` (unknown or disabled endpoint — identical responses).
+  `413` above), per-endpoint rate limit. Signature and timestamp (window ±5 minutes) are verified
+  **in memory before anything is stored**; only verified bodies are persisted (encrypted), rejected
+  deliveries are logged as metadata only (`10` §5). Deduplication uses the provider event id, or
+  the body hash when the provider sends none. During secret rotation both secrets are accepted for
+  at most 7 days. Responses: `202` (accepted, including duplicates); `401` with an empty body for
+  an unknown endpoint, a disabled endpoint, a bad signature or a stale timestamp — identical, so
+  endpoint existence is not revealed.
 - **Outbound** (Travel OS → tenant systems, `10` §8): `POST` JSON with headers
   `TravelOS-Event-Id`, `TravelOS-Event-Type`, `TravelOS-Signature: t=<unix>,v1=<hex HMAC-SHA256 of
   "<t>.<raw body>">`; receivers reject `t` older than 5 minutes; at-least-once with retries;
   dual-secret overlap on rotation. Body = the public projection of the event (no internal
   fields). Subscriptions per event type; delivered only for the subscriber's tenant.
+
+## 13a. Channels and source kinds
+
+`Booking.source_channel` (where the booking came from) and `IntakeItem.source_kind` (how the input
+arrived) are different facts: `manual` ↔ staff entry; `website`/`provider` ↔ `provider` (signed
+webhook or pull); `partner_api` ↔ `api`; `email`/`whatsapp` ↔ the same; `import` ↔ `upload`;
+`quote` ↔ quote acceptance (no intake item); `portal` ↔ portal booking (P15).
 
 ## 14. Versioning and change control
 
@@ -175,3 +214,37 @@ only carry notices for jobs the driver can see (`07` §5).
 Per IP, per user, per tenant and per integration (`16` §3); responses carry `RateLimit-Limit`,
 `RateLimit-Remaining`, `RateLimit-Reset`; `429` with `Retry-After`. Stricter on `/auth/v1`, magic
 links, public forms and AI endpoints. Numeric limits are configuration, set in P1.
+
+## 16. Authorization rules (normative, `06`)
+
+### 16.1 No escalation
+A principal may grant, assign or invite only `(permission, scope, scope_ref)` pairs it holds
+itself with an equal or wider scope (GLOBAL ⊇ BRANCH ⊇ TEAM ⊇ OWN; ASSIGNED is never wider), and
+may change a role only if it holds every permission of the result for every scope the role is
+assigned with. Owner and system-template roles are granted or changed only by an owner; the owner
+role never loses a permission and the last active owner can be neither suspended, revoked nor
+stripped. Suspending, reactivating or revoking another member, or removing their roles, requires
+that the actor's grants cover the target's grants.
+
+### 16.2 Approvals
+- `@target` (approval actions): the approver must hold the target action's own permission **and
+  scope** at execution time and, when the target is four-eyes, its `approve_permission`; the
+  target's `step_up` and `additional_permissions` apply to the approver.
+- Four-eyes: approver ≠ requester. For an AI proposal the requester is `requested_by`; an approver
+  who **edits** the payload of a four-eyes target becomes its requester, so the edit becomes a new
+  ApprovalRequest for someone else. Edits never change record identifiers.
+- Actions that are themselves the approval step (`pay.approve_refund`, `fin.approve_settlement`)
+  carry an `approver_rule` instead of `four_eyes` (no second approval).
+- `@requester`: only the requester (withdrawing an approval request).
+
+### 16.3 Automation policies
+Only actions with `automatable: true` (listed with a reason in `automatable_review`) can be
+automated; never money movements, cancellations, four-eyes or CRITICAL actions (OD-21(e)). A
+policy may fix only the action's `policy_params`; recipients and records always come from the
+trigger record. Approval of a policy is four-eyes (approver ≠ creator) and the approver must hold
+the action's own permission.
+
+### 16.4 Risk escalation
+`risk_escalation` raises an action to CRITICAL above a tenant threshold (e.g. refunds, payment
+intents, settlements above `money.critical_threshold`): CRITICAL is never proposed by the AI and
+always needs step-up (`09` §2, OD-21(d)).
