@@ -6,11 +6,11 @@ Updated: 2026-10-01
 |---|---|
 | Phase | **P0 — architecture package v1.9 (after eight independent reviews + owner decisions of 2026-10-01, incl. OD-04 EU hosting and OD-05 stack), awaiting owner architecture review** |
 | Product code | None (by design) |
-| Repository | Local git repository `travel-os` (not yet pushed). Needs a **private** remote (OD-20). Must not go into the public `travelhub` repository |
+| Repository | Local git repository `travel-os` (not yet pushed). Needs a **private** remote (OD-20 decided; owner to create it and give the account/org + repository name). Must not go into the public `travelhub` repository |
 | Databases / environments | None created |
 | Production impact | None. Travel Hub Production untouched |
 | Relationship to other projects | Independent of Travel Hub Production and of the Tripper Ticket platform (no shared code, data, credentials). OD-02 open |
-| Next safe action | Owner reviews the package and answers the open decisions. **Before contracts/skeleton (P0):** OD-20 only (OD-04 EU hosting and OD-05 stack decided 2026-10-01; OD-14 decided via OD-21(h); OD-21 fully decided). P0 infra later needs owner confirmation of the provider and exact EU region. **Before P1:** OD-06, OD-19, OQ-OPS-1. **Before P2–P6:** OD-08, OD-09, OD-10, OD-11, OD-12, OD-13, OD-16, OD-17. **Before P13 (TripperTicket adapter):** OD-02. OD-01/03/07/15/18 as early as possible |
+| Next safe action | Owner reviews the package and answers the open decisions. **Before contracts/skeleton (P0):** all gating decisions taken (OD-04, OD-05, OD-20 decided 2026-10-01; OD-14 via OD-21(h); OD-21 fully decided); waiting for the owner's go-ahead to start P0 contracts. Owner inputs still needed: private repository name (before the first push), domain name (before any hosted environment), cloud provider + exact EU region (before P0 infra). **Before P1:** OD-06, OD-19, OQ-OPS-1. **Before P2–P6:** OD-08, OD-09, OD-10, OD-11, OD-12, OD-13, OD-16, OD-17. **Before P13 (TripperTicket adapter):** OD-02. OD-01/03/07/15/18 as early as possible |
 | After approval | Contracts v1 (OpenAPI, events, action registry, adapter interface) → monorepo skeleton + CI → Phase 1 |
 
 ## How to resume (any new session)

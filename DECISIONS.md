@@ -29,8 +29,8 @@ service-type part of ADR-0024, ACCEPTED by the owner (OD-21, 2026-10-01), and AD
 
 ## Owner decisions — OPEN
 
-Open: OD-01…OD-03, OD-06…OD-07, OD-09…OD-13, OD-15…OD-20 in `OPEN_QUESTIONS.md`; partly decided: OD-08 (recognition
-principle decided); decided: OD-04, OD-05, OD-14 (via OD-21(h)), OD-21 (all items), OD-22, OD-23.
+Open: OD-01…OD-03, OD-06…OD-07, OD-09…OD-13, OD-15…OD-19 in `OPEN_QUESTIONS.md`; partly decided: OD-08 (recognition
+principle decided); decided: OD-04, OD-05, OD-20 (principle; names pending), OD-14 (via OD-21(h)), OD-21 (all items), OD-22, OD-23.
 
 ## Owner decisions — given 2026-10-01
 
@@ -69,3 +69,7 @@ principle decided); decided: OD-04, OD-05, OD-14 (via OD-21(h)), OD-21 (all item
   created); the proposed stack of `02` §4 is approved — ADR-0002, 0003, 0004, 0005, 0006, 0007,
   0010, 0012 and the Next.js technology in ADR-0011 accepted. The remaining ADRs stay proposed
   with the architecture package.
+- **OD-20 APPROVED** (owner: "موافق على المستودع الخاص والدومين المنفصل"): the code lives in a
+  private GitHub repository under the owning entity, never in the public `travelhub` repository;
+  the platform gets its own domain/subdomain, separate from Travel Hub's. The account/organization,
+  repository name and domain name are still to be supplied by the owner.
