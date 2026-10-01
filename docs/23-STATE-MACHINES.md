@@ -60,7 +60,7 @@ Only the invitee accepts an invitation; nobody changes their own membership stat
   `outcome_at`, `outcome_reason`). Commanded edges listed in this file are enforced; anything
   else is refused. **No commanded final fact may be written once service has started** where it
   would hide delivered service: `DECLINED`, item cancel and package cancel are allowed only while
-  no segment (or child) has started.
+  no segment (or child) has started ("started" as defined under *Outcome command* below).
 - **Derived statuses are pure functions** of those facts and of child records. The functions
   below are total (every input combination has exactly one value) and use explicit precedence;
   a **commanded final fact always wins** over the derived part (a `DECLINED` or `CANCELLED` item

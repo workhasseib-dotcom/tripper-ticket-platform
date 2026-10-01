@@ -22,12 +22,13 @@ Format: date — decision — status — source. Architecture decisions are deta
 
 ## Architecture decisions — PROPOSED (awaiting owner review)
 
-ADR-0001 … ADR-0030, listed in `docs/ADR/README.md`.
+ADR-0001 … ADR-0030, listed in `docs/ADR/README.md` — except ADR-0009, ADR-0026 and the
+service-type part of ADR-0024, ACCEPTED by the owner (OD-21, 2026-10-01).
 
 ## Owner decisions — OPEN
 
-Open: OD-01…OD-07, OD-09…OD-20 in `OPEN_QUESTIONS.md`; partly decided: OD-08 (recognition
-principle decided) and OD-21(a) (two sub-points to confirm); decided: OD-21 (rest), OD-22, OD-23.
+Open: OD-01…OD-07, OD-09…OD-13, OD-15…OD-20 in `OPEN_QUESTIONS.md`; partly decided: OD-08 (recognition
+principle decided) and OD-21(a) (two sub-points to confirm); decided: OD-14 (via OD-21(h)), OD-21 (rest), OD-22, OD-23.
 
 ## Owner decisions — given 2026-10-01
 
@@ -54,7 +55,7 @@ principle decided) and OD-21(a) (two sub-points to confirm); decided: OD-21 (res
 - **OD-22 APPROVED:** the traveller concierge may send informational, grounded replies inside
   customer-initiated conversations without per-message approval, under the controls of
   `09` §4a; commitments go to staff; per-tenant draft-only switch.
-- **Hotel proposals APPROVED** ("اقتراحاتك كلها صح"): hold availability with the hotel while the
+- **Hotel proposals APPROVED** (owner's words: "اقتراحتك كلها صح و ممتاز"): hold availability with the hotel while the
   quote is open and finalize the hotel confirmation after payment; B2B agreement terms =
   prepayment %, credit limit, due days.
 

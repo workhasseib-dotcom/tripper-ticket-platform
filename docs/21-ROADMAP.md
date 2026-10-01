@@ -1,6 +1,7 @@
 # 21 — Phase Plan (Roadmap)
 
-Status: PROPOSED — sequence and scope are owner decision OD-14.
+Status: phase **order** (transfer-first) approved by the owner (OD-21(h) / OD-14, 2026-10-01);
+phase **scope** PROPOSED.
 
 ## 1. Challenge to the mission's draft order
 

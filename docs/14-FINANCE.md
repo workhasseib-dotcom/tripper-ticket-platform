@@ -68,13 +68,14 @@ company fee optional): completion → revenue 100, cost 70; correction → rever
 income 23 (+ optional company fee) and cost 23 payable to the hotel; refund the rest of the
 deposit. Cancelled legs of an item that ends `COMPLETED` contribute only their cancellation fee
 (posted on `booking.segment.cancelled`); their price is excluded from recognized revenue. (The
-"fee retained" row above **is** the `NO_SHOW` recognition, not an extra posting.)
+"fee retained" row above **is** the `NO_SHOW` recognition or the segment's cancellation fee —
+never an extra posting on top of them.)
 Recognition held by an "unconfirmed service" Issue is released when that Issue is resolved
-**or dismissed** (`ops.issue.resolved` / status `DISMISSED`); reopening it does not reverse a
+**or dismissed** (`ops.issue.resolved` / `ops.issue.dismissed`); reopening it does not reverse a
 released recognition — later changes go through the outcome command.
 
 *Proposed details (architect — to be confirmed with the accountant, OD-08):* recognition runs on
-every item-final event of **component items only** (as defined above) (a package's parent item recognizes nothing;
+every item-final event of **component items only** (a package's parent item recognizes nothing;
 its price is allocated to the children by `revenue_allocation`); an item `COMPLETED` with one
 failed leg recognizes its revenue and the failed leg's refund/credit is a separate posting per
 policy; for `NO_SHOW`, revenue is the no-show/cancellation fee per the applicable policy (for

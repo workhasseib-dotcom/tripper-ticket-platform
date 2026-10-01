@@ -20,7 +20,7 @@ recommendation where one exists; the owner decides.
 | OD-11 | Flight data provider; maps/geocoding provider | Cost, coverage of HRG/SSH/CAI etc. | Shortlist after coverage/cost test | P4 |
 | OD-12 | Driver privacy policy: which customer contact data drivers see (direct phone vs masked/relay), location sharing rules | Privacy + operations | Minimum necessary; masked contact where feasible; location only during active jobs | P4 |
 | OD-13 | Retention periods (passport copies, messages, AI logs, customer data, financial records) | Compliance | Set with legal advice | P2/P5 |
-| OD-14 | Phase order and first vertical slice | Time to value | Transfer-first slice (`21` §1–2) | Planning |
+| OD-14 | **DECIDED 2026-10-01 via OD-21(h): transfer-first phase order.** Phase order and first vertical slice | Time to value | Transfer-first slice (`21` §1–2) | Planning |
 | OD-15 | Team, budget, timeline expectations; who reviews (independent reviewers) | Feasibility | Small senior team + independent security/money review per gate | Planning |
 | OD-16 | Read-only discovery access to Travel Hub's current systems (stack, data, volumes) | Migration and intake design | Owner-approved read-only exports; no production changes | P3, P14 |
 | OD-17 | Partner access: TripperTicket, Intui, OnWayTransfers, FindTransfers, World Transfer — official API documentation, agreements, credentials | Adapters | Request documentation now; e-mail intake / import as fallback | P3, P13 |
