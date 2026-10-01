@@ -33,6 +33,11 @@ DNS + CDN/WAF ─► app.<domain> (web) · field.<domain> (PWA) · portal.<domai
 ```
 - The new platform lives on its **own domain/subdomain** and infrastructure, separate from
   Travel Hub Production (OD-20).
+- **Hosting as decided (OD-04, 2026-10-01):** containers run on Hostinger VPS in Paris (a Hostinger account
+  separate from any Travel Hub hosting); PostgreSQL is a managed EU service in France (provider to be
+  confirmed). Across providers the database connection uses TLS with server-certificate verification and an
+  allow-list of the VPS addresses; Redis runs on the VPS and is never the source of truth (the outbox is).
+  The diagram above is the logical shape; managed Kubernetes is not used at this stage.
 - Workers are split by queue class so a provider outage or AI backlog cannot starve operations
   messaging.
 - The edge forwards to `api` only the surface prefixes (`/auth/v1`, `/console/v1`, `/field/v1`,

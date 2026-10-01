@@ -111,4 +111,11 @@ principle decided); decided: OD-04, OD-05, OD-20 (principle; names pending), OD-
   parent; `tenant_id` ⇒ class `tenant`; no materialized views, foreign tables or large objects;
   views `security_invoker`; definer functions owned by `tos_resolver` only; `tos_migrator` added to
   the role table; conformance runs inside every migration's transaction.
+- **OD-04 hosting detail** (owner, 2026-10-01: "هوستجر", then "ب، والسيرفر في فرنسا"): the applications run
+  on Hostinger VPS in Paris, France; PostgreSQL runs on a **managed** EU PostgreSQL service in France (the
+  provider operates backups, point-in-time recovery and the standby) rather than self-run on the VPS, because
+  the ledger and bookings are the most valuable data. The managed database provider is still to be confirmed
+  (proposal: Scaleway Paris; alternative: OVHcloud France). Consequence for `18`: the application servers reach
+  the database across providers, so the connection is TLS with server verification and restricted to the VPS
+  addresses; Redis runs on the VPS (queues are rebuilt from the outbox, never the source of truth).
 
