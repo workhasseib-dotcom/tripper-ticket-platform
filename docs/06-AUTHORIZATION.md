@@ -83,7 +83,7 @@ Expressed as code in the `auth` package (versioned, unit-tested, reviewable), no
 
 - Every AI run executes **for a requesting principal** (`requested_by`: the user) or a
   **tenant automation policy** (which itself has an approving owner and a narrow action list).
-- The **traveller concierge** (if OD-22 is approved) runs for the verified customer with `OWN`
+- The **traveller concierge** (OD-22, approved) runs for the verified customer with `OWN`
   scope through the portal pool (`app_portal`), and its authority to send replies comes from the
   tenant's approved concierge policy — never from staff permissions.
 - The **driver assistant** runs for the driver with `ASSIGNED` scope through the field pool.

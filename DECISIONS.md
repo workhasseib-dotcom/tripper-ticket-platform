@@ -26,7 +26,8 @@ ADR-0001 … ADR-0030, listed in `docs/ADR/README.md`.
 
 ## Owner decisions — OPEN
 
-OD-01 … OD-23 in `OPEN_QUESTIONS.md`.
+Open: OD-01…OD-07, OD-09…OD-20 in `OPEN_QUESTIONS.md`; partly decided: OD-08 (recognition
+principle decided) and OD-21(a) (two sub-points to confirm); decided: OD-21 (rest), OD-22, OD-23.
 
 ## Owner decisions — given 2026-10-01
 
@@ -47,3 +48,13 @@ OD-01 … OD-23 in `OPEN_QUESTIONS.md`.
   and no-show follow each hotel's own cancellation policy (`13` §4b).
 - **OD-23 DECIDED:** the customer is charged the same as the hotel's cancellation/no-show charge,
   with an optional additional company fee configurable in settings.
+- **OD-21 (b), (c), (d), (f), (h) APPROVED** ("أيوه كلهم"): AI as a module (no separate AI
+  service), service types as plug-ins, CRITICAL risk class, supplier portal read-only first,
+  transfer-first phase order. ADR-0009, ADR-0024, ADR-0026 accepted.
+- **OD-22 APPROVED:** the traveller concierge may send informational, grounded replies inside
+  customer-initiated conversations without per-message approval, under the controls of
+  `09` §4a; commitments go to staff; per-tenant draft-only switch.
+- **Hotel proposals APPROVED** ("اقتراحاتك كلها صح"): hold availability with the hotel while the
+  quote is open and finalize the hotel confirmation after payment; B2B agreement terms =
+  prepayment %, credit limit, due days.
+

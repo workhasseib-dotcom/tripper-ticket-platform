@@ -28,7 +28,7 @@ Connectors expose health, rate limits and errors like any integration (`10` §4)
 ## 3. Message record (required fields)
 
 `tenant · customer · booking · channel · template + version · language · sender (user / AI-draft
-approved by user / AI concierge reply under OD-22 (`09` §4a) / automation policy / system) · delivery state · timestamps · provider message
+approved by user / AI concierge reply (`09` §4a) / automation policy / system) · delivery state · timestamps · provider message
 id · ai_action_id (if AI drafted) · conversation`. Bodies containing personal data are stored
 encrypted with classification; logs carry ids only.
 

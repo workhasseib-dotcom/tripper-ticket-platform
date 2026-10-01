@@ -28,19 +28,20 @@ recommendation where one exists; the owner decides.
 | OD-19 | UI languages vs communication languages (EN/AR/DE/RU for messages; which for staff UI and portal?) | i18n scope | Staff UI EN + AR; portal and messages EN/AR/DE/RU | P1/P5 |
 | OD-20 | Private repository host/organization and the new platform's domain/subdomains | Separation from Travel Hub Production | Private GitHub repo under an org owned by the operating entity; new domain separate from Travel Hub's | P0 |
 | OD-21 | Approve the architect's deviations from the mission: (a) inquiry/quote separated from booking statuses, derived booking payment status, `ISSUE` not a job state (`23` §0); (b) no separate `/apps/ai` deployable (`02` §1); (c) Transfer/Tour/Hotel/Package as service-type plug-ins, not separate contexts (`03` §1); (d) added CRITICAL risk class, never proposed by agents in v1 (`09` §2); (e) money movements and cancellations not automatable in v1 (`09` §4); (f) supplier portal read-only first (`12` §8); (g) customer portal in P15 (`21`); (h) phase order (`21` §1) | These change the mission's suggested design | Approve all, or reject individually | P0 contracts |
-| OD-22 | Traveller concierge autonomy: may it send **informational, grounded** replies inside customer-initiated conversations without per-message approval (`09` §4a, `08` §14)? Which topics are allowed (own trip, destination guide, published prices)? | Direct customer contact by AI | Yes, within the listed limits, with a draft-only switch per tenant | P11 |
-| OD-23 | **DECIDED 2026-10-01:** B2C pays the full amount before confirmation; B2B per contract terms; the customer is charged the same as the hotel's cancellation/no-show charge, plus an optional company fee configurable in settings | — | — | — |
+| OD-22 | **DECIDED 2026-10-01 (owner accepted the recommendation).** Traveller concierge autonomy: may it send **informational, grounded** replies inside customer-initiated conversations without per-message approval (`09` §4a, `08` §14)? Which topics are allowed (own trip, destination guide, published prices)? | Direct customer contact by AI | Yes, within the listed limits, with a draft-only switch per tenant | P11 |
+| OD-23 | Hotel prepayment and fees: full prepayment or deposit? Same charge as the hotel or an extra company fee? — **DECIDED 2026-10-01:** B2C pays the full amount before confirmation; B2B per contract terms; the customer is charged the same as the hotel's cancellation/no-show charge, plus an optional company fee configurable in settings | Customer terms, refunds, postings | — | — |
 
 **OD-21 status (2026-10-01):**
-- (a) **partly APPROVED**: inquiry and quote are separate from booking statuses; instant bookings
-  enter `CONFIRMED`. *Still open within (a):* derived booking payment status (`23` §7.4) and
-  "`ISSUE` is not a job state".
-- (e) **APPROVED**: no automation of money movements or cancellations; follow-ups may be automated.
+- (a) inquiry/quote separated from bookings, instant bookings `CONFIRMED` — **APPROVED**.
+  *Still to confirm within (a):* derived booking payment status (`23` §7.4) and "`ISSUE` is not
+  a job state" (not covered by the owner's answers so far).
+- (b) AI as a module inside api/worker, no separate `/apps/ai` deployable — **APPROVED**.
+- (c) Transfer/Tour/Hotel/Package as service-type plug-ins — **APPROVED**.
+- (d) CRITICAL risk class, never proposed by agents in v1 — **APPROVED**.
+- (e) no automation of money or cancellations; follow-ups may be automated — **APPROVED**.
+- (f) supplier portal read-only first — **APPROVED**.
 - (g) superseded: "My Trip" v1 moved to P5.
-- **Still open:** (b) no separate `/apps/ai` deployable — the owner's answer described the AI
-  capabilities wanted (assistants for travellers, drivers, staff, `08` §14), which the module
-  approach delivers, but did not decide the deployment question; (c) service types as plug-ins;
-  (d) CRITICAL risk class; (f) supplier portal read-only first; (h) phase order.
+- (h) phase order, transfer-first — **APPROVED**.
 
 ## B. Open technical/product questions (OQ)
 

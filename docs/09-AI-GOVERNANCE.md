@@ -19,7 +19,7 @@ payload valid against its schema. There is no "execute arbitrary SQL / API" tool
 | **LOW** | summarize, search, explain, recommend, draft (not sent), compute a brief | Executed immediately for the requesting user (read-only or draft-only effects) |
 | **MEDIUM** | create internal task/note, prepare quote (draft), prepare assignment (proposal), tag a customer, create an issue, propose intake commit | Requires one click confirmation by the user (or auto by policy) |
 | **HIGH** | send a customer/driver/supplier message, change booking data, change price, cancel, refund, record or reverse a payment, make a payment, dispatch/assign a driver, change a supplier confirmation | **Explicit human approval** by a user holding the action's permission (four-eyes where the action itself requires it) |
-| **CRITICAL** *(added by the architect — owner approval OD-21)* | bulk changes (>N records), money movements above a tenant threshold, data export, permission changes | Never proposed by agents in v1; human-only with step-up MFA |
+| **CRITICAL** *(architect proposal, approved by the owner — OD-21, 2026-10-01)* | bulk changes (>N records), money movements above a tenant threshold, data export, permission changes | Never proposed by agents in v1; human-only with step-up MFA |
 
 The risk class belongs to the **action**, not to the agent: the same `comm.send_message` is
 HIGH whether proposed by AI or by an automation.
@@ -59,10 +59,10 @@ action with fixed template/parameters`, e.g.
 - Follow-up messages (reminders, confirmations, notifications) **may** be automated (owner
   decision 2026-10-01); using owner-approved templates is the architect's proposed safeguard.
 
-## 4a. Traveller concierge replies (proposed, OD-22)
+## 4a. Traveller concierge replies (OD-22, approved 2026-10-01)
 
-Sending a message to a customer is HIGH risk (§2). The one proposed exception — **only if the
-owner approves OD-22** — is the traveller concierge (`08` §14): **replies inside a
+Sending a message to a customer is HIGH risk (§2). The one exception — **approved by the owner
+(OD-22, 2026-10-01)** — is the traveller concierge (`08` §14): **replies inside a
 customer-initiated conversation** may be sent without per-message approval when they are purely
 informational and grounded (own-trip facts from records, approved destination knowledge, or
 published prices from the pricing engine). It explicitly excepts these otherwise binding rules,

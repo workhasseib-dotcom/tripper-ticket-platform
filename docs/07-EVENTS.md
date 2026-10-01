@@ -89,7 +89,7 @@ Status: PROPOSED (ADR-0006, ADR-0028).
 | `ops.assignment.offered` / `.accepted` / `.declined` / `.expired` / `.withdrawn` | Assignment lifecycle | assignment_id, job_id, resource | dispatch board, comm, supplier portal |
 | `ops.run.dispatched` / `.completed` | Vehicle run lifecycle | run_id, job_ids | manifest, finance (driver cost per run) |
 | `ops.job_event.conflicted` | A field event arrived that conflicts with the current job state (recorded, not discarded) | job_id, job_event_id | ops inbox (issue) |
-| `ops.issue.opened` / `.resolved` / `.reopened` | Issue lifecycle (finance releases held recognition on `.resolved` of an "unconfirmed service" Issue) | issue_id, subject, severity | ops inbox, management alerts |
+| `ops.issue.opened` / `.resolved` / `.dismissed` / `.reopened` | Issue lifecycle (finance releases held recognition on `.resolved` or `.dismissed` of an "unconfirmed service" Issue) | issue_id, subject, severity | finance (held recognition), ops inbox, management alerts |
 | `ops.incident.reported` | Safety/security event | incident_id, severity | restricted alerting |
 | `ops.flight.changed` | Flight status/time change detected | flight_watch_id, before/after, affected segments | ops (re-plan suggestion), comm (draft), AI |
 | `pay.cash.recorded` / `.handed_over` / `.confirmed` / `.disputed` / `.written_off` / `.not_collected` | Driver cash (Commerce owns CashCollection) | cash_collection_id, amount | finance, ops (driver balance) |

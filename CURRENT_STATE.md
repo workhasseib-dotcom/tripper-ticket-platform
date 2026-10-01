@@ -4,13 +4,13 @@ Updated: 2026-10-01
 
 | Item | State |
 |---|---|
-| Phase | **P0 — architecture package v1.6 (after six independent reviews + owner decisions of 2026-10-01), awaiting owner architecture review** |
+| Phase | **P0 — architecture package v1.7 (after seven independent reviews + owner decisions of 2026-10-01), awaiting owner architecture review** |
 | Product code | None (by design) |
 | Repository | Local git repository `travel-os` (not yet pushed). Needs a **private** remote (OD-20). Must not go into the public `travelhub` repository |
 | Databases / environments | None created |
 | Production impact | None. Travel Hub Production untouched |
 | Relationship to other projects | Independent of Travel Hub Production and of the Tripper Ticket platform (no shared code, data, credentials). OD-02 open |
-| Next safe action | Owner reviews the package and answers the open decisions. **Before contracts/skeleton (P0):** OD-04, OD-05, OD-14, OD-20, remaining OD-21 items. **Before P1:** OD-06, OD-19, OQ-OPS-1. **Before P2–P6:** OD-08, OD-09, OD-10, OD-11, OD-12, OD-13, OD-16, OD-17. **Before P11 (assistants):** OD-22. **Before P13 (TripperTicket adapter):** OD-02. OD-01/03/07/15/18 as early as possible |
+| Next safe action | Owner reviews the package and answers the open decisions. **Before contracts/skeleton (P0):** OD-04, OD-05, OD-20, and the two sub-points of OD-21(a). **Before P1:** OD-06, OD-19, OQ-OPS-1. **Before P2–P6:** OD-08, OD-09, OD-10, OD-11, OD-12, OD-13, OD-16, OD-17. **Before P13 (TripperTicket adapter):** OD-02. OD-01/03/07/15/18 as early as possible |
 | After approval | Contracts v1 (OpenAPI, events, action registry, adapter interface) → monorepo skeleton + CI → Phase 1 |
 
 ## How to resume (any new session)
@@ -18,3 +18,14 @@ Updated: 2026-10-01
 1. Read `CLAUDE.md`, this file, `DECISIONS.md`, `OPEN_QUESTIONS.md`.
 2. Read `docs/00`–`docs/03`, `docs/23-STATE-MACHINES.md`, then the document for the area of work.
 3. Never start implementation of a module whose architecture and contracts are not approved.
+
+## P0 contracts backlog (from the reviews; to be specified with the contracts, not blocking the architecture)
+
+- Recognition rule details: compare income and cost lines (not the deposit/receivable split);
+  compute the target from current state (order-independent); an already-paid refund becomes a
+  receivable if an item returns to `COMPLETED`.
+- Fee destination when only one job of a multi-job segment is late-cancelled.
+- Driver/run costs and reservation commitments vs item recognition (commitments as open items,
+  not journal entries; not reversed by item corrections).
+- Snapshot the company fee rule on the item at booking time, like the hotel policy.
+

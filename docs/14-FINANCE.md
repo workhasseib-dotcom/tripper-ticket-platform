@@ -42,7 +42,7 @@ currency, tax and e-invoicing remain to be confirmed with the accountant (OD-08)
 | Driver hands over cash, finance confirms (payment SETTLED) | Cash on hand | Cash in transit |
 | Cash disputed | — (no posting; the open cash-in-transit balance stays visible and ages) | — |
 | Cash written off (customer paid, cash lost / not handed over; four-eyes) — the CASH payment stays `CAPTURED` (debt paid, never settled into company cash) | Write-offs expense (or Driver receivable, per policy) | Cash in transit |
-| Item outcome corrected (e.g. `COMPLETED` → `NO_SHOW`) | Reverse the previous recognition entry; post the new one (fee per policy) | (mirror) |
+| Item outcome corrected (e.g. `COMPLETED` → `NO_SHOW`) | Reverse the previous recognition (revenue **and** cost accruals); post the new one (fee per policy) | (mirror) |
 | Cancellation / no-show fee retained (per product or hotel policy) | Customer deposits / Receivable (if unpaid, e.g. B2B) | Cancellation fees (income); for hotels also Cost of sales against Supplier payable for what the hotel charges |
 | Cash not collected (dispute: customer never paid; four-eyes) — reversal payment of the CASH payment, no write-off | Customer deposits / Receivable | Cash in transit |
 | Marketplace payout with commission withheld (gross 100, commission 15, net 85) | Bank 85 · Commission expense 15 | Marketplace receivable 100 |
@@ -56,6 +56,8 @@ If the service is delivered and the money has not arrived (e.g. a B2B agent payi
 end), the revenue is recognized at delivery against a **receivable** on that customer. Other
 tenants may configure another policy; it is implemented as posting rules, not code forks.
 Base currency, VAT and e-invoicing remain open (OD-08, with the accountant).
+
+*Proposed mechanism (architect — to be confirmed with the accountant, OD-08):*
 **One effective recognition per item:** finance keeps, per component item, one current
 recognition = revenue or fee **plus** the related cost-of-sales / supplier-payable accrual. Every
 item-final event (`booking.item.completed`, `.no_show`, `.failed`, `.outcome_corrected`) is handled
@@ -65,18 +67,21 @@ hotel stay, guest paid 100, hotel cost 70; the hotel later reports a no-show and
 company fee optional): completion → revenue 100, cost 70; correction → reverse both; post fee
 income 23 (+ optional company fee) and cost 23 payable to the hotel; refund the rest of the
 deposit. Cancelled legs of an item that ends `COMPLETED` contribute only their cancellation fee
-(posted on `booking.segment.cancelled`); their price is excluded from recognized revenue.
-Recognition held by an "unconfirmed service" Issue is released on `ops.issue.resolved`.
+(posted on `booking.segment.cancelled`); their price is excluded from recognized revenue. (The
+"fee retained" row above **is** the `NO_SHOW` recognition, not an extra posting.)
+Recognition held by an "unconfirmed service" Issue is released when that Issue is resolved
+**or dismissed** (`ops.issue.resolved` / status `DISMISSED`); reopening it does not reverse a
+released recognition — later changes go through the outcome command.
 
 *Proposed details (architect — to be confirmed with the accountant, OD-08):* recognition runs on
-`booking.item.completed` of **component items only** (a package's parent item recognizes nothing;
+every item-final event of **component items only** (as defined above) (a package's parent item recognizes nothing;
 its price is allocated to the children by `revenue_allocation`); an item `COMPLETED` with one
 failed leg recognizes its revenue and the failed leg's refund/credit is a separate posting per
 policy; for `NO_SHOW`, revenue is the no-show/cancellation fee per the applicable policy (for
-hotels: the hotel's policy, `13` §4b) and the rest of the deposit is refunded or retained per
-policy; `FAILED` recognizes no revenue. Recognition is **held** while an "unconfirmed service"
+hotels, owner decision OD-23: the hotel's charge plus the optional company fee, and the rest of
+the deposit is refunded) and, for other products, the rest is refunded or retained per policy; `FAILED` recognizes no revenue. Recognition is **held** while an "unconfirmed service"
 Issue is open on the item. On `booking.item.outcome_corrected` finance reverses the item's
-previous recognition entry and posts the new one. A receivable opens at recognition only for the
+previous recognition (revenue **and** cost accruals) and posts the new one. A receivable opens at recognition only for the
 unpaid amount; before delivery, expected payments are tracked as PaymentIntents (not
 receivables).
 

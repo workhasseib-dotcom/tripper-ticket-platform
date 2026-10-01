@@ -77,7 +77,7 @@ margin = selling − net cost − commission − (non-recoverable tax)
   amount before the booking is confirmed** to them; **companies / B2B partners** follow the
   payment terms of **their contract**. The money is a customer deposit until the stay is
   delivered (`14` §3).
-  *Architect's proposal (to confirm):* availability is checked/held with the hotel while the
+  *Approved by the owner (2026-10-01):* availability is checked/held with the hotel while the
   quote is open; the hotel confirmation is finalized once payment is received; B2B terms are
   stored on the organization's agreement (prepayment percentage, credit limit, due days) and a
   B2B stay is confirmed when they are met. The general rule "instant confirmation (or paid at

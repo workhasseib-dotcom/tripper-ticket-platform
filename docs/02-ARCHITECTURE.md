@@ -17,7 +17,7 @@ is an ADR in `ADR/` awaiting owner approval (OD-05).
   Module boundaries are drawn so a module can be extracted later if load or team size
   justifies it (ADR-0001).
 
-Challenge to the mission's `/apps/ai` (owner approval OD-21): a separately deployed AI service is not recommended
+Challenge to the mission's `/apps/ai` (approved by the owner, OD-21(b), 2026-10-01): a separately deployed AI service is not recommended
 for Phase 0–11. The AI Brain must act **only** through the same authorization and action
 layer as humans; running it inside `api`/`worker` as the `ai` module keeps one enforcement
 point. A dedicated `ai` deployable (or a Python service for document intelligence) is a

@@ -191,7 +191,7 @@ erDiagram
 |---|---|
 | `comm.channel_account` | tenant_id, id, channel, provider, sender identity, credentials_ref, status |
 | `comm.conversation` | tenant_id, id, channel, customer_id, booking_id, external_thread_ref, status |
-| `comm.message` | tenant_id, id, conversation_id, direction, channel, customer_id, booking_id, template_version_id, language, body_ref, author_type (user/ai_draft_approved/ai_concierge (only if OD-22)/automation/system/inbound), author_id, ai_action_id, status, provider_message_id, sent_at |
+| `comm.message` | tenant_id, id, conversation_id, direction, channel, customer_id, booking_id, template_version_id, language, body_ref, author_type (user/ai_draft_approved/ai_concierge (OD-22)/automation/system/inbound), author_id, ai_action_id, status, provider_message_id, sent_at |
 | `comm.message_template`, `comm.template_version` | tenant_id, id, key, channel, status / language, body, variables schema, provider_approval_status (`23` §9), version |
 | `comm.notification` | tenant_id, id, membership_id, kind, subject_ref, read_at |
 | `doc.file` | tenant_id, id, storage_key, classification, content_type, size, sha256, retention_class, uploaded_by, subject_ref |

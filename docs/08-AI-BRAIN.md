@@ -157,7 +157,7 @@ Specialized agents share the context engine but have **explicit tool allow-lists
 | Revenue Agent | ledger read models, metrics | analyses (LOW) | any write except notes/tasks |
 | Customer Support Agent | conversation, own booking context | reply drafts (HIGH: send), issue creation (MEDIUM) | cancellations, refunds (proposal → finance) |
 | Content Agent | catalog, knowledge | product description drafts (MEDIUM) | publishing |
-| Traveller concierge (OD-22) | the verified customer's own booking(s) via the portal pool, published catalog/prices, tenant destination knowledge | reply in the same conversation, or hand the conversation over to staff with a structured note (`09` §4a) | anything with side effects, other customers' data, internal notes/costs |
+| Traveller concierge | the verified customer's own booking(s) via the portal pool, published catalog/prices, tenant destination knowledge | reply in the same conversation, or hand the conversation over to staff with a structured note (`09` §4a) | anything with side effects, other customers' data, internal notes/costs |
 | Driver assistant | the driver's own assigned jobs/run, flight status of those jobs, SOPs | issue reports (MEDIUM, as the driver) | other jobs, customer data beyond the assignment, job changes |
 | Management Analyst | metrics layer | reports (LOW) | operational writes |
 
@@ -206,7 +206,7 @@ boundary); no separate AI service is needed to deliver them.
 | **Driver assistant** | Field PWA | Today's run in order, navigation hand-off, flight status for their pickups, customer language phrases, what to do on delay/no-show (from SOPs), quick issue reporting by voice/text | See other drivers' jobs or customer data beyond the assignment; change jobs |
 | **Staff copilot** | Console command bar | Everything in §2–§10 for sales, reservations, operations, finance and management | Act beyond the user's permissions (`06` §6) |
 
-Rules specific to the traveller concierge (to be approved as OD-22):
+Rules specific to the traveller concierge (approved by the owner as OD-22, 2026-10-01):
 1. Replies to a **customer-initiated** question may be sent directly when the answer is
    (a) a fact about that customer's own trip taken from records, (b) content from the tenant's
    approved destination knowledge, or (c) a price produced by the pricing engine for a

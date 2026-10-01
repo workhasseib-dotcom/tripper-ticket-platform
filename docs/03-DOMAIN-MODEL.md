@@ -9,7 +9,7 @@ The mission lists Transfer, Tour, Hotel and Package as possible bounded contexts
 its own "booking", the platform would get four incompatible booking models, four payment
 paths and four operations flows. Instead:
 
-- (This is a deviation from the mission's suggested contexts; owner approval OD-21.)
+- (A deviation from the mission's suggested contexts — approved by the owner, OD-21(c), 2026-10-01.)
 - **Booking** owns the commercial container (who bought what, from which source, for how
   much) and a generic **BookingItem** (one sold service).
 - Each **service type** (transfer, tour/excursion/activity, stay, package, extra, guide,

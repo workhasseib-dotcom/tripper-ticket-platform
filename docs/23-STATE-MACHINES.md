@@ -12,7 +12,7 @@ the named events listed in `07-EVENTS.md` (e.g. `booking.item.confirmed`). Consu
 need lifecycle tracking subscribe to `status_changed`; the catalogue is therefore complete by
 construction.
 
-## 0. Deviations from the mission's draft statuses (owner approval: OD-21)
+## 0. Deviations from the mission's draft statuses (OD-21)
 
 1. **Inquiry and quote are not booking states — APPROVED by the owner (2026-10-01).** Customers
    compare prices with several companies (foreign or Egyptian), groups ask for discounts, and
@@ -78,12 +78,14 @@ Only the invitee accepts an invitation; nobody changes their own membership stat
   outcome (the outcome command may record `FAILED` once the start time has passed with no active
   job).
 - **Outcome command** (audited, permission + reason): records `NO_SHOW`, `FAILED` or `DONE` on a
-  segment that has **actually started** (a job `EN_ROUTE` or later, or its start date reached),
-  that already has an outcome, or that is unserved past its start time (`FAILED` only) — e.g. a
+  segment that has **actually started** (for `requires_job = true`: a job `EN_ROUTE` or later;
+  for `requires_job = false`: its start date reached), that already has an outcome, or that is
+  unserved past its start time (`FAILED` only) — e.g. a
   hotel reports "no room on arrival" during the stay, or a no-show after the stay was marked done.
-  It is **refused** on a segment cancelled before it started, and whenever the item, package or
-  booking carries a commanded final fact (`CANCELLED`, `DECLINED`, `REJECTED`); a guest who
-  "stayed anyway" is recorded as a new item. It is the only way an outcome changes after the fact.
+  It is **refused** on any segment that has a cancel fact (early or late cancellation — its fee
+  is already final), and whenever the item, package or booking carries a commanded final fact
+  (`CANCELLED`, `DECLINED`, `REJECTED`); a guest who "stayed anyway" is recorded as a new item, or
+  a new booking if the booking is final. It is the only way an outcome changes after the fact.
   Segment final values: `DONE`, `NO_SHOW`, `FAILED`, `CANCELLED`.
 - **Finals stay final** except through the outcome command: a final segment accepts no new jobs,
   no date or `requires_job` edits and no cancel; a final item accepts no new segments; a final
@@ -122,8 +124,9 @@ Commanded pre-service edges:
 ```
 REQUESTED → ON_REQUEST → CONFIRMED         (ON_REQUEST = waiting for supplier confirmation, §8)
 REQUESTED → CONFIRMED                       (own fulfilment / instant confirmation)
-  guard: a B2C hotel stay → CONFIRMED requires payment in full (owner decision, `13` §4b);
-         a B2B stay requires its contract terms to be met
+  guard on EVERY entry into CONFIRMED (REQUESTED → CONFIRMED, ON_REQUEST → CONFIRMED, and an item
+  created directly as CONFIRMED): a B2C hotel stay requires payment in full (owner decision,
+  `13` §4b); a B2B stay requires its contract terms to be met
 ON_REQUEST → DECLINED                       (supplier cannot fulfil; only while no segment has started —
                                              cancels all segments and jobs. After start, the
                                              outcome command records what actually happened)
@@ -282,8 +285,8 @@ QUEUED|SENT → FAILED → QUEUED     (retry policy)   FAILED → CANCELLED
 inbound: RECEIVED
 ```
 - AI-drafted customer messages are always `DRAFT → PENDING_APPROVAL` unless an AutomationPolicy
-  covers that exact template and trigger (`09` §4) — **or**, only if OD-22 is approved, the message
-  is a traveller-concierge reply that passes every control of `09` §4a (then `DRAFT → QUEUED`,
+  covers that exact template and trigger (`09` §4) — **or** the message is a traveller-concierge
+  reply that passes every control of `09` §4a (OD-22 approved by the owner, 2026-10-01) (then `DRAFT → QUEUED`,
   `author_type = ai_concierge`).
 - Template version provider approval (e.g. WhatsApp): `NOT_REQUIRED` · `PENDING → APPROVED | REJECTED` ·
   `APPROVED → PAUSED → APPROVED` (as reported by the provider).
