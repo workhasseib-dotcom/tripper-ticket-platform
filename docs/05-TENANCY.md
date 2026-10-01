@@ -25,8 +25,8 @@ to a silo database later without code changes (routing by tenant → connection 
    input). Connection pooling therefore uses transaction-level `SET LOCAL`, never session
    `SET`.
 3. **Row-level security, ENABLED and FORCED** on every tenant table; policies compare
-   `tenant_id = current_setting('app.tenant_id')::uuid` for `USING` and `WITH CHECK`. Missing
-   context ⇒ no rows and no writes (fail closed).
+   `tenant_id = sys.current_tenant_id()` (= `NULLIF(current_setting('app.tenant_id', true), '')::uuid`)
+   for `USING` and `WITH CHECK`. Missing context ⇒ no rows and no writes (fail closed).
 4. **Composite foreign keys** `(tenant_id, parent_id) → parent(tenant_id, id)`: even a bug in
    the application cannot link records across tenants.
 5. **Database roles without privilege to escape**: the migration owner role is `NOLOGIN` and

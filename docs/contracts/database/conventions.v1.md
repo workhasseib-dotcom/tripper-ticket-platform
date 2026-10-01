@@ -16,10 +16,13 @@ It refines `04` §1 and `05`.
 | `app_portal` | yes | nothing | no | portal-surface requests | SELECT on portal views only; INSERT on `comm.message` (inbound) |
 | `app_reporting` | yes | nothing | no | read models, exports | SELECT on reporting views |
 | `app_relay` | yes | nothing | no | outbox relay | SELECT, UPDATE(`published_at`, `attempts`) on `outbox.event` only (`05` §2a) |
-| `tos_resolver` | no | the §2a definer functions | no | — | minimum SELECT needed by each resolver |
+| `tos_resolver` | no | the §2a definer functions (owns no tables) | no | — | minimum SELECT needed by each resolver; `tos_owner` may SET ROLE to it (no INHERIT) to hand functions over |
+| `tos_migrator` | yes | nothing | no | the migration runner's login | no privileges of its own; SET ROLE `tos_owner` (no INHERIT) per migration transaction |
 
 Proof obligations: privilege map, ownership, role attributes and default privileges are pinned by
-equality tests (no runtime owner, no BYPASSRLS, no extra grant).
+equality tests (no runtime owner, no BYPASSRLS, no extra grant). Runtime roles have no CREATE or
+TEMPORARY on the database; large objects are not used (their creation functions are revoked from
+PUBLIC, and any large object fails conformance).
 
 ## 2. Every tenant table
 
@@ -39,14 +42,19 @@ CREATE TABLE booking.booking_item (
 ALTER TABLE booking.booking_item ENABLE ROW LEVEL SECURITY;
 ALTER TABLE booking.booking_item FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON booking.booking_item
-  USING (tenant_id = current_setting('app.tenant_id', true)::uuid)
-  WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::uuid);
+  USING (tenant_id = sys.current_tenant_id())
+  WITH CHECK (tenant_id = sys.current_tenant_id());
 ```
 
-- Missing context → no rows, no writes. Policies read the context as
-  `NULLIF(current_setting('app.tenant_id', true), '')::uuid` so that an empty value left on a
-  pooled connection also yields NULL (not a cast error).
-- **Definer functions** (resolvers `05` §2a, field writes): owned by a NOLOGIN role, `SECURITY
+- Missing context → no rows, no writes. Policies read the context through
+  `sys.current_tenant_id()` = `NULLIF(current_setting('app.tenant_id', true), '')::uuid` (migration
+  0002, inlinable SQL) so that an empty value left on a pooled connection also yields NULL (not a
+  cast error). `uuidv7()` in the example is `sys.uuidv7()` until PostgreSQL 18.
+- Every table outside `sys` is registered in `sys.table_class` (`tenant` / `global` / `technical`);
+  the catalog conformance checks (`packages/database/src/conformance.ts`, run after every migration
+  and in CI) apply the tenant rules to every `tenant` table.
+- **Definer functions** (resolvers `05` §2a, field writes): owned by the NOLOGIN `tos_resolver` (never by
+  `tos_owner`, which owns the tables), `SECURITY
   DEFINER` with `SET search_path = pg_catalog, <schema>`, re-check tenant context and the
   principal's assignment (field: the job's assignment to the membership; cash: collected by the
   principal) inside the function, return only documented columns; the exact set is pinned by
@@ -55,7 +63,13 @@ CREATE POLICY tenant_isolation ON booking.booking_item
 - Tenant tables reference global reference tables only with plain FKs (`05` §8).
 - Field/portal pools add assignment- or ownership-based policies and read through views exposing
   the minimum columns (`05` §4).
-- Policy set per table is pinned by equality (name, command, roles, expressions).
+- Policy set per table is pinned by equality: every permissive policy is exactly
+  `(tenant_id = sys.current_tenant_id())` (USING and/or WITH CHECK) or is listed with its exact
+  expressions in `ALLOWED_POLICIES` (`packages/database/src/conformance.ts`, reviewed with the
+  migration). Restrictive policies may be added (they only narrow). Partitions are checked like their
+  parent: RLS ENABLE + FORCE and the policies are per partition.
+- Any table with a `tenant_id` column is classified `tenant`. Materialized views and foreign tables
+  are not used; views are `WITH (security_invoker = true)`.
 
 ## 3. Columns
 

@@ -1,0 +1,22 @@
+{
+  "name": "@travel-os/worker",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Background worker: outbox relay, consumers, schedulers (one job per tenant), documents, AI runs. P0: process shell only",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@travel-os/observability": "workspace:*",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "typescript": "6.0.3",
+    "vitest": "5.0.3"
+  }
+}

@@ -35,6 +35,11 @@ DNS + CDN/WAF ─► app.<domain> (web) · field.<domain> (PWA) · portal.<domai
   Travel Hub Production (OD-20).
 - Workers are split by queue class so a provider outage or AI backlog cannot starve operations
   messaging.
+- The edge forwards to `api` only the surface prefixes (`/auth/v1`, `/console/v1`, `/field/v1`,
+  `/portal/v1`, `/partner/v1`, `/hooks/v1`); `/health/live` and `/health/ready` are reachable only
+  from the container platform's probes. The API itself sends HSTS on every response.
+- Every service checks at start-up that its database login is its own runtime role (never an
+  administrator, never BYPASSRLS) and refuses to start otherwise.
 
 ## 3. CI/CD
 

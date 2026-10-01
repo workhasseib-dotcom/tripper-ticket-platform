@@ -4,7 +4,24 @@ The operating system for modern travel companies: multi-tenant, API-first, Postg
 source of truth, an Integration Hub for every booking source, operations, CRM, communications,
 commerce, finance, reporting — and a governed AI Brain that reads, reasons and proposes.
 
-**Status: architecture package (Phase 0) — proposed, awaiting owner review. No product code.**
+**Status: Phase 0 — architecture and contracts v1 approved; monorepo skeleton (no product features yet).**
+
+## Developer quick start
+
+Requirements: Node 22 (`.nvmrc`), pnpm 10 (`corepack enable`), PostgreSQL 16 binaries, Python 3.11+ for the
+contract tools (`pip install -r docs/contracts/tools/requirements.txt`).
+
+```bash
+pnpm install
+scripts/db-local.sh up        # private local PostgreSQL 16 on 127.0.0.1:5544; credentials in .local/ (git-ignored)
+pnpm db:migrate               # forward-only migrations as tos_migrator → tos_owner, then catalog conformance
+pnpm verify                   # everything CI runs: format, lint, typecheck, tests, build, contracts, database
+```
+
+Layout: `apps/` (api, worker, web, field, portal) compose `modules/` (bounded contexts, from P1) and
+`packages/` (domain-kernel, contracts, database, observability) — see
+[24 Repository structure](docs/24-REPOSITORY-STRUCTURE.md). Contracts in `docs/contracts/` are the source of
+truth; `packages/contracts` is generated from them (`pnpm contracts:build`).
 
 | Start here | |
 |---|---|
@@ -42,4 +59,4 @@ commerce, finance, reporting — and a governed AI Brain that reads, reasons and
 | 23 | [State machines](docs/23-STATE-MACHINES.md) |
 | 24 | [Repository structure](docs/24-REPOSITORY-STRUCTURE.md) |
 | 25 | [Experience, search, documents, files, customization](docs/25-EXPERIENCE-SEARCH-DOCUMENTS.md) |
-| — | [Contracts (draft v0)](docs/contracts/README.md) |
+| — | [Contracts v1 (approved)](docs/contracts/README.md) |

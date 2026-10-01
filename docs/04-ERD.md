@@ -8,7 +8,7 @@ has `created_at`, `updated_at` (where mutable), `created_by` and a row version w
 
 | Rule | Detail |
 |---|---|
-| Schemas | One PostgreSQL schema per bounded context: `tenancy`, `iam`, `audit`, `rules`, `customer`, `catalog`, `supply`, `sales`, `quote`, `booking`, `ops`, `pay`, `fin`, `fx`, `comm`, `doc`, `integ`, `intake`, `wf`, `ai`, `report`, `outbox`, and the non-tenant `platform` schema (aggregates only) |
+| Schemas | One PostgreSQL schema per bounded context: `tenancy`, `iam`, `audit`, `rules`, `customer`, `catalog`, `supply`, `sales`, `quote`, `booking`, `ops`, `pay`, `fin`, `fx`, `comm`, `doc`, `integ`, `intake`, `wf`, `ai`, `report`, `outbox`, the non-tenant `platform` schema (aggregates only) and the technical `sys` schema (migration ledger, table classification, tenant-context and UUIDv7 helpers) |
 | Keys | `id uuid` (UUIDv7) primary key; tenant tables also `UNIQUE (tenant_id, id)` so children can reference `(tenant_id, x_id)` |
 | Tenant column | `tenant_id uuid NOT NULL` on every tenant-owned table; RLS **ENABLE + FORCE**; policies compare to the transaction's tenant context (`05-TENANCY.md`) |
 | Foreign keys | Composite `(tenant_id, parent_id) → parent (tenant_id, id)` between tenant tables — a row can never point into another tenant |

@@ -4,14 +4,14 @@ Updated: 2026-10-01
 
 | Item | State |
 |---|---|
-| Phase | **P0 — contracts v1 drafted (owner go-ahead 2026-10-01: "موافق، ابدأ P0 Contracts")**; architecture package v1.9 (eight independent reviews + owner decisions incl. OD-04, OD-05, OD-20). Contracts v1 **approved by the owner** (2026-10-01, after independent money, security and consistency reviews). **P0 monorepo skeleton in progress** |
-| Product code | None (by design). Contracts v1 in `docs/contracts/` (specifications + validation tooling; `python docs/contracts/tools/validate.py` → 14/14 PASS, 85/85 mutants killed) |
+| Phase | **P0 — contracts v1 drafted (owner go-ahead 2026-10-01: "موافق، ابدأ P0 Contracts")**; architecture package v1.9 (eight independent reviews + owner decisions incl. OD-04, OD-05, OD-20). Contracts v1 **approved by the owner** (2026-10-01, after independent money, security and consistency reviews). **P0 monorepo skeleton built** (2026-10-01; `docs/24` "P0 skeleton as built"); next: P0 infra proposal (needs provider/region) and P1 |
+| Product code | Skeleton only — no product features. Contracts v1 in `docs/contracts/` (`validate.py` 14/14 PASS, 85/85 mutants killed). `pnpm verify` runs format, lint (module boundaries), typecheck, unit tests, build, contract validation, migrations + catalog conformance + adversarial RLS tests, secret scan |
 | Repository | Local git repository `travel-os` (not yet pushed). Needs a **private** remote (OD-20 decided; owner to create it and give the account/org + repository name). Must not go into the public `travelhub` repository |
-| Databases / environments | None created |
+| Databases / environments | Local development only: a private PostgreSQL 16 cluster created by `scripts/db-local.sh` (127.0.0.1:5544, separate from every other project; credentials generated into git-ignored `.local/`). No hosted environment, no cloud account |
 | Production impact | None. Travel Hub Production untouched |
 | Relationship to other projects | Independent of Travel Hub Production and of the Tripper Ticket platform (no shared code, data, credentials). OD-02 open |
-| Next safe action | Owner reviews the package and answers the open decisions. **Before contracts/skeleton (P0):** all gating decisions taken (OD-04, OD-05, OD-20 decided 2026-10-01; OD-14 via OD-21(h); OD-21 fully decided); P0 contracts started on the owner's go-ahead (2026-10-01); next: independent review of contracts v1 → owner review → monorepo skeleton. Owner inputs still needed: private repository name (before the first push), domain name (before any hosted environment), cloud provider + exact EU region (before P0 infra). **Before P1:** OD-06, OD-19, OQ-OPS-1. **Before P2–P6:** OD-08, OD-09, OD-10, OD-11, OD-12, OD-13, OD-16, OD-17. **Before P13 (TripperTicket adapter):** OD-02. OD-01/03/07/15/18 as early as possible |
-| After approval | Contracts v1 approval → monorepo skeleton + CI (P0) → Phase 1 |
+| Next safe action | Owner reviews the package and answers the open decisions. **Before contracts/skeleton (P0):** all gating decisions taken (OD-04, OD-05, OD-20 decided 2026-10-01; OD-14 via OD-21(h); OD-21 fully decided); contracts v1 approved and the skeleton built (2026-10-01). **Next:** owner reviews the skeleton; P0 infra proposal once the provider/region is confirmed; then P1 (tenancy, identity, audit as the first vertical slices). Owner inputs still needed: private repository name (before the first push), domain name (before any hosted environment), cloud provider + exact EU region (before P0 infra). **Before P1:** OD-06, OD-19, OQ-OPS-1. **Before P2–P6:** OD-08, OD-09, OD-10, OD-11, OD-12, OD-13, OD-16, OD-17. **Before P13 (TripperTicket adapter):** OD-02. OD-01/03/07/15/18 as early as possible |
+| After approval | Skeleton review → private remote (first push) → P0 infra → Phase 1 |
 
 ## How to resume (any new session)
 

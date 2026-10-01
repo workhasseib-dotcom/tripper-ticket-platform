@@ -1,0 +1,33 @@
+{
+  "name": "@travel-os/database",
+  "version": "0.0.0",
+  "private": true,
+  "description": "SQL migrations, migration runner, catalog conformance checks and the database test harness",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "travel-os-db": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --project unit",
+    "test:db": "vitest run --project db",
+    "migrate": "node dist/cli.js migrate",
+    "conformance": "node dist/cli.js conformance"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "@types/pg": "8.23.1",
+    "typescript": "6.0.3",
+    "vitest": "5.0.3"
+  }
+}

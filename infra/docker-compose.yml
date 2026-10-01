@@ -1,0 +1,31 @@
+# Optional local services with Docker (alternative to scripts/db-local.sh). Bound to 127.0.0.1 only.
+# Ports differ from defaults so Travel OS never shares a server with another project on the same machine.
+# Usage: TOS_PG_ADMIN_PASSWORD=$(openssl rand -hex 16) TOS_REDIS_PASSWORD=$(openssl rand -hex 16) \
+#        docker compose -f infra/docker-compose.yml up -d
+#        then run packages/database/bootstrap/{roles,database}.sql as tos_admin.
+name: travel-os-local
+services:
+  postgres:
+    image: postgres:16.15
+    environment:
+      POSTGRES_USER: tos_admin
+      POSTGRES_PASSWORD: ${TOS_PG_ADMIN_PASSWORD:?set TOS_PG_ADMIN_PASSWORD}
+      POSTGRES_DB: postgres
+      POSTGRES_INITDB_ARGS: --data-checksums --auth-host=scram-sha-256
+    ports: ['127.0.0.1:5544:5432']
+    volumes: ['tos-pg:/var/lib/postgresql/data']
+  redis:
+    image: redis:7
+    command:
+      [
+        'redis-server',
+        '--appendonly',
+        'yes',
+        '--requirepass',
+        '${TOS_REDIS_PASSWORD:?set TOS_REDIS_PASSWORD}',
+      ]
+    ports: ['127.0.0.1:6380:6379']
+    volumes: ['tos-redis:/data']
+volumes:
+  tos-pg:
+  tos-redis:

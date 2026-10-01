@@ -1,0 +1,7 @@
+docs/
+pnpm-lock.yaml
+**/dist/
+**/.next/
+**/generated/
+# architecture prose is maintained by hand
+*.md
