@@ -166,6 +166,14 @@ def check_journal(vectors_doc, chart_doc):
                         errors.append(f"{w}: L1 unbalanced in {ccy} by {v}")
                 if sum(base_per_ccy.values()):
                     errors.append(f"{w}: L1 unbalanced in base by {sum(base_per_ccy.values())}")
+                # §11.2: a base-only FX position line only in a group with at least two reliefs
+                if st != "fx_revaluation" and "reverses" not in entry:
+                    for ln in entry["lines"]:
+                        if ln["dr"] == 0 and ln["cr"] == 0 and ln["a"].startswith("1900-"):
+                            reliefs = [o for o in entry["lines"] if o is not ln and o["c"] == ln["c"]
+                                       and _is_balance_sheet(o["a"]) and (o["dr"] or o["cr"])]
+                            if len(reliefs) < 2:
+                                errors.append(f"{w}: §11.2 base-only {ln['a']} line without two reliefs in its group")
                 if st != "fx_revaluation":
                     for ccy, v in base_per_ccy.items():
                         if v:

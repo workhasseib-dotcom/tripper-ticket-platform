@@ -4,8 +4,8 @@ Updated: 2026-10-01
 
 | Item | State |
 |---|---|
-| Phase | **P0 — contracts v1 drafted (owner go-ahead 2026-10-01: "موافق، ابدأ P0 Contracts")**; architecture package v1.9 (eight independent reviews + owner decisions incl. OD-04, OD-05, OD-20). Contracts v1 **revision 4** after three rounds of independent reviews (consistency PASS since round 2; remaining money/security majors of round 3 addressed); next: final confirmation, then owner review |
-| Product code | None (by design). Contracts v1 in `docs/contracts/` (specifications + validation tooling; `python docs/contracts/tools/validate.py` → 14/14 PASS, 84/84 mutants killed) |
+| Phase | **P0 — contracts v1 drafted (owner go-ahead 2026-10-01: "موافق، ابدأ P0 Contracts")**; architecture package v1.9 (eight independent reviews + owner decisions incl. OD-04, OD-05, OD-20). Contracts v1 **revision 4.1 — independently reviewed: money PASS, security PASS, consistency PASS** (four review rounds); **awaiting owner review of the contracts**, then the monorepo skeleton |
+| Product code | None (by design). Contracts v1 in `docs/contracts/` (specifications + validation tooling; `python docs/contracts/tools/validate.py` → 14/14 PASS, 85/85 mutants killed) |
 | Repository | Local git repository `travel-os` (not yet pushed). Needs a **private** remote (OD-20 decided; owner to create it and give the account/org + repository name). Must not go into the public `travelhub` repository |
 | Databases / environments | None created |
 | Production impact | None. Travel Hub Production untouched |

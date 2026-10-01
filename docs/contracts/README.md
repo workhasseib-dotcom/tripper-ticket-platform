@@ -1,10 +1,10 @@
 # Contracts v1
 
-Status: **DRAFT v1, revision 4 — complete for owner review (2026-10-01).** Revisions 2–4 apply three
-rounds of independent reviews (money, security/tenancy, consistency). Round 1: all three FAIL
-(3 blockers, 32 major). Round 2: consistency PASS; security 1 major, money 3 major. Round 3:
-consistency PASS; security 1 major, money 2 major (all in non-base-currency and channel-identity
-edge cases) — all addressed in revision 4. Started on the owner's go-ahead
+Status: **DRAFT v1 (revision 4.1) — independently reviewed, ready for owner review (2026-10-01).**
+Three rounds of independent review (money, security/tenancy, consistency): round 1 all FAIL
+(3 blockers, 32 major); round 2 consistency PASS; round 3 consistency PASS; **round 4 money PASS,
+security PASS** (no blocker or major left; their last minor notes applied in revision 4.1).
+Started on the owner's go-ahead
 ("موافق، ابدأ P0 Contracts"). Nothing here is product code; after approval the files move into
 `packages/contracts` in the P0 skeleton and are enforced by contract tests (`19`).
 
@@ -55,7 +55,7 @@ schemas, compensating actions), permissions and role templates (field/portal/par
 hold their surface's keys; no unused keys), events equal `07` and carry no personal-data
 fields, every event has a producing action, masks resolve to real fields, step-up follows the
 permission key, approval/automation/secret-output rules, and the money lexical rule. Two mutation
-suites (39 + 45 mutants, including every surviving mutant the reviewers reported) prove the checks
+suites (40 + 45 mutants, including every surviving mutant the reviewers reported) prove the checks
 fail when the contracts are broken.
 
 ## Change rules

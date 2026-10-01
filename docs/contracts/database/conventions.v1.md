@@ -93,7 +93,8 @@ CREATE POLICY tenant_isolation ON booking.booking_item
 - **Pre-tenant identities are globally unique** (they decide the tenant before any context
   exists, `05` §2a): `comm.channel_account (channel, provider, provider_account_id)`, inbound e-mail
   addresses (platform-generated) and `integ.integration.public_endpoint_id` each carry a UNIQUE
-  index across all tenants; resolvers return nothing on ambiguity; covered by the adversarial suite.
+  index across all tenants (for channel accounts a partial index over verified identities, so an
+  unverified claim cannot block the real owner); resolvers return nothing on ambiguity; covered by the adversarial suite.
 
 ## 6. Migrations
 

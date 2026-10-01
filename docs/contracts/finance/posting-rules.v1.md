@@ -93,7 +93,10 @@ Consequence: the customer position depends only on the net of the facts, never o
 cash, recognition, credit notes, write-offs, normalization) are applied in the **commit order of
 their source facts**: each fact gets a per-booking sequence number when it commits (outbox order),
 and a poster waits for the earlier sequence numbers of the same booking (version check, `07` §1
-rule 4). A ledger rebuild replays the same order, so amounts **and base amounts** are reproducible.
+rule 4). Date-driven changes (a stay or extra segment becoming `DONE` after its end date) are
+committed as explicit facts by the branch's day rollover (`time.day.opened` → status change), so
+they take a sequence number too. A ledger rebuild replays the same order, so amounts **and base
+amounts** are reproducible.
 In the booking currency the order never matters; for bookings in a non-base currency, base amounts
 follow the commit order. Measuring such revenue strictly at the rates of the money held on the
 delivery date (IFRIC 22 attribution) instead is an accountant decision (OD-08, §16).
@@ -291,8 +294,9 @@ balance leaves (no residue on an account whose currency balance reaches zero). A
 crosses the balance through zero; it is split into a relief part and a new part. The group's other
 lines mirror the relief base (§2.4). When a currency group contains two reliefs with different
 recorded bases (e.g. an EGP payable booked at 53 paid from an EGP bank balance bought at 50), the
-group's base difference is carried by one base-only line on `1900-<c>`, so the difference becomes
-part of the realized FX result (vector `V19`).
+group's base difference is carried by one base-only line on `1900-<c>` — allowed only in a group
+with at least two relief lines — so the difference becomes part of the realized FX result (vector
+`V19`).
 
 Consequences: revenue from a foreign-currency deposit is measured at the rate of the deposit (the
 deposit is relieved at its recorded base, vector `V16`); a foreign-currency payable is paid off at

@@ -183,6 +183,12 @@ def m_relief_difference_on_wrong_account(d):  # base-only line on a P&L account 
     entry(d, "V19", "s3", 0)["lines"][2][0] = 5400
 
 
+def m_invented_base_offset(d):  # V16: made-up base on a new line offset by a base-only FX line (round-4 review)
+    lines = entry(d, "V16", "s1", 0)["lines"]
+    lines[0][4] = 9500
+    lines.append(["1900-USD", "USD", 0, 0, -500, {}])
+
+
 # ── status / guard mutants ──
 def m_status_counts_allowance(d): STATUS_M["payment_status"][9]["expect"] = "PARTIALLY_PAID"
 def m_status_negative_n(d): STATUS_M["payment_status"][8]["expect"] = "PARTIALLY_PAID"
