@@ -30,15 +30,19 @@ OD-01 … OD-22 in `OPEN_QUESTIONS.md`.
 
 ## Owner decisions — given 2026-10-01
 
-- **OD-21(a) APPROVED:** inquiry and quote are separate from booking statuses. Reason given by
+- **OD-21(a), inquiry/quote part, APPROVED:** inquiry and quote are separate from booking statuses. Reason given by
   the owner: customers compare prices across many companies (foreign or Egyptian), groups ask for
   discounts, and hotel prices/availability are still being prepared — that is not a booking.
   Published-price services booked with instant confirmation or payment are confirmed bookings.
 - **OD-08 (partial) DECIDED:** revenue is recognized when the service is delivered; if unpaid at
   that moment it is a receivable on the customer; money received before delivery is a deposit.
 - **OD-21(e) APPROVED with clarification:** no automation of money movements or cancellations;
-  follow-ups (reminders, confirmations, notifications) may be automated with approved templates.
+  follow-ups (reminders, confirmations, notifications) may be automated (using owner-approved
+  templates is the architect's proposed safeguard).
 - **AI scope (owner direction):** AI assistants for travellers (package building, quotes,
   follow-up and confirmation notifications, destination guide: city, civilization, entertainment,
   shopping), for drivers and for staff (`08` §14). Concierge autonomy limits proposed as OD-22.
-
+- **Hotel stays (owner clarification):** direct customers (B2C) pay the full amount before the
+  booking is confirmed to them; companies/B2B partners follow their contract terms. Cancellation
+  and no-show follow each hotel's own cancellation policy (`13` §4b). Open: whether the company
+  may add its own fee on top (OD-23).

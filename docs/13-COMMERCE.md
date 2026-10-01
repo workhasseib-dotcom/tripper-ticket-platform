@@ -60,7 +60,7 @@ margin = selling − net cost − commission − (non-recoverable tax)
 ## 4a. Instant booking vs inquiry (owner decision 2026-10-01)
 
 - **Instant booking**: products with a published price and instant confirmation (or paid at
-  booking) create a Booking directly in `CONFIRMED`: from staff entry (P2), from the existing
+  booking) enter with their items in `CONFIRMED` (so the booking derives `CONFIRMED`): from staff entry (P2), from the existing
   website's bookings arriving through the Integration Hub (after discovery, P3/P13), and from the
   customer portal once portal booking exists (P15).
 - **Inquiry → quote**: group requests, discount requests, multi-company price comparison, and
@@ -70,6 +70,22 @@ margin = selling − net cost − commission − (non-recoverable tax)
   submits it: as an instant booking through the portal's own booking command (actor = the
   customer, once P15 exists) if every component is instantly bookable, otherwise as a quote
   request to staff.
+
+## 4b. Hotel stays (owner decision 2026-10-01)
+
+- **Hotel stays are prepaid (owner decision 2026-10-01).** Direct customers (B2C) pay the **full
+  amount before the booking is confirmed** to them; only then is the stay requested/confirmed
+  with the hotel. The money is a customer deposit until the stay is delivered (`14` §3).
+  **Companies / B2B partners** follow the payment terms of **their contract** (stored on the
+  organization's agreement: prepayment percentage, credit limit, due days); a stay for a B2B
+  customer is confirmed when its contract terms are met (e.g. within credit limit).
+- **Cancellation and no-show follow each hotel's own policy.** The policy is stored as data on
+  the supplier contract/rate (deadlines, nights or percentage charged, non-refundable flags) and
+  is versioned; the policy in force at booking time is snapshotted on the item. For a
+  cancellation or no-show (including one reported late by the hotel, via the outcome command,
+  `23` §5.0) the system computes, from that policy: the amount retained from the customer, the
+  amount refunded, and the amount payable to the hotel — each posted as new entries. Whether the
+  company adds its own fee on top of the hotel's charge is OD-23.
 
 ## 5. Payments (Commerce module)
 
@@ -86,7 +102,8 @@ margin = selling − net cost − commission − (non-recoverable tax)
   holding a row lock on the payment — enforced in the database layer as well as in the
   application, proven under concurrency. Refunds paid out in another currency post through FX
   position accounts (`14` §5.1).
-- Every payment/refund event posts to the ledger (`14`). Booking payment status is derived.
+- Every payment/refund event posts to the ledger (`14`), except CASH payments, which post through
+  CashCollection transitions (`23` §7.3). Booking payment status is derived.
 
 ## 6. Offers / upselling
 

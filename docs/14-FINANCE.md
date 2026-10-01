@@ -1,7 +1,8 @@
 # 14 — Finance Architecture
 
-Status: PROPOSED (ADR-0023). Revenue recognition for Tenant Zero was decided by the owner on
-2026-10-01 (§3); base currency, tax and e-invoicing remain open with the accountant (OD-08).
+Status: PROPOSED (ADR-0023). The owner decided the recognition **principle** for Tenant Zero on
+2026-10-01 (§3: at delivery; receivable if unpaid; deposits before). Posting details, base
+currency, tax and e-invoicing remain to be confirmed with the accountant (OD-08).
 
 ## 1. Principles
 
@@ -41,6 +42,8 @@ Status: PROPOSED (ADR-0023). Revenue recognition for Tenant Zero was decided by 
 | Driver hands over cash, finance confirms (payment SETTLED) | Cash on hand | Cash in transit |
 | Cash disputed | — (no posting; the open cash-in-transit balance stays visible and ages) | — |
 | Cash written off (customer paid, cash lost / not handed over; four-eyes) — the CASH payment stays `CAPTURED` (debt paid, never settled into company cash) | Write-offs expense (or Driver receivable, per policy) | Cash in transit |
+| Item outcome corrected (e.g. `COMPLETED` → `NO_SHOW`) | Reverse the previous recognition entry; post the new one (fee per policy) | (mirror) |
+| Cancellation / no-show fee retained (per product or hotel policy) | Customer deposits | Cancellation fees (income); for hotels also Cost of sales against Supplier payable for what the hotel charges |
 | Cash not collected (dispute: customer never paid; four-eyes) — reversal payment of the CASH payment, no write-off | Customer deposits / Receivable | Cash in transit |
 | Marketplace payout with commission withheld (gross 100, commission 15, net 85) | Bank 85 · Commission expense 15 | Marketplace receivable 100 |
 | Refund completed | Customer deposits / Revenue (per timing) | Provider clearing / Bank |
@@ -53,12 +56,17 @@ If the service is delivered and the money has not arrived (e.g. a B2B agent payi
 end), the revenue is recognized at delivery against a **receivable** on that customer. Other
 tenants may configure another policy; it is implemented as posting rules, not code forks.
 Base currency, VAT and e-invoicing remain open (OD-08, with the accountant).
-Recognition trigger: the posting runs on `booking.item.completed` (item outcome `COMPLETED`,
-even if one leg failed — the failed leg's refund/credit is a separate posting per policy). For
-`NO_SHOW`, revenue is the no-show/cancellation fee per the product policy (zero if none) and any
-remaining deposit becomes refundable or retained per policy; `FAILED` recognizes no revenue.
-A receivable opens at that moment only for the unpaid amount; before delivery, expected payments
-are tracked as PaymentIntents (not receivables).
+*Proposed details (architect — to be confirmed with the accountant, OD-08):* recognition runs on
+`booking.item.completed` of **component items only** (a package's parent item recognizes nothing;
+its price is allocated to the children by `revenue_allocation`); an item `COMPLETED` with one
+failed leg recognizes its revenue and the failed leg's refund/credit is a separate posting per
+policy; for `NO_SHOW`, revenue is the no-show/cancellation fee per the applicable policy (for
+hotels: the hotel's policy, `13` §4b) and the rest of the deposit is refunded or retained per
+policy; `FAILED` recognizes no revenue. Recognition is **held** while an "unconfirmed service"
+Issue is open on the item. On `booking.item.outcome_corrected` finance reverses the item's
+previous recognition entry and posts the new one. A receivable opens at recognition only for the
+unpaid amount; before delivery, expected payments are tracked as PaymentIntents (not
+receivables).
 
 ## 4. Receivables, payables, settlements
 

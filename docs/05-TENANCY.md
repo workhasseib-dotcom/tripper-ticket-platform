@@ -48,7 +48,8 @@ to a silo database later without code changes (routing by tenant → connection 
 ## 2a. Pre-tenant and cross-tenant paths (the only exceptions, each narrow and tested)
 
 No runtime role has BYPASSRLS. The paths below are implemented as **SECURITY DEFINER functions
-owned by a dedicated, NOLOGIN resolver role** (or, for the relay, a dedicated policy), each
+owned by a dedicated, NOLOGIN resolver role** (or, for the relay, a dedicated policy; for
+consumer idempotency, a non-tenant technical table), each
 returning the minimum data, each with a pinned `search_path`, each covered by tests:
 
 | Path | Why it needs it | Mechanism |

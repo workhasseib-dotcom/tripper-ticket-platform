@@ -70,8 +70,11 @@ and only for such replies: §2 (customer message = HIGH), §6 (HIGH action with 
 needs approval), `23` §9 (AI-drafted messages go to `PENDING_APPROVAL`) and `15` §4 (template
 fixes content). In exchange, these controls are mandatory:
 
-1. **Reply-only tool**: the concierge has no side-effect tools; its only write is a reply in the
-   same conversation (`author_type = ai_concierge`). Anything else becomes a request to staff.
+1. **Reply-only tool**: the concierge has no side-effect tools. It can do exactly two things:
+   reply in the same conversation (`author_type = ai_concierge`), and **hand the conversation
+   over** to a staff queue with a structured note (what the customer wants: quote request,
+   change, cancellation, complaint). Inquiries, quotes and Issues are then created by staff
+   (or by the system's handover rule), never by the AI.
 2. **Recipient fixed** to the conversation's verified contact — never taken from model output.
 3. **Context limited** to the verified customer's own booking(s) (OWN scope via the portal
    pool, `06` §6) plus tenant destination knowledge; no other customers, no internal notes,

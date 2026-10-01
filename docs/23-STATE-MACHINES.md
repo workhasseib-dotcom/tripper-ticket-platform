@@ -54,9 +54,13 @@ Only the invitee accepts an invitation; nobody changes their own membership stat
 
 ### 5.0 Commanded facts and derived statuses
 
-- **Commands write input facts** (e.g. `cancelled_at`, `declined_at`, `confirmed_at`,
-  `rejected_at`, a correction fact for a late no-show). Commanded edges listed in this file are
-  enforced; anything else is refused.
+- **Commands write input facts**, stored as columns (`04-ERD.md`): booking `rejected_at`;
+  item `pre_service_state` (`REQUESTED`/`ON_REQUEST`/`CONFIRMED`), `cancelled_at`, `declined_at`;
+  segment `cancelled_at` (+ fee), and the segment **outcome fact** (`outcome`, `outcome_by`,
+  `outcome_at`, `outcome_reason`). Commanded edges listed in this file are enforced; anything
+  else is refused. **No commanded final fact may be written once service has started** where it
+  would hide delivered service: `DECLINED`, item cancel and package cancel are allowed only while
+  no segment (or child) has started.
 - **Derived statuses are pure functions** of those facts and of child records. The functions
   below are total (every input combination has exactly one value) and use explicit precedence;
   a **commanded final fact always wins** over the derived part (a `DECLINED` or `CANCELLED` item
@@ -65,23 +69,32 @@ Only the invitee accepts an invitation; nobody changes their own membership stat
   same transaction as the command that changed their inputs; segment statuses that depend on
   operation jobs are recomputed by the consumer of `ops.job.*` events (version-checked, `07` §1).
 - **Commands validate against inputs, not against derived values.** Cancelling a segment/item
-  with jobs is executed through Operations first: unstarted jobs are cancelled under row locks;
-  segments whose job is already `EN_ROUTE` or later are not cancelled (late-cancellation path,
-  fees per policy).
-- **Finals stay final**, with one exception: the audited **correction** command (permission +
-  reason) may change a final segment outcome after the fact (e.g. a hotel reports a no-show
-  after the stay was marked done); finance adjusts by new postings. A final item accepts no new
-  segments; a final package accepts no new children; a final booking accepts no new items.
+  with jobs is executed through Operations first: unstarted jobs are cancelled under row locks.
+  A **late cancellation** (job already `EN_ROUTE` or `ARRIVED`, `23` §6.2) is one command that
+  cancels the job **and** writes the segment's cancel fact with the applicable fee in the same
+  step, so the segment becomes final (`CANCELLED`). An "unserved segment" Issue can only be closed
+  once its segment is cancelled or has an outcome.
+- **Outcome command** (audited, permission + reason): records `NO_SHOW`, `FAILED` or `DONE` on a
+  segment that has **started or is already final** — e.g. a hotel reports "no room on arrival"
+  during the stay, or a no-show after the stay was marked done. It is the only way an outcome
+  changes after the fact.
+- **Finals stay final** except through the outcome command: a final segment accepts no new jobs,
+  no date or `requires_job` edits and no cancel; a final item accepts no new segments; a final
+  package accepts no new children; a final booking accepts no new items.
+- **Outcome changes reach finance:** whenever a segment's or item's final outcome changes (by the
+  outcome command), `booking.segment.outcome_corrected` / `booking.item.outcome_corrected`
+  (`from`, `to`, `reason`) are **always** emitted (not first-entry-only); finance reverses the
+  item's previous recognition entry and posts the new one (`14` §3).
 - **Events:** `status_changed` fires on every change; named events (`07`) fire only on the
   **first** entry into a state, so a derived value moving back and forth never re-triggers
   communication or finance consumers.
 
 ### 5.1 ServiceSegment (derived)
 Values: `SCHEDULED`, `READY`, `IN_PROGRESS`, `DONE`, `NO_SHOW`, `FAILED`, `CANCELLED`.
-Inputs: cancel fact, correction fact, `requires_job`, `local_start_date`, `local_end_date`, jobs.
+Inputs: cancel fact, outcome fact, `requires_job`, `local_start_date`, `local_end_date`, jobs.
 
 Precedence:
-1. correction fact present → its value (`NO_SHOW` / `FAILED` / `DONE`);
+1. outcome fact present → its value (`NO_SHOW` / `FAILED` / `DONE`);
 2. cancel fact present → `CANCELLED`;
 3. `requires_job = true` — let J = jobs not `CANCELLED`:
    a. J empty → `READY` if every blocking readiness rule passes, else `SCHEDULED` (jobs are
@@ -101,7 +114,9 @@ Commanded pre-service edges:
 ```
 REQUESTED → ON_REQUEST → CONFIRMED         (ON_REQUEST = waiting for supplier confirmation, §8)
 REQUESTED → CONFIRMED                       (own fulfilment / instant confirmation)
-ON_REQUEST → DECLINED                       (supplier cannot fulfil — also cancels all segments and jobs)
+ON_REQUEST → DECLINED                       (supplier cannot fulfil; only while no segment has started —
+                                             cancels all segments and jobs. After start, the
+                                             outcome command records what actually happened)
 REQUESTED|ON_REQUEST|CONFIRMED → CANCELLED  (only while no segment has started; cancels all segments)
 cancel command on an item in service       (cancels every segment not yet started; the outcome
                                             then follows the derived rule)
@@ -120,8 +135,10 @@ Derived status, precedence:
 4. otherwise → the commanded pre-service state (`REQUESTED`, `ON_REQUEST`, `CONFIRMED`).
 Final: `COMPLETED`, `NO_SHOW`, `FAILED`, `CANCELLED`, `DECLINED`.
 
-**Package items** (`service_type = package`, `03` §3.5) have no segments; a cancel command on a
-package cascades to all children. "Active children" = not `CANCELLED`/`DECLINED`; "final" =
+**Package items** (`service_type = package`, `03` §3.5) have no segments. A cancel command on a
+package: while no child has started, it writes the package cancel fact and cancels all children;
+after a child has started, it writes **no** package fact and only applies the in-service cancel
+to each child (unstarted segments cancelled, delivered ones kept). "Active children" = not `CANCELLED`/`DECLINED`; "final" =
 `COMPLETED`, `NO_SHOW`, `FAILED`. Precedence: commanded cancel → `CANCELLED`; no active children
 → `CANCELLED`; every active child final → `COMPLETED` if any `COMPLETED`, else `NO_SHOW` if all
 `NO_SHOW`, else `FAILED`; any active child `IN_SERVICE`, or a mix of final and non-final active
@@ -209,7 +226,8 @@ authorization) · `PENDING|AUTHORIZED → FAILED | CANCELLED`
   company's cash, so it is never `SETTLED`); finance posts only the loss (write-off expense or
   driver receivable against cash in transit, `14` §3).
 - All cash postings are keyed to **CashCollection** transitions (`RECORDED`, `CONFIRMED`,
-  `WRITTEN_OFF`, `NOT_COLLECTED`); `pay.payment.settled` of a CASH payment posts nothing.
+  `WRITTEN_OFF`, `NOT_COLLECTED`); payment events of a CASH payment (`captured`, `settled`,
+  `reversed`) post nothing.
 - `NOT_COLLECTED` — the dispute concludes the customer never paid: a **reversal payment** of the
   CASH payment is recorded (the customer owes again; cash in transit is cleared by that reversal);
   no write-off is posted.

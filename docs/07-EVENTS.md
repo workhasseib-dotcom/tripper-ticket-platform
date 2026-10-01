@@ -76,7 +76,8 @@ Status: PROPOSED (ADR-0006, ADR-0028).
 | **Booking** | | | |
 | `booking.booking.created` | Booking created (any source) | booking_id, source_channel, integration_id | ops (jobs), CRM, comm (welcome workflow), commerce (payment intents; receivables open only at delivery if unpaid, `14` §3), AI (upsell evaluation), search |
 | `booking.booking.confirmed` / `.in_service` / `.completed` / `.cancelled` / `.rejected` | Booking status | booking_id, reason | ops, finance, comm, reporting |
-| `booking.item.added` / `.confirmed` / `.declined` / `.in_service` / `.cancelled` / `.completed` / `.no_show` / `.failed` | Item lifecycle | booking_item_id, service_type | ops, finance, reservation |
+| `booking.item.added` / `.confirmed` / `.declined` / `.in_service` / `.cancelled` / `.completed` / `.no_show` / `.failed` / `.outcome_corrected` | Item lifecycle (`.outcome_corrected` always emitted on an outcome change, `23` §5.0) | booking_item_id, service_type | ops, finance, reservation |
+| `booking.segment.outcome_corrected` | Outcome command changed a segment outcome | segment_id, from, to, reason | finance, ops, audit |
 | `booking.segment.scheduled` / `.changed` / `.ready` / `.cancelled` | Segment created/changed (time, place, flight, pax, room) | segment_id, changed_fields | ops (job update), rules, comm (change notice draft) |
 | `booking.reservation.requested` / `.confirmed` / `.declined` / `.amendment_declined` / `.cancelled` | Supplier confirmation | reservation_id, supplier_id | ops, finance (payable), docs |
 | `booking.price.changed` | Item price snapshot amended | booking_item_id, before/after | finance (adjustment posting), audit |
@@ -93,7 +94,7 @@ Status: PROPOSED (ADR-0006, ADR-0028).
 | `ops.flight.changed` | Flight status/time change detected | flight_watch_id, before/after, affected segments | ops (re-plan suggestion), comm (draft), AI |
 | `pay.cash.recorded` / `.handed_over` / `.confirmed` / `.disputed` / `.written_off` / `.not_collected` | Driver cash (Commerce owns CashCollection) | cash_collection_id, amount | finance, ops (driver balance) |
 | **Commerce / finance** | | | |
-| `pay.payment.captured` / `.settled` / `.failed` / `.reversed` | Payment lifecycle | payment_id, amount, currency, booking_id | finance (posting), booking payment status read model, comm (receipt) |
+| `pay.payment.captured` / `.settled` / `.failed` / `.reversed` | Payment lifecycle | payment_id, method, amount, currency, booking_id | finance (posting for **non-CASH** methods; cash posts on `pay.cash.*`, `23` §7.3), booking payment status read model, comm (receipt) |
 | `pay.refund.requested` / `.approved` / `.completed` / `.rejected` / `.failed` | Refund lifecycle | refund_id, amount | finance, comm, audit |
 | `fin.entry.posted` | Journal entry posted | entry_id, source | reporting, reconciliation |
 | `fin.receivable.opened` / `.settled` · `fin.payable.opened` / `.settled` | Open items | id, party, amount | reporting, reminders |
@@ -124,7 +125,7 @@ Status: PROPOSED (ADR-0006, ADR-0028).
 | `time.segment.due_in(T-24h)` for departures | rule "room number required" → if missing: issue + message draft requesting room number (auto-send only if an AutomationPolicy covers it) |
 | `ops.job.assigned` | notify driver (push/WhatsApp per policy) → regenerate manifest → (policy) customer pickup confirmation draft |
 | `ops.job.completed` | post driver/supplier cost accruals → close segment → booking status derivation → follow-up task / review request (policy) |
-| `pay.payment.captured` | post journal entry (cash/bank ↔ receivable) → recompute booking payment status → receipt document → receipt message (policy) |
+| `pay.payment.captured` (non-CASH methods) | post journal entry (bank/provider clearing ↔ deposits/receivable) → recompute booking payment status → receipt document → receipt message (policy) |
 
 ## 5. Live updates (SSE) carry no data
 
