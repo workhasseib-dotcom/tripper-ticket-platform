@@ -51,7 +51,7 @@ principle decided) and OD-21(a) (two sub-points to confirm); decided: OD-14 (via
   with an optional additional company fee configurable in settings.
 - **OD-21 (b), (c), (d), (f), (h) APPROVED** ("أيوه كلهم"): AI as a module (no separate AI
   service), service types as plug-ins, CRITICAL risk class, supplier portal read-only first,
-  transfer-first phase order. ADR-0009, ADR-0024, ADR-0026 accepted.
+  transfer-first phase order. ADR-0009, ADR-0026 and the service-type part of ADR-0024 accepted.
 - **OD-22 APPROVED:** the traveller concierge may send informational, grounded replies inside
   customer-initiated conversations without per-message approval, under the controls of
   `09` §4a; commitments go to staff; per-tenant draft-only switch.
