@@ -57,7 +57,7 @@ explicit owner approval.
 | Selling price / currency charged by the provider | provider | Commercial source fact; finance posts from it |
 | Room number, refined pickup point, verified phone, special handling, internal notes | travel_os | Operational enrichment |
 | Assignments, drivers, vehicles, suppliers, issues, communications, upsells, internal status, costs, margins | travel_os | Owned by Travel OS operations/finance |
-| Cancellation | provider-initiated → state transition in Travel OS (never deletion) | Audit and fees |
+| Cancellation | provider-initiated → state transition in Travel OS (never deletion); review + Issue when work is already assigned or inside cut-off (`23` §10.1) | Audit, fees, no silent driver dispatch |
 
 Conflicts on `shared` fields go to the review queue (`10` §7).
 

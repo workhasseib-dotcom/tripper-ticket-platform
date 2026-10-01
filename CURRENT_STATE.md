@@ -4,7 +4,7 @@ Updated: 2026-10-01
 
 | Item | State |
 |---|---|
-| Phase | **P0 — architecture package v1.1 (after independent review), awaiting owner architecture review** |
+| Phase | **P0 — architecture package v1.2 (after two independent reviews), awaiting owner architecture review** |
 | Product code | None (by design) |
 | Repository | Local git repository `travel-os` (not yet pushed). Needs a **private** remote (OD-20). Must not go into the public `travelhub` repository |
 | Databases / environments | None created |

@@ -32,12 +32,8 @@
       "minimum": 1
     },
     "tenant_id": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "format": "uuid",
-      "description": "null only for platform.* and fx.* reference events"
+      "type": "string",
+      "format": "uuid"
     },
     "occurred_at": {
       "type": "string",

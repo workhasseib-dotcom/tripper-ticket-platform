@@ -58,7 +58,8 @@ returning the minimum data, each with a pinned `search_path`, each covered by te
 | Magic-link opening | Token arrives without a session | `resolve_magic_link(token_hash) → (tenant_id, purpose, subject)`; single purpose, expiry and use count enforced inside |
 | Login (membership list) | User picks a tenant | `my_memberships(user_id)` returns only the authenticated user's own memberships |
 | Outbox relay | Publishes all tenants' events | Role `app_relay`: SELECT/UPDATE(`published_at`, `attempts`) on `outbox.event` only, via a policy that applies to that role on that table only; no other grants |
-| Schedulers (`time.*`), flight polling, expiries, retention | Work for every tenant | A dispatcher reads the list of ACTIVE tenant ids (non-PII, global `tenancy.tenant` view) and enqueues **one job per tenant**; each job sets the tenant context and runs under normal RLS |
+| Schedulers (`time.*`), flight polling, expiries, retention | Work for every tenant | A dispatcher reads tenant ids filtered **per job type** (operational schedulers: `ACTIVE`; retention, expiry, export and deletion jobs: also `SUSPENDED` and `OFFBOARDING`) from a non-PII global `tenancy.tenant` view and enqueues **one job per tenant**; each job sets the tenant context and runs under normal RLS |
+| FX reference rates | Global data, not tenant data | A platform job writes `fx.exchange_rate` (global table, no outbox event); tenants read rates when they need them; per-tenant reactions, if any, are dispatched per tenant like schedulers |
 | Platform metrics / billing | Aggregates across tenants | Per-tenant jobs write non-PII aggregates into a `platform` schema; platform roles read only that schema |
 | Pre-tenant audit | Login attempts, link resolutions, break-glass | `audit.platform_event` (non-tenant, append-only, platform security roles only) — tenant tables never hold NULL tenant ids |
 
@@ -78,7 +79,8 @@ security-definer functions so that a tenant cannot enumerate users of other tena
 - **External actors** (drivers, supplier users, portal customers) are members of the tenant
   with restricted membership kinds. Their database pools (`app_field`, `app_portal`) add
   **assignment-based RLS policies** on top of the tenant policy: a driver session can only
-  select jobs where an active assignment points to that driver, and only through views that
+  select jobs where an assignment in status `ACCEPTED` or `ACTIVE` points to that driver (for
+  supplier users also `OFFERED`, so they can respond), and only through views that
   expose the minimum columns (defence in depth, not UI filtering).
 
 ## 5. Platform operator access

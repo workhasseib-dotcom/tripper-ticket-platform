@@ -119,7 +119,7 @@ HTTP / webhook / job  ──►  Interface layer (controllers, webhook handlers,
 | Monorepo | pnpm workspaces + Turborepo | Shared types/contracts across api, worker, web; incremental builds | 0002 |
 | Language | TypeScript (strict) everywhere | One language for domain, contracts, UI; Python only if a measured need (document OCR/ML) appears | 0002 |
 | Web | Next.js (App Router) + React | Mature, SSR for portals, good PWA support; UI never holds business rules | 0011 |
-| API framework | NestJS on the Fastify adapter | Explicit modules/DI/guards fit 20 bounded contexts; OpenAPI generation; Fastify performance. Trade-off: decorator "magic" — mitigated by keeping domain code framework-free | 0003 |
+| API framework | NestJS on the Fastify adapter | Explicit modules/DI/guards fit ~22 bounded contexts; OpenAPI generation; Fastify performance. Trade-off: decorator "magic" — mitigated by keeping domain code framework-free | 0003 |
 | Database | PostgreSQL 16+ (managed) | RLS, transactional outbox, JSONB for raw payloads, pgvector, pg_trgm, mature tooling | 0004 |
 | Data access | Drizzle ORM for typed queries + **hand-written SQL migrations** | SQL-first: RLS policies, triggers, grants and constraints are reviewed as SQL; transaction-scoped `SET LOCAL` for tenant context is straightforward. Prisma's RLS/session-variable story is weaker. | 0005 |
 | Jobs | Transactional outbox in PostgreSQL + BullMQ (Redis) | Outbox makes enqueue atomic with data; BullMQ gives retries, backoff, per-connector rate limiting, priorities. Temporal deferred until workflows need long-running durable orchestration (revisit trigger in ADR) | 0006, 0007 |
@@ -145,7 +145,8 @@ HTTP / webhook / job  ──►  Interface layer (controllers, webhook handlers,
    (`external_record`) and are referenced, not merged.
 4. Every table holding tenant data carries `tenant_id`, has RLS **enabled and forced**, and is
    referenced through composite `(tenant_id, id)` foreign keys (`05-TENANCY.md`).
-5. All identifiers are UUIDv7 (time-ordered, non-guessable enough for URLs, index-friendly)
+5. All identifiers are UUIDv7 (time-ordered, index-friendly; they reveal creation time and are
+   **not secrets** — authorization never relies on an id being hard to guess, `16` §2)
    (ADR-0008). Human-readable references (e.g. `TH-2026-004512`) are separate, per-tenant
    sequences.
 6. Time is stored as `timestamptz` (UTC) plus, for travel events, the **local time and IANA

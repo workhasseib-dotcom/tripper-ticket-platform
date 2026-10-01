@@ -68,7 +68,7 @@ tests green, independent security review PASS, owner demo accepted.
 
 ## 4. Build complexity (honest estimate)
 
-This is a **large** product: roughly 20 bounded contexts, 4 front-end surfaces, a dozen
+This is a **large** product: roughly 22 bounded contexts, 4 front-end surfaces, a dozen
 external connectors, double-entry finance, multi-tenant security and a governed AI layer.
 
 | Scope | Team A: 3–4 senior engineers + product/ops input | Team B: owner + 1 engineer working with AI agents |

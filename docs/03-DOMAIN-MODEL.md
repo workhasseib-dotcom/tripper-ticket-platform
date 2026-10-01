@@ -101,15 +101,15 @@ Relationship types: **upstream → downstream** arrows. Integration Hub and Inta
 | Sales & CRM | Lead, Inquiry, Opportunity, FollowUp, Task, Offer (upsell) | Customer, Catalog | sales.lead.*, sales.inquiry.*, sales.offer.* |
 | Quotation & Packaging | Quote, QuoteVersion, QuoteLine, PackageTemplate, PricingFormula | Catalog, Customer, FX | quote.version.* |
 | Booking | Booking, BookingItem, ServiceSegment, BookingTraveller, Reservation (supplier confirmation), BookingChange | Customer, Catalog, Quote | booking.booking.*, booking.item.*, booking.segment.*, booking.reservation.*, booking.price.changed |
-| Operations | OperationJob, Run (vehicle trip), Assignment, Manifest, Issue, Incident, FlightWatch | Booking, Supply | ops.job.*, ops.assignment.*, ops.run.*, ops.issue.*, ops.incident.*, ops.flight.changed |
+| Operations | OperationJob, Run (vehicle trip), Assignment, Manifest, Issue, Incident, FlightWatch | Booking, Supply | ops.job.*, ops.assignment.*, ops.run.*, ops.issue.*, ops.incident.*, ops.flight.changed, ops.job_event.conflicted |
 | Commerce / Payments | PaymentIntent, Payment, Refund, PaymentLink, ProviderTransaction, CashCollection | Booking, Customer | pay.payment.*, pay.refund.*, pay.cash.* |
 | Finance / Ledger | LedgerAccount, JournalEntry, JournalLine, Receivable, Payable, Settlement, Commission, FinancialPeriod | Commerce, Booking, Operations, FX | fin.entry.posted, fin.receivable.*, fin.payable.*, fin.settlement.*, fin.period.closed |
-| FX | Currency, ExchangeRate | — | fx.rate.published |
+| FX | Currency, ExchangeRate (global reference data) | — | — (no tenant events; read on demand) |
 | Communication | Conversation, Message, MessageTemplate, TemplateVersion, ChannelAccount, Notification, DeliveryReceipt | Customer, Booking, Operations | comm.message.*, comm.conversation.* |
 | Documents & Files | File, DocumentTemplate, DocumentTemplateVersion, GeneratedDocument (voucher, invoice, receipt, itinerary, name board, quote PDF) | Booking, Finance | doc.document.generated |
 | Integration Hub | Integration (connector instance), ExternalRecord, ExternalMapping, SyncRun, WebhookInbox, FieldOwnershipPolicy | Tenancy | integ.external_record.*, integ.integration.* |
 | Intake | IntakeItem, ExtractionResult, IntakeProposal, DuplicateCandidate | Integration, Customer, Booking, AI | intake.item.* |
-| Workflow / Automation | AutomationPolicy, WorkflowRun, ScheduledTrigger | Events, Actions | wf.automation.* |
+| Workflow / Automation | AutomationPolicy, WorkflowRun, ScheduledTrigger | Events, Actions | wf.automation.*, time.segment.due_in, time.day.opened (scheduler) |
 | AI Brain | AiRun, AiAction (proposal), AiApproval, KnowledgeSource, KnowledgeChunk, AiMemory (customer/conversation), AgentDefinition, AiPolicy | everything via queries/actions | ai.action.* |
 | Reporting | Read models, metric definitions, snapshots | events | — |
 | Search | Search projections | events | — |

@@ -8,7 +8,7 @@ has `created_at`, `updated_at` (where mutable), `created_by` and a row version w
 
 | Rule | Detail |
 |---|---|
-| Schemas | One PostgreSQL schema per bounded context: `tenancy`, `iam`, `audit`, `rules`, `customer`, `catalog`, `supply`, `sales`, `quote`, `booking`, `ops`, `pay`, `fin`, `fx`, `comm`, `doc`, `integ`, `intake`, `wf`, `ai`, `report`, `outbox` |
+| Schemas | One PostgreSQL schema per bounded context: `tenancy`, `iam`, `audit`, `rules`, `customer`, `catalog`, `supply`, `sales`, `quote`, `booking`, `ops`, `pay`, `fin`, `fx`, `comm`, `doc`, `integ`, `intake`, `wf`, `ai`, `report`, `outbox`, and the non-tenant `platform` schema (aggregates only) |
 | Keys | `id uuid` (UUIDv7) primary key; tenant tables also `UNIQUE (tenant_id, id)` so children can reference `(tenant_id, x_id)` |
 | Tenant column | `tenant_id uuid NOT NULL` on every tenant-owned table; RLS **ENABLE + FORCE**; policies compare to the transaction's tenant context (`05-TENANCY.md`) |
 | Foreign keys | Composite `(tenant_id, parent_id) → parent (tenant_id, id)` between tenant tables — a row can never point into another tenant |
@@ -89,7 +89,8 @@ erDiagram
 | `mfa_factor` | user_id, kind (totp/webauthn), secret_enc / public_key, enrolled_at |
 | `membership` | tenant_id, id, user_id, kind (staff/field/supplier/customer), status, branch_id, supplier_id (supplier users), driver_id (field users), customer_id (portal users) |
 | `team`, `team_member` | tenant_id, id, name, branch_id / team_id, membership_id |
-| `role`, `role_permission` | tenant_id (NULL = system template copied per tenant), id, name / permission key |
+| `role_template`, `role_template_permission` | id, name / permission key — **global** system templates (no tenant data), copied into tenant roles at provisioning |
+| `role`, `role_permission` | tenant_id, id, name, template_id / permission key |
 | `role_assignment` | tenant_id, membership_id, role_id, scope (GLOBAL/BRANCH/TEAM/ASSIGNED/OWN), scope_ref (branch/team id) |
 | `session` | id, user_id, tenant_id, token_hash, surface (console/field/portal/api), mfa_verified_at, reauth_at, expires_at, revoked_at, ip_hash, user_agent_hash |
 | `magic_link` | tenant_id, id, token_hash, purpose (trip_access/login/supplier_job), subject_ref, expires_at, used_at, max_uses |
@@ -110,7 +111,7 @@ erDiagram
 | Table | Defining columns |
 |---|---|
 | `customer` | tenant_id, id, kind (person/organization), organization_id, display_name, language, tags, owner_membership_id, value_tier (computed), status |
-| `organization` | tenant_id, id, name, kind (b2b_partner/agency/corporate/supplier_as_customer), tax_id, credit_terms |
+| `organization` | tenant_id, id, name, kind (b2b_partner/agency/corporate/supplier_as_customer), tax_id, credit_terms, status |
 | `traveller` | tenant_id, id, given_name, family_name, birth_year/age_band, nationality (only if required), passport_ref (encrypted, only if required) |
 | `contact_point` | tenant_id, id, owner_type (customer/traveller/supplier/driver), owner_id, kind, value (normalized E.164 / lower-case e-mail), verified_at, preferred |
 | `consent` | tenant_id, id, customer_id, purpose, channel, granted_at, withdrawn_at, source, evidence_ref |
@@ -129,7 +130,7 @@ erDiagram
 | `supply.supplier` | tenant_id, id, kind (hotel/transport/boat/guide_agency/activity), name, payment_terms, currency, status |
 | `supply.supplier_contract`, `supply.supplier_rate` | tenant_id, id, supplier_id, product_variant_id, valid_from/to, net_amount_minor, currency |
 | `supply.driver`, `supply.representative`, `supply.guide` | tenant_id, id, membership_id, employer (own/supplier_id), languages, licence data (restricted), status |
-| `supply.vehicle` | tenant_id, id, kind, pax_capacity, luggage_capacity, plate (restricted), owner (own/supplier_id) |
+| `supply.vehicle` | tenant_id, id, kind, pax_capacity, luggage_capacity, plate (restricted), owner (own/supplier_id), status |
 | `supply.availability` | tenant_id, resource_type, resource_id, starts_at, ends_at, kind (available/blocked) |
 
 ### sales & quote
@@ -137,7 +138,7 @@ erDiagram
 |---|---|
 | `sales.lead` | tenant_id, id, source, channel, customer_id, status, owner_membership_id |
 | `sales.inquiry` | tenant_id, id, lead_id, customer_id, travel_from/to, party (adults/children/infants), destinations, services_wanted, status |
-| `sales.opportunity` | tenant_id, id, customer_id, stage, expected_value_minor, currency, owner_membership_id |
+| `sales.opportunity` | tenant_id, id, customer_id, stage (`23` §3), expected_value_minor, currency, owner_membership_id |
 | `sales.task` | tenant_id, id, subject_type, subject_id, kind (follow_up/call/task), due_at, assignee_membership_id, status |
 | `sales.offer` | tenant_id, id, booking_id, customer_id, product_variant_id, proposed_amount_minor, currency, status, outcome_reason, ai_action_id |
 | `quote.quote` | tenant_id, id, customer_id, inquiry_id, status, current_version_id, owner_membership_id |
@@ -190,11 +191,11 @@ erDiagram
 | `comm.channel_account` | tenant_id, id, channel, provider, sender identity, credentials_ref, status |
 | `comm.conversation` | tenant_id, id, channel, customer_id, booking_id, external_thread_ref, status |
 | `comm.message` | tenant_id, id, conversation_id, direction, channel, customer_id, booking_id, template_version_id, language, body_ref, author_type (user/ai_draft_approved/automation/system/inbound), author_id, ai_action_id, status, provider_message_id, sent_at |
-| `comm.message_template`, `comm.template_version` | tenant_id, id, key, channel, language, body, variables schema, provider_approval_status, version |
+| `comm.message_template`, `comm.template_version` | tenant_id, id, key, channel, status / language, body, variables schema, provider_approval_status (`23` §9), version |
 | `comm.notification` | tenant_id, id, membership_id, kind, subject_ref, read_at |
 | `doc.file` | tenant_id, id, storage_key, classification, content_type, size, sha256, retention_class, uploaded_by, subject_ref |
 | `doc.file_access_log` | tenant_id, file_id, accessed_by, purpose, at — append-only |
-| `doc.document_template`, `doc.template_version` | tenant_id, id, kind (voucher/invoice/receipt/itinerary/quote/name_board/supplier_confirmation/manifest), language, version, body |
+| `doc.document_template`, `doc.template_version` | tenant_id, id, kind (voucher/invoice/receipt/itinerary/quote/name_board/supplier_confirmation/manifest), status / language, version, body |
 | `doc.generated_document` | tenant_id, id, kind, template_version_id, subject_ref, input_snapshot_hash, file_id, number (for invoices, gap-free per tenant series if required) |
 
 ### integ, intake, wf, ai
@@ -206,10 +207,10 @@ erDiagram
 | `integ.field_ownership_policy` | tenant_id, id, provider, rules (field path → owner provider/travel_os/shared + conflict strategy) |
 | `integ.sync_run` | tenant_id, id, integration_id, kind (webhook/poll/import/manual), started_at, finished_at, stats, status, error |
 | `integ.webhook_inbox` | tenant_id, id, integration_id, received_at, size_bytes, signature_valid, idempotency_key — UNIQUE (integration_id, idempotency_key), raw_ref (quarantine store until verified), processed_at, status (`23` §12) |
-| `intake.intake_item` | tenant_id, id, source_kind (provider/email/whatsapp/upload/paste/form/api), source_ref, status, received_at |
+| `intake.intake_item` | tenant_id, id, source_kind (provider/email/whatsapp/upload/paste/form/api/manual), source_authenticated (set by the hub only), source_ref, idempotency_key (UNIQUE per tenant), intent (NEW/AMEND/CANCEL/UNKNOWN), target_booking_id, status, received_at |
 | `intake.extraction` | tenant_id, id, intake_item_id, method (deterministic/ai), model/prompt version, fields (with per-field confidence + evidence), created_at |
-| `intake.proposal` | tenant_id, id, intake_item_id, proposed_changes, duplicate_candidates, overall_confidence, status, reviewed_by, committed_booking_id |
-| `wf.automation_policy` | tenant_id, id, trigger (event type + conditions), action (typed action + params), risk_class, approved_by, active, version |
+| `intake.proposal` | tenant_id, id, intake_item_id, intent, target_booking_id, proposed_changes, duplicate_candidates, overall_confidence, status, reviewed_by, committed_booking_id |
+| `wf.automation_policy` | tenant_id, id, trigger (event type + conditions), action (typed action + params), risk_class, approved_by, status (`23` §15), version |
 | `wf.workflow_run` | tenant_id, id, policy_id / built-in, trigger_event_id, status, steps |
 | `ai.ai_run` | tenant_id, id, agent, task, model_class, provider, model, prompt_version, context_refs, input_tokens, output_tokens, cost_minor, latency_ms, outcome, membership_id (requesting user) |
 | `ai.ai_action` | tenant_id, id, ai_run_id, requested_by (membership the AI acted for, or automation policy), action_name, risk_class, payload, as_of (map of referenced record → version), rationale, evidence_refs, status, expires_at, approved_by, executed_command_id, result |

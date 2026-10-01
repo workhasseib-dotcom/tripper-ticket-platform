@@ -82,8 +82,9 @@ minor); conversion rate at collection 1 EUR = 53.00 EGP (→ EUR 50.00). One jou
 | Customer receivable | EUR | | 5,000 | 5,000 Cr |
 
 EGP lines balance (265,000 = 265,000), EUR lines balance (5,000 = 5,000), base lines balance.
-If the conversion produced a fraction of a minor unit, the rounded difference is posted to
-**FX rounding** in base currency. When the EGP is later deposited and converted at a different
+If the conversion produced a fraction of a minor unit, the rounded difference is posted as a
+**line pair in base currency**: FX rounding (expense/income) against FX position (base currency),
+so every currency's lines and the base lines still balance. When the EGP is later deposited and converted at a different
 rate, the FX position accounts carry the difference into **FX gain/loss**. Refunds in a
 currency different from the original payment use the same pattern; the refund cap (`13` §5)
 is evaluated in the payment's currency.

@@ -41,7 +41,7 @@ Status: PROPOSED (ADR-0006, ADR-0028).
   "event_id": "uuidv7",
   "type": "booking.item.confirmed",
   "version": 1,
-  "tenant_id": "uuid (null only for platform.* and fx.* reference events)",
+  "tenant_id": "uuid (always set: every event in the outbox belongs to one tenant)",
   "occurred_at": "2026-11-03T12:20:00Z",
   "recorded_at": "2026-11-03T12:20:00.120Z",
   "aggregate": { "type": "booking", "id": "uuid", "version": 7 },
@@ -51,6 +51,7 @@ Status: PROPOSED (ADR-0006, ADR-0028).
   "causation_id": "uuid|null",
   "idempotency_key": "string|null",
   "data_classification": "internal|personal|financial",
+  "trace_id": "string|null",
   "payload": { }
 }
 ```
@@ -97,7 +98,6 @@ Status: PROPOSED (ADR-0006, ADR-0028).
 | `fin.entry.posted` | Journal entry posted | entry_id, source | reporting, reconciliation |
 | `fin.receivable.opened` / `.settled` · `fin.payable.opened` / `.settled` | Open items | id, party, amount | reporting, reminders |
 | `fin.period.closed` | Period closed | period_id | reporting snapshots |
-| `fx.rate.published` | New reference rate (global, `tenant_id` null) | pair, rate, source, as_of | quotes, reporting |
 | **Communication / documents** | | | |
 | `comm.message.drafted` / `.approved` / `.queued` / `.sent` / `.delivered` / `.read` / `.failed` | Outbound lifecycle | message_id, channel, template_version | timeline, monitoring |
 | `comm.message.received` | Inbound message | message_id, conversation_id | intake (if booking-like), CRM, AI support |

@@ -96,8 +96,11 @@ pax) to a segment whose job is `ASSIGNED` or later, or inside the dispatch cut-o
 arriving through unauthenticated channels (e-mail, WhatsApp) always go to review (`23` §10.1).
 
 Cancellations from a provider never delete anything: they transition the item/booking through
-the state machine (with cancellation fees handled by finance policy) and raise an ops issue if
-a job is already assigned.
+the state machine (with cancellation fees handled by finance policy). An authenticated
+cancellation is applied automatically only while no affected job is `ASSIGNED` or later and the
+dispatch cut-off has not passed; otherwise it goes to review with an operations Issue — one rule,
+defined in `23` §10.1. The `source.authenticated` flag is set by the hub from the verified
+channel, never by extraction.
 
 ## 8. Outbound integration
 

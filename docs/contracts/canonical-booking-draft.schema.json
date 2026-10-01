@@ -46,7 +46,7 @@
         },
         "authenticated": {
           "type": "boolean",
-          "description": "true only for signed webhooks / API pulls / approved import formats"
+          "description": "set ONLY by the Integration Hub from the verified channel (signed webhook / API pull / approved import format); any value produced by extraction is ignored"
         },
         "idempotency_key": {
           "type": "string",

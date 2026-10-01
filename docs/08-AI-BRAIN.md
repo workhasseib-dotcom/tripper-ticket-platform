@@ -150,7 +150,7 @@ Specialized agents share the context engine but have **explicit tool allow-lists
 
 | Agent | Can read | Can propose (risk ≤) | Cannot |
 |---|---|---|---|
-| Booking Agent | intake items, bookings, customers, catalog | create/update booking from intake (MEDIUM), questions to customer (HIGH: send) | refunds, prices outside rate rules |
+| Booking Agent | intake items, bookings, customers, catalog | create booking from intake (MEDIUM), amend/cancel booking (HIGH), questions to customer (HIGH: send) | refunds, prices outside rate rules |
 | Operations Agent | jobs, segments, drivers, vehicles, flights, rules | assignment proposals (MEDIUM), pickup changes (HIGH), driver/customer messages (HIGH) | finance |
 | CRM Agent | customer timeline, preferences, consents | tasks, follow-ups (MEDIUM), memory items (LOW) | messages without consent |
 | Sales Agent | catalog, availability, booking context, margins (if permitted) | offers, quotes (MEDIUM; send = HIGH) | price below floor, refunds |

@@ -37,6 +37,7 @@ Only the invitee accepts an invitation; nobody changes their own membership stat
 - Inquiry: `OPEN → QUOTING → QUOTED → WON | LOST | EXPIRED` · `OPEN|QUOTING → LOST` (`WON` when a
   quote is accepted or a booking is created from it).
 - Task / follow-up: `OPEN → IN_PROGRESS → DONE` · `OPEN|IN_PROGRESS → CANCELLED`.
+- Opportunity (stage): `QUALIFYING → PROPOSAL → NEGOTIATION → WON | LOST` · `QUALIFYING|PROPOSAL|NEGOTIATION → LOST`.
 
 ## 4. Quote (per version)
 `DRAFT → PENDING_APPROVAL → APPROVED → SENT → ACCEPTED | DECLINED | EXPIRED` ·
@@ -55,7 +56,12 @@ SCHEDULED|READY → CANCELLED
 IN_PROGRESS → CANCELLED      (late cancellation; reason required; fee policy applies)
 ```
 - `READY` = all blocking readiness rules pass (room number, flight, permit, pax, pickup point).
-- Segment state is **derived from its OperationJob(s)** (§6.3); it is never set by hand.
+- Segments of kinds that **require a job** (transfers, tours with a guide/driver, rep services)
+  derive their state from their OperationJob(s) (§6.3) and are never set by hand.
+- Segments of kinds that **require no job** (e.g. a hotel stay without rep service) are moved by
+  the scheduler: `IN_PROGRESS` at the start of their local start date, `DONE` at the end of
+  their local end date — unless cancelled or an Issue marks them `FAILED` / `NO_SHOW` (a human
+  action with reason).
 
 ### 5.2 BookingItem
 ```
@@ -63,28 +69,41 @@ REQUESTED → ON_REQUEST → CONFIRMED         (ON_REQUEST = waiting for supplie
 REQUESTED → CONFIRMED                       (own fulfilment, no supplier confirmation needed)
 ON_REQUEST → DECLINED                       (supplier cannot fulfil)
 CONFIRMED → IN_SERVICE                      (first segment IN_PROGRESS)
-IN_SERVICE|CONFIRMED → COMPLETED            (every non-cancelled segment terminal, at least one DONE)
-IN_SERVICE|CONFIRMED → NO_SHOW              (every non-cancelled segment NO_SHOW)
 REQUESTED|ON_REQUEST|CONFIRMED → CANCELLED
-IN_SERVICE → CANCELLED                      (only if no segment was DONE; remaining segments cancelled)
+IN_SERVICE → CANCELLED                      (late cancellation; only if no segment is DONE)
+CONFIRMED|IN_SERVICE → COMPLETED | NO_SHOW | FAILED   (by the outcome rule below)
 ```
-Segment-level outcomes (one leg `NO_SHOW`, the other `DONE`) stay visible on the segments; the
-item is `COMPLETED`. Terminal: `COMPLETED`, `NO_SHOW`, `CANCELLED`, `DECLINED`.
+**Outcome rule** (applied when every non-cancelled segment is terminal):
+`COMPLETED` if at least one segment is `DONE` (other legs' `NO_SHOW`/`FAILED` stay visible on the
+segments, and a `FAILED` leg opens an Issue); otherwise `NO_SHOW` if every non-cancelled segment is
+`NO_SHOW`; otherwise `FAILED` (no leg delivered, at least one failed — an Issue is opened).
+Terminal: `COMPLETED`, `NO_SHOW`, `FAILED`, `CANCELLED`, `DECLINED`.
 
-### 5.3 Booking (derived from its items)
-```
-PENDING → CONFIRMED → IN_SERVICE → COMPLETED
-PENDING|CONFIRMED → CANCELLED
-PENDING → REJECTED                (duplicate / invalid — nothing executed)
-```
-Derivation over items, **ignoring items in `CANCELLED` and `DECLINED`** ("active items"):
-- `CONFIRMED`: every active item is `CONFIRMED` (or further);
-- `IN_SERVICE`: any active item is `IN_SERVICE`;
-- `COMPLETED`: every active item is terminal (`COMPLETED` or `NO_SHOW`) and at least one exists;
-- `CANCELLED`: there are no active items (all cancelled/declined) and nothing was delivered.
-A booking-level "cancel" command cancels every item that can still be cancelled; items already
-delivered stay as they are and the booking then derives `COMPLETED`. Financial postings may
-follow any terminal state.
+**Package items** (`service_type = package`, `03` §3.5) have no segments of their own; their state
+is derived from their child items with the same function as the booking (§5.3), mapped
+`PENDING → REQUESTED`, `CONFIRMED → CONFIRMED`, `IN_SERVICE → IN_SERVICE`, `COMPLETED → COMPLETED`,
+`CANCELLED → CANCELLED`.
+
+### 5.3 Booking (a pure function of its items)
+"Active items" = items not in `CANCELLED` or `DECLINED`; "terminal" = `COMPLETED`, `NO_SHOW`,
+`FAILED`. The booking status is computed with this precedence:
+
+1. `REJECTED` — set only by the explicit reject command (duplicate/invalid; allowed while nothing
+   was executed; it cancels all items) and then final;
+2. no active items → `CANCELLED`;
+3. every active item terminal → `COMPLETED`;
+4. any active item `IN_SERVICE`, **or** a mix of terminal and non-terminal active items → `IN_SERVICE`;
+5. every active item `CONFIRMED` → `CONFIRMED`;
+6. otherwise → `PENDING`.
+
+Allowed edges (exactly those the function can produce):
+`PENDING → CONFIRMED | IN_SERVICE | CANCELLED | REJECTED` ·
+`CONFIRMED → PENDING` (a new item added on request) `| IN_SERVICE | COMPLETED | CANCELLED` ·
+`IN_SERVICE → COMPLETED | CANCELLED` (late cancellation of every undelivered item).
+`COMPLETED`, `CANCELLED`, `REJECTED` are terminal: a terminal booking accepts no new items (an
+upsell after the trip is a new booking). A booking-level "cancel" command cancels every item
+that can still be cancelled; delivered items stay, and the function decides the result.
+Financial postings may follow any terminal state.
 
 ## 6. Operations
 
@@ -108,7 +127,7 @@ EN_ROUTE|ARRIVED → CANCELLED             (late cancellation; reason; fee polic
   created; the job state does not go back.
 - `risk_level` (`NONE, LOW, MEDIUM, HIGH, CRITICAL`) is computed, not a state.
 
-### 6.3 Job → segment mapping (a segment with several jobs takes the "least advanced" state)
+### 6.3 Job → segment mapping
 | Job state | Segment state |
 |---|---|
 | UNASSIGNED, ASSIGNED, ACKNOWLEDGED | SCHEDULED or READY (readiness decides) |
@@ -117,6 +136,12 @@ EN_ROUTE|ARRIVED → CANCELLED             (late cancellation; reason; fee polic
 | NO_SHOW | NO_SHOW |
 | ABORTED | FAILED |
 | CANCELLED | CANCELLED |
+
+A segment with **several jobs** (a group split across vehicles): while any job is non-terminal,
+the segment takes the state of the least advanced non-terminal job in the order
+`SCHEDULED < READY < IN_PROGRESS`. When all jobs are terminal: `CANCELLED` if all are cancelled;
+otherwise `DONE` if any job is `COMPLETED` (other parts' `NO_SHOW`/`ABORTED` open Issues);
+otherwise `NO_SHOW` if every non-cancelled job is `NO_SHOW`; otherwise `FAILED`.
 
 ### 6.4 Assignment
 `OFFERED → ACCEPTED → ACTIVE → RELEASED` · `OFFERED → DECLINED | EXPIRED` ·
@@ -143,6 +168,9 @@ authorization) · `PENDING|AUTHORIZED → FAILED | CANCELLED`
 ### 7.3 CashCollection (driver)
 `RECORDED → HANDED_OVER → CONFIRMED` · `RECORDED|HANDED_OVER → DISPUTED` ·
 `DISPUTED → CONFIRMED | WRITTEN_OFF` (write-off requires four-eyes approval)
+- `CONFIRMED` settles the CASH payment (`CAPTURED → SETTLED`). `WRITTEN_OFF` records a **reversal
+  payment** of the CASH payment (the original stays `CAPTURED`, reversed; append-only) together
+  with the write-off posting (`14` §3).
 
 ### 7.4 Booking payment status (derived, read-only)
 `UNPAID`, `PARTIALLY_PAID`, `PAID`, `OVERPAID`, `PARTIALLY_REFUNDED`, `REFUNDED` — computed from
@@ -169,7 +197,8 @@ entry.
 
 ## 8. Reservation (supplier confirmation)
 `DRAFT → REQUESTED → CONFIRMED` · `REQUESTED → DECLINED | EXPIRED` ·
-`CONFIRMED → AMENDMENT_REQUESTED → CONFIRMED | DECLINED` ·
+`CONFIRMED → AMENDMENT_REQUESTED → CONFIRMED` (amendment accepted, or declined by the supplier —
+the original confirmation stands; event `booking.reservation.amendment_declined`) ·
 `CONFIRMED|AMENDMENT_REQUESTED → CANCELLATION_REQUESTED → CANCELLED`
 
 ## 9. Message and conversation
@@ -182,6 +211,8 @@ inbound: RECEIVED
 ```
 - AI-drafted customer messages are always `DRAFT → PENDING_APPROVAL` unless an AutomationPolicy
   covers that exact template and trigger (`09` §4).
+- Template version provider approval (e.g. WhatsApp): `NOT_REQUIRED` · `PENDING → APPROVED | REJECTED` ·
+  `APPROVED → PAUSED → APPROVED` (as reported by the provider).
 - Conversation: `OPEN → PENDING_CUSTOMER → OPEN` · `OPEN|PENDING_CUSTOMER → CLOSED` ·
   `CLOSED → OPEN` (new inbound message).
 
@@ -190,7 +221,8 @@ IntakeItem:
 ```
 RECEIVED → EXTRACTING → PROPOSED
 EXTRACTING → FAILED → EXTRACTING (retry)
-PROPOSED → COMMITTED            (auto-commit, only if ALL auto-commit conditions below hold)
+PROPOSED → COMMITTED            (auto-commit of a NEW booking, only if ALL auto-commit conditions below hold;
+                                 or an authenticated AMEND/CANCEL applied automatically under §10.1)
 PROPOSED → NEEDS_REVIEW         (otherwise)
 NEEDS_REVIEW → COMMITTED | REJECTED
 RECEIVED|EXTRACTING|PROPOSED|NEEDS_REVIEW → DUPLICATE   (linked to existing booking; never from COMMITTED)
@@ -206,9 +238,11 @@ RECEIVED|EXTRACTING|PROPOSED|NEEDS_REVIEW → DUPLICATE   (linked to existing bo
 An intake item whose intent is `AMEND` or `CANCEL` produces a proposal **against an existing
 booking**, routed through field ownership (`10` §7):
 - From **unauthenticated channels** (e-mail, WhatsApp, paste, upload) → always `NEEDS_REVIEW`.
-- From **authenticated provider channels** → applied per field ownership, **except** changes to
-  a segment whose job is `ASSIGNED` or later, or inside the dispatch cut-off → `NEEDS_REVIEW`
-  plus an operations Issue.
+- From **authenticated provider channels** → applied automatically per field ownership
+  (`PROPOSED → COMMITTED`), **except** amendments **and cancellations** affecting a segment whose
+  job is `ASSIGNED` or later, or inside the dispatch cut-off → `NEEDS_REVIEW` plus an operations
+  Issue (operations must actively stop or re-plan the assigned work). This is the single rule
+  referenced by `10` §7 and `11` §4.
 Proposal: `OPEN → ACCEPTED | EDITED_AND_ACCEPTED | REJECTED | SUPERSEDED`.
 
 ## 11. AiAction
@@ -249,6 +283,7 @@ APPROVED → STALE                (a referenced record changed after the proposa
 ## 16. Master and configuration data (one shared lifecycle)
 Applies to: Branch, Supplier, Driver, Representative, Guide, Vehicle, Product, Customer,
 Organization, ApiClient, ChannelAccount, KnowledgeSource, MessageTemplate / DocumentTemplate
-(per template, versions are immutable):
+(per template; versions are immutable) — each of these tables has a `status` column with these
+values:
 `DRAFT → ACTIVE ⇄ INACTIVE → ARCHIVED` (`DRAFT → ARCHIVED` allowed). Customers merged into
 another customer move to `ARCHIVED` with `merged_into_id`.
