@@ -1,6 +1,7 @@
 # 18 — Deployment Architecture
 
-Status: PROPOSED (ADR-0019). Cloud provider and region are owner decision OD-04; the design is
+Status: PROPOSED (ADR-0019). Hosting is in the EU (owner decision OD-04, 2026-10-01); the cloud
+provider and exact EU region are proposed in P0 infra for owner confirmation. The design is
 provider-neutral (containers + managed PostgreSQL + Redis + S3-compatible storage + KMS).
 
 ## 1. Environments
@@ -55,5 +56,5 @@ never in code. Drift detection scheduled.
 ## 5. Data residency
 
 All production data stores, backups, logs and AI processing (where the provider allows region
-pinning) stay in the region approved by the owner (OD-04). Third-party processors are listed in
+pinning) stay in the EU region approved by the owner (OD-04). Third-party processors are listed in
 a processor register per tenant.

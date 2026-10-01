@@ -1,7 +1,9 @@
 # 02 — Container / Service Architecture
 
 Status: PROPOSED. C4 level 2. Technology choices are recommendations with trade-offs; each
-is an ADR in `ADR/` awaiting owner approval (OD-05).
+is an ADR in `ADR/`. The core stack (OD-05) was approved by the owner on 2026-10-01: ADR-0002,
+0003, 0004, 0005, 0006, 0007, 0010, 0012 and Next.js (ADR-0011). The other rows of §4 remain
+proposed with the architecture package.
 
 ## 1. Architectural style
 

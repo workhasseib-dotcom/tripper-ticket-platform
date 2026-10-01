@@ -1,7 +1,7 @@
 # Architecture Decision Records
 
-Status: **PROPOSED** — awaiting owner architecture review, except ADR-0009, ADR-0026 and the service-type part of ADR-0024, **ACCEPTED** by the owner on
-2026-10-01 (OD-21); they are expanded to full form in the P0 contracts phase. Accepted ADRs change only through a new ADR that supersedes them. These are **summary ADRs** pointing to the detailed rationale in the referenced document; each is expanded to full form (context, options with trade-offs, consequences) when the owner accepts it.
+Status: **PROPOSED** — awaiting owner architecture review, except: ADR-0009, ADR-0026 and the service-type part of ADR-0024, **ACCEPTED** by the owner on
+2026-10-01 (OD-21); ADR-0002, 0003, 0004, 0005, 0006, 0007, 0010, 0012 and the Next.js technology in ADR-0011, **ACCEPTED** on 2026-10-01 (OD-05, stack); they are expanded to full form in the P0 contracts phase. Accepted ADRs change only through a new ADR that supersedes them. These are **summary ADRs** pointing to the detailed rationale in the referenced document; each is expanded to full form (context, options with trade-offs, consequences) when the owner accepts it.
 
 | ADR | Title | Doc |
 |---|---|---|

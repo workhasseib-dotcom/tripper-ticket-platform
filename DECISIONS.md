@@ -23,12 +23,14 @@ Format: date — decision — status — source. Architecture decisions are deta
 ## Architecture decisions — PROPOSED (awaiting owner review)
 
 ADR-0001 … ADR-0030, listed in `docs/ADR/README.md` — except ADR-0009, ADR-0026 and the
-service-type part of ADR-0024, ACCEPTED by the owner (OD-21, 2026-10-01).
+service-type part of ADR-0024, ACCEPTED by the owner (OD-21, 2026-10-01), and ADR-0002, 0003,
+0004, 0005, 0006, 0007, 0010, 0012 and the Next.js technology in ADR-0011, ACCEPTED (OD-05,
+2026-10-01).
 
 ## Owner decisions — OPEN
 
-Open: OD-01…OD-07, OD-09…OD-13, OD-15…OD-20 in `OPEN_QUESTIONS.md`; partly decided: OD-08 (recognition
-principle decided); decided: OD-14 (via OD-21(h)), OD-21 (all items), OD-22, OD-23.
+Open: OD-01…OD-03, OD-06…OD-07, OD-09…OD-13, OD-15…OD-20 in `OPEN_QUESTIONS.md`; partly decided: OD-08 (recognition
+principle decided); decided: OD-04, OD-05, OD-14 (via OD-21(h)), OD-21 (all items), OD-22, OD-23.
 
 ## Owner decisions — given 2026-10-01
 
@@ -61,4 +63,9 @@ principle decided); decided: OD-14 (via OD-21(h)), OD-21 (all items), OD-22, OD-
 - **OD-21(a) remaining points APPROVED** (owner: "موافق على النقطتين في OD-21(a)"): the booking
   payment status is derived from ledger postings, never entered by hand (`23` §7.4); an Issue is a
   separate record linked to the job, not a job state (`23` §0, §13). OD-21 is fully decided.
-
+- **OD-04 and OD-05 APPROVED** (owner: "موافق على الاستضافة في أوروبا والتقنيات المقترحة"):
+  hosting in the EU with region-pinned services and a provider-neutral design (the provider and
+  exact EU region are proposed in P0 infra for owner confirmation before any account or cost is
+  created); the proposed stack of `02` §4 is approved — ADR-0002, 0003, 0004, 0005, 0006, 0007,
+  0010, 0012 and the Next.js technology in ADR-0011 accepted. The remaining ADRs stay proposed
+  with the architecture package.
