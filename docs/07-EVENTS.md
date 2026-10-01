@@ -74,7 +74,7 @@ Status: PROPOSED (ADR-0006, ADR-0028).
 | `sales.offer.drafted` / `.sent` / `.accepted` / `.declined` / `.expired` | Upsell lifecycle | offer_id, booking_id, amount | booking (on accepted), reporting |
 | `quote.version.approved` / `.sent` / `.accepted` / `.declined` / `.expired` | Quote lifecycle | quote_id, version | booking (on accepted), comm, reporting |
 | **Booking** | | | |
-| `booking.booking.created` | Booking created (any source) | booking_id, source_channel, integration_id | ops (jobs), CRM, comm (welcome workflow), finance (receivable), AI (upsell evaluation), search |
+| `booking.booking.created` | Booking created (any source) | booking_id, source_channel, integration_id | ops (jobs), CRM, comm (welcome workflow), commerce (payment intents; receivables open only at delivery if unpaid, `14` §3), AI (upsell evaluation), search |
 | `booking.booking.confirmed` / `.in_service` / `.completed` / `.cancelled` / `.rejected` | Booking status | booking_id, reason | ops, finance, comm, reporting |
 | `booking.item.added` / `.confirmed` / `.declined` / `.in_service` / `.cancelled` / `.completed` / `.no_show` / `.failed` | Item lifecycle | booking_item_id, service_type | ops, finance, reservation |
 | `booking.segment.scheduled` / `.changed` / `.ready` / `.cancelled` | Segment created/changed (time, place, flight, pax, room) | segment_id, changed_fields | ops (job update), rules, comm (change notice draft) |
@@ -119,7 +119,7 @@ Status: PROPOSED (ADR-0006, ADR-0028).
 
 | Trigger | Reactions (each an idempotent consumer, each producing its own events) |
 |---|---|
-| `booking.booking.created` | create jobs for executable segments → evaluate readiness rules → link/create customer timeline entry → open receivable → (policy) draft welcome message → AI upsell evaluation (proposal only) |
+| `booking.booking.created` | create jobs for executable segments → evaluate readiness rules → link/create customer timeline entry → create payment intents → (policy) draft welcome message → AI upsell evaluation (proposal only) |
 | `ops.flight.changed` | find affected segments/jobs → raise risk → open issue if pickup window broken → AI proposes new pickup time + driver re-plan + customer message draft (approval required) |
 | `time.segment.due_in(T-24h)` for departures | rule "room number required" → if missing: issue + message draft requesting room number (auto-send only if an AutomationPolicy covers it) |
 | `ops.job.assigned` | notify driver (push/WhatsApp per policy) → regenerate manifest → (policy) customer pickup confirmation draft |

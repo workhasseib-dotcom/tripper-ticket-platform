@@ -60,12 +60,16 @@ margin = selling − net cost − commission − (non-recoverable tax)
 ## 4a. Instant booking vs inquiry (owner decision 2026-10-01)
 
 - **Instant booking**: products with a published price and instant confirmation (or paid at
-  booking) create a Booking directly in `CONFIRMED` — from the website, the portal or staff.
+  booking) create a Booking directly in `CONFIRMED`: from staff entry (P2), from the existing
+  website's bookings arriving through the Integration Hub (after discovery, P3/P13), and from the
+  customer portal once portal booking exists (P15).
 - **Inquiry → quote**: group requests, discount requests, multi-company price comparison, and
   services needing hotel availability or custom pricing go through Inquiry and Quote; an
   accepted quote becomes a Booking without re-entry. The traveller concierge (`08` §14) can
-  assemble a package from published products and either book it instantly (if every component
-  is instantly bookable) or submit it as a quote request.
+  **prepare** a package from published products; the concierge never books. The customer
+  submits it: as an instant booking through the portal's own booking command (actor = the
+  customer, once P15 exists) if every component is instantly bookable, otherwise as a quote
+  request to staff.
 
 ## 5. Payments (Commerce module)
 

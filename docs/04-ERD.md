@@ -13,7 +13,7 @@ has `created_at`, `updated_at` (where mutable), `created_by` and a row version w
 | Tenant column | `tenant_id uuid NOT NULL` on every tenant-owned table; RLS **ENABLE + FORCE**; policies compare to the transaction's tenant context (`05-TENANCY.md`) |
 | Foreign keys | Composite `(tenant_id, parent_id) → parent (tenant_id, id)` between tenant tables — a row can never point into another tenant |
 | Money | `<name>_minor bigint` + `<name>_currency char(3)`; CHECK on ISO format; no floats, no `numeric` money in core tables (FX rates use `numeric(20,10)`) |
-| Time | `timestamptz` for instants; travel events store `local_date`, `local_time`, `tz` (IANA) as the **authoritative** fact and a derived `starts_at` instant that is recomputed when tz rules (tzdata) change — Egypt has changed DST rules at short notice |
+| Time | `timestamptz` for instants; travel events store `local_date` (or `local_start_date`/`local_end_date` for spans), `local_time`, `tz` (IANA) as the **authoritative** fact and a derived `starts_at` instant that is recomputed when tz rules (tzdata) change — Egypt has changed DST rules at short notice |
 | Status | `text` + CHECK constraint listing exactly the UPPER_CASE values of the aggregate's state machine in `23-STATE-MACHINES.md` (master data uses the shared lifecycle `23` §16); transitions enforced in the domain layer **and** by a guard trigger for money/audit-critical tables |
 | Soft delete | Not used for financial, audit or external-record tables. Master data uses `archived_at` |
 | PII | Columns classified in a data dictionary (`16-SECURITY.md` §6); sensitive values (passport number, document images) encrypted (envelope encryption) |
@@ -40,7 +40,7 @@ erDiagram
   BOOKING_ITEM ||--o{ RESERVATION : "confirmed by supplier"
   BOOKING ||--o{ BOOKING_CHANGE : "amended by"
 
-  SERVICE_SEGMENT ||--|{ OPERATION_JOB : "executed as (1 or parts)"
+  SERVICE_SEGMENT ||--o{ OPERATION_JOB : "executed as (none, 1 or parts)"
   RUN ||--o{ OPERATION_JOB : groups
   OPERATION_JOB ||--o{ ASSIGNMENT : has
   ASSIGNMENT }o--o| DRIVER : to
@@ -151,7 +151,7 @@ erDiagram
 |---|---|
 | `booking.booking` | tenant_id, id, reference, customer_id, branch_id, status, source_channel, integration_id, primary_external_record_id (nullable; all links are in `integ.external_record.canonical_id`), quote_version_id, currency, lead_traveller_id, notes, owner_membership_id |
 | `booking.booking_item` | tenant_id, id, booking_id, parent_item_id (package components are child items of the package item), service_type, product_variant_id, supplier_id, status, adults, children, infants, sell_amount_minor, cost_amount_minor, markup_minor, discount_minor, commission_minor, currency, cost_currency, revenue_allocation (for package components), detail (validated per service type) |
-| `booking.service_segment` | tenant_id, id, booking_item_id, kind (arrival/departure/inter_hotel/tour_day/stay/activity/rep_service), requires_job, local_date (= local start date), local_time, local_end_date, tz, starts_at (derived), origin_location_id, destination_location_id, flight_number, flight_date, pax, requirements, room_number (where relevant), status |
+| `booking.service_segment` | tenant_id, id, booking_item_id, kind (arrival/departure/inter_hotel/tour_day/stay/activity/rep_service/extra), requires_job, local_start_date, local_time, local_end_date, tz, starts_at (derived), origin_location_id, destination_location_id, flight_number, flight_date, pax, requirements, room_number (where relevant), status |
 | `booking.booking_traveller` | tenant_id, booking_id, traveller_id, booking_item_id (nullable), is_lead |
 | `booking.reservation` | tenant_id, id, booking_item_id, supplier_id, supplier_reference, status, confirmed_at, document_id |
 | `booking.booking_change` | tenant_id, id, booking_id, changed_at, actor_type, actor_id, ai_action_id, field_path, before, after, source, reason — append-only |
@@ -174,7 +174,7 @@ erDiagram
 | `pay.payment_intent` | tenant_id, id, booking_id, amount_minor, currency, due_at, provider, link_ref, status |
 | `pay.payment` | tenant_id, id, booking_id, customer_id, method (card/bank/cash/b2b/marketplace), amount_minor, currency, provider, provider_txn_id (unique per provider), received_at, status, reverses_payment_id (unique) |
 | `pay.refund` | tenant_id, id, payment_id, amount_minor, currency, reason, status, requested_by, approved_by, provider_refund_id |
-| `pay.cash_collection` | tenant_id, id, job_id, driver_id, payment_id, amount_minor, currency, collected_at, status (RECORDED/HANDED_OVER/CONFIRMED/DISPUTED/WRITTEN_OFF) |
+| `pay.cash_collection` | tenant_id, id, job_id, driver_id, payment_id, amount_minor, currency, collected_at, status (RECORDED/HANDED_OVER/CONFIRMED/DISPUTED/WRITTEN_OFF/NOT_COLLECTED) |
 | `fin.ledger_account` | tenant_id, id, code, name, kind (asset/liability/equity/income/expense), currency (or multi), parent_id |
 | `fin.journal_entry` | tenant_id, id, posted_at, effective_date, source_type, source_id, description, reverses_entry_id (unique), period_id — append-only |
 | `fin.journal_line` | tenant_id, id, entry_id, account_id, debit_minor, credit_minor, currency, base_amount_minor, fx_rate_id, booking_id, booking_item_id, party_type, party_id — entry balances per currency and in base currency |
@@ -190,7 +190,7 @@ erDiagram
 |---|---|
 | `comm.channel_account` | tenant_id, id, channel, provider, sender identity, credentials_ref, status |
 | `comm.conversation` | tenant_id, id, channel, customer_id, booking_id, external_thread_ref, status |
-| `comm.message` | tenant_id, id, conversation_id, direction, channel, customer_id, booking_id, template_version_id, language, body_ref, author_type (user/ai_draft_approved/automation/system/inbound), author_id, ai_action_id, status, provider_message_id, sent_at |
+| `comm.message` | tenant_id, id, conversation_id, direction, channel, customer_id, booking_id, template_version_id, language, body_ref, author_type (user/ai_draft_approved/ai_concierge (only if OD-22)/automation/system/inbound), author_id, ai_action_id, status, provider_message_id, sent_at |
 | `comm.message_template`, `comm.template_version` | tenant_id, id, key, channel, status / language, body, variables schema, provider_approval_status (`23` §9), version |
 | `comm.notification` | tenant_id, id, membership_id, kind, subject_ref, read_at |
 | `doc.file` | tenant_id, id, storage_key, classification, content_type, size, sha256, retention_class, uploaded_by, subject_ref |

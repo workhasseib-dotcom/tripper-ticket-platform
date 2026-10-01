@@ -49,7 +49,7 @@ Expressed as code in the `auth` package (versioned, unit-tested, reviewable), no
 - **Field-level masks**: e.g. `finance.cost.view` required to see net cost, supplier rate and
   margin; Sales may see selling price and margin % only if the tenant setting allows
   (owner decision per tenant).
-- **Four-eyes**: refund approval, write-off, manual journal entry, price override below margin
+- **Four-eyes**: refund approval, write-off, cash marked not collected, manual journal entry, price override below margin
   floor, supplier rate change → approver ≠ requester, approver holds the approve permission.
 - **Step-up**: high-risk actions require MFA within the last N minutes (re-authentication).
 - **State gates**: e.g. cancel not allowed for `COMPLETED` bookings; dispatch refused while a
@@ -83,6 +83,10 @@ Expressed as code in the `auth` package (versioned, unit-tested, reviewable), no
 
 - Every AI run executes **for a requesting principal** (`requested_by`: the user) or a
   **tenant automation policy** (which itself has an approving owner and a narrow action list).
+- The **traveller concierge** (if OD-22 is approved) runs for the verified customer with `OWN`
+  scope through the portal pool (`app_portal`), and its authority to send replies comes from the
+  tenant's approved concierge policy — never from staff permissions.
+- The **driver assistant** runs for the driver with `ASSIGNED` scope through the field pool.
 - Read tools use the same query services and therefore the same scope filters and field
   masks: the AI cannot "see" net cost if the user cannot.
 - Write = propose an `AiAction`. Execution re-checks authorization **at execution time** against

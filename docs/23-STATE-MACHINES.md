@@ -3,8 +3,8 @@
 Status: PROPOSED. **This file is the only place where status values are defined.** Every
 status column holds exactly these UPPER_CASE values (CHECK constraint); transitions are enforced
 in the domain layer, and for money/audit-critical aggregates also by a database guard trigger.
-For **commanded** statuses a transition not listed is refused; **derived** statuses are pure
-functions of other records and follow their function (§5.0).
+For **commanded** facts a transition not listed is refused; **derived** statuses are total pure
+functions with explicit precedence (§5.0).
 
 **Events:** every transition emits the generic event `<context>.<aggregate>.status_changed`
 (payload: `from`, `to`, `reason`, `actor`). Transitions with business meaning additionally emit
@@ -52,80 +52,95 @@ Only the invitee accepts an invitation; nobody changes their own membership stat
 
 ## 5. Booking, BookingItem, ServiceSegment
 
-### 5.0 Commanded states vs derived states
+### 5.0 Commanded facts and derived statuses
 
-Two kinds of status exist and are treated differently:
-- **Commanded** status changes only through a command (confirm, cancel, decline, assign, …); the
-  edges listed in this file are enforced and anything else is refused.
-- **Derived** status is a **pure function** of other records (it is recomputed whenever they
-  change and is never written by a command). For derived status the function **is** the
-  specification: the value moves to whatever the function returns, and the only invariants are
-  the ones stated with the function (e.g. "terminal stays terminal"). Derived: ServiceSegment
-  (from jobs / scheduler), BookingItem *execution* status (`IN_SERVICE` and outcomes), package
-  item status, Booking status, booking payment status (§7.4).
+- **Commands write input facts** (e.g. `cancelled_at`, `declined_at`, `confirmed_at`,
+  `rejected_at`, a correction fact for a late no-show). Commanded edges listed in this file are
+  enforced; anything else is refused.
+- **Derived statuses are pure functions** of those facts and of child records. The functions
+  below are total (every input combination has exactly one value) and use explicit precedence;
+  a **commanded final fact always wins** over the derived part (a `DECLINED` or `CANCELLED` item
+  is never turned back into something else).
+- **Recomputation:** inside the Booking module, item and booking statuses are recomputed in the
+  same transaction as the command that changed their inputs; segment statuses that depend on
+  operation jobs are recomputed by the consumer of `ops.job.*` events (version-checked, `07` §1).
+- **Commands validate against inputs, not against derived values.** Cancelling a segment/item
+  with jobs is executed through Operations first: unstarted jobs are cancelled under row locks;
+  segments whose job is already `EN_ROUTE` or later are not cancelled (late-cancellation path,
+  fees per policy).
+- **Finals stay final**, with one exception: the audited **correction** command (permission +
+  reason) may change a final segment outcome after the fact (e.g. a hotel reports a no-show
+  after the stay was marked done); finance adjusts by new postings. A final item accepts no new
+  segments; a final package accepts no new children; a final booking accepts no new items.
+- **Events:** `status_changed` fires on every change; named events (`07`) fire only on the
+  **first** entry into a state, so a derived value moving back and forth never re-triggers
+  communication or finance consumers.
 
 ### 5.1 ServiceSegment (derived)
 Values: `SCHEDULED`, `READY`, `IN_PROGRESS`, `DONE`, `NO_SHOW`, `FAILED`, `CANCELLED`.
-Each segment has `requires_job` (set from the product/segment kind; e.g. transfer legs = true;
-a hotel stay without rep service = false) and `local_start_date` / `local_end_date`.
+Inputs: cancel fact, correction fact, `requires_job`, `local_start_date`, `local_end_date`, jobs.
 
-**Segments with jobs** — function over the segment's non-cancelled jobs:
-1. all jobs `CANCELLED` (or the segment was cancelled by command) → `CANCELLED`;
-2. all non-cancelled jobs terminal → `DONE` if any `COMPLETED` (other parts' `NO_SHOW`/`ABORTED`
-   open Issues); else `NO_SHOW` if all `NO_SHOW`; else `FAILED`;
-3. any non-cancelled job started or finished (`EN_ROUTE` or later) → `IN_PROGRESS`;
-4. otherwise `READY` if every blocking readiness rule passes, else `SCHEDULED`.
-
-**Segments without jobs** — the scheduler acts only when the item is `CONFIRMED` or
-`IN_SERVICE`: `IN_PROGRESS` at the start of `local_start_date`, `DONE` at the end of
-`local_end_date`; a human may set `NO_SHOW` or `FAILED` through an Issue (reason required); a
-cancel command sets `CANCELLED`.
-Invariant: `DONE`, `NO_SHOW`, `FAILED`, `CANCELLED` are final.
+Precedence:
+1. correction fact present → its value (`NO_SHOW` / `FAILED` / `DONE`);
+2. cancel fact present → `CANCELLED`;
+3. `requires_job = true` — let J = jobs not `CANCELLED`:
+   a. J empty → `READY` if every blocking readiness rule passes, else `SCHEDULED` (jobs are
+      generated asynchronously, or were cancelled without the segment being cancelled — the
+      segment is **not** cancelled; inside the dispatch cut-off an "unserved segment" Issue opens);
+   b. every job in J final → `DONE` if any `COMPLETED` (other parts' `NO_SHOW`/`ABORTED` open
+      Issues); else `NO_SHOW` if all `NO_SHOW`; else `FAILED`;
+   c. any job in J `EN_ROUTE` or later → `IN_PROGRESS`;
+   d. otherwise → `READY` / `SCHEDULED` by readiness;
+4. `requires_job = false` — a function of the **current local date** (so a late run catches up):
+   before `local_start_date` → `READY`/`SCHEDULED` by readiness; from start to end date →
+   `IN_PROGRESS`; after `local_end_date` → `DONE`. If the item is not `CONFIRMED` when the start
+   date arrives, an Issue opens ("unconfirmed service starting") — the value still follows the date.
 
 ### 5.2 BookingItem
-**Commanded edges:**
+Commanded pre-service edges:
 ```
 REQUESTED → ON_REQUEST → CONFIRMED         (ON_REQUEST = waiting for supplier confirmation, §8)
-REQUESTED → CONFIRMED                       (own fulfilment, no supplier confirmation needed)
-ON_REQUEST → DECLINED                       (supplier cannot fulfil)
-REQUESTED|ON_REQUEST|CONFIRMED → CANCELLED  (cancels all segments)
-IN_SERVICE → cancel command                 (cancels every segment not yet started; the item's
-                                             outcome then follows the derived rule below)
+REQUESTED → CONFIRMED                       (own fulfilment / instant confirmation)
+ON_REQUEST → DECLINED                       (supplier cannot fulfil — also cancels all segments and jobs)
+REQUESTED|ON_REQUEST|CONFIRMED → CANCELLED  (only while no segment has started; cancels all segments)
+cancel command on an item in service       (cancels every segment not yet started; the outcome
+                                            then follows the derived rule)
 ```
-**Derived execution status** (applies once any segment is `IN_PROGRESS` or terminal):
-1. every segment `CANCELLED` → `CANCELLED`;
-2. every non-cancelled segment terminal → `COMPLETED` if any `DONE`; else `NO_SHOW` if all
-   `NO_SHOW`; else `FAILED` (Issue opened);
-3. otherwise → `IN_SERVICE`.
-If a segment starts while the item is still `REQUESTED` or `ON_REQUEST` (service happening without
-supplier confirmation), the item becomes `IN_SERVICE` **and an Issue is opened automatically**
-— reality is recorded, not refused.
+Every non-package item has **at least one segment** (extras and tickets get a segment of kind
+`extra`, usually `requires_job = false`, dated on the day they are delivered).
+
+Derived status, precedence:
+1. commanded final fact (`DECLINED`, `CANCELLED`) → that value;
+2. every segment `CANCELLED` → `CANCELLED`;
+3. any segment in `IN_PROGRESS`, `DONE`, `NO_SHOW` or `FAILED` (execution has begun):
+   a. every non-cancelled segment final → `COMPLETED` if any `DONE`; else `NO_SHOW` if all
+      `NO_SHOW`; else `FAILED` (Issue opened);
+   b. otherwise → `IN_SERVICE` (if the commanded pre-service state was not `CONFIRMED`, an Issue
+      opens: service is happening without confirmation — reality is recorded, not refused);
+4. otherwise → the commanded pre-service state (`REQUESTED`, `ON_REQUEST`, `CONFIRMED`).
 Final: `COMPLETED`, `NO_SHOW`, `FAILED`, `CANCELLED`, `DECLINED`.
 
-**Package items** (`service_type = package`, `03` §3.5) have no segments; their status is derived
-from their child items: all children `CANCELLED`/`DECLINED` → `CANCELLED`; all non-cancelled
-children final → the item outcome rule applied to the children's outcomes (`COMPLETED` if any
-child `COMPLETED`, else `NO_SHOW` if all `NO_SHOW`, else `FAILED`); any child `IN_SERVICE` or a mix
-of final and non-final children → `IN_SERVICE`; all non-cancelled children `CONFIRMED` →
-`CONFIRMED`; otherwise `REQUESTED`.
+**Package items** (`service_type = package`, `03` §3.5) have no segments; a cancel command on a
+package cascades to all children. "Active children" = not `CANCELLED`/`DECLINED`; "final" =
+`COMPLETED`, `NO_SHOW`, `FAILED`. Precedence: commanded cancel → `CANCELLED`; no active children
+→ `CANCELLED`; every active child final → `COMPLETED` if any `COMPLETED`, else `NO_SHOW` if all
+`NO_SHOW`, else `FAILED`; any active child `IN_SERVICE`, or a mix of final and non-final active
+children → `IN_SERVICE`; every active child `CONFIRMED` → `CONFIRMED`; otherwise `REQUESTED`.
 
 ### 5.3 Booking (derived)
-"Active items" = items not `CANCELLED` and not `DECLINED`; "final" = `COMPLETED`, `NO_SHOW`,
-`FAILED`. Precedence:
-1. `REJECTED` — set by the explicit reject command (duplicate / invalid), allowed while no
-   segment of the booking has started (from `PENDING` or `CONFIRMED`); it cancels all items and
-   is final;
+"Active items" = not `CANCELLED`, not `DECLINED`; "final" = `COMPLETED`, `NO_SHOW`, `FAILED`.
+Precedence:
+1. rejected fact (reject command — duplicate/invalid — allowed while no segment of the booking
+   has started; it cancels all items) → `REJECTED`;
 2. no active items → `CANCELLED`;
 3. every active item final → `COMPLETED`;
 4. any active item `IN_SERVICE`, or a mix of final and non-final active items → `IN_SERVICE`;
 5. every active item `CONFIRMED` → `CONFIRMED`;
 6. otherwise → `PENDING`.
-Invariants: `COMPLETED`, `CANCELLED`, `REJECTED` are final, and a final booking accepts no new
-items (an upsell after the trip is a new booking). The value may move "back" (e.g.
-`IN_SERVICE → CONFIRMED` after the only started item is cancelled late, or `CONFIRMED → PENDING`
-when an on-request item is added) — that is the function telling the truth, not an error.
-A booking-level cancel command cancels every item that can still be cancelled and every
-not-yet-started segment of items already in service; delivered segments stay.
+`COMPLETED`, `CANCELLED`, `REJECTED` are final (no new items: an upsell after the trip is a new
+booking). Earlier values may recur (e.g. `IN_SERVICE → CONFIRMED` when the only started item is
+cancelled late); named events do not re-fire (§5.0). A booking-level cancel command cancels every
+item that can still be cancelled and every not-yet-started segment of items in service.
 
 ## 6. Operations
 
@@ -190,8 +205,11 @@ authorization) · `PENDING|AUTHORIZED → FAILED | CANCELLED`
 `DISPUTED → CONFIRMED | WRITTEN_OFF | NOT_COLLECTED` (write-off and not-collected require four-eyes approval)
 - `CONFIRMED`: the CASH payment is `SETTLED`.
 - `WRITTEN_OFF` — the customer paid the driver but the cash was lost/not handed over: the CASH
-  payment is still `SETTLED` (the customer's debt is paid); finance posts only the loss
-  (write-off expense or driver receivable against cash in transit, `14` §3).
+  payment stays `CAPTURED` permanently (the customer's debt is paid; the money never reached the
+  company's cash, so it is never `SETTLED`); finance posts only the loss (write-off expense or
+  driver receivable against cash in transit, `14` §3).
+- All cash postings are keyed to **CashCollection** transitions (`RECORDED`, `CONFIRMED`,
+  `WRITTEN_OFF`, `NOT_COLLECTED`); `pay.payment.settled` of a CASH payment posts nothing.
 - `NOT_COLLECTED` — the dispute concludes the customer never paid: a **reversal payment** of the
   CASH payment is recorded (the customer owes again; cash in transit is cleared by that reversal);
   no write-off is posted.
@@ -234,7 +252,9 @@ QUEUED|SENT → FAILED → QUEUED     (retry policy)   FAILED → CANCELLED
 inbound: RECEIVED
 ```
 - AI-drafted customer messages are always `DRAFT → PENDING_APPROVAL` unless an AutomationPolicy
-  covers that exact template and trigger (`09` §4).
+  covers that exact template and trigger (`09` §4) — **or**, only if OD-22 is approved, the message
+  is a traveller-concierge reply that passes every control of `09` §4a (then `DRAFT → QUEUED`,
+  `author_type = ai_concierge`).
 - Template version provider approval (e.g. WhatsApp): `NOT_REQUIRED` · `PENDING → APPROVED | REJECTED` ·
   `APPROVED → PAUSED → APPROVED` (as reported by the provider).
 - Conversation: `OPEN → PENDING_CUSTOMER → OPEN` · `OPEN|PENDING_CUSTOMER → CLOSED` ·
@@ -305,7 +325,7 @@ APPROVED → STALE                (a referenced record changed after the proposa
 - WorkflowRun: `RUNNING → SUCCEEDED | FAILED | CANCELLED` · `FAILED → RUNNING` (retry).
 
 ## 16. Master and configuration data (one shared lifecycle)
-Applies to: Branch, Supplier, Driver, Representative, Guide, Vehicle, Product, Customer,
+Applies to: Rule, RuleSet, Branch, Supplier, Driver, Representative, Guide, Vehicle, Product, Customer,
 Organization, ApiClient, ChannelAccount, KnowledgeSource, MessageTemplate / DocumentTemplate
 (per template; versions are immutable) — each of these tables has a `status` column with these
 values:

@@ -157,6 +157,8 @@ Specialized agents share the context engine but have **explicit tool allow-lists
 | Revenue Agent | ledger read models, metrics | analyses (LOW) | any write except notes/tasks |
 | Customer Support Agent | conversation, own booking context | reply drafts (HIGH: send), issue creation (MEDIUM) | cancellations, refunds (proposal → finance) |
 | Content Agent | catalog, knowledge | product description drafts (MEDIUM) | publishing |
+| Traveller concierge (OD-22) | the verified customer's own booking(s) via the portal pool, published catalog/prices, tenant destination knowledge | reply in the same conversation only (`09` §4a); quote/booking requests handed to staff | anything with side effects, other customers' data, internal notes/costs |
+| Driver assistant | the driver's own assigned jobs/run, flight status of those jobs, SOPs | issue reports (MEDIUM, as the driver) | other jobs, customer data beyond the assignment, job changes |
 | Management Analyst | metrics layer | reports (LOW) | operational writes |
 
 ## 11. Memory model
@@ -217,6 +219,9 @@ Rules specific to the traveller concierge (to be approved as OD-22):
 4. Destination content is curated per tenant and versioned; the concierge never presents
    unverified opening hours, prices of third-party venues or safety advice as fact — it labels
    such content with its source and date, or says it cannot confirm.
-5. The concierge only knows the identity that opened the conversation (magic-link session or a
-   verified WhatsApp number linked to the booking); it never reveals another traveller's data.
+5. The concierge only knows the identity that opened the conversation: a magic-link session, or
+   a WhatsApp number that is a **verified contact point** of the booking's customer. A number
+   linked to several bookings or shared (agency, group leader) must disambiguate by booking
+   reference before any trip detail is shown; sensitive details (room number, driver phone,
+   documents) are shown only behind the magic link, never in WhatsApp replies.
 

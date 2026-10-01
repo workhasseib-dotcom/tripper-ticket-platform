@@ -1,7 +1,7 @@
 # 14 — Finance Architecture
 
-Status: PROPOSED (ADR-0023). Accounting policies (revenue recognition timing, tax, e-invoicing)
-must be confirmed with the tenant's accountant (OD-08); the architecture supports the options.
+Status: PROPOSED (ADR-0023). Revenue recognition for Tenant Zero was decided by the owner on
+2026-10-01 (§3); base currency, tax and e-invoicing remain open with the accountant (OD-08).
 
 ## 1. Principles
 
@@ -40,7 +40,7 @@ must be confirmed with the tenant's accountant (OD-08); the architecture support
 | Driver cash collected (CashCollection RECORDED; CASH payment CAPTURED) | Cash in transit (driver sub-ledger) | Customer deposits / Receivable |
 | Driver hands over cash, finance confirms (payment SETTLED) | Cash on hand | Cash in transit |
 | Cash disputed | — (no posting; the open cash-in-transit balance stays visible and ages) | — |
-| Cash written off (customer paid, cash lost / not handed over; four-eyes) — the CASH payment stays settled | Write-offs expense (or Driver receivable, per policy) | Cash in transit |
+| Cash written off (customer paid, cash lost / not handed over; four-eyes) — the CASH payment stays `CAPTURED` (debt paid, never settled into company cash) | Write-offs expense (or Driver receivable, per policy) | Cash in transit |
 | Cash not collected (dispute: customer never paid; four-eyes) — reversal payment of the CASH payment, no write-off | Customer deposits / Receivable | Cash in transit |
 | Marketplace payout with commission withheld (gross 100, commission 15, net 85) | Bank 85 · Commission expense 15 | Marketplace receivable 100 |
 | Refund completed | Customer deposits / Revenue (per timing) | Provider clearing / Bank |
@@ -53,6 +53,12 @@ If the service is delivered and the money has not arrived (e.g. a B2B agent payi
 end), the revenue is recognized at delivery against a **receivable** on that customer. Other
 tenants may configure another policy; it is implemented as posting rules, not code forks.
 Base currency, VAT and e-invoicing remain open (OD-08, with the accountant).
+Recognition trigger: the posting runs on `booking.item.completed` (item outcome `COMPLETED`,
+even if one leg failed — the failed leg's refund/credit is a separate posting per policy). For
+`NO_SHOW`, revenue is the no-show/cancellation fee per the product policy (zero if none) and any
+remaining deposit becomes refundable or retained per policy; `FAILED` recognizes no revenue.
+A receivable opens at that moment only for the unpaid amount; before delivery, expected payments
+are tracked as PaymentIntents (not receivables).
 
 ## 4. Receivables, payables, settlements
 
@@ -102,7 +108,7 @@ payment status (`23` §7.4). Every figure is reproducible from ledger lines.
 
 ## 7. Controls
 
-- Four-eyes: refunds, write-offs, manual journals, supplier rate changes, price below floor.
+- Four-eyes: refunds, write-offs, cash marked not collected, manual journals, supplier rate changes, price below floor.
 - Database-level guards on money tables: append-only triggers, balanced-entry check (deferred
   constraint trigger per entry), unique reversal, refund cap under concurrency, composite
   tenant FKs, FORCE RLS — proven by adversarial tests (`19-TESTING.md`).

@@ -61,13 +61,15 @@ returning the minimum data, each with a pinned `search_path`, each covered by te
 | Schedulers (`time.*`), flight polling, expiries, retention | Work for every tenant | A dispatcher reads tenant ids filtered **per job type** (operational schedulers: `ACTIVE`; retention, expiry, export and deletion jobs: also `SUSPENDED` and `OFFBOARDING`) from a non-PII global `tenancy.tenant` view and enqueues **one job per tenant**; each job sets the tenant context and runs under normal RLS |
 | FX reference rates | Global data, not tenant data | A platform job writes `fx.exchange_rate` (global table, no outbox event); tenants read rates when they need them; per-tenant reactions, if any, are dispatched per tenant like schedulers |
 | Platform metrics / billing | Aggregates across tenants | Per-tenant jobs write non-PII aggregates into a `platform` schema; platform roles read only that schema |
+| Consumer idempotency | Event ids are global | `outbox.inbox_dedup` is a non-tenant technical table (consumer + event id only), read/write by worker roles only |
 | Pre-tenant audit | Login attempts, link resolutions, break-glass | `audit.platform_event` (non-tenant, append-only, platform security roles only) — tenant tables never hold NULL tenant ids |
 
 ## 3. Global (non-tenant) data
 
 Only reference and identity data is global: `user_account` (one person can belong to several
 tenants), currencies, shared reference locations (airports by IATA), FX reference rates,
-provider definitions (not instances). Global tables are read through narrowly scoped views or
+provider definitions (not instances), and technical tables without business data
+(`outbox.inbox_dedup`: consumer + event id, worker roles only). Global tables are read through narrowly scoped views or
 security-definer functions so that a tenant cannot enumerate users of other tenants
 (e.g. directory lookups only return users who are members of the caller's tenant).
 

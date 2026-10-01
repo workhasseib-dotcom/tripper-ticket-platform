@@ -61,12 +61,25 @@ action with fixed template/parameters`, e.g.
 
 ## 4a. Traveller concierge replies (proposed, OD-22)
 
-Sending a message to a customer is HIGH risk (§2). The one proposed exception is the traveller
-concierge (`08` §14): **replies inside a customer-initiated conversation** may be sent without
-per-message approval when they are purely informational and grounded — own-trip facts from
-records, approved destination knowledge, or published prices from the pricing engine. Every
-such reply is logged like any AI run, sampled for quality review, and the tenant can switch the
-concierge to "draft-only" at any time (§9). Commitments always go to staff.
+Sending a message to a customer is HIGH risk (§2). The one proposed exception — **only if the
+owner approves OD-22** — is the traveller concierge (`08` §14): **replies inside a
+customer-initiated conversation** may be sent without per-message approval when they are purely
+informational and grounded (own-trip facts from records, approved destination knowledge, or
+published prices from the pricing engine). It explicitly excepts these otherwise binding rules,
+and only for such replies: §2 (customer message = HIGH), §6 (HIGH action with untrusted input
+needs approval), `23` §9 (AI-drafted messages go to `PENDING_APPROVAL`) and `15` §4 (template
+fixes content). In exchange, these controls are mandatory:
+
+1. **Reply-only tool**: the concierge has no side-effect tools; its only write is a reply in the
+   same conversation (`author_type = ai_concierge`). Anything else becomes a request to staff.
+2. **Recipient fixed** to the conversation's verified contact — never taken from model output.
+3. **Context limited** to the verified customer's own booking(s) (OWN scope via the portal
+   pool, `06` §6) plus tenant destination knowledge; no other customers, no internal notes,
+   costs, supplier data or staff data.
+4. **Grounding validator mandatory**; any ungrounded time, date, amount, name or place → the reply
+   falls back to a draft for staff (`PENDING_APPROVAL`).
+5. Every reply logged as an AiRun, a sample reviewed weekly, and a per-tenant **draft-only
+   switch** (§9). Commitments (custom price, discount, change, cancel, refund) always go to staff.
 
 ## 5. What is logged (AiRun + AiAction + audit)
 

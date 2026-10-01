@@ -30,13 +30,16 @@ recommendation where one exists; the owner decides.
 | OD-21 | Approve the architect's deviations from the mission: (a) inquiry/quote separated from booking statuses, derived booking payment status, `ISSUE` not a job state (`23` §0); (b) no separate `/apps/ai` deployable (`02` §1); (c) Transfer/Tour/Hotel/Package as service-type plug-ins, not separate contexts (`03` §1); (d) added CRITICAL risk class, never proposed by agents in v1 (`09` §2); (e) money movements and cancellations not automatable in v1 (`09` §4); (f) supplier portal read-only first (`12` §8); (g) customer portal in P15 (`21`); (h) phase order (`21` §1) | These change the mission's suggested design | Approve all, or reject individually | P0 contracts |
 | OD-22 | Traveller concierge autonomy: may it send **informational, grounded** replies inside customer-initiated conversations without per-message approval (`09` §4a, `08` §14)? Which topics are allowed (own trip, destination guide, published prices)? | Direct customer contact by AI | Yes, within the listed limits, with a draft-only switch per tenant | P11 |
 
-**OD-21 status (2026-10-01):** (a) APPROVED — inquiry/quote separated from booking; instant
-bookings enter `CONFIRMED`. (b) The owner's priority is the AI capabilities (assistants for
-travellers, drivers, staff — `08` §14); delivering them does not require a separate AI service,
-so the module approach stands unless the owner objects. (e) APPROVED — no automation of money
-or cancellations; follow-ups MAY be automated. (g) Superseded — "My Trip" v1 moved to P5.
-**Still open:** (c) service types as plug-ins, (d) CRITICAL risk class, (f) supplier portal
-read-only first, (h) phase order.
+**OD-21 status (2026-10-01):**
+- (a) **partly APPROVED**: inquiry and quote are separate from booking statuses; instant bookings
+  enter `CONFIRMED`. *Still open within (a):* derived booking payment status (`23` §7.4) and
+  "`ISSUE` is not a job state".
+- (e) **APPROVED**: no automation of money movements or cancellations; follow-ups may be automated.
+- (g) superseded: "My Trip" v1 moved to P5.
+- **Still open:** (b) no separate `/apps/ai` deployable — the owner's answer described the AI
+  capabilities wanted (assistants for travellers, drivers, staff, `08` §14), which the module
+  approach delivers, but did not decide the deployment question; (c) service types as plug-ins;
+  (d) CRITICAL risk class; (f) supplier portal read-only first; (h) phase order.
 
 ## B. Open technical/product questions (OQ)
 
