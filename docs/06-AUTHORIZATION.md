@@ -34,7 +34,7 @@ same decisions the API enforces; hiding a button is never the control.
 | `GLOBAL` | All records of the tenant | Owner, finance |
 | `BRANCH` | Records whose `branch_id` ∈ assigned branches | Branch manager, local ops |
 | `TEAM` | Records owned by members of the assignee's team(s) | Sales team lead |
-| `ASSIGNED` | Records with an assignment in `ACCEPTED` or `ACTIVE` (suppliers also `OFFERED`) or a responsibility link to the principal | Drivers, guides, suppliers, case owners |
+| `ASSIGNED` | Records with an assignment in `OFFERED`, `ACCEPTED` or `ACTIVE` or a responsibility link to the principal | Drivers, guides, suppliers, case owners |
 | `OWN` | Records the principal created/owns, or their own profile | Sales agent's own leads, a customer's own trip |
 
 A principal can hold several assignments (e.g. Sales Agent @ `OWN` + Operations Viewer @

@@ -14,7 +14,7 @@ recommendation where one exists; the owner decides.
 | OD-05 | Approve stack ADRs (NestJS-on-Fastify, Drizzle + SQL migrations, BullMQ + outbox, Next.js, pgvector, PostgreSQL search) | Skeleton | As proposed in `02` §4 | P0 skeleton |
 | OD-06 | Authentication: self-hosted library-based auth vs managed identity provider | Data residency, cost, SSO later | Self-hosted, server-side sessions in PostgreSQL; managed IdP only if enterprise SSO is needed early | P1 |
 | OD-07 | Allowed AI providers and data policy (may personal data be sent? zero-retention required? pseudonymization?) | Legal + quality + cost | Allow ≥2 providers with zero-retention/no-training terms; pseudonymize where feasible; never passport data | P7 |
-| OD-08 | Tenant Zero base currency; accounting policies (revenue recognition timing, VAT, Egyptian e-invoice/e-receipt obligations, invoice numbering, historical ledger import) — with the accountant | Ledger posting rules | Decide with accountant before P6 | P6 |
+| OD-08 | **Partly decided 2026-10-01:** revenue recognized at service delivery; unpaid at delivery → receivable; advance payments → deposits. **Open:** Tenant Zero base currency; accounting policies ( VAT, Egyptian e-invoice/e-receipt obligations, invoice numbering, historical ledger import) — with the accountant | Ledger posting rules | Decide with accountant before P6 | P6 |
 | OD-09 | WhatsApp: Cloud API direct vs BSP; phone numbers; template ownership | Cost, reliability, template approvals | Decide after cost comparison | P5 |
 | OD-10 | Payment providers (online cards, links) for Tenant Zero and generally | Commerce | Shortlist after market/fee review — no provider assumed | P6 |
 | OD-11 | Flight data provider; maps/geocoding provider | Cost, coverage of HRG/SSH/CAI etc. | Shortlist after coverage/cost test | P4 |
@@ -28,6 +28,15 @@ recommendation where one exists; the owner decides.
 | OD-19 | UI languages vs communication languages (EN/AR/DE/RU for messages; which for staff UI and portal?) | i18n scope | Staff UI EN + AR; portal and messages EN/AR/DE/RU | P1/P5 |
 | OD-20 | Private repository host/organization and the new platform's domain/subdomains | Separation from Travel Hub Production | Private GitHub repo under an org owned by the operating entity; new domain separate from Travel Hub's | P0 |
 | OD-21 | Approve the architect's deviations from the mission: (a) inquiry/quote separated from booking statuses, derived booking payment status, `ISSUE` not a job state (`23` §0); (b) no separate `/apps/ai` deployable (`02` §1); (c) Transfer/Tour/Hotel/Package as service-type plug-ins, not separate contexts (`03` §1); (d) added CRITICAL risk class, never proposed by agents in v1 (`09` §2); (e) money movements and cancellations not automatable in v1 (`09` §4); (f) supplier portal read-only first (`12` §8); (g) customer portal in P15 (`21`); (h) phase order (`21` §1) | These change the mission's suggested design | Approve all, or reject individually | P0 contracts |
+| OD-22 | Traveller concierge autonomy: may it send **informational, grounded** replies inside customer-initiated conversations without per-message approval (`09` §4a, `08` §14)? Which topics are allowed (own trip, destination guide, published prices)? | Direct customer contact by AI | Yes, within the listed limits, with a draft-only switch per tenant | P11 |
+
+**OD-21 status (2026-10-01):** (a) APPROVED — inquiry/quote separated from booking; instant
+bookings enter `CONFIRMED`. (b) The owner's priority is the AI capabilities (assistants for
+travellers, drivers, staff — `08` §14); delivering them does not require a separate AI service,
+so the module approach stands unless the owner objects. (e) APPROVED — no automation of money
+or cancellations; follow-ups MAY be automated. (g) Superseded — "My Trip" v1 moved to P5.
+**Still open:** (c) service types as plug-ins, (d) CRITICAL risk class, (f) supplier portal
+read-only first, (h) phase order.
 
 ## B. Open technical/product questions (OQ)
 

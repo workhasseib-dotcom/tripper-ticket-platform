@@ -72,7 +72,9 @@ Conflicts on `shared` fields go to the review queue (`10` §7).
 - Replaying any webhook/import produces zero duplicate bookings, jobs, messages or payments.
 - A provider change to a provider-owned field updates the canonical booking and triggers the
   expected events; a provider change to a Travel-OS-owned field never does.
-- A provider cancellation transitions state and raises an ops issue if work is assigned.
+- A provider cancellation is applied automatically only while no affected job is `ASSIGNED` or
+  later and the dispatch cut-off has not passed; otherwise it goes to review with an ops Issue
+  (`23` §10.1).
 - Adapter removal leaves canonical data intact and readable.
 - Contract tests run against recorded, anonymized fixtures in CI and against the sandbox (if
   any) nightly.

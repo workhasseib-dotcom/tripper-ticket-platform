@@ -55,6 +55,8 @@ deterministic core decides and executes.
 6. **AI multiplies the team without taking control** — the AI Brain drafts, detects, explains,
    recommends and prepares; humans approve every high-risk action until a tenant explicitly
    approves a deterministic automation policy.
+7. **Every party gets an assistant** — travellers (my trip, packages, quotes, destination
+   guide), drivers (today's run, what to do when things change) and staff (copilot) (`08` §14).
 
 ## 5. Product principles (binding on every later document)
 

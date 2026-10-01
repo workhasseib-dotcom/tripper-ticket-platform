@@ -76,9 +76,9 @@ Status: PROPOSED (ADR-0006, ADR-0028).
 | **Booking** | | | |
 | `booking.booking.created` | Booking created (any source) | booking_id, source_channel, integration_id | ops (jobs), CRM, comm (welcome workflow), finance (receivable), AI (upsell evaluation), search |
 | `booking.booking.confirmed` / `.in_service` / `.completed` / `.cancelled` / `.rejected` | Booking status | booking_id, reason | ops, finance, comm, reporting |
-| `booking.item.added` / `.confirmed` / `.declined` / `.cancelled` / `.completed` / `.no_show` | Item lifecycle | booking_item_id, service_type | ops, finance, reservation |
+| `booking.item.added` / `.confirmed` / `.declined` / `.in_service` / `.cancelled` / `.completed` / `.no_show` / `.failed` | Item lifecycle | booking_item_id, service_type | ops, finance, reservation |
 | `booking.segment.scheduled` / `.changed` / `.ready` / `.cancelled` | Segment created/changed (time, place, flight, pax, room) | segment_id, changed_fields | ops (job update), rules, comm (change notice draft) |
-| `booking.reservation.requested` / `.confirmed` / `.declined` / `.cancelled` | Supplier confirmation | reservation_id, supplier_id | ops, finance (payable), docs |
+| `booking.reservation.requested` / `.confirmed` / `.declined` / `.amendment_declined` / `.cancelled` | Supplier confirmation | reservation_id, supplier_id | ops, finance (payable), docs |
 | `booking.price.changed` | Item price snapshot amended | booking_item_id, before/after | finance (adjustment posting), audit |
 | **Operations** | | | |
 | `ops.job.created` / `.updated` / `.cancelled` | Job lifecycle from segments | job_id, segment_id | dispatch board (SSE), rules |
@@ -91,7 +91,7 @@ Status: PROPOSED (ADR-0006, ADR-0028).
 | `ops.issue.opened` / `.resolved` / `.reopened` | Issue lifecycle | issue_id, subject, severity | ops inbox, management alerts |
 | `ops.incident.reported` | Safety/security event | incident_id, severity | restricted alerting |
 | `ops.flight.changed` | Flight status/time change detected | flight_watch_id, before/after, affected segments | ops (re-plan suggestion), comm (draft), AI |
-| `pay.cash.recorded` / `.handed_over` / `.confirmed` / `.disputed` / `.written_off` | Driver cash (Commerce owns CashCollection) | cash_collection_id, amount | finance, ops (driver balance) |
+| `pay.cash.recorded` / `.handed_over` / `.confirmed` / `.disputed` / `.written_off` / `.not_collected` | Driver cash (Commerce owns CashCollection) | cash_collection_id, amount | finance, ops (driver balance) |
 | **Commerce / finance** | | | |
 | `pay.payment.captured` / `.settled` / `.failed` / `.reversed` | Payment lifecycle | payment_id, amount, currency, booking_id | finance (posting), booking payment status read model, comm (receipt) |
 | `pay.refund.requested` / `.approved` / `.completed` / `.rejected` / `.failed` | Refund lifecycle | refund_id, amount | finance, comm, audit |

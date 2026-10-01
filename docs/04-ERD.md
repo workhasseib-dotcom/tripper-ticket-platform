@@ -101,10 +101,10 @@ erDiagram
 |---|---|
 | `audit.audit_event` | tenant_id (NOT NULL), id, occurred_at (server), actor_type (user/ai/system/integration/automation/api_client), actor_id, requested_by, approved_by, action, resource_type, resource_id, before (redacted JSON), after (redacted JSON), reason, source, session_id, request_id, trace_id — append-only |
 | `audit.platform_event` | id, occurred_at, kind (pre-tenant auth: login attempt, magic-link resolution; platform admin actions incl. break-glass), user_id, tenant_id (nullable), details (redacted), request_id — **non-tenant table**, append-only, readable only by platform security roles |
-| `rules.rule_set`, `rules.rule` | tenant_id, id, scope (service type/route/segment kind), condition (versioned DSL JSON), effect (block/warn/require_field/require_approval), message keys, version, active |
+| `rules.rule_set`, `rules.rule` | tenant_id, id, scope (service type/route/segment kind), condition (versioned DSL JSON), effect (block/warn/require_field/require_approval), message keys, version, status (`23` §16) |
 | `rules.rule_evaluation` | tenant_id, subject_type, subject_id, rule_id, rule_version, result, evaluated_at (latest per subject kept; history in events) |
 | `outbox.event` | tenant_id, id, type, version, aggregate_type, aggregate_id, payload, occurred_at, correlation_id, causation_id, published_at, attempts |
-| `outbox.inbox_dedup` | consumer, event_id (unique) — consumer idempotency |
+| `outbox.inbox_dedup` | consumer, event_id (unique) — **non-tenant technical table** (ids only, no business data; event ids are globally unique), readable only by the worker roles |
 | `idempotency_key` | tenant_id, scope (api/webhook/import/action), key, request_hash, response_ref, created_at, expires_at |
 
 ### customer
@@ -151,7 +151,7 @@ erDiagram
 |---|---|
 | `booking.booking` | tenant_id, id, reference, customer_id, branch_id, status, source_channel, integration_id, primary_external_record_id (nullable; all links are in `integ.external_record.canonical_id`), quote_version_id, currency, lead_traveller_id, notes, owner_membership_id |
 | `booking.booking_item` | tenant_id, id, booking_id, parent_item_id (package components are child items of the package item), service_type, product_variant_id, supplier_id, status, adults, children, infants, sell_amount_minor, cost_amount_minor, markup_minor, discount_minor, commission_minor, currency, cost_currency, revenue_allocation (for package components), detail (validated per service type) |
-| `booking.service_segment` | tenant_id, id, booking_item_id, kind (arrival/departure/inter_hotel/tour_day/stay/activity), local_date, local_time, tz, starts_at, origin_location_id, destination_location_id, flight_number, flight_date, pax, requirements, room_number (where relevant), status |
+| `booking.service_segment` | tenant_id, id, booking_item_id, kind (arrival/departure/inter_hotel/tour_day/stay/activity/rep_service), requires_job, local_date (= local start date), local_time, local_end_date, tz, starts_at (derived), origin_location_id, destination_location_id, flight_number, flight_date, pax, requirements, room_number (where relevant), status |
 | `booking.booking_traveller` | tenant_id, booking_id, traveller_id, booking_item_id (nullable), is_lead |
 | `booking.reservation` | tenant_id, id, booking_item_id, supplier_id, supplier_reference, status, confirmed_at, document_id |
 | `booking.booking_change` | tenant_id, id, booking_id, changed_at, actor_type, actor_id, ai_action_id, field_path, before, after, source, reason — append-only |

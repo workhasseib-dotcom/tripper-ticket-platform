@@ -52,8 +52,21 @@ action with fixed template/parameters`, e.g.
   approver, rate-limited, and can be paused instantly.
 - A policy may use AI only for LOW-risk personalization inside a fixed template (variables
   only), never to choose recipients, amounts or actions.
-- Money movements (refunds, payments) and cancellations cannot be automated in v1 (architect
-  proposal — owner approval OD-21).
+- Money movements (refunds, payments) and cancellations cannot be automated by an
+  AutomationPolicy (owner decision 2026-10-01). This rule is about tenant automation policies;
+  facts received from an authenticated booking source (e.g. a provider's own cancellation) are
+  source facts and follow `23` §10.1, never an automation policy.
+- Follow-up messages (reminders, confirmations, notifications) **may** be automated with
+  owner-approved templates (owner decision 2026-10-01).
+
+## 4a. Traveller concierge replies (proposed, OD-22)
+
+Sending a message to a customer is HIGH risk (§2). The one proposed exception is the traveller
+concierge (`08` §14): **replies inside a customer-initiated conversation** may be sent without
+per-message approval when they are purely informational and grounded — own-trip facts from
+records, approved destination knowledge, or published prices from the pricing engine. Every
+such reply is logged like any AI run, sampled for quality review, and the tenant can switch the
+concierge to "draft-only" at any time (§9). Commitments always go to staff.
 
 ## 5. What is logged (AiRun + AiAction + audit)
 

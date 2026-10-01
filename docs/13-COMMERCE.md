@@ -57,6 +57,16 @@ margin = selling − net cost − commission − (non-recoverable tax)
   selling price is allocated to the children by the template's allocation rule, so revenue by
   service type stays correct (`03` §3.5).
 
+## 4a. Instant booking vs inquiry (owner decision 2026-10-01)
+
+- **Instant booking**: products with a published price and instant confirmation (or paid at
+  booking) create a Booking directly in `CONFIRMED` — from the website, the portal or staff.
+- **Inquiry → quote**: group requests, discount requests, multi-company price comparison, and
+  services needing hotel availability or custom pricing go through Inquiry and Quote; an
+  accepted quote becomes a Booking without re-entry. The traveller concierge (`08` §14) can
+  assemble a package from published products and either book it instantly (if every component
+  is instantly bookable) or submit it as a quote request.
+
 ## 5. Payments (Commerce module)
 
 - **PaymentIntent**: what we expect (deposit, balance, schedule), with payment links via a

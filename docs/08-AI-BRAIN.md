@@ -191,3 +191,32 @@ owner decision OD-07.)
   approval rate, edit distance between draft and sent, override reasons, latency, cost.
 - Release gate: a new model/prompt version ships only if it does not regress the golden set
   beyond agreed thresholds (OQ-AI-2).
+
+## 14. AI assistants for every party (owner direction, 2026-10-01)
+
+The owner wants the AI to help **travellers, drivers and staff**, not only the back office. All
+three are front-ends of the same AI Brain (same context engine, governance and tenant
+boundary); no separate AI service is needed to deliver them.
+
+| Assistant | Where | What it does | What it never does on its own |
+|---|---|---|---|
+| **Traveller concierge** | "My Trip" portal, WhatsApp (customer-initiated conversations) | Answers about the traveller's **own** trip from real records (pickup time, driver details when released, vouchers, what is included); follow-up and confirmation notifications; helps build a **package** and request a **quote** from catalog products with prices from the pricing engine; **destination guide**: the city, history and civilization, sights, entertainment, shopping — from the tenant's approved knowledge base | Commit a price outside the price list, give discounts, change or cancel bookings, promise refunds, invent facts — each becomes a request/proposal to staff |
+| **Driver assistant** | Field PWA | Today's run in order, navigation hand-off, flight status for their pickups, customer language phrases, what to do on delay/no-show (from SOPs), quick issue reporting by voice/text | See other drivers' jobs or customer data beyond the assignment; change jobs |
+| **Staff copilot** | Console command bar | Everything in §2–§10 for sales, reservations, operations, finance and management | Act beyond the user's permissions (`06` §6) |
+
+Rules specific to the traveller concierge (to be approved as OD-22):
+1. Replies to a **customer-initiated** question may be sent directly when the answer is
+   (a) a fact about that customer's own trip taken from records, (b) content from the tenant's
+   approved destination knowledge, or (c) a price produced by the pricing engine for a
+   published product — all with grounding checks (§3) and in the customer's language.
+2. Anything that creates an obligation (custom price, discount, group rate, hotel availability
+   not in inventory, amendment, cancellation, refund, complaint resolution) is handed to staff
+   as an inquiry, quote request or Issue, and the customer is told a person will confirm.
+3. Proactive (business-initiated) messages remain template-based (`15` §4); follow-ups may be
+   automated by policy (owner decision 2026-10-01).
+4. Destination content is curated per tenant and versioned; the concierge never presents
+   unverified opening hours, prices of third-party venues or safety advice as fact — it labels
+   such content with its source and date, or says it cannot confirm.
+5. The concierge only knows the identity that opened the conversation (magic-link session or a
+   verified WhatsApp number linked to the booking); it never reveals another traveller's data.
+

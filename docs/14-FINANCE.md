@@ -35,19 +35,24 @@ must be confirmed with the tenant's accountant (OD-08); the architecture support
 |---|---|---|
 | Customer pays deposit online (before service) | Provider clearing | Customer deposits (liability) |
 | Provider payout to bank | Bank | Provider clearing (− fees → Payment fees expense) |
-| Service completed (recognition policy = on service, default proposal) | Customer deposits / Receivable | Revenue (service type) |
+| Service delivered (owner decision 2026-10-01: revenue is recognized when the service is delivered) | Customer deposits (if paid in advance) / Receivable (if not yet paid) | Revenue (service type) |
 | Supplier cost accrued on completion | Cost of sales | Supplier payable |
 | Driver cash collected (CashCollection RECORDED; CASH payment CAPTURED) | Cash in transit (driver sub-ledger) | Customer deposits / Receivable |
 | Driver hands over cash, finance confirms (payment SETTLED) | Cash on hand | Cash in transit |
 | Cash disputed | — (no posting; the open cash-in-transit balance stays visible and ages) | — |
-| Disputed cash written off (four-eyes) | Write-offs expense (or Driver receivable, per policy) | Cash in transit |
+| Cash written off (customer paid, cash lost / not handed over; four-eyes) — the CASH payment stays settled | Write-offs expense (or Driver receivable, per policy) | Cash in transit |
+| Cash not collected (dispute: customer never paid; four-eyes) — reversal payment of the CASH payment, no write-off | Customer deposits / Receivable | Cash in transit |
 | Marketplace payout with commission withheld (gross 100, commission 15, net 85) | Bank 85 · Commission expense 15 | Marketplace receivable 100 |
 | Refund completed | Customer deposits / Revenue (per timing) | Provider clearing / Bank |
 | Supplier settlement | Supplier payable | Bank |
 | Commission accrued | Commission expense | Commissions payable |
 
-Recognition alternatives (on booking vs on service) are a tenant policy (OD-08), implemented as
-posting rules, not code forks.
+**Owner decision (2026-10-01) for Tenant Zero:** revenue is recognized **when the service is
+delivered**. Money received before delivery is a customer deposit (liability), never revenue.
+If the service is delivered and the money has not arrived (e.g. a B2B agent paying at month
+end), the revenue is recognized at delivery against a **receivable** on that customer. Other
+tenants may configure another policy; it is implemented as posting rules, not code forks.
+Base currency, VAT and e-invoicing remain open (OD-08, with the accountant).
 
 ## 4. Receivables, payables, settlements
 

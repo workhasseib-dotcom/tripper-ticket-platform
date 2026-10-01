@@ -8,7 +8,8 @@ Status: PROPOSED. Lifecycles: `23-STATE-MACHINES.md` §5–§6.
 BookingItem (sold service) ─► ServiceSegment(s) (dated, executable parts)
      transfer: arrival leg, departure leg, inter-hotel leg
      tour/activity: one segment per service day
-     stay: check-in segment (rep welcome / hotel confirmation), check-out (optional)
+     stay: one `stay` segment from check-in to check-out date (requires_job = false); a rep
+           welcome or hotel visit is a separate `rep_service` segment (requires_job = true)
 ServiceSegment ─► OperationJob(s) (one per segment, or one per part when a group is split across vehicles;
                    created by the job generator on booking/segment events; optionally grouped in a Run)
 OperationJob ─► Assignment(s) (driver, rep, guide, vehicle, supplier) ─► JobEvents from the field

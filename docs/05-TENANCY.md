@@ -79,8 +79,8 @@ security-definer functions so that a tenant cannot enumerate users of other tena
 - **External actors** (drivers, supplier users, portal customers) are members of the tenant
   with restricted membership kinds. Their database pools (`app_field`, `app_portal`) add
   **assignment-based RLS policies** on top of the tenant policy: a driver session can only
-  select jobs where an assignment in status `ACCEPTED` or `ACTIVE` points to that driver (for
-  supplier users also `OFFERED`, so they can respond), and only through views that
+  select jobs where an assignment in status `OFFERED`, `ACCEPTED` or `ACTIVE` points to that
+  person or supplier (`OFFERED` so that every assignee can respond), and only through views that
   expose the minimum columns (defence in depth, not UI filtering).
 
 ## 5. Platform operator access
