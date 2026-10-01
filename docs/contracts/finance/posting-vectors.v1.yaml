@@ -1,0 +1,634 @@
+# Posting vectors v1 — executable examples of posting-rules.v1.md.
+# Checked by tools/validate.py:
+#   L1 balance per currency and in base · L2 base-currency lines base = amount, base-only lines
+#   only in fx_revaluation entries and non-base currencies · L3 reversals are exact mirrors
+#   (synthesized from `reverses`) · CP customer-position invariant after every step ·
+#   R1 recognition P&L lines equal the reference target T(item) (tools/reference_recognition.py) ·
+#   X1 execution-cost entries are never reversed · K1 posting keys unique · expected balances ·
+#   `same_final_as` (order independence).
+# Line: [account, currency, debit_minor, credit_minor, base_minor (signed, debit +), dims]
+# Amounts are illustrative (base currency EUR is an example; Tenant Zero's is OD-08).
+version: 1
+base_currency: EUR
+vectors:
+  - id: V01
+    title: Prepaid B2C hotel stay — completed, then the hotel reports a no-show (OD-23 charge + company fee), deposit return
+    items:
+      I1: {booking: B1, service_type: stay, fulfilment_mode: SUPPLIER, currency: EUR, cost_currency: EUR, supplier: H1}
+    steps:
+      - id: s1
+        fact: pay.payment.captured — card EUR 100.00
+        entries:
+          - key: payment:P1:captured
+            source_type: payment
+            lines:
+              - [1120, EUR, 10000, 0, 10000, {provider: PSP}]
+              - [2100, EUR, 0, 10000, -10000, {booking: B1}]
+      - id: s2
+        fact: booking.item.completed — revenue 100.00, hotel cost 70.00
+        recognize:
+          item: I1
+          facts:
+            status: COMPLETED
+            segments: [{id: S1, price_share: 10000, cost_share: 7000}]
+            charges: {}
+        entries:
+          - key: item_recognition:I1:g1
+            source_type: item_recognition
+            lines:
+              - [2100, EUR, 10000, 0, 10000, {booking: B1}]
+              - [4030, EUR, 0, 10000, -10000, {item: I1}]
+              - [5030, EUR, 7000, 0, 7000, {item: I1}]
+              - [2000, EUR, 0, 7000, -7000, {supplier: H1, item: I1}]
+      - id: s3
+        fact: booking.item.outcome_corrected COMPLETED → NO_SHOW — hotel charges 23.00, company fee 5.00
+        recognize:
+          item: I1
+          facts:
+            status: NO_SHOW
+            segments: [{id: S1, price_share: 10000, cost_share: 7000, outcome_charge: C1}]
+            charges:
+              C1: {kind: NO_SHOW, customer_charge: 2300, company_fee: 500, supplier_charge: 2300}
+        entries:
+          - key: item_recognition:I1:g1:reversal
+            reverses: item_recognition:I1:g1
+          - key: item_recognition:I1:g2
+            source_type: item_recognition
+            lines:
+              - [2100, EUR, 2800, 0, 2800, {booking: B1}]
+              - [4100, EUR, 0, 2300, -2300, {item: I1}]
+              - [4110, EUR, 0, 500, -500, {item: I1}]
+              - [5100, EUR, 2300, 0, 2300, {item: I1}]
+              - [2000, EUR, 0, 2300, -2300, {supplier: H1, item: I1}]
+      - id: s4
+        fact: pay.refund.completed — DEPOSIT_RETURN EUR 72.00
+        entries:
+          - key: refund:R1:completed
+            source_type: refund
+            lines:
+              - [2100, EUR, 7200, 0, 7200, {booking: B1}]
+              - [1120, EUR, 0, 7200, -7200, {provider: PSP}]
+    expected:
+      - [2100, EUR, {booking: B1}, 0]
+      - [1100, EUR, {booking: B1}, 0]
+      - [1120, EUR, {}, 2800]
+      - [4030, EUR, {}, 0]
+      - [5030, EUR, {}, 0]
+      - [4100, EUR, {}, -2300]
+      - [4110, EUR, {}, -500]
+      - [5100, EUR, {}, 2300]
+      - [2000, EUR, {supplier: H1}, -2300]
+
+  - id: V02
+    title: EGP cash collected against a EUR receivable (14 §5.1), then confirmed
+    items:
+      I2: {booking: B2, service_type: transfer, fulfilment_mode: OPERATIONS, currency: EUR, cost_currency: EUR}
+    steps:
+      - id: s1
+        fact: booking.item.completed — unpaid, receivable EUR 50.00
+        recognize:
+          item: I2
+          facts:
+            status: COMPLETED
+            segments: [{id: S2, price_share: 5000, cost_share: 0}]
+            charges: {}
+        entries:
+          - key: item_recognition:I2:g1
+            source_type: item_recognition
+            lines:
+              - [1100, EUR, 5000, 0, 5000, {booking: B2}]
+              - [4000, EUR, 0, 5000, -5000, {item: I2}]
+      - id: s2
+        fact: CashCollection RECORDED — EGP 2,650.00 at 1 EUR = 53.00 EGP
+        entries:
+          - key: cash_collection:CC2:recorded
+            source_type: cash_collection
+            lines:
+              - [1020, EGP, 265000, 0, 5000, {driver: D1}]
+              - [1900-EGP, EGP, 0, 265000, -5000, {}]
+              - [1900-EUR, EUR, 5000, 0, 5000, {}]
+              - [1100, EUR, 0, 5000, -5000, {booking: B2}]
+      - id: s3
+        fact: CashCollection CONFIRMED
+        entries:
+          - key: cash_collection:CC2:confirmed
+            source_type: cash_collection
+            lines:
+              - [1000-EGP, EGP, 265000, 0, 5000, {}]
+              - [1020, EGP, 0, 265000, -5000, {driver: D1}]
+    expected:
+      - [1100, EUR, {booking: B2}, 0]
+      - [1020, EGP, {}, 0]
+      - [1000-EGP, EGP, {}, 265000]
+      - [1900-EGP, EGP, {}, -265000]
+      - [1900-EUR, EUR, {}, 5000]
+      - [4000, EUR, {}, -5000]
+
+  - id: V03a
+    title: Order independence (A) — no-show, deposit returned, then the outcome is corrected to COMPLETED
+    items:
+      I3: {booking: B3, service_type: tour, fulfilment_mode: OPERATIONS, currency: EUR, cost_currency: EUR}
+    steps:
+      - id: s1
+        fact: pay.payment.captured — EUR 100.00
+        entries:
+          - key: payment:P3:captured
+            source_type: payment
+            lines:
+              - [1120, EUR, 10000, 0, 10000, {provider: PSP}]
+              - [2100, EUR, 0, 10000, -10000, {booking: B3}]
+      - id: s2
+        fact: booking.item.no_show — no-show charge 23.00
+        recognize:
+          item: I3
+          facts:
+            status: NO_SHOW
+            segments: [{id: S3, price_share: 10000, cost_share: 0, outcome_charge: C3}]
+            charges:
+              C3: {kind: NO_SHOW, customer_charge: 2300, company_fee: 0, supplier_charge: 0}
+        entries:
+          - key: item_recognition:I3:g1
+            source_type: item_recognition
+            lines:
+              - [2100, EUR, 2300, 0, 2300, {booking: B3}]
+              - [4100, EUR, 0, 2300, -2300, {item: I3}]
+      - id: s3
+        fact: pay.refund.completed — DEPOSIT_RETURN EUR 77.00
+        entries:
+          - key: refund:R3:completed
+            source_type: refund
+            lines:
+              - [2100, EUR, 7700, 0, 7700, {booking: B3}]
+              - [1120, EUR, 0, 7700, -7700, {provider: PSP}]
+      - id: s4
+        fact: booking.item.outcome_corrected NO_SHOW → COMPLETED (the customer did travel)
+        recognize:
+          item: I3
+          facts:
+            status: COMPLETED
+            segments: [{id: S3, price_share: 10000, cost_share: 0}]
+            charges: {}
+        entries:
+          - key: item_recognition:I3:g1:reversal
+            reverses: item_recognition:I3:g1
+          - key: item_recognition:I3:g2
+            source_type: item_recognition
+            lines:
+              - [2100, EUR, 2300, 0, 2300, {booking: B3}]
+              - [1100, EUR, 7700, 0, 7700, {booking: B3}]
+              - [4010, EUR, 0, 10000, -10000, {item: I3}]
+    expected:
+      - [1100, EUR, {booking: B3}, 7700]
+      - [2100, EUR, {booking: B3}, 0]
+      - [1120, EUR, {}, 2300]
+      - [4010, EUR, {}, -10000]
+      - [4100, EUR, {}, 0]
+
+  - id: V03b
+    title: Order independence (B) — same facts, the correction arrives before the deposit return completes
+    items:
+      I3: {booking: B3, service_type: tour, fulfilment_mode: OPERATIONS, currency: EUR, cost_currency: EUR}
+    same_final_as: V03a
+    steps:
+      - id: s1
+        fact: pay.payment.captured — EUR 100.00
+        entries:
+          - key: payment:P3:captured
+            source_type: payment
+            lines:
+              - [1120, EUR, 10000, 0, 10000, {provider: PSP}]
+              - [2100, EUR, 0, 10000, -10000, {booking: B3}]
+      - id: s2
+        fact: booking.item.no_show — no-show charge 23.00
+        recognize:
+          item: I3
+          facts:
+            status: NO_SHOW
+            segments: [{id: S3, price_share: 10000, cost_share: 0, outcome_charge: C3}]
+            charges:
+              C3: {kind: NO_SHOW, customer_charge: 2300, company_fee: 0, supplier_charge: 0}
+        entries:
+          - key: item_recognition:I3:g1
+            source_type: item_recognition
+            lines:
+              - [2100, EUR, 2300, 0, 2300, {booking: B3}]
+              - [4100, EUR, 0, 2300, -2300, {item: I3}]
+      - id: s3
+        fact: booking.item.outcome_corrected NO_SHOW → COMPLETED
+        recognize:
+          item: I3
+          facts:
+            status: COMPLETED
+            segments: [{id: S3, price_share: 10000, cost_share: 0}]
+            charges: {}
+        entries:
+          - key: item_recognition:I3:g1:reversal
+            reverses: item_recognition:I3:g1
+          - key: item_recognition:I3:g2
+            source_type: item_recognition
+            lines:
+              - [2100, EUR, 10000, 0, 10000, {booking: B3}]
+              - [4010, EUR, 0, 10000, -10000, {item: I3}]
+      - id: s4
+        fact: pay.refund.completed — DEPOSIT_RETURN EUR 77.00 (requested earlier)
+        entries:
+          - key: refund:R3:completed
+            source_type: refund
+            lines:
+              - [1100, EUR, 7700, 0, 7700, {booking: B3}]
+              - [1120, EUR, 0, 7700, -7700, {provider: PSP}]
+    expected:
+      - [1100, EUR, {booking: B3}, 7700]
+      - [2100, EUR, {booking: B3}, 0]
+
+  - id: V04
+    title: B2B transfer — arrival delivered, departure cancelled late (30% charge); execution costs stay outside recognition
+    items:
+      I4: {booking: B4, service_type: transfer, fulfilment_mode: OPERATIONS, currency: EUR, cost_currency: EUR}
+    steps:
+      - id: s1
+        fact: ops.job.completed J4a — own driver per-job rate 15.00
+        entries:
+          - key: execution_cost:J4a:completed
+            source_type: execution_cost
+            lines:
+              - [5000, EUR, 1500, 0, 1500, {job: J4a, item: I4}]
+              - [2010, EUR, 0, 1500, -1500, {driver: D4}]
+      - id: s2
+        fact: ops.job.cancelled J4b while EN_ROUTE — driver late-cancel rate 10.00
+        entries:
+          - key: execution_cost:J4b:late_cancelled
+            source_type: execution_cost
+            lines:
+              - [5000, EUR, 1000, 0, 1000, {job: J4b, item: I4}]
+              - [2010, EUR, 0, 1000, -1000, {driver: D4}]
+      - id: s3
+        fact: booking.segment.cancelled S4b (charge 9.00) → item COMPLETED
+        recognize:
+          item: I4
+          facts:
+            status: COMPLETED
+            segments:
+              - {id: S4a, price_share: 3000, cost_share: 0}
+              - {id: S4b, price_share: 3000, cost_share: 0, cancelled: true, cancellation_charge: C4}
+            charges:
+              C4: {kind: CANCELLATION, customer_charge: 900, company_fee: 0, supplier_charge: 0}
+        entries:
+          - key: item_recognition:I4:g1
+            source_type: item_recognition
+            lines:
+              - [1100, EUR, 3900, 0, 3900, {booking: B4}]
+              - [4000, EUR, 0, 3000, -3000, {item: I4}]
+              - [4100, EUR, 0, 900, -900, {item: I4}]
+      - id: s4
+        fact: pay.payment.captured — bank transfer EUR 39.00
+        entries:
+          - key: payment:P4:captured
+            source_type: payment
+            lines:
+              - [1010, EUR, 3900, 0, 3900, {bank_account: BA1}]
+              - [1100, EUR, 0, 3900, -3900, {booking: B4}]
+    expected:
+      - [1100, EUR, {booking: B4}, 0]
+      - [4000, EUR, {}, -3000]
+      - [4100, EUR, {}, -900]
+      - [5000, EUR, {}, 2500]
+      - [2010, EUR, {driver: D4}, -2500]
+      - [1010, EUR, {}, 3900]
+
+  - id: V05
+    title: Group split over two vehicles — one part cancelled late, the other delivered; price reduced afterwards by staff
+    items:
+      I5: {booking: B5, service_type: transfer, fulfilment_mode: OPERATIONS, currency: EUR, cost_currency: EUR}
+    steps:
+      - id: s1
+        fact: ops.job.completed J5a (part 1) — own driver 20.00
+        entries:
+          - key: execution_cost:J5a:completed
+            source_type: execution_cost
+            lines:
+              - [5000, EUR, 2000, 0, 2000, {job: J5a, item: I5}]
+              - [2010, EUR, 0, 2000, -2000, {driver: D5}]
+      - id: s2
+        fact: ops.job.cancelled J5b (part 2) while ARRIVED — subcontractor late-cancel cost 12.00
+        entries:
+          - key: execution_cost:J5b:late_cancelled
+            source_type: execution_cost
+            lines:
+              - [5000, EUR, 1200, 0, 1200, {job: J5b, item: I5}]
+              - [2000, EUR, 0, 1200, -1200, {supplier: S9}]
+      - id: s3
+        fact: segment DONE (a part completed) → item COMPLETED; no automatic charge or price change
+        recognize:
+          item: I5
+          facts:
+            status: COMPLETED
+            segments: [{id: S5, price_share: 8000, cost_share: 0}]
+            charges: {}
+        entries:
+          - key: item_recognition:I5:g1
+            source_type: item_recognition
+            lines:
+              - [1100, EUR, 8000, 0, 8000, {booking: B5}]
+              - [4000, EUR, 0, 8000, -8000, {item: I5}]
+      - id: s4
+        fact: booking.price.changed — staff reduce the price to 70.00 (booking.change_price)
+        recognize:
+          item: I5
+          facts:
+            status: COMPLETED
+            segments: [{id: S5, price_share: 7000, cost_share: 0}]
+            charges: {}
+        entries:
+          - key: item_recognition:I5:g1:reversal
+            reverses: item_recognition:I5:g1
+          - key: item_recognition:I5:g2
+            source_type: item_recognition
+            lines:
+              - [1100, EUR, 7000, 0, 7000, {booking: B5}]
+              - [4000, EUR, 0, 7000, -7000, {item: I5}]
+    expected:
+      - [1100, EUR, {booking: B5}, 7000]
+      - [4000, EUR, {}, -7000]
+      - [5000, EUR, {}, 3200]
+      - [2010, EUR, {driver: D5}, -2000]
+      - [2000, EUR, {supplier: S9}, -1200]
+
+  - id: V06
+    title: Driver cash written off (customer paid; cash lost) — customer keeps the deposit
+    items: {}
+    steps:
+      - id: s1
+        fact: CashCollection RECORDED — EUR 40.00
+        entries:
+          - key: cash_collection:CC6:recorded
+            source_type: cash_collection
+            lines:
+              - [1020, EUR, 4000, 0, 4000, {driver: D6}]
+              - [2100, EUR, 0, 4000, -4000, {booking: B6}]
+      - id: s2
+        fact: CashCollection DISPUTED → WRITTEN_OFF (four-eyes)
+        entries:
+          - key: cash_collection:CC6:written_off
+            source_type: cash_collection
+            lines:
+              - [5500, EUR, 4000, 0, 4000, {driver: D6}]
+              - [1020, EUR, 0, 4000, -4000, {driver: D6}]
+    expected:
+      - [2100, EUR, {booking: B6}, -4000]
+      - [1020, EUR, {}, 0]
+      - [5500, EUR, {}, 4000]
+
+  - id: V07
+    title: Driver cash NOT_COLLECTED after the item was recognized — the customer owes again (normalization)
+    items:
+      I7: {booking: B7, service_type: activity, fulfilment_mode: OPERATIONS, currency: EUR, cost_currency: EUR}
+    steps:
+      - id: s1
+        fact: CashCollection RECORDED — EUR 40.00
+        entries:
+          - key: cash_collection:CC7:recorded
+            source_type: cash_collection
+            lines:
+              - [1020, EUR, 4000, 0, 4000, {driver: D7}]
+              - [2100, EUR, 0, 4000, -4000, {booking: B7}]
+      - id: s2
+        fact: booking.item.completed
+        recognize:
+          item: I7
+          facts:
+            status: COMPLETED
+            segments: [{id: S7, price_share: 4000, cost_share: 0}]
+            charges: {}
+        entries:
+          - key: item_recognition:I7:g1
+            source_type: item_recognition
+            lines:
+              - [2100, EUR, 4000, 0, 4000, {booking: B7}]
+              - [4020, EUR, 0, 4000, -4000, {item: I7}]
+      - id: s3
+        fact: CashCollection DISPUTED → NOT_COLLECTED (four-eyes) — reversal payment
+        entries:
+          - key: cash_collection:CC7:recorded:reversal
+            reverses: cash_collection:CC7:recorded
+          - key: cash_collection:CC7:recorded:reversal:normalize
+            source_type: customer_position_normalization
+            lines:
+              - [1100, EUR, 4000, 0, 4000, {booking: B7}]
+              - [2100, EUR, 0, 4000, -4000, {booking: B7}]
+    expected:
+      - [1100, EUR, {booking: B7}, 4000]
+      - [2100, EUR, {booking: B7}, 0]
+      - [1020, EUR, {}, 0]
+      - [4020, EUR, {}, -4000]
+
+  - id: V08
+    title: Marketplace payout settling two bookings, commission withheld (14 §3)
+    items:
+      I8a: {booking: B8a, service_type: transfer, fulfilment_mode: OPERATIONS, currency: EUR, cost_currency: EUR}
+      I8b: {booking: B8b, service_type: transfer, fulfilment_mode: OPERATIONS, currency: EUR, cost_currency: EUR}
+    steps:
+      - id: s1
+        fact: booking.item.completed I8a
+        recognize:
+          item: I8a
+          facts: {status: COMPLETED, segments: [{id: S8a, price_share: 6000, cost_share: 0}], charges: {}}
+        entries:
+          - key: item_recognition:I8a:g1
+            source_type: item_recognition
+            lines:
+              - [1100, EUR, 6000, 0, 6000, {booking: B8a}]
+              - [4000, EUR, 0, 6000, -6000, {item: I8a}]
+      - id: s2
+        fact: booking.item.completed I8b
+        recognize:
+          item: I8b
+          facts: {status: COMPLETED, segments: [{id: S8b, price_share: 4000, cost_share: 0}], charges: {}}
+        entries:
+          - key: item_recognition:I8b:g1
+            source_type: item_recognition
+            lines:
+              - [1100, EUR, 4000, 0, 4000, {booking: B8b}]
+              - [4000, EUR, 0, 4000, -4000, {item: I8b}]
+      - id: s3
+        fact: pay.payment.captured (method marketplace) for each booking, from the payout report
+        entries:
+          - key: payment:P8a:captured
+            source_type: payment
+            lines:
+              - [1110, EUR, 6000, 0, 6000, {party: M1}]
+              - [1100, EUR, 0, 6000, -6000, {booking: B8a}]
+          - key: payment:P8b:captured
+            source_type: payment
+            lines:
+              - [1110, EUR, 4000, 0, 4000, {party: M1}]
+              - [1100, EUR, 0, 4000, -4000, {booking: B8b}]
+      - id: s4
+        fact: fin.settlement executed — payout EUR 85.00 net, commission 15.00 withheld
+        entries:
+          - key: settlement:ST8:executed
+            source_type: settlement
+            lines:
+              - [1010, EUR, 8500, 0, 8500, {bank_account: BA1}]
+              - [5200, EUR, 1500, 0, 1500, {party: M1}]
+              - [1110, EUR, 0, 10000, -10000, {party: M1}]
+    expected:
+      - [1110, EUR, {party: M1}, 0]
+      - [1100, EUR, {booking: B8a}, 0]
+      - [1100, EUR, {booking: B8b}, 0]
+      - [1010, EUR, {}, 8500]
+      - [5200, EUR, {}, 1500]
+      - [4000, EUR, {}, -10000]
+
+  - id: V09
+    title: EGP cash deposit, sold at a worse rate — FX loss and base-residue close-out (§11.3)
+    items: {}
+    steps:
+      - id: s1
+        fact: CashCollection RECORDED — EGP 2,650.00 at 53.00 → EUR 50.00 deposit
+        entries:
+          - key: cash_collection:CC9:recorded
+            source_type: cash_collection
+            lines:
+              - [1020, EGP, 265000, 0, 5000, {driver: D9}]
+              - [1900-EGP, EGP, 0, 265000, -5000, {}]
+              - [1900-EUR, EUR, 5000, 0, 5000, {}]
+              - [2100, EUR, 0, 5000, -5000, {booking: B9}]
+      - id: s2
+        fact: CashCollection CONFIRMED
+        entries:
+          - key: cash_collection:CC9:confirmed
+            source_type: cash_collection
+            lines:
+              - [1000-EGP, EGP, 265000, 0, 5000, {}]
+              - [1020, EGP, 0, 265000, -5000, {driver: D9}]
+      - id: s3
+        fact: EGP sold to the bank at 54.00 → EUR 49.07
+        entries:
+          - key: currency_exchange:X9:executed
+            source_type: currency_exchange
+            lines:
+              - [1010, EUR, 4907, 0, 4907, {bank_account: BA1}]
+              - [1900-EUR, EUR, 0, 4907, -4907, {}]
+              - [1900-EGP, EGP, 265000, 0, 4907, {}]
+              - [1000-EGP, EGP, 0, 265000, -4907, {}]
+      - id: s4
+        fact: close FX position in the base currency (realized loss 0.93)
+        entries:
+          - key: fx_result:EUR:2026-11
+            source_type: fx_result
+            lines:
+              - [5400, EUR, 93, 0, 93, {}]
+              - [1900-EUR, EUR, 0, 93, -93, {}]
+      - id: s5
+        fact: clear base residues on zero-balance EGP accounts
+        entries:
+          - key: fx_revaluation:EGP:2026-11
+            source_type: fx_revaluation
+            lines:
+              - [1000-EGP, EGP, 0, 0, -93, {}]
+              - [1900-EGP, EGP, 0, 0, 93, {}]
+    expected:
+      - [1000-EGP, EGP, {}, 0, 0]
+      - [1900-EGP, EGP, {}, 0, 0]
+      - [1900-EUR, EUR, {}, 0, 0]
+      - [5400, EUR, {}, 93]
+      - [1010, EUR, {}, 4907]
+      - [2100, EUR, {booking: B9}, -5000]
+
+  - id: V10
+    title: Package — the parent item recognizes nothing; children recognize their allocations
+    items:
+      IP: {booking: B10, service_type: package, fulfilment_mode: OPERATIONS, currency: EUR, cost_currency: EUR, package_parent: true}
+      IC1: {booking: B10, service_type: transfer, fulfilment_mode: OPERATIONS, currency: EUR, cost_currency: EUR}
+      IC2: {booking: B10, service_type: stay, fulfilment_mode: SUPPLIER, currency: EUR, cost_currency: EUR, supplier: H10}
+    steps:
+      - id: s1
+        fact: pay.payment.captured — EUR 120.00
+        entries:
+          - key: payment:P10:captured
+            source_type: payment
+            lines:
+              - [1120, EUR, 12000, 0, 12000, {provider: PSP}]
+              - [2100, EUR, 0, 12000, -12000, {booking: B10}]
+      - id: s2
+        fact: package parent derives COMPLETED — no recognition
+        recognize:
+          item: IP
+          facts: {status: COMPLETED, segments: [], charges: {}}
+        entries: []
+      - id: s3
+        fact: child transfer COMPLETED — allocation 30.00
+        recognize:
+          item: IC1
+          facts: {status: COMPLETED, segments: [{id: SC1, price_share: 3000, cost_share: 0}], charges: {}}
+        entries:
+          - key: item_recognition:IC1:g1
+            source_type: item_recognition
+            lines:
+              - [2100, EUR, 3000, 0, 3000, {booking: B10}]
+              - [4000, EUR, 0, 3000, -3000, {item: IC1}]
+      - id: s4
+        fact: child stay COMPLETED — allocation 90.00, hotel cost 60.00
+        recognize:
+          item: IC2
+          facts: {status: COMPLETED, segments: [{id: SC2, price_share: 9000, cost_share: 6000}], charges: {}}
+        entries:
+          - key: item_recognition:IC2:g1
+            source_type: item_recognition
+            lines:
+              - [2100, EUR, 9000, 0, 9000, {booking: B10}]
+              - [4030, EUR, 0, 9000, -9000, {item: IC2}]
+              - [5030, EUR, 6000, 0, 6000, {item: IC2}]
+              - [2000, EUR, 0, 6000, -6000, {supplier: H10, item: IC2}]
+    expected:
+      - [2100, EUR, {booking: B10}, 0]
+      - [4000, EUR, {}, -3000]
+      - [4030, EUR, {}, -9000]
+      - [5030, EUR, {}, 6000]
+
+  - id: V11
+    title: No-show after an earlier late-cancelled day — the no-show charge covers only the legs not cancelled
+    items:
+      I11: {booking: B11, service_type: tour, fulfilment_mode: OPERATIONS, currency: EUR, cost_currency: EUR}
+    steps:
+      - id: s1
+        fact: day 2 cancelled late (charge 20.00) → item still pending, cancellation charge recognized
+        recognize:
+          item: I11
+          facts:
+            status: CONFIRMED
+            segments:
+              - {id: S11a, price_share: 5000, cost_share: 0}
+              - {id: S11b, price_share: 5000, cost_share: 0, cancelled: true, cancellation_charge: C11a}
+            charges:
+              C11a: {kind: CANCELLATION, customer_charge: 2000, company_fee: 0, supplier_charge: 0}
+        entries:
+          - key: item_recognition:I11:g1
+            source_type: item_recognition
+            lines:
+              - [1100, EUR, 2000, 0, 2000, {booking: B11}]
+              - [4100, EUR, 0, 2000, -2000, {item: I11}]
+      - id: s2
+        fact: day 1 no-show (charge on day 1 only, 40.00) → item NO_SHOW
+        recognize:
+          item: I11
+          facts:
+            status: NO_SHOW
+            segments:
+              - {id: S11a, price_share: 5000, cost_share: 0, outcome_charge: C11b}
+              - {id: S11b, price_share: 5000, cost_share: 0, cancelled: true, cancellation_charge: C11a}
+            charges:
+              C11a: {kind: CANCELLATION, customer_charge: 2000, company_fee: 0, supplier_charge: 0}
+              C11b: {kind: NO_SHOW, customer_charge: 4000, company_fee: 0, supplier_charge: 0}
+        entries:
+          - key: item_recognition:I11:g1:reversal
+            reverses: item_recognition:I11:g1
+          - key: item_recognition:I11:g2
+            source_type: item_recognition
+            lines:
+              - [1100, EUR, 6000, 0, 6000, {booking: B11}]
+              - [4100, EUR, 0, 6000, -6000, {item: I11}]
+    expected:
+      - [1100, EUR, {booking: B11}, 6000]
+      - [4100, EUR, {}, -6000]

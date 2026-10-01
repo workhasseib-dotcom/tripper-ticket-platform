@@ -1,0 +1,44 @@
+# Default chart of accounts template (contracts v1). Copied into each tenant at provisioning
+# (`05` §6) and tenant-editable afterwards; codes referenced by posting-rules.v1.md and the
+# vectors. `per_currency: true` → one account per currency in use (code suffix -XXX).
+
+version: 1
+accounts:
+  - {code: "1000", name: Cash on hand, kind: asset, per_currency: true}
+  - {code: "1010", name: Bank, kind: asset, dimension: bank_account}
+  - {code: "1020", name: Cash in transit, kind: asset, dimension: driver}
+  - {code: "1100", name: Customer receivables, kind: asset, dimension: booking, customer_position: true}
+  - {code: "1110", name: Marketplace receivables, kind: asset, dimension: party}
+  - {code: "1120", name: Payment provider clearing, kind: asset, dimension: provider}
+  - {code: "1130", name: Driver receivables, kind: asset, dimension: driver}
+  - {code: "1140", name: Supplier advances, kind: asset, dimension: supplier}
+  - {code: "1900", name: FX position, kind: asset, per_currency: true}
+  - {code: "2000", name: Supplier payables, kind: liability, dimension: supplier}
+  - {code: "2010", name: Driver payables, kind: liability, dimension: driver}
+  - {code: "2100", name: Customer deposits, kind: liability, dimension: booking, customer_position: true}
+  - {code: "2120", name: Commissions payable, kind: liability, dimension: party}
+  - {code: "2200", name: Taxes payable, kind: liability}
+  - {code: "4000", name: Revenue - transfer, kind: income, service_type: transfer}
+  - {code: "4010", name: Revenue - tour, kind: income, service_type: tour}
+  - {code: "4020", name: Revenue - activity, kind: income, service_type: activity}
+  - {code: "4030", name: Revenue - stay, kind: income, service_type: stay}
+  - {code: "4040", name: Revenue - extra, kind: income, service_type: extra}
+  - {code: "4050", name: Revenue - guide, kind: income, service_type: guide}
+  - {code: "4060", name: Revenue - ticket, kind: income, service_type: ticket}
+  - {code: "4100", name: Cancellation and no-show fees, kind: income}
+  - {code: "4110", name: Company fees, kind: income}
+  - {code: "4200", name: FX gains, kind: income}
+  - {code: "4900", name: Customer allowances, kind: income}
+  - {code: "5000", name: Cost of sales - transfer, kind: expense, service_type: transfer}
+  - {code: "5010", name: Cost of sales - tour, kind: expense, service_type: tour}
+  - {code: "5020", name: Cost of sales - activity, kind: expense, service_type: activity}
+  - {code: "5030", name: Cost of sales - stay, kind: expense, service_type: stay}
+  - {code: "5040", name: Cost of sales - extra, kind: expense, service_type: extra}
+  - {code: "5050", name: Cost of sales - guide, kind: expense, service_type: guide}
+  - {code: "5060", name: Cost of sales - ticket, kind: expense, service_type: ticket}
+  - {code: "5100", name: Supplier cancellation and no-show charges, kind: expense}
+  - {code: "5200", name: Commission expense, kind: expense}
+  - {code: "5300", name: Payment fees, kind: expense}
+  - {code: "5400", name: FX losses, kind: expense}
+  - {code: "5410", name: FX rounding, kind: expense}
+  - {code: "5500", name: Write-offs, kind: expense}

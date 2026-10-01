@@ -1,0 +1,584 @@
+# Machine-readable copy of docs/23-STATE-MACHINES.md (contracts v1).
+# 23 stays the normative text; this file is checked against it by tools/validate.py
+# (every value and every machine must appear in 23). Schemas, actions and events take their
+# status enums from here, never from their own lists.
+#
+# kind:
+#   commanded — transitions are commands; any edge not listed is refused
+#   derived   — a pure, total function of commanded facts (23 §5.0); no transitions are listed,
+#               the function is specified in 23
+#   reported  — values reported by an external party (e.g. provider template approval)
+version: 1
+source: docs/23-STATE-MACHINES.md
+machines:
+  tenant:
+    section: "1"
+    columns: [tenancy.tenant.status]
+    kind: commanded
+    values: [PROVISIONING, ACTIVE, SUSPENDED, OFFBOARDING, CLOSED]
+    final: [CLOSED]
+    transitions:
+      - [PROVISIONING, ACTIVE]
+      - [ACTIVE, SUSPENDED]
+      - [SUSPENDED, ACTIVE]
+      - [SUSPENDED, OFFBOARDING]
+      - [ACTIVE, OFFBOARDING]
+      - [OFFBOARDING, CLOSED]
+  membership:
+    section: "2"
+    columns: [iam.membership.status]
+    kind: commanded
+    values: [INVITED, ACTIVE, SUSPENDED, REVOKED]
+    final: [REVOKED]
+    transitions:
+      - [INVITED, ACTIVE]
+      - [ACTIVE, SUSPENDED]
+      - [SUSPENDED, ACTIVE]
+      - [ACTIVE, REVOKED]
+      - [SUSPENDED, REVOKED]
+      - [INVITED, REVOKED]
+  lead:
+    section: "3"
+    columns: [sales.lead.status]
+    kind: commanded
+    values: [NEW, CONTACTED, QUALIFIED, CONVERTED, DISQUALIFIED]
+    final: [CONVERTED, DISQUALIFIED]
+    transitions:
+      - [NEW, CONTACTED]
+      - [CONTACTED, QUALIFIED]
+      - [QUALIFIED, CONVERTED]
+      - [NEW, DISQUALIFIED]
+      - [CONTACTED, DISQUALIFIED]
+      - [QUALIFIED, DISQUALIFIED]
+  inquiry:
+    section: "3"
+    columns: [sales.inquiry.status]
+    kind: commanded
+    values: [OPEN, QUOTING, QUOTED, WON, LOST, EXPIRED]
+    final: [WON, LOST, EXPIRED]
+    transitions:
+      - [OPEN, QUOTING]
+      - [QUOTING, QUOTED]
+      - [QUOTED, WON]
+      - [QUOTED, LOST]
+      - [QUOTED, EXPIRED]
+      - [OPEN, LOST]
+      - [QUOTING, LOST]
+  task:
+    section: "3"
+    columns: [sales.task.status]
+    kind: commanded
+    values: [OPEN, IN_PROGRESS, DONE, CANCELLED]
+    final: [DONE, CANCELLED]
+    transitions:
+      - [OPEN, IN_PROGRESS]
+      - [IN_PROGRESS, DONE]
+      - [OPEN, CANCELLED]
+      - [IN_PROGRESS, CANCELLED]
+  opportunity:
+    section: "3"
+    columns: [sales.opportunity.stage]
+    kind: commanded
+    values: [QUALIFYING, PROPOSAL, NEGOTIATION, WON, LOST]
+    final: [WON, LOST]
+    transitions:
+      - [QUALIFYING, PROPOSAL]
+      - [PROPOSAL, NEGOTIATION]
+      - [NEGOTIATION, WON]
+      - [NEGOTIATION, LOST]
+      - [QUALIFYING, LOST]
+      - [PROPOSAL, LOST]
+  quote_version:
+    section: "4"
+    columns: [quote.quote_version.status]
+    kind: commanded
+    values: [DRAFT, PENDING_APPROVAL, APPROVED, SENT, ACCEPTED, DECLINED, EXPIRED, SUPERSEDED]
+    final: [ACCEPTED, DECLINED, EXPIRED, SUPERSEDED]
+    transitions:
+      - [DRAFT, PENDING_APPROVAL]
+      - [PENDING_APPROVAL, APPROVED]
+      - [APPROVED, SENT]
+      - [SENT, ACCEPTED]
+      - [SENT, DECLINED]
+      - [SENT, EXPIRED]
+      - [DRAFT, SENT]              # only when tenant policy says the version needs no approval
+      - [DRAFT, SUPERSEDED]
+      - [PENDING_APPROVAL, SUPERSEDED]
+      - [APPROVED, SUPERSEDED]
+      - [SENT, SUPERSEDED]
+      - [PENDING_APPROVAL, DRAFT]
+  booking:
+    section: "5.3"
+    columns: [booking.booking.status]
+    kind: derived
+    values: [PENDING, CONFIRMED, IN_SERVICE, COMPLETED, CANCELLED, REJECTED]
+    final: [COMPLETED, CANCELLED, REJECTED]
+    commanded_facts: [rejected_at]
+  booking_item_pre_service:
+    section: "5.2"
+    columns: [booking.booking_item.pre_service_state]
+    kind: commanded
+    values: [REQUESTED, ON_REQUEST, CONFIRMED]
+    final: []
+    transitions:
+      - [REQUESTED, ON_REQUEST]
+      - [ON_REQUEST, CONFIRMED]
+      - [REQUESTED, CONFIRMED]
+  booking_item:
+    section: "5.2"
+    columns: [booking.booking_item.status]
+    kind: derived
+    values: [REQUESTED, ON_REQUEST, CONFIRMED, IN_SERVICE, COMPLETED, NO_SHOW, FAILED, CANCELLED, DECLINED]
+    final: [COMPLETED, NO_SHOW, FAILED, CANCELLED, DECLINED]
+    commanded_facts: [pre_service_state, cancelled_at, declined_at]
+  service_segment:
+    section: "5.1"
+    columns: [booking.service_segment.status]
+    kind: derived
+    values: [SCHEDULED, READY, IN_PROGRESS, DONE, NO_SHOW, FAILED, CANCELLED]
+    final: [DONE, NO_SHOW, FAILED, CANCELLED]
+    commanded_facts: [cancelled_at, outcome]
+  segment_outcome:
+    section: "5.0"
+    columns: [booking.service_segment.outcome]
+    kind: commanded
+    values: [DONE, NO_SHOW, FAILED]
+    final: []
+    transitions: []                # written only by the outcome command (23 §5.0); any value → any value with reason
+  run:
+    section: "6.1"
+    columns: [ops.run.status]
+    kind: commanded
+    values: [PLANNED, DISPATCHED, IN_PROGRESS, COMPLETED, CANCELLED]
+    final: [COMPLETED, CANCELLED]
+    transitions:
+      - [PLANNED, DISPATCHED]
+      - [DISPATCHED, IN_PROGRESS]
+      - [IN_PROGRESS, COMPLETED]
+      - [PLANNED, CANCELLED]
+      - [DISPATCHED, CANCELLED]
+  operation_job:
+    section: "6.2"
+    columns: [ops.operation_job.status]
+    kind: commanded
+    values: [UNASSIGNED, ASSIGNED, ACKNOWLEDGED, EN_ROUTE, ARRIVED, CLIENT_ON_BOARD, COMPLETED, NO_SHOW, ABORTED, CANCELLED]
+    final: [COMPLETED, NO_SHOW, ABORTED, CANCELLED]
+    transitions:
+      - [UNASSIGNED, ASSIGNED]
+      - [ASSIGNED, ACKNOWLEDGED]
+      - [ACKNOWLEDGED, EN_ROUTE]
+      - [EN_ROUTE, ARRIVED]
+      - [ARRIVED, CLIENT_ON_BOARD]
+      - [CLIENT_ON_BOARD, COMPLETED]
+      - [ARRIVED, NO_SHOW]
+      - [EN_ROUTE, ABORTED]
+      - [ARRIVED, ABORTED]
+      - [CLIENT_ON_BOARD, ABORTED]
+      - [ASSIGNED, UNASSIGNED]
+      - [ACKNOWLEDGED, UNASSIGNED]
+      - [UNASSIGNED, CANCELLED]
+      - [ASSIGNED, CANCELLED]
+      - [ACKNOWLEDGED, CANCELLED]
+      - [EN_ROUTE, CANCELLED]       # late cancellation
+      - [ARRIVED, CANCELLED]        # late cancellation
+  risk_level:
+    section: "6.2"
+    columns: [ops.operation_job.risk_level]
+    kind: derived
+    values: [NONE, LOW, MEDIUM, HIGH, CRITICAL]
+    final: []
+  assignment:
+    section: "6.4"
+    columns: [ops.assignment.status]
+    kind: commanded
+    values: [OFFERED, ACCEPTED, ACTIVE, RELEASED, DECLINED, EXPIRED, WITHDRAWN]
+    final: [RELEASED, DECLINED, EXPIRED, WITHDRAWN]
+    initial: [OFFERED, ACCEPTED]    # own drivers may start ACCEPTED (tenant policy)
+    transitions:
+      - [OFFERED, ACCEPTED]
+      - [ACCEPTED, ACTIVE]
+      - [ACTIVE, RELEASED]
+      - [OFFERED, DECLINED]
+      - [OFFERED, EXPIRED]
+      - [OFFERED, WITHDRAWN]
+      - [ACCEPTED, WITHDRAWN]
+      - [ACTIVE, WITHDRAWN]
+  payment:
+    section: "7.1"
+    columns: [pay.payment.status]
+    kind: commanded
+    values: [PENDING, AUTHORIZED, CAPTURED, SETTLED, FAILED, CANCELLED]
+    final: [SETTLED, FAILED, CANCELLED]
+    transitions:
+      - [PENDING, AUTHORIZED]
+      - [AUTHORIZED, CAPTURED]
+      - [CAPTURED, SETTLED]
+      - [PENDING, CAPTURED]
+      - [PENDING, FAILED]
+      - [AUTHORIZED, FAILED]
+      - [PENDING, CANCELLED]
+      - [AUTHORIZED, CANCELLED]
+  refund:
+    section: "7.2"
+    columns: [pay.refund.status]
+    kind: commanded
+    values: [REQUESTED, APPROVED, PROCESSING, COMPLETED, REJECTED, FAILED, CANCELLED]
+    final: [COMPLETED, REJECTED, CANCELLED]
+    transitions:
+      - [REQUESTED, APPROVED]       # four-eyes
+      - [APPROVED, PROCESSING]
+      - [PROCESSING, COMPLETED]
+      - [REQUESTED, REJECTED]
+      - [PROCESSING, FAILED]
+      - [FAILED, PROCESSING]
+      - [FAILED, CANCELLED]
+  cash_collection:
+    section: "7.3"
+    columns: [pay.cash_collection.status]
+    kind: commanded
+    values: [RECORDED, HANDED_OVER, CONFIRMED, DISPUTED, WRITTEN_OFF, NOT_COLLECTED]
+    final: [CONFIRMED, WRITTEN_OFF, NOT_COLLECTED]
+    transitions:
+      - [RECORDED, HANDED_OVER]
+      - [HANDED_OVER, CONFIRMED]
+      - [RECORDED, DISPUTED]
+      - [HANDED_OVER, DISPUTED]
+      - [DISPUTED, CONFIRMED]
+      - [DISPUTED, WRITTEN_OFF]     # four-eyes
+      - [DISPUTED, NOT_COLLECTED]   # four-eyes
+  booking_payment_status:
+    section: "7.4"
+    columns: []                     # read model only
+    kind: derived
+    values: [UNPAID, PARTIALLY_PAID, PAID, OVERPAID, PARTIALLY_REFUNDED, REFUNDED]
+    final: []
+  payment_intent:
+    section: "7.5"
+    columns: [pay.payment_intent.status]
+    kind: commanded
+    values: [OPEN, PARTIALLY_PAID, PAID, CANCELLED, EXPIRED]
+    final: [PAID, CANCELLED, EXPIRED]
+    transitions:
+      - [OPEN, PARTIALLY_PAID]
+      - [PARTIALLY_PAID, PAID]
+      - [OPEN, PAID]                # implied by "OPEN → PARTIALLY_PAID → PAID" when one payment covers all
+      - [OPEN, CANCELLED]
+      - [PARTIALLY_PAID, CANCELLED]
+      - [OPEN, EXPIRED]
+      - [PARTIALLY_PAID, EXPIRED]
+  open_item:
+    section: "7.6"
+    columns: [fin.receivable.status, fin.payable.status]
+    kind: commanded
+    values: [OPEN, PARTIALLY_SETTLED, SETTLED, WRITTEN_OFF, CANCELLED]
+    final: [SETTLED, WRITTEN_OFF, CANCELLED]
+    transitions:
+      - [OPEN, PARTIALLY_SETTLED]
+      - [PARTIALLY_SETTLED, SETTLED]
+      - [OPEN, SETTLED]
+      - [OPEN, WRITTEN_OFF]         # four-eyes
+      - [PARTIALLY_SETTLED, WRITTEN_OFF]
+      - [OPEN, CANCELLED]
+  settlement:
+    section: "7.7"
+    columns: [fin.settlement.status]
+    kind: commanded
+    values: [DRAFT, APPROVED, EXECUTED, CANCELLED, REVERSED]
+    final: [CANCELLED, REVERSED]
+    transitions:
+      - [DRAFT, APPROVED]
+      - [APPROVED, EXECUTED]
+      - [DRAFT, CANCELLED]
+      - [APPROVED, CANCELLED]
+      - [EXECUTED, REVERSED]
+  commission:
+    section: "7.8"
+    columns: [fin.commission.status]
+    kind: commanded
+    values: [ACCRUED, APPROVED, PAID, CANCELLED]
+    final: [PAID, CANCELLED]
+    transitions:
+      - [ACCRUED, APPROVED]
+      - [APPROVED, PAID]
+      - [ACCRUED, CANCELLED]
+      - [APPROVED, CANCELLED]
+  financial_period:
+    section: "7.9"
+    columns: [fin.financial_period.status]
+    kind: commanded
+    values: [OPEN, CLOSING, CLOSED]
+    final: [CLOSED]
+    transitions:
+      - [OPEN, CLOSING]
+      - [CLOSING, CLOSED]
+  reservation:
+    section: "8"
+    columns: [booking.reservation.status]
+    kind: commanded
+    values: [DRAFT, REQUESTED, CONFIRMED, DECLINED, EXPIRED, AMENDMENT_REQUESTED, CANCELLATION_REQUESTED, CANCELLED]
+    final: [DECLINED, EXPIRED, CANCELLED]
+    transitions:
+      - [DRAFT, REQUESTED]
+      - [REQUESTED, CONFIRMED]
+      - [REQUESTED, DECLINED]
+      - [REQUESTED, EXPIRED]
+      - [CONFIRMED, AMENDMENT_REQUESTED]
+      - [AMENDMENT_REQUESTED, CONFIRMED]
+      - [CONFIRMED, CANCELLATION_REQUESTED]
+      - [AMENDMENT_REQUESTED, CANCELLATION_REQUESTED]
+      - [CANCELLATION_REQUESTED, CANCELLED]
+  availability_hold:
+    section: "8a"
+    columns: [quote.availability_hold.status]
+    kind: commanded
+    values: [REQUESTED, HELD, NOT_AVAILABLE, CONVERTED, RELEASED, EXPIRED]
+    final: [NOT_AVAILABLE, CONVERTED, RELEASED, EXPIRED]
+    transitions:
+      - [REQUESTED, HELD]
+      - [REQUESTED, NOT_AVAILABLE]
+      - [REQUESTED, RELEASED]
+      - [HELD, CONVERTED]
+      - [HELD, RELEASED]
+      - [HELD, EXPIRED]
+  message:
+    section: "9"
+    columns: [comm.message.status]
+    kind: commanded
+    values: [DRAFT, PENDING_APPROVAL, QUEUED, SENT, DELIVERED, READ, REJECTED, FAILED, CANCELLED, RECEIVED]
+    final: [READ, REJECTED, CANCELLED, RECEIVED]
+    initial: [DRAFT, RECEIVED]
+    transitions:
+      - [DRAFT, PENDING_APPROVAL]
+      - [PENDING_APPROVAL, QUEUED]
+      - [QUEUED, SENT]
+      - [SENT, DELIVERED]
+      - [DELIVERED, READ]
+      - [DRAFT, QUEUED]
+      - [PENDING_APPROVAL, REJECTED]
+      - [PENDING_APPROVAL, DRAFT]
+      - [QUEUED, FAILED]
+      - [SENT, FAILED]
+      - [FAILED, QUEUED]
+      - [FAILED, CANCELLED]
+  template_provider_approval:
+    section: "9"
+    columns: [comm.template_version.provider_approval_status]
+    kind: reported
+    values: [NOT_REQUIRED, PENDING, APPROVED, REJECTED, PAUSED]
+    final: []
+    transitions:
+      - [PENDING, APPROVED]
+      - [PENDING, REJECTED]
+      - [APPROVED, PAUSED]
+      - [PAUSED, APPROVED]
+  conversation:
+    section: "9"
+    columns: [comm.conversation.status]
+    kind: commanded
+    values: [OPEN, PENDING_CUSTOMER, CLOSED]
+    final: []
+    transitions:
+      - [OPEN, PENDING_CUSTOMER]
+      - [PENDING_CUSTOMER, OPEN]
+      - [OPEN, CLOSED]
+      - [PENDING_CUSTOMER, CLOSED]
+      - [CLOSED, OPEN]
+  intake_item:
+    section: "10"
+    columns: [intake.intake_item.status]
+    kind: commanded
+    values: [RECEIVED, EXTRACTING, PROPOSED, NEEDS_REVIEW, COMMITTED, REJECTED, FAILED, DUPLICATE]
+    final: [COMMITTED, REJECTED, DUPLICATE]
+    transitions:
+      - [RECEIVED, EXTRACTING]
+      - [EXTRACTING, PROPOSED]
+      - [EXTRACTING, FAILED]
+      - [FAILED, EXTRACTING]
+      - [PROPOSED, COMMITTED]
+      - [PROPOSED, NEEDS_REVIEW]
+      - [NEEDS_REVIEW, COMMITTED]
+      - [NEEDS_REVIEW, REJECTED]
+      - [RECEIVED, DUPLICATE]
+      - [EXTRACTING, DUPLICATE]
+      - [PROPOSED, DUPLICATE]
+      - [NEEDS_REVIEW, DUPLICATE]
+  intake_proposal:
+    section: "10.1"
+    columns: [intake.proposal.status]
+    kind: commanded
+    values: [OPEN, ACCEPTED, EDITED_AND_ACCEPTED, REJECTED, SUPERSEDED]
+    final: [ACCEPTED, EDITED_AND_ACCEPTED, REJECTED, SUPERSEDED]
+    transitions:
+      - [OPEN, ACCEPTED]
+      - [OPEN, EDITED_AND_ACCEPTED]
+      - [OPEN, REJECTED]
+      - [OPEN, SUPERSEDED]
+  ai_action:
+    section: "11"
+    columns: [ai.ai_action.status]
+    kind: commanded
+    values: [PROPOSED, VALIDATED, EXECUTING, EXECUTED, FAILED, INVALID, PENDING_APPROVAL, APPROVED, REJECTED, EXPIRED, STALE]
+    final: [EXECUTED, FAILED, INVALID, REJECTED, EXPIRED, STALE]
+    transitions:
+      - [PROPOSED, VALIDATED]
+      - [VALIDATED, EXECUTING]
+      - [EXECUTING, EXECUTED]
+      - [EXECUTING, FAILED]
+      - [PROPOSED, INVALID]
+      - [VALIDATED, PENDING_APPROVAL]
+      - [PENDING_APPROVAL, APPROVED]
+      - [APPROVED, EXECUTING]
+      - [PENDING_APPROVAL, REJECTED]
+      - [PENDING_APPROVAL, EXPIRED]
+      - [APPROVED, STALE]
+  integration:
+    section: "12"
+    columns: [integ.integration.status]
+    kind: commanded
+    values: [DRAFT, CONNECTING, ACTIVE, DEGRADED, PAUSED, DISCONNECTED]
+    final: []
+    transitions:
+      - [DRAFT, CONNECTING]
+      - [CONNECTING, ACTIVE]
+      - [ACTIVE, DEGRADED]
+      - [DEGRADED, ACTIVE]
+      - [ACTIVE, PAUSED]
+      - [DEGRADED, PAUSED]
+      - [PAUSED, ACTIVE]
+      - [PAUSED, DEGRADED]
+      - [DRAFT, DISCONNECTED]
+      - [CONNECTING, DISCONNECTED]
+      - [ACTIVE, DISCONNECTED]
+      - [DEGRADED, DISCONNECTED]
+      - [PAUSED, DISCONNECTED]
+      - [DISCONNECTED, CONNECTING]
+  external_record_sync:
+    section: "12"
+    columns: [integ.external_record.sync_state]
+    kind: commanded
+    values: [RECEIVED, NORMALIZED, LINKED, CONFLICT, ERROR, ORPHANED]
+    final: []
+    transitions:
+      - [RECEIVED, NORMALIZED]
+      - [NORMALIZED, LINKED]
+      - [NORMALIZED, CONFLICT]
+      - [CONFLICT, LINKED]
+      - [RECEIVED, ERROR]
+      - [NORMALIZED, ERROR]
+      - [ERROR, RECEIVED]
+      - [LINKED, ORPHANED]
+  sync_run:
+    section: "12"
+    columns: [integ.sync_run.status]
+    kind: commanded
+    values: [RUNNING, SUCCEEDED, PARTIAL, FAILED]
+    final: [SUCCEEDED, PARTIAL, FAILED]
+    transitions:
+      - [RUNNING, SUCCEEDED]
+      - [RUNNING, PARTIAL]
+      - [RUNNING, FAILED]
+  webhook_inbox:
+    section: "12"
+    columns: [integ.webhook_inbox.status]
+    kind: commanded
+    values: [QUARANTINED, VERIFIED, PROCESSED, REJECTED, FAILED, DUPLICATE]
+    final: [PROCESSED, REJECTED, DUPLICATE]
+    transitions:
+      - [QUARANTINED, VERIFIED]
+      - [VERIFIED, PROCESSED]
+      - [QUARANTINED, REJECTED]
+      - [VERIFIED, FAILED]
+      - [FAILED, VERIFIED]
+      - [VERIFIED, DUPLICATE]
+  issue:
+    section: "13"
+    columns: [ops.issue.status]
+    kind: commanded
+    values: [OPEN, ACKNOWLEDGED, IN_PROGRESS, RESOLVED, CLOSED, REOPENED, DISMISSED]
+    final: [CLOSED, DISMISSED]
+    transitions:
+      - [OPEN, ACKNOWLEDGED]
+      - [ACKNOWLEDGED, IN_PROGRESS]
+      - [IN_PROGRESS, RESOLVED]
+      - [RESOLVED, CLOSED]
+      - [RESOLVED, REOPENED]
+      - [REOPENED, IN_PROGRESS]
+      - [OPEN, DISMISSED]
+      - [ACKNOWLEDGED, DISMISSED]
+  incident:
+    section: "13"
+    columns: [ops.incident.status]
+    kind: commanded
+    values: [REPORTED, UNDER_REVIEW, ESCALATED, CLOSED]
+    final: [CLOSED]
+    transitions:
+      - [REPORTED, UNDER_REVIEW]
+      - [UNDER_REVIEW, ESCALATED]
+      - [ESCALATED, CLOSED]
+      - [UNDER_REVIEW, CLOSED]
+  offer:
+    section: "14"
+    columns: [sales.offer.status]
+    kind: commanded
+    values: [DRAFT, PENDING_APPROVAL, SENT, ACCEPTED, DECLINED, EXPIRED, REJECTED]
+    final: [ACCEPTED, DECLINED, EXPIRED, REJECTED]
+    transitions:
+      - [DRAFT, PENDING_APPROVAL]
+      - [PENDING_APPROVAL, SENT]
+      - [SENT, ACCEPTED]
+      - [SENT, DECLINED]
+      - [SENT, EXPIRED]
+      - [PENDING_APPROVAL, REJECTED]
+  automation_policy:
+    section: "15"
+    columns: [wf.automation_policy.status]
+    kind: commanded
+    values: [DRAFT, PENDING_APPROVAL, ACTIVE, PAUSED, RETIRED]
+    final: [RETIRED]
+    transitions:
+      - [DRAFT, PENDING_APPROVAL]
+      - [PENDING_APPROVAL, ACTIVE]
+      - [ACTIVE, PAUSED]
+      - [PAUSED, ACTIVE]
+      - [ACTIVE, RETIRED]
+      - [PAUSED, RETIRED]
+  workflow_run:
+    section: "15"
+    columns: [wf.workflow_run.status]
+    kind: commanded
+    values: [RUNNING, SUCCEEDED, FAILED, CANCELLED]
+    final: [SUCCEEDED, CANCELLED]
+    transitions:
+      - [RUNNING, SUCCEEDED]
+      - [RUNNING, FAILED]
+      - [RUNNING, CANCELLED]
+      - [FAILED, RUNNING]
+  master_data:
+    section: "16"
+    columns:
+      - rules.rule.status
+      - rules.rule_set.status
+      - tenancy.branch.status
+      - supply.supplier.status
+      - supply.driver.status
+      - supply.representative.status
+      - supply.guide.status
+      - supply.vehicle.status
+      - catalog.product.status
+      - customer.customer.status
+      - customer.organization.status
+      - iam.api_client.status
+      - comm.channel_account.status
+      - ai.knowledge_source.status
+      - comm.message_template.status
+      - doc.document_template.status
+      - catalog.company_fee_rule.status
+    kind: commanded
+    values: [DRAFT, ACTIVE, INACTIVE, ARCHIVED]
+    final: [ARCHIVED]
+    transitions:
+      - [DRAFT, ACTIVE]
+      - [ACTIVE, INACTIVE]
+      - [INACTIVE, ACTIVE]
+      - [INACTIVE, ARCHIVED]
+      - [DRAFT, ARCHIVED]
