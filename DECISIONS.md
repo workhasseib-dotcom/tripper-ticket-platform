@@ -78,6 +78,12 @@ principle decided); decided: OD-04, OD-05, OD-20 (principle; names pending), OD-
   interface, posting rules with vectors, database conventions). The contracts are a DRAFT for
   owner review; the architect proposals inside them are listed as OQ-CON-1 … OQ-CON-9.
 
+- **Contracts v1 APPROVED** (owner: "موافق على العقود، ابدأ الهيكل", 2026-10-01): contracts v1
+  (revision 4.1, `docs/contracts/`) are approved and the P0 monorepo skeleton starts. The open
+  questions inside the contracts (OQ-CON-1 … OQ-CON-9) and the accountant points under OD-08 stay
+  open until answered; changes to approved contracts go by PR with a note here
+  (`contracts/CONVENTIONS.md` §14).
+
 ## Architect revisions after independent reviews (no owner decision needed; recorded for visibility)
 
 - 2026-10-01 — contracts v1 revisions 2 and 3 after three independent reviews (money, security,
