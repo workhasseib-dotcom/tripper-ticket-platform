@@ -54,7 +54,8 @@ Expressed as code in the `auth` package (versioned, unit-tested, reviewable), no
 - **Four-eyes**: refund approval, write-off, cash marked not collected, manual journal entry, price override below margin
   floor, supplier rate change → approver ≠ requester, approver holds the approve permission.
   Contracts v1 proposes four more (OQ-CON-2): payment reversal, a cancellation/no-show charge
-  that differs from the policy, settlement approval/reversal, execution-cost adjustment. The full
+  that differs from the policy, settlement reversal, execution-cost adjustment, credit notes (settlement
+  approval itself requires approver ≠ creator). The full
   list is the `four_eyes` field of `contracts/actions/registry.v1.yaml`; requests without their own
   approval states use `ApprovalRequest` (`23` §15a).
 - **Step-up**: high-risk actions require MFA within the last N minutes (re-authentication).

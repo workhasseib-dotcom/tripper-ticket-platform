@@ -378,7 +378,8 @@ APPROVED → STALE                (a referenced record changed after the proposa
 `PENDING → EXECUTED | REJECTED | EXPIRED | CANCELLED | STALE`
 - Created when a four-eyes action (`contracts/actions/registry.v1.yaml`, `four_eyes`) is invoked:
   e.g. cash write-off / not collected, payment reversal, manual journal, write-off of open items,
-  supplier rate, price below floor, charge override, settlement approval, execution-cost adjustment.
+  supplier rate, price below floor, charge override, settlement reversal, execution-cost adjustment,
+  credit note. Refunds and settlement approval are themselves approval steps (approver ≠ requester/creator).
   Refunds keep their own `REQUESTED → APPROVED` states (§7.2).
 - `EXECUTED`: an approver ≠ requester holding the action's approve permission approves; the action
   runs in the same transaction under the approver's authority. `STALE`: the target record changed
