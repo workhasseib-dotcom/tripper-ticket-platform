@@ -132,6 +132,48 @@ def m_fx_refund_wrong_rate(d):  # refund converted at a new rate leaves a residu
     e["lines"][1][3], e["lines"][1][4] = 4907, -4907
 
 
+# ── mutants from the second money review ──
+def m_customer_side_not_tied_to_revenue(d):  # V10 s4: customer charged 100 for revenue 90, payable 70 for cost 60
+    lines = entry(d, "V10", "s4", 0)["lines"]
+    lines[0][2], lines[0][4] = 10000, 10000
+    lines[3][3], lines[3][4] = 7000, -7000
+    lines.append([5500, "EUR", 0, 2000, -2000, {}])
+
+
+def m_held_item_recognized(d):
+    step(vec(d, "V18"), "s2")["entries"] = copy.deepcopy(step(vec(d, "V18"), "s3")["entries"])
+    step(vec(d, "V18"), "s3")["entries"] = []
+
+
+def m_clearing_relieved_at_spot(d):  # V16 s3: USD clearing relieved at the payout rate
+    lines = entry(d, "V16", "s3", 0)["lines"]
+    lines[2][4], lines[3][4] = 9500, -9500
+    lines[0][4] = 9500
+
+
+def m_deposit_relieved_at_spot(d):  # V16 s2: revenue measured at the recognition-date rate
+    lines = entry(d, "V16", "s2", 0)["lines"]
+    lines[0][4], lines[1][4] = 9500, -9500
+
+
+def m_cross_currency_hotel_charge(d):
+    step(vec(d, "V15"), "s1")["recognize"]["facts"]["charges"]["CX"] = {
+        "kind": "CANCELLATION", "customer_charge": 120, "company_fee": 0, "supplier_charge": 5300, "fx_rate": "0.0188679245"}
+
+
+def m_cross_currency_without_rate(d):
+    step(vec(d, "V15"), "s1")["recognize"]["facts"]["charges"]["CX"] = {
+        "kind": "CANCELLATION", "customer_charge": 100, "company_fee": 0, "supplier_charge": 5300}
+
+
+def m_fx_close_misses_payable_loss(d):  # V15: no relief at recorded base on the payable
+    lines = entry(d, "V15", "s2", 0)["lines"]
+    lines[0][4], lines[1][4] = 10600, -10600
+
+
+def m_status_rule1_ignores_refunds(d): STATUS_M["payment_status"][13]["expect"] = "PAID"
+
+
 # ── status / guard mutants ──
 def m_status_counts_allowance(d): STATUS_M["payment_status"][9]["expect"] = "PARTIALLY_PAID"
 def m_status_negative_n(d): STATUS_M["payment_status"][8]["expect"] = "PARTIALLY_PAID"

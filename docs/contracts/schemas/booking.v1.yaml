@@ -287,6 +287,7 @@ schemas:
     required: [reason, accepted_charges]
     properties:
       reason: {$ref: '#/components/schemas/Reason'}
+      reason_code: {$ref: '#/components/schemas/ReasonCode'}
       accepted_charges: {type: array, items: {$ref: '#/components/schemas/AcceptedCharge'}}
       supplier_charge_override: {$ref: '#/components/schemas/NonNegativeMoney'}
       override_reason: {$ref: '#/components/schemas/Reason'}
@@ -303,6 +304,7 @@ schemas:
     required: [reason]
     properties:
       reason: {$ref: '#/components/schemas/Reason'}
+      reason_code: {$ref: '#/components/schemas/ReasonCode'}
       duplicate_of_booking_id: {$ref: '#/components/schemas/Uuid'}
   OutcomeRecord:
     type: object
@@ -311,6 +313,7 @@ schemas:
     properties:
       outcome: {type: string, x-status-machine: segment_outcome}
       reason: {$ref: '#/components/schemas/Reason'}
+      reason_code: {$ref: '#/components/schemas/ReasonCode'}
       accepted_charges: {type: array, items: {$ref: '#/components/schemas/AcceptedCharge'}}
       supplier_charge_override: {$ref: '#/components/schemas/NonNegativeMoney'}
       override_reason: {$ref: '#/components/schemas/Reason'}

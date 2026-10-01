@@ -1,6 +1,6 @@
 # Posting rules v1 (Finance contract)
 
-Status: **DRAFT v1 (revision 2, after independent money review) — for owner review; every rule
+Status: **DRAFT v1 (revision 3, after two rounds of independent money review) — for owner review; every rule
 marked (A) is an architect proposal to be confirmed with the accountant (OD-08).** Owner
 decisions applied: recognition at delivery, receivable if unpaid, deposits before delivery
 (OD-08 partial); B2C hotel stays paid in full before confirmation, B2B per agreement terms
@@ -43,8 +43,8 @@ functions in `tools/reference_finance.py` (contract-test oracles only, not produ
    item in the order key (segment `local_start_date`, `local_time`, `id`).
 4. **Base amounts:** per entry, per currency group, per side: convert the side total once and
    allocate it over that side's lines (§2.3); every group therefore balances in base without
-   residue lines. Exception: lines that **relieve a foreign-currency holding** carry its book
-   base and the group's other lines mirror it (§11.2).
+   residue lines. Exception: lines that **reduce the balance of a foreign-currency balance-sheet
+   account** carry its recorded base and the group's other lines mirror it (§11.2).
 5. **Base-only lines** (`debit = credit = 0`, `base ≠ 0`) appear only in `fx_revaluation`
    entries and only in non-base currencies. Invariants: every entry balances per currency and in
    base over all lines; base-currency lines have `base = amount`.
@@ -173,7 +173,8 @@ supplier_currency (null for OPERATIONS), fx_rate_id, override_reason, override_a
 Segments reference charges (`cancellation_charge_id`, `outcome_charge_id`). Records are never
 updated; a corrected outcome points to a new record or none, and `T` only reads records
 referenced by current facts. A package cancellation writes one charge per child item from that
-child's own policy snapshot.
+child's own policy snapshot; a package-level selling policy (e.g. 20 % of the package price) is
+not expressible in v1 and is part of the P10 package contract.
 
 ### 6.2 Computation (deterministic, inside the command)
 
@@ -245,7 +246,7 @@ posts nothing; charges come only from `booking.service_charge`.
 | CashCollection `CONFIRMED` | Dr `1000` / Cr `1020` (holding relief at book base) |
 | CashCollection `WRITTEN_OFF` (four-eyes) | Dr `5500` (or `1130`) / Cr `1020` |
 | CashCollection `NOT_COLLECTED` (four-eyes) | Mirror of the `RECORDED` entry, then normalization |
-| Credit note (`fin.issue_credit_note`, four-eyes) — allowance on an unpaid booking | Dr `4900` / customer side by §4 split (Δ > 0) |
+| Credit note (`fin.issue_credit_note`, four-eyes) — allowance on an unpaid booking (amount ≤ open receivable at issue time; once the customer has paid, the same allowance is an `ALLOWANCE` refund — same final balances) | Dr `4900` / customer side by §4 split (Δ > 0) |
 | Receivable write-off (`fin.write_off_open_item`, four-eyes) | Dr `5500` / customer side by §4 split (Δ > 0) |
 | Settlement executed | marketplace payout: Dr `1010` net + Dr `5200` / Cr `1110`; supplier payment: Dr `2000` / Cr `1010` |
 
@@ -270,18 +271,30 @@ Customer and supplier money in another currency converts into the booking (or su
 currency in the same entry through FX position accounts, at the rate stored on the transaction
 (payment and its refunds: the payment's rate; settlement: its own rate).
 
-### 11.2 Holding relief at book base
-When a line **relieves** a foreign-currency holding (cash, bank, cash in transit in a non-base
-currency), its base is the holding's book base: `round(amount × base_balance / currency_balance)`
-of that account, or the full remaining base when the whole balance leaves. The group's other
-lines (FX position) mirror that base, so the group still balances (§2.4).
+### 11.2 Relief at recorded base (every foreign-currency balance-sheet account)
+When a line **reduces the balance** of a balance-sheet account (assets 1xxx, liabilities 2xxx,
+except FX positions 1900) held in a non-base currency — cash, bank, cash in transit, provider
+clearing, marketplace receivables, supplier advances, customer receivables and deposits, supplier
+and driver payables — its base is that account's recorded base for the same dimensions:
+`round(amount × base_balance / currency_balance)`, or the full remaining base when the whole
+balance leaves (no residue on an account whose currency balance reaches zero). A line never
+crosses the balance through zero; it is split into a relief part and a new part. The group's other
+lines mirror the relief base (§2.4).
+
+Consequences: revenue from a foreign-currency deposit is measured at the rate of the deposit (the
+deposit is relieved at its recorded base, vector `V16`); a foreign-currency payable is paid off at
+its recorded base and the conversion difference appears in the FX positions (vector `V15`).
 
 ### 11.3 Realized FX result (A)
-Every conversion records equal and opposite base on `1900-<c>` and `1900-<base>`, so open
-positions always net to zero in base, and **the realized FX result is the sum of the base
-balances of all FX position accounts**. A closing entry (daily or at period end) posts that sum to
-`5400` (loss) or `4200` (gain) against `1900-<base>` with ordinary base-currency lines (vector
-`V09` keeps another booking's position open and books only the realized 0.93; FX1).
+With §11.2, balance-sheet accounts carry only recorded base values, so **the realized FX result
+is the sum of the base balances of all FX position accounts**. It contains (a) differences
+realized when foreign balances are relieved at a rate other than their recorded one, and (b) the
+result of converting at a transaction rate that differs from the base rates of the two
+currencies (e.g. the tenant's own cash rate for EGP against a USD booking — vector `V17`). A
+position opened at consistent base rates contributes nothing. A closing entry (daily or at period
+end) posts the sum to `5400` (loss) or `4200` (gain) against `1900-<base>` with ordinary
+base-currency lines (`V09` keeps another booking's position open and books only the realized
+0.93; FX1).
 
 ### 11.4 Revaluation (A)
 If the accountant requires revaluation of open foreign balances, it uses `fx_revaluation` entries
@@ -304,7 +317,8 @@ Per booking, booking currency, from ledger lines on the customer position:
 or a charge → its `T` revenue + fee lines.
 
 Precedence (total over all integers; vectors in `status-vectors.v1.yaml`):
-1. `P = 0` → `PAID` if `Adue = 0`, else `UNPAID`;
+1. `P = F = W = C = 0` → `PAID` if `Adue = 0`, else `UNPAID` (any movement → the rules below, so a
+   refund followed by a chargeback shows `UNPAID` and a credit note covering everything `PAID`);
 2. `N > Adue` → `OVERPAID`;
 3. `N = Adue` → `PAID` if `F = 0`; else `REFUNDED` if `N = 0`; else `PARTIALLY_REFUNDED`;
 4. `N ≤ 0` → `UNPAID` (e.g. a chargeback after a refund);
@@ -312,15 +326,16 @@ Precedence (total over all integers; vectors in `status-vectors.v1.yaml`):
 
 ## 14. Confirmation guards (`23` §5.2) — checked in the confirm command under a booking lock
 
-- **B2C stay:** `D − R ≥ Σ sell of the booking's active B2C stay items not yet recognized`
-  (booking currency). This is a point-in-time check of money held for the booking. Money is
+- **B2C stay:** `D − R ≥ Σ price_share of the unrecognized, non-cancelled stay segments of the
+  booking's B2C stay items that are CONFIRMED, plus those of the item being confirmed` (booking
+  currency; stays still REQUESTED or ON_REQUEST do not count). This is a point-in-time check of money held for the booking. Money is
   pooled per booking: if another item (e.g. a transfer paid on arrival) is delivered first it
   draws on the same deposit, and the customer then owes that item's amount — the open amount
   equals the unpaid transfer, not an unpaid hotel (vector `V14`). Whether mixed bookings must
   instead be paid in full before the stay is confirmed is an owner decision (OQ-CON-1).
 - **B2B stay** (customer belongs to an organization **with** an agreement; without one the B2C
-  rule applies): (a) `D − R ≥ ceil(prepayment_bp × Σ sell of the booking's unrecognized active
-  stay items / 10000)`, and (b) the organization's exposure after confirmation (receivables of
+  rule applies): (a) `D − R ≥ ceil(prepayment_bp × S / 10000)` with `S` = the same sum as for B2C over the
+  booking's B2B stay items, and (b) the organization's exposure after confirmation (receivables of
   all its bookings + unpaid remainders of its confirmed, unrecognized items, at the reference
   rate in the agreement currency) ≤ `credit_limit`. Due date = delivery + `due_days`.
 - A later chargeback or price increase does not undo a confirmation; it opens a
@@ -342,8 +357,10 @@ Precedence (total over all integers; vectors in `status-vectors.v1.yaml`):
 | R4 | Recognition entries touch only P&L accounts, 2100/1100 and 2000, with their own booking/item/unit dimensions |
 | X1 | Execution-cost entries are never reversed by recognition |
 | K1 | Posting keys unique per tenant; recognition generations strictly increase per unit |
-| H1 | Hotel charges: customer charge = supplier charge (converted) |
+| H1 | Hotel charges: customer charge = supplier charge, converted at the stored rate when the currencies differ |
+| R5 | A recognition entry's customer side equals its revenue/fee lines and its supplier side equals its cost lines, per currency |
 | FX1 | The FX closing entry posts exactly the sum of FX position base balances |
+| FX2 | Every reduction of a foreign-currency balance-sheet balance is valued at its recorded base; no account keeps base at a zero currency balance |
 | P1 | P&L accounts are posted only by their own sources: revenue, fees and supplier charges by recognition; cost of sales by recognition or execution costs; `4900` by allowance refunds and credit notes; FX results by FX entries; `5500` by cash write-offs and write-offs (manual journals excepted, four-eyes) |
 | F1 | Refund cap per payment under concurrency |
 

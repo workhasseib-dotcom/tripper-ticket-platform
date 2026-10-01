@@ -291,6 +291,13 @@ supplier cancels on its own, e.g. overbooking — an Issue opens)
   Reservation linked to the booking item (`CONVERTED`; the reservation starts `REQUESTED`).
 - Holds are commitments, never journal entries (`contracts/finance/posting-rules.v1.md` §9).
 
+## 8b. File upload and flight status
+- File upload (`doc.file.upload_status`): `PENDING → SCANNING → AVAILABLE | REJECTED`; a file is
+  usable only when `AVAILABLE` (malware scan passed).
+- Flight status (`ops.flight_watch.last_status`, reported by the flight data provider, OD-11):
+  `SCHEDULED`, `DELAYED`, `DEPARTED`, `LANDED`, `CANCELLED`, `DIVERTED`, `UNKNOWN` — any value may
+  follow any other; changes raise `ops.flight.changed`.
+
 ## 9. Message and conversation
 ```
 DRAFT → PENDING_APPROVAL → QUEUED → SENT → DELIVERED → READ
@@ -321,8 +328,9 @@ RECEIVED|EXTRACTING|PROPOSED|NEEDS_REVIEW → DUPLICATE   (linked to existing bo
 ```
 **Auto-commit conditions (single definition, referenced by `08` §4):**
 1. intent is `NEW` (amendments and cancellations follow §10.1);
-2. the source is authenticated and structured (signed webhook / API pull / partner API / known
-   import format). Unauthenticated channels (e-mail, WhatsApp, paste, upload) never auto-commit:
+2. the source is authenticated and structured (signed webhook / API pull / partner API), or a
+   structured import in a format declared by an approved connector contract — then the commit is
+   attributed to the uploading staff member and needs their `booking.create` permission and scope. Unauthenticated channels (e-mail, WhatsApp, paste, upload) never auto-commit:
    creating a booking is HIGH risk and untrusted input needs human approval (`09` §6); extraction
    confidence (OQ-AI-2) only decides how much is pre-filled for review;
 3. no duplicate candidate above threshold;
@@ -341,7 +349,8 @@ Proposal: `OPEN → ACCEPTED | EDITED_AND_ACCEPTED | REJECTED | SUPERSEDED`.
 
 ## 11. AiAction
 ```
-PROPOSED → VALIDATED → EXECUTING → EXECUTED | FAILED      (allowed without approval: LOW risk, or covered by policy)
+PROPOSED → VALIDATED → EXECUTING → EXECUTED | FAILED      (without approval only for LOW risk, or a concierge reply under 09 §4a;
+                                                          an AutomationPolicy never executes an AI proposal)
 PROPOSED → INVALID                                          (schema, permission or rule validation failed)
 VALIDATED → PENDING_APPROVAL → APPROVED → EXECUTING
 PENDING_APPROVAL → REJECTED | EXPIRED

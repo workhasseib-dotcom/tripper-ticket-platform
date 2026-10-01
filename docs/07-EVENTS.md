@@ -128,6 +128,7 @@ Status: PROPOSED (ADR-0006, ADR-0028).
 | `integ.external_record.received` / `.changed` / `.orphaned` | Provider object received/changed/removed | external_record_id, provider, type | intake |
 | `integ.external_record.conflict` | Provider change collides with Travel-OS-owned data | external_record_id, fields | review queue |
 | `integ.integration.degraded` / `.recovered` / `.paused` | Connector health | integration_id, error | management alert, ops banner |
+| `integ.integration.connected` / `.disconnected` | Connector connected after a credential check / disconnected (credentials revoked) | integration_id | monitoring, sync scheduler |
 | `integ.integration.created` | Connector instance configured (approved connector contract only) | integration_id, provider | monitoring |
 | `intake.item.received` / `.proposed` / `.needs_review` / `.committed` / `.rejected` / `.duplicate_detected` / `.failed` | Intake pipeline | intake_item_id, intent, confidence, booking_id | review queue, booking |
 | **Rules / automation / AI** | | | |

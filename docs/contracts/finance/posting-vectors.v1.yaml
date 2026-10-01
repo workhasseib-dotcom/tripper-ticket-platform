@@ -750,3 +750,154 @@ vectors:
       - [2100, EUR, {booking: B14}, 0]
       - [4000, EUR, {}, -10000]
       - [4030, EUR, {}, -20000]
+
+  - id: V15
+    title: Hotel cost payable in EGP, paid by converting EUR at a worse rate — realized loss 6.00 (§11.2, review round 2)
+    items:
+      I15: {booking: B15, service_type: stay, fulfilment_mode: SUPPLIER, currency: EUR, cost_currency: EGP, supplier: H15}
+    steps:
+      - id: s1
+        fact: stay DONE — revenue EUR 150.00 (unpaid), hotel cost EGP 5,300.00 at 53.00 (base 100.00)
+        recognize:
+          item: I15
+          facts: {segments: [{id: S15, status: DONE, price_share: 15000, cost_share: 530000}], charges: {}}
+        entries:
+          - key: recognition:S15:g1
+            source_type: recognition
+            lines:
+              - [1100, EUR, 15000, 0, 15000, {booking: B15}]
+              - [4030, EUR, 0, 15000, -15000, {booking: B15, item: I15, unit: S15}]
+              - [5030, EGP, 530000, 0, 10000, {booking: B15, item: I15, unit: S15}]
+              - [2000, EGP, 0, 530000, -10000, {supplier: H15, booking: B15, item: I15, unit: S15}]
+      - id: s2
+        fact: hotel paid — EUR 106.00 converted at 50.00; the payable is relieved at its recorded base 100.00
+        entries:
+          - key: settlement:ST15:executed
+            source_type: settlement
+            lines:
+              - [2000, EGP, 530000, 0, 10000, {supplier: H15, booking: B15, item: I15, unit: S15}]
+              - [1900-EGP, EGP, 0, 530000, -10000, {}]
+              - [1900-EUR, EUR, 10600, 0, 10600, {}]
+              - [1010, EUR, 0, 10600, -10600, {bank_account: BA1}]
+      - id: s3
+        fact: FX close — realized loss 6.00
+        entries:
+          - key: fx_result:2026-11-04
+            source_type: fx_result
+            lines:
+              - [5400, EUR, 600, 0, 600, {}]
+              - [1900-EUR, EUR, 0, 600, -600, {}]
+    expected:
+      - [2000, EGP, {supplier: H15}, 0, 0]
+      - [5400, EUR, {}, 600]
+      - [1010, EUR, {}, -10600]
+      - [5030, EGP, {}, 530000, 10000]
+
+  - id: V16
+    title: USD booking in a EUR-base tenant — revenue at the deposit's rate, gain realized on the payout (§11.2)
+    items:
+      I16: {booking: B16, service_type: transfer, fulfilment_mode: OPERATIONS, currency: USD, cost_currency: USD}
+    steps:
+      - id: s1
+        fact: card payment USD 100.00 at 0.90 (base EUR 90.00)
+        entries:
+          - key: payment:P16:captured
+            source_type: payment
+            lines:
+              - [1120, USD, 10000, 0, 9000, {provider: PSP}]
+              - [2100, USD, 0, 10000, -9000, {booking: B16}]
+      - id: s2
+        fact: transfer DONE when USD is at 0.95 — the deposit is relieved at its recorded base 90.00
+        recognize:
+          item: I16
+          facts: {segments: [{id: S16, status: DONE, price_share: 10000, cost_share: 0}], charges: {}}
+        entries:
+          - key: recognition:S16:g1
+            source_type: recognition
+            lines:
+              - [2100, USD, 10000, 0, 9000, {booking: B16}]
+              - [4000, USD, 0, 10000, -9000, {booking: B16, item: I16, unit: S16}]
+      - id: s3
+        fact: provider pays out to the EUR bank at 0.95 → EUR 95.00
+        entries:
+          - key: payment:P16:settled
+            source_type: payment
+            lines:
+              - [1010, EUR, 9500, 0, 9500, {bank_account: BA1}]
+              - [1900-EUR, EUR, 0, 9500, -9500, {}]
+              - [1900-USD, USD, 10000, 0, 9000, {}]
+              - [1120, USD, 0, 10000, -9000, {provider: PSP}]
+      - id: s4
+        fact: FX close — realized gain 5.00
+        entries:
+          - key: fx_result:2026-11-05
+            source_type: fx_result
+            lines:
+              - [1900-EUR, EUR, 500, 0, 500, {}]
+              - [4200, EUR, 0, 500, -500, {}]
+    expected:
+      - [2100, USD, {booking: B16}, 0, 0]
+      - [1120, USD, {}, 0, 0]
+      - [4000, USD, {}, -10000, -9000]
+      - [4200, EUR, {}, -500]
+      - [1010, EUR, {}, 9500]
+
+  - id: V17
+    title: EGP cash against a USD booking (EUR base) at the tenant's own cash rate — the conversion result is realized (§11.3)
+    items: {}
+    steps:
+      - id: s1
+        fact: driver collects EGP 4,770.00 for USD 90.00 at 53.00 EGP/USD; base rates EGP 55.00/EUR, USD 0.95 EUR
+        entries:
+          - key: cash_collection:CC17:recorded
+            source_type: cash_collection
+            lines:
+              - [1020, EGP, 477000, 0, 8673, {driver: D17}]
+              - [1900-EGP, EGP, 0, 477000, -8673, {}]
+              - [1900-USD, USD, 9000, 0, 8550, {}]
+              - [2100, USD, 0, 9000, -8550, {booking: B17}]
+      - id: s2
+        fact: FX close — the EGP received is worth EUR 1.23 more than the USD credited
+        entries:
+          - key: fx_result:2026-11-06
+            source_type: fx_result
+            lines:
+              - [1900-EUR, EUR, 123, 0, 123, {}]
+              - [4200, EUR, 0, 123, -123, {}]
+    expected:
+      - [4200, EUR, {}, -123]
+      - [2100, USD, {booking: B17}, -9000, -8550]
+
+  - id: V18
+    title: Recognition held while an UNCONFIRMED_SERVICE issue is open, posted on release (R2)
+    items:
+      I18: {booking: B18, service_type: activity, fulfilment_mode: OPERATIONS, currency: EUR, cost_currency: EUR}
+    steps:
+      - id: s1
+        fact: pay.payment.captured — EUR 50.00
+        entries:
+          - key: payment:P18:captured
+            source_type: payment
+            lines:
+              - [1120, EUR, 5000, 0, 5000, {provider: PSP}]
+              - [2100, EUR, 0, 5000, -5000, {booking: B18}]
+      - id: s2
+        fact: activity DONE but an UNCONFIRMED_SERVICE issue is open — nothing is posted
+        recognize:
+          item: I18
+          facts: {held: true, segments: [{id: S18, status: DONE, price_share: 5000, cost_share: 0}], charges: {}}
+        entries: []
+      - id: s3
+        fact: ops.issue.resolved — the hold is released and the delivered segment is recognized
+        recognize:
+          item: I18
+          facts: {segments: [{id: S18, status: DONE, price_share: 5000, cost_share: 0}], charges: {}}
+        entries:
+          - key: recognition:S18:g1
+            source_type: recognition
+            lines:
+              - [2100, EUR, 5000, 0, 5000, {booking: B18}]
+              - [4020, EUR, 0, 5000, -5000, {booking: B18, item: I18, unit: S18}]
+    expected:
+      - [2100, EUR, {booking: B18}, 0]
+      - [4020, EUR, {}, -5000]

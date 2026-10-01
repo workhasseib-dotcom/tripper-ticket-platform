@@ -21,7 +21,7 @@ SCOPE_RECORDS = {"tenant", "branch", "membership", "customer", "organization", "
                  "assignment", "settlement", "open_item", "journal_entry", "financial_period", "integration",
                  "external_record", "session", "api_client", "role", "role_assignment", "company_fee_rule", "rule",
                  "automation_policy", "workflow_run", "approval_request", "ai_action", "consent", "message_template",
-                 "field_device", "target"}
+                 "field_device", "channel_account", "target"}
 # path parameter → scope record it must resolve (scope taken from the record named in the path)
 PATH_RECORD_ALIASES = {"segment": "service_segment", "job": "operation_job", "entry": "journal_entry",
                        "proposal": "intake_proposal", "hold": "availability_hold", "policy": "automation_policy",
@@ -203,6 +203,8 @@ def check_registry(src, openapi):
             for e in a["emits"])
         if a["automatable"] and (a.get("money") or is_cancel):
             errors.append(f"{w}: money movements and cancellations are not automatable (OD-21(e))")
+        if a["automatable"] and not isinstance(a.get("policy_params"), list):
+            errors.append(f"{w}: automatable action must declare policy_params (possibly empty)")
         if a["automatable"] and a["risk"] == "CRITICAL":
             errors.append(f"{w}: CRITICAL actions are not automatable")
         if fe and a["automatable"]:

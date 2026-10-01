@@ -15,6 +15,9 @@ payment_status:
   - {case: receivable written off, P: 6000, F: 0, W: 4000, C: 0, Adue: 10000, expect: PAID}
   - {case: credit note on unpaid B2B, P: 8000, F: 0, W: 0, C: 2000, Adue: 10000, expect: PAID}
   - {case: refund larger than due after cancellation, P: 10000, F: 9000, W: 0, C: 0, Adue: 2000, expect: PARTIALLY_PAID}
+  - {case: refund then chargeback — nothing received, money owed back (review round 2), P: 0, F: 10000, W: 0, C: 0, Adue: 0, expect: UNPAID}
+  - {case: credit note covers everything, P: 0, F: 0, W: 0, C: 10000, Adue: 10000, expect: PAID}
+  - {case: fully written off, P: 0, F: 0, W: 10000, C: 0, Adue: 10000, expect: PAID}
 guards:
   - {case: B2C stay fully prepaid, kind: b2c, D: 20000, R: 0, unrecognized_b2c_stays: 20000, expect: true}
   - {case: B2C stay underpaid, kind: b2c, D: 19999, R: 0, unrecognized_b2c_stays: 20000, expect: false}

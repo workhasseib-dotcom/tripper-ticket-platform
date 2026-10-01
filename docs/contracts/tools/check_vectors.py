@@ -11,7 +11,17 @@ from reference_finance import b2b_guard, b2c_guard, payment_status, target_units
 CUSTOMER_DEPOSITS = "2100"
 CUSTOMER_RECEIVABLES = "1100"
 SUPPLIER_PAYABLES = "2000"
-HOLDING_ACCOUNTS = {"1000", "1010", "1020"}
+
+def _is_balance_sheet(code):
+    """Foreign-currency relief rule (§11.2) applies to assets/liabilities except FX positions."""
+    return code[0] in ("1", "2") and not code.startswith("1900")
+
+
+def _round_half_away(numerator, denominator):
+    q, r = divmod(abs(numerator), abs(denominator))
+    if 2 * r >= abs(denominator):
+        q += 1
+    return q if (numerator >= 0) == (denominator > 0) else -q
 RECOGNITION_KEY = re.compile(r"^recognition:([A-Za-z0-9_]+):g([0-9]+)$")
 # P1: which entry types may touch which P&L accounts (posting-rules §5, §8, §10, §11)
 PNL_SOURCES = [
@@ -51,6 +61,11 @@ def _line(raw):
 
 def _is_pnl(code):
     return code.split("-")[0].startswith(("4", "5"))
+
+
+def _decimal_ratio(rate):
+    whole, _, frac = str(rate).partition(".")
+    return int(whole + frac), 10 ** len(frac)
 
 
 def _key_of(ln):
@@ -156,16 +171,24 @@ def check_journal(vectors_doc, chart_doc):
                         if v:
                             errors.append(f"{w}: §2.4 currency group {ccy} unbalanced in base by {v}")
                 if "reverses" not in entry:
-                    # §11.2 holding relief at book base
+                    # §11.2 / FX2: every reduction of a foreign-currency balance-sheet balance at recorded base
+                    pending = []
                     for ln in entry["lines"]:
-                        if ln["a"].split("-")[0] in HOLDING_ACCOUNTS and ln["c"] != base_ccy and ln["cr"] > 0:
+                        if _is_balance_sheet(ln["a"]) and ln["c"] != base_ccy and ln["base"] is not None:
                             amt_bal, base_bal = account_balance(ln["a"], ln["c"], ln["dims"])
-                            if amt_bal <= 0:
-                                errors.append(f"{w}: §11.2 relief of {ln['a']} beyond its balance")
-                            else:
-                                expected = base_bal if ln["cr"] == amt_bal else round(ln["cr"] * base_bal / amt_bal)
-                                if -ln["base"] != expected:
-                                    errors.append(f"{w}: §11.2 {ln['a']} relieved at base {-ln['base']}, book base {expected}")
+                            for pl in pending:
+                                if pl["a"] == ln["a"] and pl["c"] == ln["c"] and pl["dims"] == ln["dims"]:
+                                    amt_bal += pl["dr"] - pl["cr"]
+                                    base_bal += pl["base"]
+                            move = ln["dr"] - ln["cr"]
+                            if amt_bal and move and (move > 0) != (amt_bal > 0):
+                                if abs(move) > abs(amt_bal):
+                                    errors.append(f"{w}: §11.2 {ln['a']} crosses its balance through zero")
+                                else:
+                                    expected = -base_bal if abs(move) == abs(amt_bal) else _round_half_away(move * base_bal, amt_bal)
+                                    if ln["base"] != expected:
+                                        errors.append(f"{w}: FX2 {ln['a']} reduced at base {ln['base']}, recorded base {expected}")
+                            pending.append(ln)
                     # FX1 realized result
                     if st == "fx_result":
                         fx_base = sum(l["base"] for l in ledger if l["a"].startswith("1900-"))
@@ -204,6 +227,22 @@ def check_journal(vectors_doc, chart_doc):
                                             errors.append(f"{w}: R4 supplier line with wrong supplier/unit")
                                     else:
                                         errors.append(f"{w}: R4 recognition may not touch {ln['a']}")
+                                # R5: customer side = income lines, supplier side = cost lines (per currency)
+                                cust, inc, supp, cost = defaultdict(int), defaultdict(int), defaultdict(int), defaultdict(int)
+                                for ln in entry["lines"]:
+                                    amt = ln["dr"] - ln["cr"]
+                                    if ln["a"] in (CUSTOMER_DEPOSITS, CUSTOMER_RECEIVABLES):
+                                        cust[ln["c"]] += amt
+                                    elif ln["a"] == SUPPLIER_PAYABLES:
+                                        supp[ln["c"]] -= amt
+                                    elif ln["a"].startswith("4"):
+                                        inc[ln["c"]] -= amt
+                                    elif ln["a"].startswith("5"):
+                                        cost[ln["c"]] += amt
+                                if {k: v for k, v in cust.items() if v} != {k: v for k, v in inc.items() if v}:
+                                    errors.append(f"{w}: R5 customer side {dict(cust)} != income lines {dict(inc)}")
+                                if {k: v for k, v in supp.items() if v} != {k: v for k, v in cost.items() if v}:
+                                    errors.append(f"{w}: R5 supplier side {dict(supp)} != cost lines {dict(cost)}")
                 # §4 split rule
                 if "reverses" not in entry and st != "customer_position_normalization":
                     by_booking = defaultdict(lambda: defaultdict(int))
@@ -223,6 +262,14 @@ def check_journal(vectors_doc, chart_doc):
                             errors.append(f"{w}: §4 split — debit deposits {m['dr2100']} expected {min(debit, d)}")
                         elif credit and m["cr1100"] != min(credit, r):
                             errors.append(f"{w}: §4 split — credit receivable {m['cr1100']} expected {min(credit, r)}")
+                if st == "recognition":
+                    unit_m = RECOGNITION_KEY.match(entry.get("reverses") or key)
+                    if unit_m:
+                        for item_id, rec in facts_by_item.items():
+                            f = rec["facts"]
+                            units = {sg["id"] for sg in f.get("segments", [])} | set(f.get("charges", {}))
+                            if f.get("held") and unit_m.group(1) in units:
+                                errors.append(f"{w}: R2 recognition entry for unit {unit_m.group(1)} of held item {item_id}")
                 entries_by_key[key] = entry
                 ledger.extend(entry["lines"])
 
@@ -234,8 +281,6 @@ def check_journal(vectors_doc, chart_doc):
                     continue
                 facts = rec["facts"]
                 if facts.get("held"):
-                    if recognize and recognize["item"] == item_id and step.get("entries"):
-                        errors.append(f"{ws}: R2 held item {item_id} posted recognition")
                     continue
                 try:
                     expected_units = target_units(item, facts)
@@ -260,8 +305,16 @@ def check_journal(vectors_doc, chart_doc):
                         errors.append(f"{ws}: R1 unit {unit}: {sorted(actual.items())} != T {sorted(expected.items())}")
                 if item["service_type"] == "stay":
                     for cid, ch in facts.get("charges", {}).items():
-                        if item["currency"] == item["cost_currency"] and ch["customer_charge"] != ch["supplier_charge"]:
-                            errors.append(f"{ws}: H1 hotel charge {cid}: customer {ch['customer_charge']} != supplier {ch['supplier_charge']}")
+                        if item["currency"] == item["cost_currency"]:
+                            want = ch["supplier_charge"]
+                        elif "fx_rate" not in ch:
+                            errors.append(f"{ws}: H1 cross-currency hotel charge {cid} needs the stored fx_rate")
+                            continue
+                        else:
+                            num, den = _decimal_ratio(ch["fx_rate"])
+                            want = _round_half_away(ch["supplier_charge"] * num, den)
+                        if ch["customer_charge"] != want:
+                            errors.append(f"{ws}: H1 hotel charge {cid}: customer {ch['customer_charge']} != converted supplier charge {want}")
             # CP after every step
             for booking, ccy in {(ln["dims"].get("booking"), ln["c"]) for ln in ledger
                                  if ln["a"] in (CUSTOMER_DEPOSITS, CUSTOMER_RECEIVABLES)}:
@@ -285,7 +338,7 @@ def check_journal(vectors_doc, chart_doc):
                 errors.append(f"{vid}: expected {account}/{ccy}/{dims} balance {amount}, got {got_amount}")
             if len(exp) > 4 and got_base != exp[4]:
                 errors.append(f"{vid}: expected {account}/{ccy}/{dims} base {exp[4]}, got {got_base}")
-        finals[vid] = {k: v[0] for k, v in bal.items() if v[0] or v[1]}
+        finals[vid] = {k: tuple(v) for k, v in bal.items() if v[0] or v[1]}
         ref = vec.get("same_final_as")
         if ref:
             if ref not in finals:
@@ -312,7 +365,7 @@ def check_status(status_doc):
             errors.append(f"guard '{c['case']}': got {got}, expected {c['expect']}")
     # totality of the status function over a grid
     for P in range(0, 4):
-        for F in range(0, P + 1):
+        for F in range(0, 4):
             for W in range(0, 3):
                 for C in range(0, 3):
                     for A in range(0, 6):

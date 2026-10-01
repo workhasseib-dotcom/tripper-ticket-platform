@@ -204,6 +204,14 @@ def m_split_precondition(s):
     s["registry"]["catalog.create_rate"]["preconditions"] = ["no overlapping rate for the same variant", "channel"]
 
 
+def m_automatable_without_policy_params(s):
+    s["registry"]["booking.add_note"].pop("policy_params")
+
+
+def m_record_progress_ai_proposable_critical(s):
+    s["registry"]["comm.create_channel_account"]["ai_proposable"] = True
+
+
 MUTANTS = [v for k, v in sorted(globals().items()) if k.startswith("m_")]
 
 

@@ -92,7 +92,7 @@ def amount_due(item: dict, facts: dict) -> int:
 
 def payment_status(P: int, F: int, W: int, C: int, Adue: int) -> str:
     N = P - F + W + C
-    if P == 0:
+    if P == F == W == C == 0:
         return "PAID" if Adue == 0 else "UNPAID"
     if N > Adue:
         return "OVERPAID"

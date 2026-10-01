@@ -112,17 +112,17 @@ queries:
     list: true
   ops.list_pending_offers: {phase: P4, http: {surface: console, path: /assignments, tag: operations}, permission: ops.read, output: Assignment, list: true, params: {status: "status:assignment", resource_type: "enum:[driver,representative,guide,vehicle,supplier]", deadline_before: date}}
   ops.list_flight_watches: {phase: P4, http: {surface: console, path: /flight-watches, tag: operations}, permission: ops.read, output: FlightWatch, list: true, params: {flight_date: date, status: "enum:[SCHEDULED,DELAYED,DEPARTED,LANDED,CANCELLED,DIVERTED,UNKNOWN]"}}
-  rules.list: {phase: P4, http: {surface: console, path: /rules, tag: operations}, permission: ops.read, output: RuleResult, list: true, params: {status: "status:master_data"}}
+  rules.list: {phase: P4, http: {surface: console, path: /rules, tag: operations}, permission: ops.read, output: Rule, list: true, params: {status: "status:master_data"}}
   ops.list_runs: {phase: P4, http: {surface: console, path: /runs, tag: operations}, permission: ops.read, output: Run, list: true, params: {local_date: date, status: "status:run", driver_id: uuid}}
   ops.get_run: {phase: P4, http: {surface: console, path: "/runs/{run_id}", tag: operations}, permission: ops.read, output: Run, etag: true}
   ops.list_issues: {phase: P4, http: {surface: console, path: /issues, tag: operations}, permission: ops.read, output: Issue, list: true, params: {status: "status:issue", kind: IssueKind, owner_membership_id: uuid, subject_id: uuid}}
   ops.get_issue: {phase: P4, http: {surface: console, path: "/issues/{issue_id}", tag: operations}, permission: ops.read, output: Issue, etag: true}
   ops.list_incidents: {phase: P4, http: {surface: console, path: /incidents, tag: operations}, permission: ops.incidents.view, output: Incident, list: true, params: {status: "status:incident"}}
-  ops.list_manifests: {phase: P5, http: {surface: console, path: /manifests, tag: operations}, permission: ops.read, output: Manifest, list: true, params: {local_date: date, kind: "enum:[driver,supplier,day]", subject_id: uuid}}
+  ops.list_manifests: {phase: P4, http: {surface: console, path: /manifests, tag: operations}, permission: ops.read, output: Manifest, list: true, params: {local_date: date, kind: "enum:[driver,supplier,day]", subject_id: uuid}}
   console.stream: {phase: P4, http: {surface: console, path: /stream, tag: live, content_type: text/event-stream}, permission: none, note: "Notices only for aggregates the session can read under its scope; incident notices only with ops.incidents.view (CONVENTIONS §12)", output: StreamNotice, stream: true}
   # payments / finance
   pay.list_payment_intents: {phase: P6, http: {surface: console, path: /payment-intents, tag: payments}, permission: pay.read, output: PaymentIntent, list: true, params: {booking_id: uuid, status: "status:payment_intent"}}
-  pay.list_payments: {phase: P6, http: {surface: console, path: /payments, tag: payments}, permission: pay.read, output: Payment, list: true, params: {booking_id: uuid, method: "enum:[card,bank,cash,b2b,marketplace]", status: "status:payment", received_from: date, received_to: date}}
+  pay.list_payments: {phase: P6, http: {surface: console, path: /payments, tag: payments}, permission: pay.read, output: Payment, list: true, params: {booking_id: uuid, method: "enum:[CARD,BANK,CASH,B2B,MARKETPLACE]", status: "status:payment", received_from: date, received_to: date}}
   pay.get_payment: {phase: P6, http: {surface: console, path: "/payments/{payment_id}", tag: payments}, permission: pay.read, output: Payment, etag: true}
   pay.list_refunds: {phase: P6, http: {surface: console, path: /refunds, tag: payments}, permission: pay.read, output: Refund, list: true, params: {status: "status:refund", payment_id: uuid}}
   pay.list_cash_collections: {phase: P6, http: {surface: console, path: /cash-collections, tag: payments}, permission: pay.read, output: CashCollection, list: true, params: {status: "status:cash_collection", driver_id: uuid, collected_from: date, collected_to: date}}
@@ -150,6 +150,8 @@ queries:
   comm.list_messages: {phase: P5, http: {surface: console, path: "/conversations/{conversation_id}/messages", tag: communication}, permission: comm.read, output: Message, list: true}
   comm.list_pending_messages: {phase: P5, http: {surface: console, path: /messages, tag: communication}, permission: comm.approve, output: Message, list: true, params: {status: "status:message"}}
   comm.list_templates: {phase: P5, http: {surface: console, path: /message-templates, tag: communication}, permission: comm.read, output: MessageTemplate, list: true}
+  doc.list_templates: {phase: P4, http: {surface: console, path: /document-templates, tag: documents}, permission: doc.read, output: DocumentTemplate, list: true, params: {kind: string}}
+  comm.list_channel_accounts: {phase: P5, http: {surface: console, path: /channel-accounts, tag: communication}, permission: comm.read, output: ChannelAccount, list: true}
   doc.list_documents: {phase: P5, http: {surface: console, path: /documents, tag: documents}, permission: doc.read, output: Document, list: true, params: {subject_type: string, subject_id: uuid, kind: string}}
   # AI / automation
   ai.list_actions: {phase: P7, http: {surface: console, path: /ai-actions, tag: ai}, permission: ai.approvals.view, output: AiAction, list: true, params: {status: "status:ai_action", risk_class: RiskClass, agent: string}}
@@ -180,8 +182,8 @@ auth_operations:
   auth.logout: {phase: P1, http: {surface: auth, method: POST, path: /logout, tag: auth}, input: Empty, output: Empty, requires: any_session, emits: [iam.session.revoked]}
   auth.redeem_magic_link: {phase: P5, http: {surface: auth, method: POST, path: /magic-links/redeem, tag: auth}, input: MagicLinkRedeemRequest, output: SessionInfo, emits: [iam.session.created], note: single use; creates a device-bound portal session}
   auth.enrol_field_device: {phase: P4, http: {surface: auth, method: POST, path: /field/enrol, tag: auth}, input: DeviceEnrolRequest, output: SessionInfo, emits: [iam.session.created]}
-  auth.accept_invitation_existing: {phase: P1, http: {surface: auth, method: POST, path: /invitations/accept-existing, tag: auth}, input: InvitationTokenRequest, output: MembershipChoice, requires: pre_tenant_session, emits: [iam.membership.activated], note: an already-registered user accepts while logged in}
-  auth.accept_invitation: {phase: P1, http: {surface: auth, method: POST, path: /invitations/accept, tag: auth}, input: InvitationAcceptRequest, output: LoginResult, emits: [iam.membership.activated], note: new users only; existing users accept after login}
+  auth.accept_invitation_existing: {phase: P1, http: {surface: auth, method: POST, path: /invitations/accept-existing, tag: auth}, input: InvitationTokenRequest, output: MembershipChoice, requires: pre_tenant_session, emits: [iam.membership.activated], note: an already-registered user accepts while logged in; the invitation must be for that user's verified e-mail}
+  auth.accept_invitation: {phase: P1, http: {surface: auth, method: POST, path: /invitations/accept, tag: auth}, input: InvitationAcceptRequest, output: LoginResult, emits: [iam.membership.activated], note: new users only — the account is created for the invited e-mail; existing users accept after login}
 
 # Ingress: raw provider bodies; handled by the system action integ.receive_webhook.
 ingress_operations:

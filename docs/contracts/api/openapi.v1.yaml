@@ -92,7 +92,7 @@ paths:
       x-emits:
       - iam.membership.activated
       security: []
-      description: new users only; existing users accept after login
+      description: new users only — the account is created for the invited e-mail; existing users accept after login
       requestBody:
         required: true
         content:
@@ -125,7 +125,7 @@ paths:
       - iam.membership.activated
       security:
       - preAuthSession: []
-      description: an already-registered user accepts while logged in
+      description: an already-registered user accepts while logged in; the invitation must be for that user's verified e-mail
       requestBody:
         required: true
         content:
@@ -2829,7 +2829,7 @@ paths:
       security: *id001
   /console/v1/bookings/{booking_id}/trip-link:
     post:
-      operationId: portal_issue_trip_link
+      operationId: comm_issue_trip_link
       summary: Issue a single-use My Trip link and send it with an approved template
       tags:
       - portal
@@ -2861,7 +2861,7 @@ paths:
           $ref: '#/components/responses/Problem422'
         '429':
           $ref: '#/components/responses/Problem429'
-      x-action: portal.issue_trip_link
+      x-action: comm.issue_trip_link
       x-phase: P5
       x-permission: comm.send
       x-scope:
@@ -2881,7 +2881,8 @@ paths:
       - recipient_role
       - channel
       x-preconditions:
-      - the link is never returned in the response; it is delivered only through the template message to the resolved recipient
+      - the link is never returned in the response; it is delivered only through the template message
+      - the recipient contact point is verified, or was entered by staff or the customer (never only from intake or a provider)
       - single use, short TTL, purpose trip_access (16 §2)
       requestBody:
         required: true
@@ -3374,6 +3375,145 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ReasonOnly'
+      security: *id001
+  /console/v1/channel-accounts:
+    post:
+      operationId: comm_create_channel_account
+      summary: Configure a messaging channel account (WhatsApp number, e-mail sender); credentials go to the secrets manager
+      tags:
+      - communication
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Command result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandAccepted'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '422':
+          $ref: '#/components/responses/Problem422'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-action: comm.create_channel_account
+      x-phase: P5
+      x-permission: comm.channels.manage
+      x-scope:
+        record: tenant
+        from: session
+      x-risk-class: CRITICAL
+      x-four-eyes: null
+      x-step-up: true
+      x-money: false
+      x-concurrency: none
+      x-emits: []
+      x-ai-proposable: false
+      x-automatable: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChannelAccountCreate'
+      security: *id001
+    get:
+      operationId: comm_list_channel_accounts
+      summary: comm.list_channel_accounts
+      tags:
+      - communication
+      parameters:
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChannelAccountPage'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-query: comm.list_channel_accounts
+      x-phase: P5
+      x-permission: comm.read
+      security: *id001
+  /console/v1/channel-accounts/{channel_account_id}/status:
+    post:
+      operationId: comm_change_channel_account_status
+      summary: Activate, deactivate or archive a channel account
+      tags:
+      - communication
+      parameters:
+      - name: channel_account_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Command result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandAccepted'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '412':
+          $ref: '#/components/responses/Problem412'
+        '422':
+          $ref: '#/components/responses/Problem422'
+        '428':
+          $ref: '#/components/responses/Problem428'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-action: comm.change_channel_account_status
+      x-phase: P5
+      x-permission: comm.channels.manage
+      x-scope:
+        record: channel_account
+        from: path.channel_account_id
+      x-risk-class: HIGH
+      x-four-eyes: null
+      x-step-up: true
+      x-money: false
+      x-concurrency: if_match
+      x-emits: []
+      x-ai-proposable: false
+      x-automatable: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MasterStatusChange'
       security: *id001
   /console/v1/company-fee-rules:
     post:
@@ -4247,12 +4387,50 @@ paths:
       x-emits: []
       x-ai-proposable: false
       x-automatable: false
+      x-preconditions:
+      - templates render in a sandbox without network, file system or scripts; variables come from a per-kind allow-list,
+        so customer documents can never contain cost or margin
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/DocumentTemplateVersionCreate'
+      security: *id001
+    get:
+      operationId: doc_list_templates
+      summary: doc.list_templates
+      tags:
+      - documents
+      parameters:
+      - name: kind
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 200
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentTemplatePage'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '429':
+          $ref: '#/components/responses/Problem429'
+      x-query: doc.list_templates
+      x-phase: P4
+      x-permission: doc.read
       security: *id001
   /console/v1/documents:
     post:
@@ -4298,6 +4476,12 @@ paths:
       - doc.document.generated
       x-ai-proposable: true
       x-automatable: true
+      x-policy-params:
+      - kind
+      - language
+      x-preconditions:
+      - templates render in a sandbox without network, file system or scripts; variables come from a per-kind allow-list,
+        so customer documents can never contain cost or margin
       requestBody:
         required: true
         content:
@@ -5097,6 +5281,8 @@ paths:
       x-automatable: false
       x-preconditions:
       - file hash + row key idempotency (10 §5)
+      - rows may auto-commit only in a format declared by an approved connector contract; the commit is attributed to the
+        uploading staff member and requires their booking.create permission and scope
       requestBody:
         required: true
         content:
@@ -5812,7 +5998,7 @@ paths:
       x-money: false
       x-concurrency: if_match
       x-emits:
-      - integ.integration.recovered
+      - integ.integration.connected
       x-ai-proposable: false
       x-automatable: false
       security: *id001
@@ -5867,7 +6053,7 @@ paths:
       x-money: false
       x-concurrency: if_match
       x-emits:
-      - integ.integration.paused
+      - integ.integration.disconnected
       x-ai-proposable: false
       x-automatable: false
       requestBody:
@@ -6103,6 +6289,9 @@ paths:
       - ops.issue.opened
       x-ai-proposable: true
       x-automatable: true
+      x-policy-params:
+      - kind
+      - severity
       x-preconditions:
       - the subject is resolved under the principal's scope; an unknown or out-of-scope subject answers 404
       requestBody:
@@ -6723,11 +6912,12 @@ paths:
       - ops.job.client_on_board
       - ops.job.completed
       - ops.job.aborted
-      x-ai-proposable: true
+      x-ai-proposable: false
       x-automatable: false
       x-preconditions:
       - each step is an allowed job edge, applied in order (23 §6.2)
-      - the active assignment is a supplier, or a field resource recorded as without the app
+      - the active assignment is a supplier, or a driver/representative/guide with uses_field_app = false
+      - each step time is ≤ now and ≥ the assignment's creation; COMPLETED of a supplier job carries evidence (note or file)
       - source and reason are recorded; cash cannot be recorded here
       requestBody:
         required: true
@@ -7236,6 +7426,8 @@ paths:
       - doc.document.generated
       x-ai-proposable: true
       x-automatable: true
+      x-policy-params:
+      - kind
       requestBody:
         required: true
         content:
@@ -7288,7 +7480,7 @@ paths:
         '429':
           $ref: '#/components/responses/Problem429'
       x-query: ops.list_manifests
-      x-phase: P5
+      x-phase: P4
       x-permission: ops.read
       security: *id001
   /console/v1/me:
@@ -7474,7 +7666,7 @@ paths:
   /console/v1/memberships/{membership_id}/device-enrolment-codes:
     post:
       operationId: iam_issue_device_enrolment_code
-      summary: Issue a one-time enrolment code for a field user's device
+      summary: Issue a one-time enrolment code, delivered only to the field user's own verified contact point
       tags:
       - iam
       parameters:
@@ -7490,7 +7682,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DeviceEnrolmentCode'
+                $ref: '#/components/schemas/CommandAccepted'
         '400':
           $ref: '#/components/responses/Problem400'
         '401':
@@ -7513,16 +7705,17 @@ paths:
         from: path.membership_id
       x-risk-class: HIGH
       x-four-eyes: null
-      x-step-up: false
+      x-step-up: true
       x-money: false
       x-concurrency: none
       x-emits:
       - iam.device.enrolment_issued
       x-ai-proposable: false
       x-automatable: false
-      x-secret-output: true
       x-preconditions:
       - membership kind is field and ACTIVE
+      - the code is never returned to the staff member
+      - the field user is notified; enrolling a new device can revoke the previous one
       security: *id001
   /console/v1/memberships/{membership_id}/reactivate:
     post:
@@ -8668,7 +8861,8 @@ paths:
       x-automatable: false
       x-risk-escalation:
         to: CRITICAL
-        when: amount above the tenant setting money.critical_threshold (09 §2)
+        when: the amount, or the total of the same action on the same booking or payment within 24 hours, above the tenant
+          setting money.critical_threshold, compared in base currency (09 §2)
       requestBody:
         required: true
         content:
@@ -8865,7 +9059,8 @@ paths:
       x-automatable: false
       x-risk-escalation:
         to: CRITICAL
-        when: amount above the tenant setting money.critical_threshold (09 §2)
+        when: the amount, or the total of the same action on the same booking or payment within 24 hours, above the tenant
+          setting money.critical_threshold, compared in base currency (09 §2)
       x-preconditions:
       - reference unique per tenant and method
       - currency allowed
@@ -8894,11 +9089,11 @@ paths:
         schema:
           type: string
           enum:
-          - card
-          - bank
-          - cash
-          - b2b
-          - marketplace
+          - CARD
+          - BANK
+          - CASH
+          - B2B
+          - MARKETPLACE
       - name: status
         in: query
         required: false
@@ -9033,7 +9228,8 @@ paths:
       x-automatable: false
       x-risk-escalation:
         to: CRITICAL
-        when: amount above the tenant setting money.critical_threshold (09 §2)
+        when: the amount, or the total of the same action on the same booking or payment within 24 hours, above the tenant
+          setting money.critical_threshold, compared in base currency (09 §2)
       x-preconditions:
       - refund cap under a row lock on the payment (13 §5)
       - currency = payment currency
@@ -11126,7 +11322,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/RuleResultPage'
+                $ref: '#/components/schemas/RulePage'
         '400':
           $ref: '#/components/responses/Problem400'
         '401':
@@ -12062,7 +12258,8 @@ paths:
       x-automatable: false
       x-risk-escalation:
         to: CRITICAL
-        when: amount above the tenant setting money.critical_threshold (09 §2)
+        when: the amount, or the total of the same action on the same booking or payment within 24 hours, above the tenant
+          setting money.critical_threshold, compared in base currency (09 §2)
       x-preconditions:
       - allocations ≤ open amounts; Σ allocations = amount + fees
       - a customer or marketplace settlement creates one Payment per allocated booking on execution (posting-rules §10)
@@ -13079,8 +13276,16 @@ paths:
       x-emits: []
       x-ai-proposable: false
       x-automatable: false
+      x-additional-permissions:
+      - permission: traveller.passport.manage
+        when: classification is passport
+      - permission: doc.sensitive.access
+        when: classification is passport or consent_evidence
       x-preconditions:
-      - classification, content type and size within the tenant limits
+      - subject is required and resolved under the principal's scope; it is the file's scope record
+      - passport files only on a traveller subject; supplier documents only on a reservation or supplier
+      - content type from an allow-list (PDF, JPEG, PNG, CSV, XLSX), confirmed by server-side sniffing; size within the tenant
+        limit
       requestBody:
         required: true
         content:
@@ -13139,6 +13344,8 @@ paths:
       x-automatable: false
       x-preconditions:
       - only the uploader completes; the stored hash must match
+      - the file becomes usable only after the malware scan passes (status AVAILABLE)
+      - 'files are always served as downloads (Content-Disposition: attachment) from the private store'
       security: *id001
   /console/v1/vehicles:
     post:
@@ -14968,6 +15175,8 @@ components:
       properties:
         reason:
           $ref: '#/components/schemas/Reason'
+        reason_code:
+          $ref: '#/components/schemas/ReasonCode'
         duplicate_of_booking_id:
           $ref: '#/components/schemas/Uuid'
     BookingSummary:
@@ -15109,6 +15318,8 @@ components:
       properties:
         reason:
           $ref: '#/components/schemas/Reason'
+        reason_code:
+          $ref: '#/components/schemas/ReasonCode'
         accepted_charges:
           type: array
           items:
@@ -15218,6 +15429,63 @@ components:
           $ref: '#/components/schemas/Uuid'
         note:
           $ref: '#/components/schemas/OptionalNote'
+    ChannelAccount:
+      type: object
+      readOnly: true
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        channel:
+          type: string
+          enum:
+          - whatsapp
+          - email
+          - sms
+        provider:
+          type: string
+        sender_identity:
+          type: string
+        status:
+          $ref: '#/components/schemas/MasterStatus'
+    ChannelAccountCreate:
+      type: object
+      additionalProperties: false
+      required:
+      - channel
+      - provider
+      - sender_identity
+      properties:
+        channel:
+          type: string
+          enum:
+          - whatsapp
+          - email
+          - sms
+        provider:
+          type: string
+          pattern: ^[a-z0-9_]{2,40}$
+        sender_identity:
+          type: string
+          maxLength: 200
+        credentials:
+          type: object
+          writeOnly: true
+          description: Moved to the secrets manager in the same request; never stored in the database
+    ChannelAccountPage:
+      type: object
+      additionalProperties: false
+      required:
+      - data
+      - next_cursor
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChannelAccount'
+        next_cursor:
+          type:
+          - string
+          - 'null'
     ChargePreview:
       type: object
       readOnly: true
@@ -15726,6 +15994,51 @@ components:
           type:
           - string
           - 'null'
+    DocumentTemplate:
+      type: object
+      readOnly: true
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        kind:
+          type: string
+          enum:
+          - voucher
+          - invoice
+          - receipt
+          - itinerary
+          - quote
+          - name_board
+          - supplier_confirmation
+          - manifest
+        status:
+          $ref: '#/components/schemas/MasterStatus'
+        versions:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                $ref: '#/components/schemas/Uuid'
+              version:
+                type: integer
+              language:
+                type: string
+    DocumentTemplatePage:
+      type: object
+      additionalProperties: false
+      required:
+      - data
+      - next_cursor
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentTemplate'
+        next_cursor:
+          type:
+          - string
+          - 'null'
     DocumentTemplateVersionCreate:
       type: object
       additionalProperties: false
@@ -15777,6 +16090,8 @@ components:
           $ref: '#/components/schemas/Uuid'
         rate:
           $ref: '#/components/schemas/ResourceRate'
+        uses_field_app:
+          type: boolean
         status:
           $ref: '#/components/schemas/MasterStatus'
     DriverCreate:
@@ -15807,6 +16122,10 @@ components:
           $ref: '#/components/schemas/Uuid'
         rate:
           $ref: '#/components/schemas/ResourceRate'
+        uses_field_app:
+          type: boolean
+          default: true
+          description: false → the dispatcher records progress on the resource's behalf (ops.record_job_progress)
         contact_points:
           type: array
           items:
@@ -16145,6 +16464,10 @@ components:
           $ref: '#/components/schemas/Uuid'
         rate:
           $ref: '#/components/schemas/ResourceRate'
+        uses_field_app:
+          type: boolean
+          default: true
+          description: false → the dispatcher records progress on the resource's behalf (ops.record_job_progress)
         contact_points:
           type: array
           items:
@@ -16216,6 +16539,7 @@ components:
             $ref: '#/components/schemas/Uuid'
         last_status:
           type: string
+          x-status-machine: flight_status
           enum:
           - SCHEDULED
           - DELAYED
@@ -17118,6 +17442,11 @@ components:
           - in_person
         reason:
           $ref: '#/components/schemas/Reason'
+        evidence_file_id:
+          $ref: '#/components/schemas/Uuid'
+        evidence_note:
+          type: string
+          maxLength: 1000
     JournalEntry:
       type: object
       readOnly: true
@@ -17821,6 +18150,8 @@ components:
       properties:
         reason:
           $ref: '#/components/schemas/Reason'
+        reason_code:
+          $ref: '#/components/schemas/ReasonCode'
         accepted_charges:
           type: array
           items:
@@ -17977,6 +18308,8 @@ components:
           - FAILED
         reason:
           $ref: '#/components/schemas/Reason'
+        reason_code:
+          $ref: '#/components/schemas/ReasonCode'
         accepted_charges:
           type: array
           items:
@@ -18681,6 +19014,12 @@ components:
       type: string
       minLength: 1
       maxLength: 500
+    ReasonCode:
+      description: Machine code for events and reports (CONVENTIONS §6a); free text stays in `reason` and the audit record.
+        Defaults to `unspecified`.
+      type: string
+      pattern: ^[a-z0-9_]{1,60}$
+      default: unspecified
     ReasonOnly:
       type: object
       additionalProperties: false
@@ -18689,6 +19028,8 @@ components:
       properties:
         reason:
           $ref: '#/components/schemas/Reason'
+        reason_code:
+          $ref: '#/components/schemas/ReasonCode'
     ReconciliationRun:
       type: object
       readOnly: true
@@ -18758,6 +19099,7 @@ components:
           - intake_item
           - conversation
           - file
+          - integration
         id:
           $ref: '#/components/schemas/Uuid'
     Reference:
@@ -19162,6 +19504,31 @@ components:
           type:
           - string
           - 'null'
+    Rule:
+      type: object
+      readOnly: true
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        rule_key:
+          type: string
+        version:
+          type: integer
+        scope:
+          type: object
+        condition:
+          type: object
+        effect:
+          type: string
+          enum:
+          - BLOCK
+          - WARN
+          - REQUIRE_FIELD
+          - REQUIRE_APPROVAL
+        message_key:
+          type: string
+        status:
+          $ref: '#/components/schemas/MasterStatus'
     RuleCreate:
       type: object
       additionalProperties: false
@@ -19216,6 +19583,21 @@ components:
           $ref: '#/components/schemas/Uuid'
         reason:
           $ref: '#/components/schemas/Reason'
+    RulePage:
+      type: object
+      additionalProperties: false
+      required:
+      - data
+      - next_cursor
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Rule'
+        next_cursor:
+          type:
+          - string
+          - 'null'
     RuleResult:
       type: object
       readOnly: true
@@ -19237,21 +19619,6 @@ components:
           $ref: '#/components/schemas/Uuid'
         message_key:
           type: string
-    RuleResultPage:
-      type: object
-      additionalProperties: false
-      required:
-      - data
-      - next_cursor
-      properties:
-        data:
-          type: array
-          items:
-            $ref: '#/components/schemas/RuleResult'
-        next_cursor:
-          type:
-          - string
-          - 'null'
     Run:
       type: object
       properties:

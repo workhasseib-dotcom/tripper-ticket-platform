@@ -370,6 +370,7 @@ schemas:
       languages: {type: array, items: {type: string}}
       branch_id: {$ref: '#/components/schemas/Uuid'}
       rate: {$ref: '#/components/schemas/ResourceRate'}
+      uses_field_app: {type: boolean}
       status: {$ref: '#/components/schemas/MasterStatus'}
   DriverCreate:
     type: object
@@ -382,6 +383,7 @@ schemas:
       languages: {type: array, items: {type: string, maxLength: 10}}
       branch_id: {$ref: '#/components/schemas/Uuid'}
       rate: {$ref: '#/components/schemas/ResourceRate'}
+      uses_field_app: {type: boolean, default: true, description: "false → the dispatcher records progress on the resource's behalf (ops.record_job_progress)"}
       contact_points: {type: array, items: {$ref: '#/components/schemas/ContactPointInput'}, maxItems: 5}
   ResourceRate:
     description: Execution-cost rate snapshot source (posting-rules §8). Masked without finance.cost.view.
@@ -437,4 +439,5 @@ schemas:
       languages: {type: array, items: {type: string, maxLength: 10}}
       branch_id: {$ref: '#/components/schemas/Uuid'}
       rate: {$ref: '#/components/schemas/ResourceRate'}
+      uses_field_app: {type: boolean, default: true, description: "false → the dispatcher records progress on the resource's behalf (ops.record_job_progress)"}
       contact_points: {type: array, items: {$ref: '#/components/schemas/ContactPointInput'}, maxItems: 5}

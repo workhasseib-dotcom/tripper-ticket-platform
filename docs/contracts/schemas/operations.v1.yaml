@@ -313,6 +313,7 @@ schemas:
     required: [reason]
     properties:
       reason: {$ref: '#/components/schemas/Reason'}
+      reason_code: {$ref: '#/components/schemas/ReasonCode'}
       accepted_charges: {type: array, items: {$ref: '#/components/schemas/AcceptedCharge'}}
   JobProgressRecord:
     description: Progress recorded on behalf of a subcontractor or a resource without the app (12 §4).
@@ -333,6 +334,8 @@ schemas:
             at: {$ref: '#/components/schemas/Instant'}
       source: {type: string, enum: [phone, whatsapp, email, in_person]}
       reason: {$ref: '#/components/schemas/Reason'}
+      evidence_file_id: {$ref: '#/components/schemas/Uuid'}
+      evidence_note: {type: string, maxLength: 1000}
   FlightWatch:
     type: object
     readOnly: true
@@ -340,7 +343,19 @@ schemas:
       id: {$ref: '#/components/schemas/Uuid'}
       flight: {$ref: '#/components/schemas/FlightRef'}
       segment_ids: {type: array, items: {$ref: '#/components/schemas/Uuid'}}
-      last_status: {type: string, enum: [SCHEDULED, DELAYED, DEPARTED, LANDED, CANCELLED, DIVERTED, UNKNOWN]}
+      last_status: {type: string, x-status-machine: flight_status}
       last_scheduled_at: {$ref: '#/components/schemas/Instant'}
       last_estimated_at: {$ref: '#/components/schemas/Instant'}
       checked_at: {$ref: '#/components/schemas/Instant'}
+  Rule:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      rule_key: {type: string}
+      version: {type: integer}
+      scope: {type: object}
+      condition: {type: object}
+      effect: {type: string, enum: [BLOCK, WARN, REQUIRE_FIELD, REQUIRE_APPROVAL]}
+      message_key: {type: string}
+      status: {$ref: '#/components/schemas/MasterStatus'}

@@ -1,8 +1,9 @@
 # Contracts v1
 
-Status: **DRAFT v1, revision 2 — complete for owner review (2026-10-01).** Revision 2 applies three
-independent reviews (money, security/tenancy, consistency; all three returned FAIL on revision 1
-— 3 blockers, 32 major findings — every finding is addressed). Started on the owner's go-ahead
+Status: **DRAFT v1, revision 3 — complete for owner review (2026-10-01).** Revisions 2 and 3 apply two
+rounds of three independent reviews (money, security/tenancy, consistency). Round 1: all three
+FAIL (3 blockers, 32 major). Round 2: consistency PASS; security 1 major, money 3 major — all
+addressed in revision 3, together with the minor findings. Started on the owner's go-ahead
 ("موافق، ابدأ P0 Contracts"). Nothing here is product code; after approval the files move into
 `packages/contracts` in the P0 skeleton and are enforced by contract tests (`19`).
 
@@ -18,20 +19,20 @@ independent reviews (money, security/tenancy, consistency; all three returned FA
 |---|---|---|
 | `CONVENTIONS.md` | Surfaces, tenant context, commands vs reads, idempotency, concurrency, errors, money, time, pagination, masks, SSE, webhooks, versioning | — |
 | `common/state-machines.v1.yaml` | Every status value and commanded edge | `23` (checked equal) |
-| `actions/registry.v1.yaml` | 196 typed actions (167 HTTP commands + 29 internal system/ingress actions): permission, scope, risk class, four-eyes, step-up, concurrency, preconditions, events, reversibility, AI/automation eligibility | `02` §3, `09` |
+| `actions/registry.v1.yaml` | 198 typed actions (169 HTTP commands + 29 internal system/ingress actions): permission, scope, risk class, four-eyes, step-up, concurrency, preconditions, events, reversibility, AI/automation eligibility | `02` §3, `09` |
 | `actions/permissions.v1.yaml` | Permission keys, field masks, proposed default role templates | `06` |
-| `api/queries.v1.yaml` | 93 read operations, 9 pre-tenant auth operations, webhook ingress | `06`, `12`, `15` |
-| `api/openapi.v1.yaml` | **Generated** OpenAPI 3.1 (270 operations) | built by `tools/build.py` |
+| `api/queries.v1.yaml` | 95 read operations, 9 pre-tenant auth operations, webhook ingress | `06`, `12`, `15` |
+| `api/openapi.v1.yaml` | **Generated** OpenAPI 3.1 (274 operations) | built by `tools/build.py` |
 | `schemas/*.v1.yaml` | Request/response JSON Schemas (2020-12) | `03`, `04` |
 | `events/envelope.schema.json` | Event envelope v1 | `07` §2 |
-| `events/catalog.v1.yaml` | 202 event types with minimal payloads (machine codes, no free text) | `07` §3 (checked equal) |
+| `events/catalog.v1.yaml` | 204 event types with minimal payloads (machine codes, no free text) | `07` §3 (checked equal) |
 | `events/payloads.v1.json` | **Generated** payload JSON Schemas | built by `tools/build.py` |
 | `adapters/provider-adapter.v1.ts` | ProviderAdapter interface (strict TypeScript, compiles) | `10` §3 |
 | `adapters/canonical-booking-draft.schema.json` | What adapters and intake produce | `10`, `08` §4 |
 | `adapters/connector-contract-template.md` | What discovery must establish before any adapter | `10` §2 |
 | `finance/posting-rules.v1.md` | Ledger posting rules: recognition per unit, charges, customer position, execution costs, FX (book base, realized result), refunds, credit notes, payment status, guards, invariants | `14` (details), OD-08/OD-23 |
 | `finance/chart-of-accounts.template.v1.yaml` | Default chart template | `14` §2 |
-| `finance/posting-vectors.v1.yaml` · `finance/status-vectors.v1.yaml` | 15 journal scenarios · 13 payment-status and 7 guard cases | posting rules |
+| `finance/posting-vectors.v1.yaml` · `finance/status-vectors.v1.yaml` | 19 journal scenarios (incl. foreign-currency bookings, payables and holds) · 16 payment-status and 7 guard cases | posting rules |
 | `database/conventions.v1.md` | Roles, RLS template, composite FKs, column rules, append-only guards, migrations | `04` §1, `05` |
 | `connectors/` | One approved contract per provider — none yet (discovery pending, OD-02/OD-16/OD-17) | `10` §2 |
 
@@ -53,7 +54,7 @@ schemas, compensating actions), permissions and role templates (field/portal/par
 hold their surface's keys; no unused keys), events equal `07` and carry no personal-data
 fields, every event has a producing action, masks resolve to real fields, step-up follows the
 permission key, approval/automation/secret-output rules, and the money lexical rule. Two mutation
-suites (29 + 43 mutants, including every surviving mutant the reviewers reported) prove the checks
+suites (37 + 45 mutants, including every surviving mutant the reviewers reported) prove the checks
 fail when the contracts are broken.
 
 ## Change rules

@@ -131,7 +131,7 @@ erDiagram
 | `catalog.pricing_rule` | tenant_id, id, kind (markup/discount/commission/formula), condition, value, priority |
 | `supply.supplier` | tenant_id, id, kind (hotel/transport/boat/guide_agency/activity), name, payment_terms, currency, status |
 | `supply.supplier_contract`, `supply.supplier_rate` | tenant_id, id, supplier_id, product_variant_id, valid_from/to, net_amount_minor, currency, cancellation_policy (versioned: deadlines, nights or % charged, non-refundable flag, no-show charge) |
-| `supply.driver`, `supply.representative`, `supply.guide` | tenant_id, id, membership_id, employer (own/supplier_id), languages, licence data (restricted), status |
+| `supply.driver`, `supply.representative`, `supply.guide` | tenant_id, id, membership_id, employer (own/supplier_id), languages, licence data (restricted), rate (snapshot source), uses_field_app, status |
 | `supply.vehicle` | tenant_id, id, kind, pax_capacity, luggage_capacity, plate (restricted), owner (own/supplier_id), status |
 | `supply.availability` | tenant_id, resource_type, resource_id, starts_at, ends_at, kind (available/blocked) |
 
@@ -200,7 +200,7 @@ erDiagram
 | `comm.message` | tenant_id, id, conversation_id, direction, channel, customer_id, booking_id, template_version_id, language, body_ref, author_type (user/ai_draft_approved/ai_concierge (OD-22)/automation/system/inbound), author_id, ai_action_id, status, provider_message_id, sent_at |
 | `comm.message_template`, `comm.template_version` | tenant_id, id, key, channel, status / language, body, variables schema, provider_approval_status (`23` §9), version |
 | `comm.notification` | tenant_id, id, membership_id, kind, subject_ref, read_at |
-| `doc.file` | tenant_id, id, storage_key, classification, content_type, size, sha256, retention_class, uploaded_by, subject_ref, upload_status (PENDING/SCANNING/AVAILABLE/REJECTED) |
+| `doc.file` | tenant_id, id, storage_key, classification, content_type, size, sha256, retention_class, uploaded_by, subject_ref, upload_status (`23` §8b) |
 | `doc.file_access_log` | tenant_id, file_id, accessed_by, purpose, at — append-only |
 | `doc.document_template`, `doc.template_version` | tenant_id, id, kind (voucher/invoice/receipt/itinerary/quote/name_board/supplier_confirmation/manifest), status / language, version, body |
 | `doc.generated_document` | tenant_id, id, kind, template_version_id, subject_ref, input_snapshot_hash, file_id, number (for invoices, gap-free per tenant series if required) |

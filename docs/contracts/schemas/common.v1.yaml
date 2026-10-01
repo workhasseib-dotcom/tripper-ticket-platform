@@ -80,7 +80,7 @@ schemas:
     additionalProperties: false
     required: [type, id]
     properties:
-      type: {type: string, enum: [booking, booking_item, service_segment, operation_job, customer, traveller, supplier, driver, reservation, payment, refund, cash_collection, issue, run, quote_version, intake_item, conversation, file]}
+      type: {type: string, enum: [booking, booking_item, service_segment, operation_job, customer, traveller, supplier, driver, reservation, payment, refund, cash_collection, issue, run, quote_version, intake_item, conversation, file, integration]}
       id: {$ref: '#/components/schemas/Uuid'}
   Can:
     description: Server-computed flags for rendering only (CONVENTIONS §11).
@@ -154,6 +154,12 @@ schemas:
     required: [reason]
     properties:
       reason: {$ref: '#/components/schemas/Reason'}
+      reason_code: {$ref: '#/components/schemas/ReasonCode'}
+  ReasonCode:
+    description: Machine code for events and reports (CONVENTIONS §6a); free text stays in `reason` and the audit record. Defaults to `unspecified`.
+    type: string
+    pattern: "^[a-z0-9_]{1,60}$"
+    default: unspecified
   Empty:
     type: object
     additionalProperties: false

@@ -76,4 +76,14 @@ principle decided); decided: OD-04, OD-05, OD-20 (principle; names pending), OD-
 - **P0 contracts go-ahead** (owner: "موافق، ابدأ P0 Contracts", 2026-10-01): contracts v1 drafted in
   `docs/contracts/` (conventions, registry, queries, generated OpenAPI 3.1, events, adapter
   interface, posting rules with vectors, database conventions). The contracts are a DRAFT for
-  owner review; the architect proposals inside them are listed as OQ-CON-1 … OQ-CON-7.
+  owner review; the architect proposals inside them are listed as OQ-CON-1 … OQ-CON-9.
+
+## Architect revisions after independent reviews (no owner decision needed; recorded for visibility)
+
+- 2026-10-01 — contracts v1 revisions 2 and 3 after three independent reviews (money, security,
+  consistency). Tightened rules that follow from already-approved governance (`09` §2, §6): booking
+  intake from unauthenticated channels (e-mail, WhatsApp, paste, upload) never auto-commits (`23`
+  §10); AI proposals of MEDIUM/HIGH actions always wait for a human and are never executed by an
+  automation policy (`23` §11); money actions become CRITICAL above a tenant threshold (value:
+  OQ-CON-9). Revenue recognition is per segment or charge; foreign-currency balances are relieved
+  at their recorded base (`contracts/finance/posting-rules.v1.md`).

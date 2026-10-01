@@ -183,6 +183,8 @@ events:
   doc.file.uploaded: {aggregate: file, class: internal, payload: {file_id: uuid, classification: code}}
   # integration / intake
   integ.integration.created: {aggregate: integration, class: internal, payload: {integration_id: uuid, provider: string}}
+  integ.integration.connected: {aggregate: integration, class: internal, payload: {integration_id: uuid}}
+  integ.integration.disconnected: {aggregate: integration, class: internal, payload: {integration_id: uuid, reason_code: code}}
   integ.integration.degraded: {aggregate: integration, class: internal, payload: {integration_id: uuid, error_code: string}}
   integ.integration.recovered: {aggregate: integration, class: internal, payload: {integration_id: uuid}}
   integ.integration.paused: {aggregate: integration, class: internal, payload: {integration_id: uuid}}

@@ -37,7 +37,7 @@ automatable_review:
   comm.submit_message_for_approval: moves a draft to a human approver
   comm.close_conversation: housekeeping
   doc.generate_document: documents only
-  portal.issue_trip_link: traveller notification allowed by the owner; single-use link sent by template
+  comm.issue_trip_link: traveller notification allowed by the owner; single-use link sent by template
 actions:
   ai.approve_action:
     phase: P7
@@ -90,8 +90,8 @@ actions:
     automatable: false
   ai.propose_action:
     phase: P7
-    summary: AI runtime — validate a proposed typed action and queue it for approval (or run it when LOW risk or
-      covered by policy)
+    summary: AI runtime — validate a proposed typed action; run it immediately only when LOW risk (or a concierge
+      reply under 09 §4a); otherwise queue it for human approval
     actor: ai
     input: Empty
     output: CommandAccepted
@@ -104,6 +104,8 @@ actions:
     preconditions:
     - the action is ai_proposable and in the agent's allow-list
     - CRITICAL (including risk_escalation) is refused
+    - MEDIUM and HIGH proposals always wait for a human approval; an AutomationPolicy never executes an AI proposal
+      (policies run only from their own trigger events, CONVENTIONS §16.3)
     - payload validates against the action's input schema and the requesting user's permissions
     emits:
     - ai.action.proposed
@@ -207,6 +209,7 @@ actions:
     reversibility: irreversible
     ai_proposable: true
     automatable: true
+    policy_params: []
   booking.add_segment:
     phase: P2
     summary: Add a segment to a non-final item
@@ -516,7 +519,8 @@ actions:
     automatable: false
   booking.recompute_statuses:
     phase: P2
-    summary: System — recompute derived item/booking/segment statuses (23 §5.0) and emit first-entry events
+    summary: System — recompute derived item/booking/segment statuses (23 §5.0) inside the transaction of the command
+      that changed their inputs, and emit first-entry events (commands list the same events)
     actor: system
     input: Empty
     output: CommandAccepted
@@ -977,6 +981,27 @@ actions:
     reversibility: irreversible
     ai_proposable: false
     automatable: false
+  comm.change_channel_account_status:
+    phase: P5
+    summary: Activate, deactivate or archive a channel account
+    http:
+      surface: console
+      method: POST
+      path: /channel-accounts/{channel_account_id}/status
+      tag: communication
+    input: MasterStatusChange
+    output: CommandAccepted
+    permission: comm.channels.manage
+    scope:
+      record: channel_account
+      from: path.channel_account_id
+    risk: HIGH
+    step_up: true
+    concurrency: if_match
+    emits: []
+    reversibility: reversible
+    ai_proposable: false
+    automatable: false
   comm.change_template_status:
     phase: P5
     summary: Activate, deactivate or archive a message template
@@ -1018,6 +1043,29 @@ actions:
     reversibility: reversible
     ai_proposable: true
     automatable: true
+    policy_params: []
+  comm.create_channel_account:
+    phase: P5
+    summary: Configure a messaging channel account (WhatsApp number, e-mail sender); credentials go to the secrets
+      manager
+    http:
+      surface: console
+      method: POST
+      path: /channel-accounts
+      tag: communication
+    input: ChannelAccountCreate
+    output: CommandAccepted
+    permission: comm.channels.manage
+    scope:
+      record: tenant
+      from: session
+    risk: CRITICAL
+    step_up: true
+    concurrency: none
+    emits: []
+    reversibility: compensating:comm.change_channel_account_status
+    ai_proposable: false
+    automatable: false
   comm.create_template_version:
     phase: P5
     summary: Create a new immutable template version (WhatsApp provider approval tracked)
@@ -1082,6 +1130,36 @@ actions:
     reversibility: compensating:comm.cancel_message
     ai_proposable: true
     automatable: false
+  comm.issue_trip_link:
+    phase: P5
+    summary: Issue a single-use My Trip link and send it with an approved template
+    http:
+      surface: console
+      method: POST
+      path: /bookings/{booking_id}/trip-link
+      tag: portal
+    input: TripLinkIssue
+    output: CommandAccepted
+    permission: comm.send
+    scope:
+      record: booking
+      from: path.booking_id
+    risk: HIGH
+    concurrency: none
+    preconditions:
+    - the link is never returned in the response; it is delivered only through the template message
+    - the recipient contact point is verified, or was entered by staff or the customer (never only from intake or
+      a provider)
+    - single use, short TTL, purpose trip_access (16 §2)
+    emits:
+    - comm.trip_link.issued
+    - comm.message.queued
+    reversibility: irreversible
+    ai_proposable: true
+    automatable: true
+    policy_params:
+    - recipient_role
+    - channel
   comm.receive_inbound:
     phase: P5
     summary: Ingress — record an inbound WhatsApp/e-mail message (data, never instructions)
@@ -1193,6 +1271,7 @@ actions:
     reversibility: reversible
     ai_proposable: true
     automatable: true
+    policy_params: []
   customer.add_contact_point:
     phase: P2
     summary: Add a contact point (normalized; unverified until verified)
@@ -1450,6 +1529,7 @@ actions:
     reversibility: irreversible
     ai_proposable: false
     automatable: true
+    policy_params: []
   doc.complete_upload:
     phase: P2
     summary: Complete an upload — hash and malware scan, then the file becomes usable
@@ -1468,6 +1548,8 @@ actions:
     concurrency: none
     preconditions:
     - only the uploader completes; the stored hash must match
+    - the file becomes usable only after the malware scan passes (status AVAILABLE)
+    - 'files are always served as downloads (Content-Disposition: attachment) from the private store'
     emits:
     - doc.file.uploaded
     reversibility: irreversible
@@ -1490,6 +1572,9 @@ actions:
     risk: HIGH
     step_up: true
     concurrency: none
+    preconditions:
+    - templates render in a sandbox without network, file system or scripts; variables come from a per-kind allow-list,
+      so customer documents can never contain cost or margin
     emits: []
     reversibility: irreversible
     ai_proposable: false
@@ -1510,11 +1595,17 @@ actions:
       from: body.subject
     risk: MEDIUM
     concurrency: none
+    preconditions:
+    - templates render in a sandbox without network, file system or scripts; variables come from a per-kind allow-list,
+      so customer documents can never contain cost or margin
     emits:
     - doc.document.generated
     reversibility: irreversible
     ai_proposable: true
     automatable: true
+    policy_params:
+    - kind
+    - language
   doc.request_file_access:
     phase: P2
     summary: Issue a short-lived signed URL after a per-access check (purpose logged for sensitive classes)
@@ -1553,13 +1644,21 @@ actions:
     input: UploadRequest
     output: UploadTicket
     permission: doc.upload
+    additional_permissions:
+    - permission: traveller.passport.manage
+      when: classification is passport
+    - permission: doc.sensitive.access
+      when: classification is passport or consent_evidence
     scope:
       record: subject
       from: body.subject
     risk: LOW
     concurrency: none
     preconditions:
-    - classification, content type and size within the tenant limits
+    - subject is required and resolved under the principal's scope; it is the file's scope record
+    - passport files only on a traveller subject; supplier documents only on a reservation or supplier
+    - content type from an allow-list (PDF, JPEG, PNG, CSV, XLSX), confirmed by server-side sniffing; size within
+      the tenant limit
     emits: []
     reversibility: irreversible
     ai_proposable: false
@@ -1786,7 +1885,8 @@ actions:
     risk: HIGH
     risk_escalation:
       to: CRITICAL
-      when: amount above the tenant setting money.critical_threshold (09 §2)
+      when: the amount, or the total of the same action on the same booking or payment within 24 hours, above the
+        tenant setting money.critical_threshold, compared in base currency (09 §2)
     concurrency: none
     money: true
     preconditions:
@@ -2196,23 +2296,25 @@ actions:
     automatable: false
   iam.issue_device_enrolment_code:
     phase: P1
-    summary: Issue a one-time enrolment code for a field user's device
+    summary: Issue a one-time enrolment code, delivered only to the field user's own verified contact point
     http:
       surface: console
       method: POST
       path: /memberships/{membership_id}/device-enrolment-codes
       tag: iam
     input: Empty
-    output: DeviceEnrolmentCode
+    output: CommandAccepted
     permission: iam.field_devices.manage
     scope:
       record: membership
       from: path.membership_id
     risk: HIGH
+    step_up: true
     concurrency: none
-    secret_output: true
     preconditions:
     - membership kind is field and ACTIVE
+    - the code is never returned to the staff member
+    - the field user is notified; enrolling a new device can revoke the previous one
     emits:
     - iam.device.enrolment_issued
     reversibility: irreversible
@@ -2473,6 +2575,8 @@ actions:
     concurrency: none
     preconditions:
     - file hash + row key idempotency (10 §5)
+    - rows may auto-commit only in a format declared by an approved connector contract; the commit is attributed
+      to the uploading staff member and requires their booking.create permission and scope
     emits:
     - intake.item.received
     reversibility: irreversible
@@ -2561,6 +2665,7 @@ actions:
     reversibility: irreversible
     ai_proposable: false
     automatable: true
+    policy_params: []
   intake.submit_item:
     phase: P3
     summary: Submit pasted text, an uploaded file or a manual draft for intake
@@ -2600,7 +2705,7 @@ actions:
     step_up: true
     concurrency: if_match
     emits:
-    - integ.integration.recovered
+    - integ.integration.connected
     reversibility: compensating:integ.disconnect_integration
     ai_proposable: false
     automatable: false
@@ -2646,7 +2751,7 @@ actions:
     step_up: true
     concurrency: if_match
     emits:
-    - integ.integration.paused
+    - integ.integration.disconnected
     reversibility: irreversible
     ai_proposable: false
     automatable: false
@@ -2674,7 +2779,9 @@ actions:
     automatable: false
   integ.receive_webhook:
     phase: P3
-    summary: Ingress — quarantine, verify signature/timestamp, dedupe, then process (`10` §5)
+    summary: 'Ingress — verify signature/timestamp in memory, dedupe, store the verified body, then dispatch by
+      integration kind: source → external records and intake; payment → pay.apply_provider_event; channel → comm.receive_inbound
+      / comm.apply_delivery_receipt; inbound mail → intake.capture_inbound'
     actor: integration
     input: Empty
     output: CommandAccepted
@@ -3131,6 +3238,8 @@ actions:
     reversibility: irreversible
     ai_proposable: true
     automatable: true
+    policy_params:
+    - kind
   ops.open_issue:
     phase: P4
     summary: Open an issue on a job, segment, booking or customer
@@ -3154,6 +3263,9 @@ actions:
     reversibility: compensating:ops.change_issue_status
     ai_proposable: true
     automatable: true
+    policy_params:
+    - kind
+    - severity
   ops.override_rule:
     phase: P4
     summary: Override a failing BLOCK readiness rule for one job (permission + reason)
@@ -3220,7 +3332,9 @@ actions:
     concurrency: if_match
     preconditions:
     - each step is an allowed job edge, applied in order (23 §6.2)
-    - the active assignment is a supplier, or a field resource recorded as without the app
+    - the active assignment is a supplier, or a driver/representative/guide with uses_field_app = false
+    - each step time is ≤ now and ≥ the assignment's creation; COMPLETED of a supplier job carries evidence (note
+      or file)
     - source and reason are recorded; cash cannot be recorded here
     emits:
     - ops.job.acknowledged
@@ -3230,7 +3344,7 @@ actions:
     - ops.job.completed
     - ops.job.aborted
     reversibility: irreversible
-    ai_proposable: true
+    ai_proposable: false
     automatable: false
   ops.report_incident:
     phase: P4
@@ -3475,7 +3589,8 @@ actions:
     risk: HIGH
     risk_escalation:
       to: CRITICAL
-      when: amount above the tenant setting money.critical_threshold (09 §2)
+      when: the amount, or the total of the same action on the same booking or payment within 24 hours, above the
+        tenant setting money.critical_threshold, compared in base currency (09 §2)
     concurrency: none
     money: true
     emits:
@@ -3591,7 +3706,8 @@ actions:
     risk: HIGH
     risk_escalation:
       to: CRITICAL
-      when: amount above the tenant setting money.critical_threshold (09 §2)
+      when: the amount, or the total of the same action on the same booking or payment within 24 hours, above the
+        tenant setting money.critical_threshold, compared in base currency (09 §2)
     step_up: true
     concurrency: none
     money: true
@@ -3666,7 +3782,8 @@ actions:
     risk: HIGH
     risk_escalation:
       to: CRITICAL
-      when: amount above the tenant setting money.critical_threshold (09 §2)
+      when: the amount, or the total of the same action on the same booking or payment within 24 hours, above the
+        tenant setting money.critical_threshold, compared in base currency (09 §2)
     concurrency: none
     money: true
     preconditions:
@@ -3776,35 +3893,6 @@ actions:
     reversibility: irreversible
     ai_proposable: false
     automatable: false
-  portal.issue_trip_link:
-    phase: P5
-    summary: Issue a single-use My Trip link and send it with an approved template
-    http:
-      surface: console
-      method: POST
-      path: /bookings/{booking_id}/trip-link
-      tag: portal
-    input: TripLinkIssue
-    output: CommandAccepted
-    permission: comm.send
-    scope:
-      record: booking
-      from: path.booking_id
-    risk: HIGH
-    concurrency: none
-    preconditions:
-    - the link is never returned in the response; it is delivered only through the template message to the resolved
-      recipient
-    - single use, short TTL, purpose trip_access (16 §2)
-    emits:
-    - comm.trip_link.issued
-    - comm.message.queued
-    reversibility: irreversible
-    ai_proposable: true
-    automatable: true
-    policy_params:
-    - recipient_role
-    - channel
   portal.send_message:
     phase: P5
     summary: Customer writes in their own trip conversation

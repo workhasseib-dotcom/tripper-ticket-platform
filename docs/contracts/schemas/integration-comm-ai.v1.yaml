@@ -420,3 +420,36 @@ schemas:
       kind: {type: string, enum: [voucher, invoice, receipt, itinerary, quote, name_board, supplier_confirmation, manifest]}
       language: {type: string, maxLength: 10}
       body: {type: string, minLength: 1, maxLength: 200000, description: Deterministic HTML template (25 §4)}
+  ChannelAccount:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      channel: {type: string, enum: [whatsapp, email, sms]}
+      provider: {type: string}
+      sender_identity: {type: string}
+      status: {$ref: '#/components/schemas/MasterStatus'}
+  ChannelAccountCreate:
+    type: object
+    additionalProperties: false
+    required: [channel, provider, sender_identity]
+    properties:
+      channel: {type: string, enum: [whatsapp, email, sms]}
+      provider: {type: string, pattern: "^[a-z0-9_]{2,40}$"}
+      sender_identity: {type: string, maxLength: 200}
+      credentials: {type: object, writeOnly: true, description: Moved to the secrets manager in the same request; never stored in the database}
+  DocumentTemplate:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      kind: {type: string, enum: [voucher, invoice, receipt, itinerary, quote, name_board, supplier_confirmation, manifest]}
+      status: {$ref: '#/components/schemas/MasterStatus'}
+      versions:
+        type: array
+        items:
+          type: object
+          properties:
+            id: {$ref: '#/components/schemas/Uuid'}
+            version: {type: integer}
+            language: {type: string}

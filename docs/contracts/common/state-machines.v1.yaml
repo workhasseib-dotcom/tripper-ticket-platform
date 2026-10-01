@@ -341,6 +341,22 @@ machines:
       - [HELD, CONVERTED]
       - [HELD, RELEASED]
       - [HELD, EXPIRED]
+  file_upload:
+    section: "8b"
+    columns: [doc.file.upload_status]
+    kind: commanded
+    values: [PENDING, SCANNING, AVAILABLE, REJECTED]
+    final: [AVAILABLE, REJECTED]
+    transitions:
+      - [PENDING, SCANNING]
+      - [SCANNING, AVAILABLE]
+      - [SCANNING, REJECTED]
+  flight_status:
+    section: "8b"
+    columns: [ops.flight_watch.last_status]
+    kind: reported
+    values: [SCHEDULED, DELAYED, DEPARTED, LANDED, CANCELLED, DIVERTED, UNKNOWN]
+    final: []
   message:
     section: "9"
     columns: [comm.message.status]

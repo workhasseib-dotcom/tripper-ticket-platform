@@ -107,6 +107,7 @@ permissions:
   comm.draft: {surface: console, desc: Draft messages}
   comm.send: {surface: console, desc: Send own drafts}
   comm.approve: {surface: console, desc: Approve or reject messages pending approval}
+  comm.channels.manage: {surface: console, desc: Configure messaging channel accounts (credentials in the secrets manager), step_up: true}
   comm.templates.manage: {surface: console, desc: Manage message templates, step_up: true}
   doc.read: {surface: console, desc: Read generated documents and file metadata}
   doc.generate: {surface: console, desc: Generate documents}

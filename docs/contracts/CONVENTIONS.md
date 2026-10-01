@@ -119,6 +119,11 @@ unknown e-mail and wrong password.
 
 `detail` texts are localized from `message_key` via `Accept-Language`; codes are stable.
 
+### 6a. Reason codes
+Commands that need a reason take free text `reason` (kept in the audit record) and an optional
+`reason_code` (`^[a-z0-9_]{1,60}$`, from a per-tenant list in settings, default `unspecified`).
+Events carry only `reason_code` — never free text, which may contain personal data.
+
 ## 7. Money
 
 - JSON: `{ "amount_minor": 12345, "currency": "EUR" }`. `amount_minor` is a JSON integer in the
@@ -242,7 +247,10 @@ Only actions with `automatable: true` (listed with a reason in `automatable_revi
 automated; never money movements, cancellations, four-eyes or CRITICAL actions (OD-21(e)). A
 policy may fix only the action's `policy_params`; recipients and records always come from the
 trigger record. Approval of a policy is four-eyes (approver ≠ creator) and the approver must hold
-the action's own permission.
+the action's own permission. Every automatable action declares its `policy_params` (possibly
+empty). Policies and AI proposals are separate paths: a policy runs only from its own trigger
+event, and an AI proposal of a MEDIUM or HIGH action always waits for a human approval — a policy
+never executes it.
 
 ### 16.4 Risk escalation
 `risk_escalation` raises an action to CRITICAL above a tenant threshold (e.g. refunds, payment

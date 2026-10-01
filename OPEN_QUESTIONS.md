@@ -48,7 +48,7 @@ recommendation where one exists; the owner decides.
 | ID | Question | Resolve by |
 |---|---|---|
 | OQ-PRD-1 | MVP success criteria thresholds (`00` §8) | P0 approval |
-| OQ-AI-2 | Confidence thresholds for auto-commit of intake fields; eval regression thresholds | P7 (after labelled sample) |
+| OQ-AI-2 | Confidence thresholds for **pre-filling** intake fields for review (unauthenticated sources never auto-commit, `23` §10); eval regression thresholds | P7 (after labelled sample) |
 | OQ-AI-5 | Whether to offer RLS-bound text-to-SQL exploration over reporting views | P12 |
 | OQ-SEC-1 | Legal review: GDPR, Egypt PDPL (Law 151/2020), lawful basis for operational vs marketing messages, processor register, cross-border transfers | Before first production tenant |
 | OQ-SEC-3 | Retention of AI prompts/outputs and raw provider payloads | P7 |

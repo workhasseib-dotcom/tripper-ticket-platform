@@ -1942,6 +1942,20 @@
       "x-aggregate": "external_record",
       "x-data-classification": "internal"
     },
+    "integ.integration.connected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "integration_id"
+      ],
+      "properties": {
+        "integration_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "integration",
+      "x-data-classification": "internal"
+    },
     "integ.integration.created": {
       "type": "object",
       "additionalProperties": false,
@@ -1975,6 +1989,25 @@
         "error_code": {
           "type": "string",
           "maxLength": 200
+        }
+      },
+      "x-aggregate": "integration",
+      "x-data-classification": "internal"
+    },
+    "integ.integration.disconnected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "integration_id",
+        "reason_code"
+      ],
+      "properties": {
+        "integration_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "reason_code": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,60}$"
         }
       },
       "x-aggregate": "integration",
