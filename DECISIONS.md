@@ -28,7 +28,7 @@ service-type part of ADR-0024, ACCEPTED by the owner (OD-21, 2026-10-01).
 ## Owner decisions — OPEN
 
 Open: OD-01…OD-07, OD-09…OD-13, OD-15…OD-20 in `OPEN_QUESTIONS.md`; partly decided: OD-08 (recognition
-principle decided) and OD-21(a) (two sub-points to confirm); decided: OD-14 (via OD-21(h)), OD-21 (rest), OD-22, OD-23.
+principle decided); decided: OD-14 (via OD-21(h)), OD-21 (all items), OD-22, OD-23.
 
 ## Owner decisions — given 2026-10-01
 
@@ -58,4 +58,7 @@ principle decided) and OD-21(a) (two sub-points to confirm); decided: OD-14 (via
 - **Hotel proposals APPROVED** (owner's words: "اقتراحتك كلها صح و ممتاز"): hold availability with the hotel while the
   quote is open and finalize the hotel confirmation after payment; B2B agreement terms =
   prepayment %, credit limit, due days.
+- **OD-21(a) remaining points APPROVED** (owner: "موافق على النقطتين في OD-21(a)"): the booking
+  payment status is derived from ledger postings, never entered by hand (`23` §7.4); an Issue is a
+  separate record linked to the job, not a job state (`23` §0, §13). OD-21 is fully decided.
 

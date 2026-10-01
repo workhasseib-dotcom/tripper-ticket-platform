@@ -12,7 +12,7 @@ the named events listed in `07-EVENTS.md` (e.g. `booking.item.confirmed`). Consu
 need lifecycle tracking subscribe to `status_changed`; the catalogue is therefore complete by
 construction.
 
-## 0. Deviations from the mission's draft statuses (OD-21)
+## 0. Deviations from the mission's draft statuses (OD-21 — all approved by the owner, 2026-10-01)
 
 1. **Inquiry and quote are not booking states — APPROVED by the owner (2026-10-01).** Customers
    compare prices with several companies (foreign or Egyptian), groups ask for discounts, and

@@ -32,9 +32,9 @@ recommendation where one exists; the owner decides.
 | OD-23 | Hotel prepayment and fees: full prepayment or deposit? Same charge as the hotel or an extra company fee? — **DECIDED 2026-10-01:** B2C pays the full amount before confirmation; B2B per contract terms; the customer is charged the same as the hotel's cancellation/no-show charge, plus an optional company fee configurable in settings | Customer terms, refunds, postings | — | — |
 
 **OD-21 status (2026-10-01):**
-- (a) inquiry/quote separated from bookings, instant bookings `CONFIRMED` — **APPROVED**.
-  *Still to confirm within (a):* derived booking payment status (`23` §7.4) and "`ISSUE` is not
-  a job state" (not covered by the owner's answers so far).
+- (a) inquiry/quote separated from bookings, instant bookings `CONFIRMED` — **APPROVED**;
+  derived booking payment status (`23` §7.4) and "`ISSUE` is not a job state" — **APPROVED**
+  (owner: "موافق على النقطتين في OD-21(a)").
 - (b) AI as a module inside api/worker, no separate `/apps/ai` deployable — **APPROVED**.
 - (c) Transfer/Tour/Hotel/Package as service-type plug-ins — **APPROVED**.
 - (d) CRITICAL risk class, never proposed by agents in v1 — **APPROVED**.

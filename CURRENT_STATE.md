@@ -10,7 +10,7 @@ Updated: 2026-10-01
 | Databases / environments | None created |
 | Production impact | None. Travel Hub Production untouched |
 | Relationship to other projects | Independent of Travel Hub Production and of the Tripper Ticket platform (no shared code, data, credentials). OD-02 open |
-| Next safe action | Owner reviews the package and answers the open decisions. **Before contracts/skeleton (P0):** OD-04, OD-05, OD-20, and the two sub-points of OD-21(a). (OD-14 decided via OD-21(h).) **Before P1:** OD-06, OD-19, OQ-OPS-1. **Before P2–P6:** OD-08, OD-09, OD-10, OD-11, OD-12, OD-13, OD-16, OD-17. **Before P13 (TripperTicket adapter):** OD-02. OD-01/03/07/15/18 as early as possible |
+| Next safe action | Owner reviews the package and answers the open decisions. **Before contracts/skeleton (P0):** OD-04, OD-05, OD-20. (OD-14 decided via OD-21(h); OD-21 fully decided.) **Before P1:** OD-06, OD-19, OQ-OPS-1. **Before P2–P6:** OD-08, OD-09, OD-10, OD-11, OD-12, OD-13, OD-16, OD-17. **Before P13 (TripperTicket adapter):** OD-02. OD-01/03/07/15/18 as early as possible |
 | After approval | Contracts v1 (OpenAPI, events, action registry, adapter interface) → monorepo skeleton + CI → Phase 1 |
 
 ## How to resume (any new session)
