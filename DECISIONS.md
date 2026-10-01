@@ -73,3 +73,7 @@ principle decided); decided: OD-04, OD-05, OD-20 (principle; names pending), OD-
   private GitHub repository under the owning entity, never in the public `travelhub` repository;
   the platform gets its own domain/subdomain, separate from Travel Hub's. The account/organization,
   repository name and domain name are still to be supplied by the owner.
+- **P0 contracts go-ahead** (owner: "موافق، ابدأ P0 Contracts", 2026-10-01): contracts v1 drafted in
+  `docs/contracts/` (conventions, registry, queries, generated OpenAPI 3.1, events, adapter
+  interface, posting rules with vectors, database conventions). The contracts are a DRAFT for
+  owner review; the architect proposals inside them are listed as OQ-CON-1 … OQ-CON-7.

@@ -1,0 +1,176 @@
+# Read operations (GET), pre-tenant auth operations and ingress. Commands come only from
+# actions/registry.v1.yaml. Every list is cursor-paginated (CONVENTIONS §10) and scope-filtered.
+# Param types: uuid | date | string | integer | boolean | <SchemaName> | status:<machine> | enum:[...]
+version: 1
+queries:
+  # identity / tenancy / audit
+  me.get: {phase: P1, http: {surface: console, path: /me, tag: iam}, permission: none, output: Me}
+  tenancy.list_settings: {phase: P1, http: {surface: console, path: /settings, tag: tenancy}, permission: tenancy.settings.view, output: TenantSetting, list: true}
+  tenancy.list_branches: {phase: P1, http: {surface: console, path: /branches, tag: tenancy}, permission: none, output: Branch, list: true}
+  iam.list_memberships:
+    phase: P1
+    http: {surface: console, path: /memberships, tag: iam}
+    permission: iam.members.view
+    output: Membership
+    list: true
+    params: {status: "status:membership", kind: MembershipKind, branch_id: uuid, q: string}
+  iam.get_membership: {phase: P1, http: {surface: console, path: "/memberships/{membership_id}", tag: iam}, permission: iam.members.view, output: Membership, etag: true}
+  iam.list_roles: {phase: P1, http: {surface: console, path: /roles, tag: iam}, permission: iam.members.view, output: Role, list: true}
+  iam.list_sessions:
+    phase: P1
+    http: {surface: console, path: /sessions, tag: iam}
+    permission: none
+    note: Own sessions; with iam.sessions.manage also other members' sessions (membership_id filter)
+    output: Session
+    list: true
+    params: {membership_id: uuid}
+  audit.list_events:
+    phase: P1
+    http: {surface: console, path: /audit-events, tag: audit}
+    permission: audit.view
+    output: AuditEvent
+    list: true
+    params: {resource_type: string, resource_id: uuid, actor_id: uuid, from: date, to: date, action: string}
+  # customer
+  customer.list:
+    phase: P2
+    http: {surface: console, path: /customers, tag: customer}
+    permission: customer.read
+    output: Customer
+    list: true
+    params: {q: string, tag: string, status: "status:master_data", organization_id: uuid}
+    sort: [display_name, created_at]
+  customer.get: {phase: P2, http: {surface: console, path: "/customers/{customer_id}", tag: customer}, permission: customer.read, output: Customer, etag: true}
+  customer.list_organizations: {phase: P2, http: {surface: console, path: /organizations, tag: customer}, permission: customer.read, output: Organization, list: true, params: {q: string}}
+  customer.get_organization: {phase: P2, http: {surface: console, path: "/organizations/{organization_id}", tag: customer}, permission: customer.read, output: Organization, etag: true}
+  customer.get_traveller: {phase: P2, http: {surface: console, path: "/travellers/{traveller_id}", tag: customer}, permission: customer.read, output: Traveller, etag: true}
+  # catalog / supply
+  catalog.list_locations: {phase: P2, http: {surface: console, path: /locations, tag: catalog}, permission: catalog.read, output: Location, list: true, params: {kind: string, q: string, zone_id: uuid}}
+  catalog.list_routes: {phase: P2, http: {surface: console, path: /routes, tag: catalog}, permission: catalog.read, output: Route, list: true, params: {origin_zone_id: uuid, destination_zone_id: uuid}}
+  catalog.list_products: {phase: P2, http: {surface: console, path: /products, tag: catalog}, permission: catalog.read, output: Product, list: true, params: {service_type: ServiceType, status: "status:master_data", q: string}}
+  catalog.get_product: {phase: P2, http: {surface: console, path: "/products/{product_id}", tag: catalog}, permission: catalog.read, output: Product, etag: true}
+  catalog.list_variants: {phase: P2, http: {surface: console, path: "/products/{product_id}/variants", tag: catalog}, permission: catalog.read, output: ProductVariant, list: true}
+  catalog.list_rates: {phase: P2, http: {surface: console, path: /rates, tag: catalog}, permission: catalog.read, output: Rate, list: true, params: {product_variant_id: uuid, on_date: date, channel: "enum:[direct,b2b,marketplace]", organization_id: uuid}}
+  catalog.list_company_fee_rules: {phase: P10, http: {surface: console, path: /company-fee-rules, tag: catalog}, permission: catalog.read, output: CompanyFeeRule, list: true}
+  supply.list_suppliers: {phase: P2, http: {surface: console, path: /suppliers, tag: supply}, permission: supply.read, output: Supplier, list: true, params: {kind: string, status: "status:master_data", q: string}}
+  supply.get_supplier: {phase: P2, http: {surface: console, path: "/suppliers/{supplier_id}", tag: supply}, permission: supply.read, output: Supplier, etag: true}
+  supply.list_supplier_rates: {phase: P2, http: {surface: console, path: /supplier-rates, tag: supply}, permission: finance.cost.view, output: SupplierRate, list: true, params: {supplier_id: uuid, product_variant_id: uuid, on_date: date}}
+  supply.list_drivers: {phase: P2, http: {surface: console, path: /drivers, tag: supply}, permission: supply.read, output: Driver, list: true, params: {branch_id: uuid, status: "status:master_data", language: string}}
+  supply.list_vehicles: {phase: P2, http: {surface: console, path: /vehicles, tag: supply}, permission: supply.read, output: Vehicle, list: true, params: {status: "status:master_data", min_pax: integer}}
+  # booking
+  booking.list:
+    phase: P2
+    http: {surface: console, path: /bookings, tag: booking}
+    permission: booking.read
+    output: BookingSummary
+    list: true
+    params: {status: "status:booking", payment_status: "status:booking_payment_status", branch_id: uuid, customer_id: uuid, service_from: date, service_to: date, source_channel: SourceChannel, q: string}
+    sort: [first_service_date, created_at]
+  booking.get: {phase: P2, http: {surface: console, path: "/bookings/{booking_id}", tag: booking}, permission: booking.read, output: Booking, etag: true}
+  booking.list_changes: {phase: P2, http: {surface: console, path: "/bookings/{booking_id}/changes", tag: booking}, permission: booking.read, output: BookingChange, list: true}
+  booking.quote_item_cancellation: {phase: P2, http: {surface: console, path: "/booking-items/{booking_item_id}/cancellation-quote", tag: booking}, permission: booking.cancel, output: CancellationQuote}
+  booking.quote_segment_cancellation: {phase: P2, http: {surface: console, path: "/segments/{segment_id}/cancellation-quote", tag: booking}, permission: booking.cancel, output: CancellationQuote}
+  booking.quote_booking_cancellation: {phase: P2, http: {surface: console, path: "/bookings/{booking_id}/cancellation-quote", tag: booking}, permission: booking.cancel, output: CancellationQuote}
+  booking.quote_no_show: {phase: P2, http: {surface: console, path: "/segments/{segment_id}/no-show-quote", tag: booking}, permission: booking.outcome.record, output: CancellationQuote}
+  booking.get_finance: {phase: P6, http: {surface: console, path: "/bookings/{booking_id}/finance", tag: booking}, permission: pay.read, output: BookingFinance}
+  booking.list_reservations:
+    phase: P4
+    http: {surface: console, path: /reservations, tag: booking}
+    permission: booking.read
+    output: Reservation
+    list: true
+    params: {status: "status:reservation", supplier_id: uuid, service_from: date, service_to: date}
+  quote.list_holds: {phase: P10, http: {surface: console, path: "/quote-versions/{quote_version_id}/holds", tag: quote}, permission: booking.read, output: AvailabilityHold, list: true}
+  # operations
+  ops.board:
+    phase: P4
+    http: {surface: console, path: /jobs, tag: operations}
+    permission: ops.read
+    output: JobBoardRow
+    list: true
+    params:
+      view: "enum:[today,tomorrow,arrivals,departures,tours,transfers,issues,unassigned,delayed,pending_confirmation]"
+      local_date: date
+      branch_id: uuid
+      status: "status:operation_job"
+      risk_level: "status:risk_level"
+      driver_id: uuid
+      supplier_id: uuid
+      service_type: ServiceType
+      source_channel: SourceChannel
+    sort: [scheduled, risk_level]
+  ops.get_job: {phase: P4, http: {surface: console, path: "/jobs/{job_id}", tag: operations}, permission: ops.read, output: Job, etag: true}
+  ops.list_candidates:
+    phase: P4
+    http: {surface: console, path: "/jobs/{job_id}/candidates", tag: operations}
+    permission: ops.dispatch
+    note: Deterministic candidates (availability, capacity, language, licence, conflicts, travel time); AI may only rank and explain
+    output: Assignment
+    list: true
+  ops.list_runs: {phase: P4, http: {surface: console, path: /runs, tag: operations}, permission: ops.read, output: Run, list: true, params: {local_date: date, status: "status:run", driver_id: uuid}}
+  ops.get_run: {phase: P4, http: {surface: console, path: "/runs/{run_id}", tag: operations}, permission: ops.read, output: Run, etag: true}
+  ops.list_issues: {phase: P4, http: {surface: console, path: /issues, tag: operations}, permission: ops.read, output: Issue, list: true, params: {status: "status:issue", kind: IssueKind, owner_membership_id: uuid, subject_id: uuid}}
+  ops.get_issue: {phase: P4, http: {surface: console, path: "/issues/{issue_id}", tag: operations}, permission: ops.read, output: Issue, etag: true}
+  ops.list_incidents: {phase: P4, http: {surface: console, path: /incidents, tag: operations}, permission: ops.incidents.view, output: Incident, list: true, params: {status: "status:incident"}}
+  ops.list_manifests: {phase: P5, http: {surface: console, path: /manifests, tag: operations}, permission: ops.read, output: Manifest, list: true, params: {local_date: date, kind: "enum:[driver,supplier,day]", subject_id: uuid}}
+  console.stream: {phase: P4, http: {surface: console, path: /stream, tag: live, content_type: text/event-stream}, permission: none, output: StreamNotice, stream: true}
+  # payments / finance
+  pay.list_payment_intents: {phase: P6, http: {surface: console, path: /payment-intents, tag: payments}, permission: pay.read, output: PaymentIntent, list: true, params: {booking_id: uuid, status: "status:payment_intent"}}
+  pay.list_payments: {phase: P6, http: {surface: console, path: /payments, tag: payments}, permission: pay.read, output: Payment, list: true, params: {booking_id: uuid, method: "enum:[card,bank,cash,b2b,marketplace]", status: "status:payment", received_from: date, received_to: date}}
+  pay.get_payment: {phase: P6, http: {surface: console, path: "/payments/{payment_id}", tag: payments}, permission: pay.read, output: Payment, etag: true}
+  pay.list_refunds: {phase: P6, http: {surface: console, path: /refunds, tag: payments}, permission: pay.read, output: Refund, list: true, params: {status: "status:refund", payment_id: uuid}}
+  pay.list_cash_collections: {phase: P6, http: {surface: console, path: /cash-collections, tag: payments}, permission: pay.read, output: CashCollection, list: true, params: {status: "status:cash_collection", driver_id: uuid, collected_from: date, collected_to: date}}
+  fin.list_accounts: {phase: P6, http: {surface: console, path: /ledger-accounts, tag: finance}, permission: fin.read, output: LedgerAccount, list: true}
+  fin.list_entries: {phase: P6, http: {surface: console, path: /journal-entries, tag: finance}, permission: fin.read, output: JournalEntry, list: true, params: {booking_id: uuid, source_type: string, effective_from: date, effective_to: date, account_id: uuid}}
+  fin.get_entry: {phase: P6, http: {surface: console, path: "/journal-entries/{entry_id}", tag: finance}, permission: fin.read, output: JournalEntry}
+  fin.list_open_items: {phase: P6, http: {surface: console, path: /open-items, tag: finance}, permission: fin.read, output: OpenItem, list: true, params: {kind: "enum:[receivable,payable]", party_id: uuid, status: "status:open_item", due_before: date}}
+  fin.list_settlements: {phase: P6, http: {surface: console, path: /settlements, tag: finance}, permission: fin.read, output: Settlement, list: true, params: {status: "status:settlement", party_id: uuid}}
+  fin.get_settlement: {phase: P6, http: {surface: console, path: "/settlements/{settlement_id}", tag: finance}, permission: fin.read, output: Settlement, etag: true}
+  fin.list_periods: {phase: P6, http: {surface: console, path: /periods, tag: finance}, permission: fin.read, output: FinancialPeriod, list: true}
+  fx.list_rates: {phase: P6, http: {surface: console, path: /fx-rates, tag: finance}, permission: fin.read, output: ExchangeRate, list: true, params: {base: Currency, quote: Currency, kind: "enum:[reference,booking,settlement]"}}
+  wf.list_approval_requests: {phase: P6, http: {surface: console, path: /approval-requests, tag: approvals}, permission: none, note: Requests the principal may approve or has made, output: ApprovalRequest, list: true, params: {status: "status:approval_request"}}
+  # intake / integrations
+  intake.list_items: {phase: P3, http: {surface: console, path: /intake-items, tag: intake}, permission: intake.read, output: IntakeItem, list: true, params: {status: "status:intake_item", source_kind: string, intent: "enum:[NEW,AMEND,CANCEL,UNKNOWN]"}}
+  intake.get_item: {phase: P3, http: {surface: console, path: "/intake-items/{intake_item_id}", tag: intake}, permission: intake.read, output: IntakeItem, etag: true}
+  integ.list_integrations: {phase: P3, http: {surface: console, path: /integrations, tag: integrations}, permission: integ.read, output: Integration, list: true}
+  integ.get_integration: {phase: P3, http: {surface: console, path: "/integrations/{integration_id}", tag: integrations}, permission: integ.read, output: Integration, etag: true}
+  integ.list_external_records: {phase: P3, http: {surface: console, path: /external-records, tag: integrations}, permission: integ.read, output: ExternalRecord, list: true, params: {integration_id: uuid, sync_state: "status:external_record_sync", external_id: string}}
+  # communication / documents
+  comm.list_conversations: {phase: P5, http: {surface: console, path: /conversations, tag: communication}, permission: comm.read, output: Conversation, list: true, params: {customer_id: uuid, booking_id: uuid, status: "status:conversation"}}
+  comm.list_messages: {phase: P5, http: {surface: console, path: "/conversations/{conversation_id}/messages", tag: communication}, permission: comm.read, output: Message, list: true}
+  comm.list_pending_messages: {phase: P5, http: {surface: console, path: /messages, tag: communication}, permission: comm.approve, output: Message, list: true, params: {status: "status:message"}}
+  comm.list_templates: {phase: P5, http: {surface: console, path: /message-templates, tag: communication}, permission: comm.read, output: MessageTemplate, list: true}
+  doc.list_documents: {phase: P5, http: {surface: console, path: /documents, tag: documents}, permission: doc.read, output: Document, list: true, params: {subject_type: string, subject_id: uuid, kind: string}}
+  # AI / automation
+  ai.list_actions: {phase: P7, http: {surface: console, path: /ai-actions, tag: ai}, permission: ai.approvals.view, output: AiAction, list: true, params: {status: "status:ai_action", risk_class: RiskClass, agent: string}}
+  ai.get_action: {phase: P7, http: {surface: console, path: "/ai-actions/{ai_action_id}", tag: ai}, permission: ai.approvals.view, output: AiAction, etag: true}
+  wf.list_policies: {phase: P5, http: {surface: console, path: /automation-policies, tag: automation}, permission: wf.policies.manage, output: AutomationPolicy, list: true, params: {status: "status:automation_policy"}}
+  # field app
+  field.list_jobs: {phase: P4, http: {surface: field, path: /jobs, tag: field}, permission: field.jobs.read, output: FieldJob, list: true, params: {window: "enum:[today,tomorrow]"}}
+  field.get_job: {phase: P4, http: {surface: field, path: "/jobs/{job_id}", tag: field}, permission: field.jobs.read, output: FieldJob, etag: true}
+  field.list_cash_collections: {phase: P6, http: {surface: field, path: /cash-collections, tag: field}, permission: field.cash.record, output: CashCollection, list: true, params: {status: "status:cash_collection"}}
+  field.stream: {phase: P4, http: {surface: field, path: /stream, tag: field, content_type: text/event-stream}, permission: field.jobs.read, output: StreamNotice, stream: true}
+  # portal
+  portal.get_trip: {phase: P5, http: {surface: portal, path: /trip, tag: portal}, permission: portal.trip.read, output: Trip}
+  portal.list_messages: {phase: P5, http: {surface: portal, path: /messages, tag: portal}, permission: portal.trip.read, output: Message, list: true}
+  portal.get_document_url: {phase: P5, http: {surface: portal, path: "/documents/{document_id}/url", tag: portal}, permission: portal.trip.read, output: SignedUrl}
+  portal.list_supplier_items: {phase: P10, http: {surface: portal, path: /supplier/items, tag: portal}, permission: portal.supplier.read, output: SupplierPortalItem, list: true, params: {service_from: date, service_to: date}}
+  # partner API
+  partner.get_request: {phase: P13, http: {surface: partner, path: "/booking-requests/{intake_item_id}", tag: partner}, permission: partner.bookings.read, output: PartnerRequestStatus}
+  partner.list_requests: {phase: P13, http: {surface: partner, path: /booking-requests, tag: partner}, permission: partner.bookings.read, output: PartnerRequestStatus, list: true, params: {partner_reference: string}}
+
+# Pre-tenant authentication (no tenant context until a session is created). Not typed actions:
+# they create or end sessions; all are rate-limited and audited in audit.platform_event.
+auth_operations:
+  auth.login: {phase: P1, http: {surface: auth, method: POST, path: /login, tag: auth}, input: LoginRequest, output: LoginResult}
+  auth.verify_mfa: {phase: P1, http: {surface: auth, method: POST, path: /mfa/verify, tag: auth}, input: MfaVerifyRequest, output: LoginResult}
+  auth.list_memberships: {phase: P1, http: {surface: auth, method: GET, path: /memberships, tag: auth}, output: MembershipChoice, list: true}
+  auth.create_session: {phase: P1, http: {surface: auth, method: POST, path: /sessions, tag: auth}, input: SessionCreateRequest, output: SessionInfo}
+  auth.logout: {phase: P1, http: {surface: auth, method: POST, path: /logout, tag: auth}, input: Empty, output: Empty}
+  auth.redeem_magic_link: {phase: P5, http: {surface: auth, method: POST, path: /magic-links/redeem, tag: auth}, input: MagicLinkRedeemRequest, output: SessionInfo}
+  auth.enrol_field_device: {phase: P4, http: {surface: auth, method: POST, path: /field/enrol, tag: auth}, input: DeviceEnrolRequest, output: SessionInfo}
+  auth.accept_invitation: {phase: P1, http: {surface: auth, method: POST, path: /invitations/accept, tag: auth}, input: InvitationAcceptRequest, output: LoginResult}
+
+# Ingress: raw provider bodies; handled by the system action integ.receive_webhook.
+ingress_operations:
+  hooks.receive: {phase: P3, http: {surface: hooks, method: POST, path: "/{public_endpoint_id}", tag: webhooks}, action: integ.receive_webhook}

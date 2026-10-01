@@ -1,0 +1,3842 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "travel-os/events/payloads/v1",
+  "title": "Event payload schemas v1 (GENERATED from events/catalog.v1.yaml — do not edit)",
+  "$defs": {
+    "status_changed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to",
+        "actor_type"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "to": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "actor_type": {
+          "$ref": "travel-os/api/v1#/components/schemas/ActorType"
+        }
+      }
+    },
+    "ai.action.approved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ai_action_id",
+        "approved_by"
+      ],
+      "properties": {
+        "ai_action_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "approved_by": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "ai_action",
+      "x-data-classification": "internal"
+    },
+    "ai.action.executed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ai_action_id",
+        "action_name"
+      ],
+      "properties": {
+        "ai_action_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "action_name": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "ai_action",
+      "x-data-classification": "internal"
+    },
+    "ai.action.expired": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ai_action_id"
+      ],
+      "properties": {
+        "ai_action_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "ai_action",
+      "x-data-classification": "internal"
+    },
+    "ai.action.failed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ai_action_id",
+        "error_code"
+      ],
+      "properties": {
+        "ai_action_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "error_code": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "ai_action",
+      "x-data-classification": "internal"
+    },
+    "ai.action.invalid": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ai_action_id",
+        "action_name",
+        "reason_code"
+      ],
+      "properties": {
+        "ai_action_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "action_name": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "reason_code": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "ai_action",
+      "x-data-classification": "internal"
+    },
+    "ai.action.pending_approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ai_action_id",
+        "action_name",
+        "risk_class"
+      ],
+      "properties": {
+        "ai_action_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "action_name": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "risk_class": {
+          "$ref": "travel-os/api/v1#/components/schemas/RiskClass"
+        }
+      },
+      "x-aggregate": "ai_action",
+      "x-data-classification": "internal"
+    },
+    "ai.action.proposed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ai_action_id",
+        "action_name",
+        "risk_class"
+      ],
+      "properties": {
+        "ai_action_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "action_name": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "risk_class": {
+          "$ref": "travel-os/api/v1#/components/schemas/RiskClass"
+        },
+        "requested_by": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "ai_action",
+      "x-data-classification": "internal"
+    },
+    "ai.action.rejected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ai_action_id"
+      ],
+      "properties": {
+        "ai_action_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "ai_action",
+      "x-data-classification": "internal"
+    },
+    "ai.action.stale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ai_action_id"
+      ],
+      "properties": {
+        "ai_action_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "ai_action",
+      "x-data-classification": "internal"
+    },
+    "ai.settings.changed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "enabled"
+      ],
+      "properties": {
+        "scope": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "x-aggregate": "ai_policy",
+      "x-data-classification": "internal"
+    },
+    "booking.booking.cancelled": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id",
+        "reason"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.booking.completed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.booking.confirmed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.booking.created": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id",
+        "branch_id",
+        "source_channel"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "branch_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "source_channel": {
+          "$ref": "travel-os/api/v1#/components/schemas/SourceChannel"
+        },
+        "integration_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "quote_version_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.booking.in_service": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.booking.note_added": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.booking.rejected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id",
+        "reason"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "duplicate_of_booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.booking.travellers_changed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.item.added": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id",
+        "booking_item_id",
+        "service_type",
+        "fulfilment_mode"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_item_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "service_type": {
+          "$ref": "travel-os/api/v1#/components/schemas/ServiceType"
+        },
+        "fulfilment_mode": {
+          "$ref": "travel-os/api/v1#/components/schemas/FulfilmentMode"
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.item.cancelled": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id",
+        "booking_item_id",
+        "charge_ids"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_item_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "charge_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.item.completed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id",
+        "booking_item_id"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_item_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.item.confirmed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id",
+        "booking_item_id"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_item_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.item.declined": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id",
+        "booking_item_id",
+        "reason"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_item_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.item.failed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id",
+        "booking_item_id"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_item_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.item.in_service": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id",
+        "booking_item_id"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_item_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.item.no_show": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id",
+        "booking_item_id"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_item_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.item.outcome_corrected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id",
+        "booking_item_id",
+        "from",
+        "to",
+        "reason"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_item_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "from": {
+          "type": "string",
+          "enum": [
+            "REQUESTED",
+            "ON_REQUEST",
+            "CONFIRMED",
+            "IN_SERVICE",
+            "COMPLETED",
+            "NO_SHOW",
+            "FAILED",
+            "CANCELLED",
+            "DECLINED"
+          ]
+        },
+        "to": {
+          "type": "string",
+          "enum": [
+            "REQUESTED",
+            "ON_REQUEST",
+            "CONFIRMED",
+            "IN_SERVICE",
+            "COMPLETED",
+            "NO_SHOW",
+            "FAILED",
+            "CANCELLED",
+            "DECLINED"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.price.changed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id",
+        "booking_item_id",
+        "before",
+        "after"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_item_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "before": {
+          "$ref": "travel-os/api/v1#/components/schemas/Money"
+        },
+        "after": {
+          "$ref": "travel-os/api/v1#/components/schemas/Money"
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "financial"
+    },
+    "booking.reservation.amendment_declined": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id",
+        "reservation_id",
+        "supplier_id"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "reservation_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "supplier_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.reservation.cancelled": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id",
+        "reservation_id",
+        "supplier_id"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "reservation_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "supplier_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.reservation.confirmed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id",
+        "reservation_id",
+        "supplier_id"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "reservation_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "supplier_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.reservation.declined": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id",
+        "reservation_id",
+        "supplier_id"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "reservation_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "supplier_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.reservation.requested": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id",
+        "reservation_id",
+        "supplier_id"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "reservation_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "supplier_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.segment.cancelled": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id",
+        "segment_id",
+        "late"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "segment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "late": {
+          "type": "boolean"
+        },
+        "charge_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.segment.changed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id",
+        "segment_id",
+        "changed_fields"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "segment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "changed_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.segment.outcome_corrected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id",
+        "segment_id",
+        "from",
+        "to",
+        "reason"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "segment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "from": {
+          "type": "string",
+          "enum": [
+            "SCHEDULED",
+            "READY",
+            "IN_PROGRESS",
+            "DONE",
+            "NO_SHOW",
+            "FAILED",
+            "CANCELLED"
+          ]
+        },
+        "to": {
+          "type": "string",
+          "enum": [
+            "SCHEDULED",
+            "READY",
+            "IN_PROGRESS",
+            "DONE",
+            "NO_SHOW",
+            "FAILED",
+            "CANCELLED"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.segment.ready": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id",
+        "segment_id"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "segment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "booking.segment.scheduled": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking_id",
+        "segment_id",
+        "kind",
+        "local_date"
+      ],
+      "properties": {
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "segment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "kind": {
+          "$ref": "travel-os/api/v1#/components/schemas/SegmentKind"
+        },
+        "local_date": {
+          "$ref": "travel-os/api/v1#/components/schemas/LocalDate"
+        }
+      },
+      "x-aggregate": "booking",
+      "x-data-classification": "internal"
+    },
+    "catalog.company_fee_rule.created": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule_id"
+      ],
+      "properties": {
+        "rule_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "company_fee_rule",
+      "x-data-classification": "financial"
+    },
+    "catalog.location.created": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "location_id"
+      ],
+      "properties": {
+        "location_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "location",
+      "x-data-classification": "internal"
+    },
+    "catalog.product.created": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "product_id",
+        "service_type"
+      ],
+      "properties": {
+        "product_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "service_type": {
+          "$ref": "travel-os/api/v1#/components/schemas/ServiceType"
+        }
+      },
+      "x-aggregate": "product",
+      "x-data-classification": "internal"
+    },
+    "catalog.product.updated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "product_id"
+      ],
+      "properties": {
+        "product_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "product",
+      "x-data-classification": "internal"
+    },
+    "catalog.rate.created": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rate_id",
+        "product_variant_id"
+      ],
+      "properties": {
+        "rate_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "product_variant_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "rate",
+      "x-data-classification": "financial"
+    },
+    "catalog.route.created": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "route_id"
+      ],
+      "properties": {
+        "route_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "route",
+      "x-data-classification": "internal"
+    },
+    "comm.message.approved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_id"
+      ],
+      "properties": {
+        "message_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "message",
+      "x-data-classification": "internal"
+    },
+    "comm.message.delivered": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_id"
+      ],
+      "properties": {
+        "message_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "message",
+      "x-data-classification": "internal"
+    },
+    "comm.message.drafted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_id",
+        "channel",
+        "author_type"
+      ],
+      "properties": {
+        "message_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "conversation_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "channel": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "author_type": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "message",
+      "x-data-classification": "personal"
+    },
+    "comm.message.failed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_id",
+        "error_code"
+      ],
+      "properties": {
+        "message_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "error_code": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "message",
+      "x-data-classification": "internal"
+    },
+    "comm.message.queued": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_id",
+        "channel"
+      ],
+      "properties": {
+        "message_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "channel": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "template_version_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "message",
+      "x-data-classification": "internal"
+    },
+    "comm.message.read": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_id"
+      ],
+      "properties": {
+        "message_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "message",
+      "x-data-classification": "internal"
+    },
+    "comm.message.received": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_id",
+        "conversation_id"
+      ],
+      "properties": {
+        "message_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "conversation_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "message",
+      "x-data-classification": "personal"
+    },
+    "comm.message.sent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_id"
+      ],
+      "properties": {
+        "message_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "message",
+      "x-data-classification": "internal"
+    },
+    "customer.consent.granted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "customer_id",
+        "consent_id",
+        "purpose",
+        "channel"
+      ],
+      "properties": {
+        "customer_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "consent_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "purpose": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "channel": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "customer",
+      "x-data-classification": "personal"
+    },
+    "customer.consent.withdrawn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "customer_id",
+        "consent_id",
+        "purpose",
+        "channel"
+      ],
+      "properties": {
+        "customer_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "consent_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "purpose": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "channel": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "customer",
+      "x-data-classification": "personal"
+    },
+    "customer.customer.created": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "customer_id"
+      ],
+      "properties": {
+        "customer_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "customer",
+      "x-data-classification": "personal"
+    },
+    "customer.customer.merged": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "customer_id",
+        "merged_from"
+      ],
+      "properties": {
+        "customer_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "merged_from": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "customer",
+      "x-data-classification": "personal"
+    },
+    "customer.customer.updated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "customer_id",
+        "changed_fields"
+      ],
+      "properties": {
+        "customer_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "changed_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "x-aggregate": "customer",
+      "x-data-classification": "personal"
+    },
+    "customer.organization.created": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "organization_id"
+      ],
+      "properties": {
+        "organization_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "organization",
+      "x-data-classification": "internal"
+    },
+    "customer.organization.terms_changed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "organization_id"
+      ],
+      "properties": {
+        "organization_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "organization",
+      "x-data-classification": "financial"
+    },
+    "customer.traveller.created": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "traveller_id"
+      ],
+      "properties": {
+        "traveller_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "traveller",
+      "x-data-classification": "personal"
+    },
+    "customer.traveller.updated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "traveller_id",
+        "changed_fields"
+      ],
+      "properties": {
+        "traveller_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "changed_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "x-aggregate": "traveller",
+      "x-data-classification": "personal"
+    },
+    "doc.document.generated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "document_id",
+        "kind",
+        "subject_type",
+        "subject_id"
+      ],
+      "properties": {
+        "document_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "kind": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "subject_type": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "subject_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "document",
+      "x-data-classification": "internal"
+    },
+    "fin.entry.posted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entry_id",
+        "source_type",
+        "source_id",
+        "posting_key"
+      ],
+      "properties": {
+        "entry_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "source_type": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "source_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "posting_key": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "journal_entry",
+      "x-data-classification": "financial"
+    },
+    "fin.payable.opened": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "open_item_id",
+        "party_id",
+        "amount"
+      ],
+      "properties": {
+        "open_item_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "party_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "amount": {
+          "$ref": "travel-os/api/v1#/components/schemas/Money"
+        }
+      },
+      "x-aggregate": "open_item",
+      "x-data-classification": "financial"
+    },
+    "fin.payable.settled": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "open_item_id"
+      ],
+      "properties": {
+        "open_item_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "open_item",
+      "x-data-classification": "financial"
+    },
+    "fin.period.closed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "period_id"
+      ],
+      "properties": {
+        "period_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "financial_period",
+      "x-data-classification": "financial"
+    },
+    "fin.receivable.opened": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "open_item_id",
+        "amount"
+      ],
+      "properties": {
+        "open_item_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "amount": {
+          "$ref": "travel-os/api/v1#/components/schemas/Money"
+        }
+      },
+      "x-aggregate": "open_item",
+      "x-data-classification": "financial"
+    },
+    "fin.receivable.settled": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "open_item_id"
+      ],
+      "properties": {
+        "open_item_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "open_item",
+      "x-data-classification": "financial"
+    },
+    "fin.settlement.approved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "settlement_id"
+      ],
+      "properties": {
+        "settlement_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "settlement",
+      "x-data-classification": "financial"
+    },
+    "fin.settlement.executed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "settlement_id",
+        "amount"
+      ],
+      "properties": {
+        "settlement_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "amount": {
+          "$ref": "travel-os/api/v1#/components/schemas/Money"
+        }
+      },
+      "x-aggregate": "settlement",
+      "x-data-classification": "financial"
+    },
+    "fin.settlement.reversed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "settlement_id",
+        "reversing_settlement_id"
+      ],
+      "properties": {
+        "settlement_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "reversing_settlement_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "settlement",
+      "x-data-classification": "financial"
+    },
+    "iam.api_client.created": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "api_client_id",
+        "integration_id"
+      ],
+      "properties": {
+        "api_client_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "integration_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "api_client",
+      "x-data-classification": "internal"
+    },
+    "iam.api_client.revoked": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "api_client_id"
+      ],
+      "properties": {
+        "api_client_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "api_client",
+      "x-data-classification": "internal"
+    },
+    "iam.device.enrolment_issued": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "membership_id",
+        "expires_at"
+      ],
+      "properties": {
+        "membership_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "expires_at": {
+          "$ref": "travel-os/api/v1#/components/schemas/Instant"
+        }
+      },
+      "x-aggregate": "membership",
+      "x-data-classification": "internal"
+    },
+    "iam.membership.activated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "membership_id",
+        "kind"
+      ],
+      "properties": {
+        "membership_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "kind": {
+          "$ref": "travel-os/api/v1#/components/schemas/MembershipKind"
+        }
+      },
+      "x-aggregate": "membership",
+      "x-data-classification": "internal"
+    },
+    "iam.membership.invited": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "membership_id",
+        "kind"
+      ],
+      "properties": {
+        "membership_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "kind": {
+          "$ref": "travel-os/api/v1#/components/schemas/MembershipKind"
+        }
+      },
+      "x-aggregate": "membership",
+      "x-data-classification": "internal"
+    },
+    "iam.membership.revoked": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "membership_id",
+        "kind"
+      ],
+      "properties": {
+        "membership_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "kind": {
+          "$ref": "travel-os/api/v1#/components/schemas/MembershipKind"
+        }
+      },
+      "x-aggregate": "membership",
+      "x-data-classification": "internal"
+    },
+    "iam.membership.suspended": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "membership_id",
+        "kind"
+      ],
+      "properties": {
+        "membership_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "kind": {
+          "$ref": "travel-os/api/v1#/components/schemas/MembershipKind"
+        }
+      },
+      "x-aggregate": "membership",
+      "x-data-classification": "internal"
+    },
+    "iam.role.changed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role_id"
+      ],
+      "properties": {
+        "role_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "role",
+      "x-data-classification": "internal"
+    },
+    "iam.role_assignment.changed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "membership_id"
+      ],
+      "properties": {
+        "membership_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "membership",
+      "x-data-classification": "internal"
+    },
+    "iam.session.created": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "session_id",
+        "membership_id",
+        "surface"
+      ],
+      "properties": {
+        "session_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "membership_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "surface": {
+          "$ref": "travel-os/api/v1#/components/schemas/Surface"
+        }
+      },
+      "x-aggregate": "session",
+      "x-data-classification": "internal"
+    },
+    "iam.session.revoked": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "session_id",
+        "membership_id",
+        "surface"
+      ],
+      "properties": {
+        "session_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "membership_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "surface": {
+          "$ref": "travel-os/api/v1#/components/schemas/Surface"
+        }
+      },
+      "x-aggregate": "session",
+      "x-data-classification": "internal"
+    },
+    "intake.item.committed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intake_item_id",
+        "booking_id"
+      ],
+      "properties": {
+        "intake_item_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "intake_item",
+      "x-data-classification": "internal"
+    },
+    "intake.item.duplicate_detected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intake_item_id",
+        "booking_id"
+      ],
+      "properties": {
+        "intake_item_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "intake_item",
+      "x-data-classification": "internal"
+    },
+    "intake.item.failed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intake_item_id",
+        "error_code"
+      ],
+      "properties": {
+        "intake_item_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "error_code": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "intake_item",
+      "x-data-classification": "internal"
+    },
+    "intake.item.needs_review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intake_item_id",
+        "intent"
+      ],
+      "properties": {
+        "intake_item_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "intent": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "intake_item",
+      "x-data-classification": "internal"
+    },
+    "intake.item.proposed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intake_item_id",
+        "intent"
+      ],
+      "properties": {
+        "intake_item_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "intent": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "confidence_bp": {
+          "$ref": "travel-os/api/v1#/components/schemas/BasisPoints"
+        }
+      },
+      "x-aggregate": "intake_item",
+      "x-data-classification": "internal"
+    },
+    "intake.item.received": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intake_item_id",
+        "source_kind"
+      ],
+      "properties": {
+        "intake_item_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "source_kind": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "intake_item",
+      "x-data-classification": "internal"
+    },
+    "intake.item.rejected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intake_item_id"
+      ],
+      "properties": {
+        "intake_item_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "intake_item",
+      "x-data-classification": "internal"
+    },
+    "integ.external_record.changed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "external_record_id",
+        "provider",
+        "record_type"
+      ],
+      "properties": {
+        "external_record_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "provider": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "record_type": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "external_record",
+      "x-data-classification": "internal"
+    },
+    "integ.external_record.conflict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "external_record_id",
+        "fields"
+      ],
+      "properties": {
+        "external_record_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "x-aggregate": "external_record",
+      "x-data-classification": "internal"
+    },
+    "integ.external_record.orphaned": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "external_record_id"
+      ],
+      "properties": {
+        "external_record_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "external_record",
+      "x-data-classification": "internal"
+    },
+    "integ.external_record.received": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "external_record_id",
+        "provider",
+        "record_type"
+      ],
+      "properties": {
+        "external_record_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "provider": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "record_type": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "external_record",
+      "x-data-classification": "internal"
+    },
+    "integ.integration.created": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "integration_id",
+        "provider"
+      ],
+      "properties": {
+        "integration_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "provider": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "integration",
+      "x-data-classification": "internal"
+    },
+    "integ.integration.degraded": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "integration_id",
+        "error_code"
+      ],
+      "properties": {
+        "integration_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "error_code": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "integration",
+      "x-data-classification": "internal"
+    },
+    "integ.integration.paused": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "integration_id"
+      ],
+      "properties": {
+        "integration_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "integration",
+      "x-data-classification": "internal"
+    },
+    "integ.integration.recovered": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "integration_id"
+      ],
+      "properties": {
+        "integration_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "integration",
+      "x-data-classification": "internal"
+    },
+    "ops.assignment.accepted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assignment_id",
+        "job_id"
+      ],
+      "properties": {
+        "assignment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "job_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "operation_job",
+      "x-data-classification": "internal"
+    },
+    "ops.assignment.declined": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assignment_id",
+        "job_id"
+      ],
+      "properties": {
+        "assignment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "job_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "operation_job",
+      "x-data-classification": "internal"
+    },
+    "ops.assignment.expired": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assignment_id",
+        "job_id"
+      ],
+      "properties": {
+        "assignment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "job_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "operation_job",
+      "x-data-classification": "internal"
+    },
+    "ops.assignment.offered": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assignment_id",
+        "job_id",
+        "resource_type",
+        "resource_id"
+      ],
+      "properties": {
+        "assignment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "job_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "resource_type": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "resource_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "response_deadline": {
+          "$ref": "travel-os/api/v1#/components/schemas/Instant"
+        }
+      },
+      "x-aggregate": "operation_job",
+      "x-data-classification": "internal"
+    },
+    "ops.assignment.withdrawn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assignment_id",
+        "job_id"
+      ],
+      "properties": {
+        "assignment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "job_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "operation_job",
+      "x-data-classification": "internal"
+    },
+    "ops.flight.changed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "flight_watch_id",
+        "affected_segment_ids"
+      ],
+      "properties": {
+        "flight_watch_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "affected_segment_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "x-aggregate": "flight_watch",
+      "x-data-classification": "internal"
+    },
+    "ops.incident.reported": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "incident_id",
+        "job_id",
+        "severity"
+      ],
+      "properties": {
+        "incident_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "job_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "severity": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "incident",
+      "x-data-classification": "personal"
+    },
+    "ops.issue.dismissed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issue_id",
+        "kind",
+        "subject_id"
+      ],
+      "properties": {
+        "issue_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "kind": {
+          "$ref": "travel-os/api/v1#/components/schemas/IssueKind"
+        },
+        "subject_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "issue",
+      "x-data-classification": "internal"
+    },
+    "ops.issue.opened": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issue_id",
+        "kind",
+        "subject_type",
+        "subject_id",
+        "severity"
+      ],
+      "properties": {
+        "issue_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "kind": {
+          "$ref": "travel-os/api/v1#/components/schemas/IssueKind"
+        },
+        "subject_type": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "subject_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "severity": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "issue",
+      "x-data-classification": "internal"
+    },
+    "ops.issue.reopened": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issue_id",
+        "kind",
+        "subject_id"
+      ],
+      "properties": {
+        "issue_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "kind": {
+          "$ref": "travel-os/api/v1#/components/schemas/IssueKind"
+        },
+        "subject_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "issue",
+      "x-data-classification": "internal"
+    },
+    "ops.issue.resolved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issue_id",
+        "kind",
+        "subject_id"
+      ],
+      "properties": {
+        "issue_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "kind": {
+          "$ref": "travel-os/api/v1#/components/schemas/IssueKind"
+        },
+        "subject_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "issue",
+      "x-data-classification": "internal"
+    },
+    "ops.job.aborted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "job_id",
+        "at",
+        "reason"
+      ],
+      "properties": {
+        "job_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "at": {
+          "$ref": "travel-os/api/v1#/components/schemas/Instant"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "operation_job",
+      "x-data-classification": "internal"
+    },
+    "ops.job.acknowledged": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "job_id",
+        "at"
+      ],
+      "properties": {
+        "job_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "at": {
+          "$ref": "travel-os/api/v1#/components/schemas/Instant"
+        },
+        "device_seq": {
+          "type": "integer"
+        }
+      },
+      "x-aggregate": "operation_job",
+      "x-data-classification": "internal"
+    },
+    "ops.job.arrived": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "job_id",
+        "at"
+      ],
+      "properties": {
+        "job_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "at": {
+          "$ref": "travel-os/api/v1#/components/schemas/Instant"
+        },
+        "device_seq": {
+          "type": "integer"
+        }
+      },
+      "x-aggregate": "operation_job",
+      "x-data-classification": "internal"
+    },
+    "ops.job.assigned": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "job_id",
+        "assignment_id",
+        "resource_type",
+        "resource_id"
+      ],
+      "properties": {
+        "job_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "assignment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "resource_type": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "resource_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "operation_job",
+      "x-data-classification": "internal"
+    },
+    "ops.job.blocked": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "job_id",
+        "failing_rules"
+      ],
+      "properties": {
+        "job_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "failing_rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "x-aggregate": "operation_job",
+      "x-data-classification": "internal"
+    },
+    "ops.job.cancelled": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "job_id",
+        "late",
+        "reason"
+      ],
+      "properties": {
+        "job_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "late": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "operation_job",
+      "x-data-classification": "internal"
+    },
+    "ops.job.client_on_board": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "job_id",
+        "at"
+      ],
+      "properties": {
+        "job_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "at": {
+          "$ref": "travel-os/api/v1#/components/schemas/Instant"
+        },
+        "device_seq": {
+          "type": "integer"
+        }
+      },
+      "x-aggregate": "operation_job",
+      "x-data-classification": "internal"
+    },
+    "ops.job.completed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "job_id",
+        "at"
+      ],
+      "properties": {
+        "job_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "at": {
+          "$ref": "travel-os/api/v1#/components/schemas/Instant"
+        },
+        "device_seq": {
+          "type": "integer"
+        }
+      },
+      "x-aggregate": "operation_job",
+      "x-data-classification": "internal"
+    },
+    "ops.job.created": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "job_id",
+        "segment_id",
+        "part_no"
+      ],
+      "properties": {
+        "job_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "segment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "part_no": {
+          "type": "integer"
+        }
+      },
+      "x-aggregate": "operation_job",
+      "x-data-classification": "internal"
+    },
+    "ops.job.en_route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "job_id",
+        "at"
+      ],
+      "properties": {
+        "job_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "at": {
+          "$ref": "travel-os/api/v1#/components/schemas/Instant"
+        },
+        "device_seq": {
+          "type": "integer"
+        }
+      },
+      "x-aggregate": "operation_job",
+      "x-data-classification": "internal"
+    },
+    "ops.job.no_show": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "job_id",
+        "at"
+      ],
+      "properties": {
+        "job_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "at": {
+          "$ref": "travel-os/api/v1#/components/schemas/Instant"
+        }
+      },
+      "x-aggregate": "operation_job",
+      "x-data-classification": "internal"
+    },
+    "ops.job.ready": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "job_id"
+      ],
+      "properties": {
+        "job_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "operation_job",
+      "x-data-classification": "internal"
+    },
+    "ops.job.unassigned": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "job_id",
+        "assignment_id"
+      ],
+      "properties": {
+        "job_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "assignment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "operation_job",
+      "x-data-classification": "internal"
+    },
+    "ops.job.updated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "job_id",
+        "changed_fields"
+      ],
+      "properties": {
+        "job_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "changed_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "x-aggregate": "operation_job",
+      "x-data-classification": "internal"
+    },
+    "ops.job_event.conflicted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "job_id",
+        "job_event_id"
+      ],
+      "properties": {
+        "job_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "job_event_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "operation_job",
+      "x-data-classification": "internal"
+    },
+    "ops.run.cancelled": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id"
+      ],
+      "properties": {
+        "run_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "run",
+      "x-data-classification": "internal"
+    },
+    "ops.run.changed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id"
+      ],
+      "properties": {
+        "run_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "run",
+      "x-data-classification": "internal"
+    },
+    "ops.run.completed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id"
+      ],
+      "properties": {
+        "run_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "run",
+      "x-data-classification": "internal"
+    },
+    "ops.run.dispatched": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id"
+      ],
+      "properties": {
+        "run_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "run",
+      "x-data-classification": "internal"
+    },
+    "ops.run.planned": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "local_date"
+      ],
+      "properties": {
+        "run_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "local_date": {
+          "$ref": "travel-os/api/v1#/components/schemas/LocalDate"
+        }
+      },
+      "x-aggregate": "run",
+      "x-data-classification": "internal"
+    },
+    "pay.cash.confirmed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cash_collection_id",
+        "amount"
+      ],
+      "properties": {
+        "cash_collection_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "amount": {
+          "$ref": "travel-os/api/v1#/components/schemas/Money"
+        }
+      },
+      "x-aggregate": "cash_collection",
+      "x-data-classification": "financial"
+    },
+    "pay.cash.disputed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cash_collection_id"
+      ],
+      "properties": {
+        "cash_collection_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "cash_collection",
+      "x-data-classification": "financial"
+    },
+    "pay.cash.handed_over": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cash_collection_id"
+      ],
+      "properties": {
+        "cash_collection_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "cash_collection",
+      "x-data-classification": "financial"
+    },
+    "pay.cash.not_collected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cash_collection_id",
+        "amount",
+        "reversal_payment_id"
+      ],
+      "properties": {
+        "cash_collection_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "amount": {
+          "$ref": "travel-os/api/v1#/components/schemas/Money"
+        },
+        "reversal_payment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "cash_collection",
+      "x-data-classification": "financial"
+    },
+    "pay.cash.recorded": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cash_collection_id",
+        "payment_id",
+        "booking_id",
+        "amount"
+      ],
+      "properties": {
+        "cash_collection_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "payment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "amount": {
+          "$ref": "travel-os/api/v1#/components/schemas/Money"
+        }
+      },
+      "x-aggregate": "cash_collection",
+      "x-data-classification": "financial"
+    },
+    "pay.cash.written_off": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cash_collection_id",
+        "amount"
+      ],
+      "properties": {
+        "cash_collection_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "amount": {
+          "$ref": "travel-os/api/v1#/components/schemas/Money"
+        }
+      },
+      "x-aggregate": "cash_collection",
+      "x-data-classification": "financial"
+    },
+    "pay.payment.captured": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payment_id",
+        "booking_id",
+        "method",
+        "amount"
+      ],
+      "properties": {
+        "payment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "method": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "amount": {
+          "$ref": "travel-os/api/v1#/components/schemas/Money"
+        }
+      },
+      "x-aggregate": "payment",
+      "x-data-classification": "financial"
+    },
+    "pay.payment.failed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payment_id",
+        "booking_id",
+        "method"
+      ],
+      "properties": {
+        "payment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "method": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "payment",
+      "x-data-classification": "financial"
+    },
+    "pay.payment.reversed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payment_id",
+        "reversal_payment_id",
+        "booking_id",
+        "amount"
+      ],
+      "properties": {
+        "payment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "reversal_payment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "amount": {
+          "$ref": "travel-os/api/v1#/components/schemas/Money"
+        }
+      },
+      "x-aggregate": "payment",
+      "x-data-classification": "financial"
+    },
+    "pay.payment.settled": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payment_id",
+        "booking_id",
+        "method",
+        "amount"
+      ],
+      "properties": {
+        "payment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "method": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "amount": {
+          "$ref": "travel-os/api/v1#/components/schemas/Money"
+        }
+      },
+      "x-aggregate": "payment",
+      "x-data-classification": "financial"
+    },
+    "pay.payment_intent.opened": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payment_intent_id",
+        "booking_id",
+        "amount"
+      ],
+      "properties": {
+        "payment_intent_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "amount": {
+          "$ref": "travel-os/api/v1#/components/schemas/Money"
+        }
+      },
+      "x-aggregate": "payment_intent",
+      "x-data-classification": "financial"
+    },
+    "pay.refund.approved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "refund_id",
+        "payment_id",
+        "amount"
+      ],
+      "properties": {
+        "refund_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "payment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "amount": {
+          "$ref": "travel-os/api/v1#/components/schemas/Money"
+        }
+      },
+      "x-aggregate": "refund",
+      "x-data-classification": "financial"
+    },
+    "pay.refund.completed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "refund_id",
+        "payment_id",
+        "amount",
+        "reason_kind"
+      ],
+      "properties": {
+        "refund_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "payment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "amount": {
+          "$ref": "travel-os/api/v1#/components/schemas/Money"
+        },
+        "reason_kind": {
+          "type": "string",
+          "enum": [
+            "DEPOSIT_RETURN",
+            "ALLOWANCE"
+          ]
+        }
+      },
+      "x-aggregate": "refund",
+      "x-data-classification": "financial"
+    },
+    "pay.refund.failed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "refund_id",
+        "payment_id"
+      ],
+      "properties": {
+        "refund_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "payment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "refund",
+      "x-data-classification": "financial"
+    },
+    "pay.refund.rejected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "refund_id",
+        "payment_id"
+      ],
+      "properties": {
+        "refund_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "payment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "refund",
+      "x-data-classification": "financial"
+    },
+    "pay.refund.requested": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "refund_id",
+        "payment_id",
+        "amount",
+        "reason_kind"
+      ],
+      "properties": {
+        "refund_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "payment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "amount": {
+          "$ref": "travel-os/api/v1#/components/schemas/Money"
+        },
+        "reason_kind": {
+          "type": "string",
+          "enum": [
+            "DEPOSIT_RETURN",
+            "ALLOWANCE"
+          ]
+        }
+      },
+      "x-aggregate": "refund",
+      "x-data-classification": "financial"
+    },
+    "quote.availability_hold.converted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hold_id",
+        "reservation_id",
+        "booking_item_id"
+      ],
+      "properties": {
+        "hold_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "reservation_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_item_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "availability_hold",
+      "x-data-classification": "internal"
+    },
+    "quote.availability_hold.expired": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hold_id"
+      ],
+      "properties": {
+        "hold_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "availability_hold",
+      "x-data-classification": "internal"
+    },
+    "quote.availability_hold.held": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hold_id",
+        "held_until"
+      ],
+      "properties": {
+        "hold_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "held_until": {
+          "$ref": "travel-os/api/v1#/components/schemas/Instant"
+        }
+      },
+      "x-aggregate": "availability_hold",
+      "x-data-classification": "internal"
+    },
+    "quote.availability_hold.not_available": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hold_id"
+      ],
+      "properties": {
+        "hold_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "availability_hold",
+      "x-data-classification": "internal"
+    },
+    "quote.availability_hold.released": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hold_id",
+        "reason"
+      ],
+      "properties": {
+        "hold_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "availability_hold",
+      "x-data-classification": "internal"
+    },
+    "quote.availability_hold.requested": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hold_id",
+        "quote_version_id",
+        "supplier_id"
+      ],
+      "properties": {
+        "hold_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "quote_version_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "supplier_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "availability_hold",
+      "x-data-classification": "internal"
+    },
+    "quote.version.accepted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "quote_id",
+        "quote_version_id",
+        "version"
+      ],
+      "properties": {
+        "quote_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "quote_version_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "x-aggregate": "quote",
+      "x-data-classification": "internal"
+    },
+    "quote.version.approved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "quote_id",
+        "quote_version_id",
+        "version"
+      ],
+      "properties": {
+        "quote_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "quote_version_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "x-aggregate": "quote",
+      "x-data-classification": "internal"
+    },
+    "quote.version.declined": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "quote_id",
+        "quote_version_id",
+        "version"
+      ],
+      "properties": {
+        "quote_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "quote_version_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "x-aggregate": "quote",
+      "x-data-classification": "internal"
+    },
+    "quote.version.expired": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "quote_id",
+        "quote_version_id",
+        "version"
+      ],
+      "properties": {
+        "quote_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "quote_version_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "x-aggregate": "quote",
+      "x-data-classification": "internal"
+    },
+    "quote.version.sent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "quote_id",
+        "quote_version_id",
+        "version"
+      ],
+      "properties": {
+        "quote_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "quote_version_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "x-aggregate": "quote",
+      "x-data-classification": "internal"
+    },
+    "rules.rule.published": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule_id",
+        "rule_key",
+        "version"
+      ],
+      "properties": {
+        "rule_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "rule_key": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "x-aggregate": "rule",
+      "x-data-classification": "internal"
+    },
+    "rules.violation.cleared": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject_type",
+        "subject_id",
+        "rule_id"
+      ],
+      "properties": {
+        "subject_type": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "subject_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "rule_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "rule_evaluation",
+      "x-data-classification": "internal"
+    },
+    "rules.violation.overridden": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject_type",
+        "subject_id",
+        "rule_id"
+      ],
+      "properties": {
+        "subject_type": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "subject_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "rule_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "rule_evaluation",
+      "x-data-classification": "internal"
+    },
+    "rules.violation.raised": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject_type",
+        "subject_id",
+        "rule_id",
+        "effect"
+      ],
+      "properties": {
+        "subject_type": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "subject_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "rule_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "effect": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "rule_evaluation",
+      "x-data-classification": "internal"
+    },
+    "sales.inquiry.lost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inquiry_id",
+        "reason"
+      ],
+      "properties": {
+        "inquiry_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "inquiry",
+      "x-data-classification": "internal"
+    },
+    "sales.inquiry.opened": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inquiry_id"
+      ],
+      "properties": {
+        "inquiry_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "inquiry",
+      "x-data-classification": "internal"
+    },
+    "sales.inquiry.won": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inquiry_id"
+      ],
+      "properties": {
+        "inquiry_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "inquiry",
+      "x-data-classification": "internal"
+    },
+    "sales.lead.converted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lead_id",
+        "customer_id"
+      ],
+      "properties": {
+        "lead_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "customer_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "lead",
+      "x-data-classification": "internal"
+    },
+    "sales.lead.created": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lead_id",
+        "source"
+      ],
+      "properties": {
+        "lead_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "lead",
+      "x-data-classification": "personal"
+    },
+    "sales.lead.disqualified": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lead_id",
+        "reason"
+      ],
+      "properties": {
+        "lead_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "lead",
+      "x-data-classification": "internal"
+    },
+    "sales.lead.qualified": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lead_id"
+      ],
+      "properties": {
+        "lead_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "lead",
+      "x-data-classification": "internal"
+    },
+    "sales.offer.accepted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "offer_id",
+        "booking_id",
+        "amount"
+      ],
+      "properties": {
+        "offer_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "amount": {
+          "$ref": "travel-os/api/v1#/components/schemas/Money"
+        }
+      },
+      "x-aggregate": "offer",
+      "x-data-classification": "financial"
+    },
+    "sales.offer.declined": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "offer_id",
+        "booking_id"
+      ],
+      "properties": {
+        "offer_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "offer",
+      "x-data-classification": "internal"
+    },
+    "sales.offer.drafted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "offer_id",
+        "booking_id"
+      ],
+      "properties": {
+        "offer_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "offer",
+      "x-data-classification": "internal"
+    },
+    "sales.offer.expired": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "offer_id",
+        "booking_id"
+      ],
+      "properties": {
+        "offer_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "offer",
+      "x-data-classification": "internal"
+    },
+    "sales.offer.sent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "offer_id",
+        "booking_id"
+      ],
+      "properties": {
+        "offer_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "booking_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "offer",
+      "x-data-classification": "internal"
+    },
+    "supply.availability.changed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resource_type",
+        "resource_id"
+      ],
+      "properties": {
+        "resource_type": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "resource_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "availability",
+      "x-data-classification": "internal"
+    },
+    "supply.driver.created": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "driver_id"
+      ],
+      "properties": {
+        "driver_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "driver",
+      "x-data-classification": "internal"
+    },
+    "supply.supplier.created": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "supplier_id"
+      ],
+      "properties": {
+        "supplier_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "supplier",
+      "x-data-classification": "internal"
+    },
+    "supply.supplier_rate.created": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "supplier_rate_id",
+        "supplier_id"
+      ],
+      "properties": {
+        "supplier_rate_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "supplier_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "supplier_rate",
+      "x-data-classification": "financial"
+    },
+    "supply.vehicle.created": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vehicle_id"
+      ],
+      "properties": {
+        "vehicle_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "vehicle",
+      "x-data-classification": "internal"
+    },
+    "tenancy.branch.created": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "branch_id"
+      ],
+      "properties": {
+        "branch_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "branch",
+      "x-data-classification": "internal"
+    },
+    "tenancy.setting.changed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "version"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "x-aggregate": "tenant_setting",
+      "x-data-classification": "internal"
+    },
+    "tenancy.tenant.offboarding_started": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenant_id"
+      ],
+      "properties": {
+        "tenant_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "tenant",
+      "x-data-classification": "internal"
+    },
+    "tenancy.tenant.provisioned": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenant_id"
+      ],
+      "properties": {
+        "tenant_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "tenant",
+      "x-data-classification": "internal"
+    },
+    "tenancy.tenant.reactivated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenant_id"
+      ],
+      "properties": {
+        "tenant_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "tenant",
+      "x-data-classification": "internal"
+    },
+    "tenancy.tenant.suspended": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenant_id",
+        "reason"
+      ],
+      "properties": {
+        "tenant_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "tenant",
+      "x-data-classification": "internal"
+    },
+    "time.day.opened": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "branch_id",
+        "local_date"
+      ],
+      "properties": {
+        "branch_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "local_date": {
+          "$ref": "travel-os/api/v1#/components/schemas/LocalDate"
+        }
+      },
+      "x-aggregate": "branch",
+      "x-data-classification": "internal"
+    },
+    "time.segment.due_in": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "segment_id",
+        "offset"
+      ],
+      "properties": {
+        "segment_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "offset": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "service_segment",
+      "x-data-classification": "internal"
+    },
+    "wf.approval_request.cancelled": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approval_request_id"
+      ],
+      "properties": {
+        "approval_request_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "approval_request",
+      "x-data-classification": "internal"
+    },
+    "wf.approval_request.executed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approval_request_id",
+        "action_name"
+      ],
+      "properties": {
+        "approval_request_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "action_name": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "approval_request",
+      "x-data-classification": "internal"
+    },
+    "wf.approval_request.expired": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approval_request_id"
+      ],
+      "properties": {
+        "approval_request_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "approval_request",
+      "x-data-classification": "internal"
+    },
+    "wf.approval_request.rejected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approval_request_id"
+      ],
+      "properties": {
+        "approval_request_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "approval_request",
+      "x-data-classification": "internal"
+    },
+    "wf.approval_request.requested": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approval_request_id",
+        "action_name",
+        "target_type",
+        "target_id"
+      ],
+      "properties": {
+        "approval_request_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "action_name": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "target_type": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "target_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "approval_request",
+      "x-data-classification": "internal"
+    },
+    "wf.approval_request.stale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approval_request_id"
+      ],
+      "properties": {
+        "approval_request_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "approval_request",
+      "x-data-classification": "internal"
+    },
+    "wf.automation.activated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_id",
+        "version"
+      ],
+      "properties": {
+        "policy_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "x-aggregate": "automation_policy",
+      "x-data-classification": "internal"
+    },
+    "wf.automation.executed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_id",
+        "action_name",
+        "result"
+      ],
+      "properties": {
+        "policy_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "action_name": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "result": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "automation_policy",
+      "x-data-classification": "internal"
+    },
+    "wf.automation.failed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_id",
+        "action_name",
+        "error_code"
+      ],
+      "properties": {
+        "policy_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        },
+        "action_name": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "error_code": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-aggregate": "automation_policy",
+      "x-data-classification": "internal"
+    },
+    "wf.automation.paused": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_id"
+      ],
+      "properties": {
+        "policy_id": {
+          "$ref": "travel-os/api/v1#/components/schemas/Uuid"
+        }
+      },
+      "x-aggregate": "automation_policy",
+      "x-data-classification": "internal"
+    }
+  }
+}

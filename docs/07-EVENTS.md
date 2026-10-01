@@ -29,8 +29,9 @@ Status: PROPOSED (ADR-0006, ADR-0028).
 5. **No hidden side effects between modules**: a module reacts to another module's events or
    calls its public application service; it never writes another module's tables.
 6. **Versioned payloads**: `type` + `version`; additive changes keep the version; breaking
-   changes publish a new version alongside the old during migration. JSON Schemas live in
-   `docs/contracts/events/` (draft) and later in the `events` package.
+   changes publish a new version alongside the old during migration. The catalogue is machine-readable in
+   `docs/contracts/events/catalog.v1.yaml` (kept equal to this table by `contracts/tools/validate.py`);
+   payload JSON Schemas are generated into `docs/contracts/events/payloads.v1.json`, later the `events` package.
 7. **Events carry identifiers and the minimum facts**, not full PII dumps. Consumers fetch
    details through queries under the tenant context. Events are retained per retention policy.
 
@@ -65,17 +66,30 @@ Status: PROPOSED (ADR-0006, ADR-0028).
 | `iam.membership.invited` / `.activated` / `.suspended` / `.revoked` | Membership transitions | membership_id, kind | comm (invite), audit, ops (driver availability) |
 | `iam.session.created` / `.revoked` | Login / logout / forced revoke | session_id, surface | security monitoring |
 | `iam.role_assignment.changed` | Role/scope changed | membership_id | cache invalidation, audit |
+| `iam.role.changed` | Role created or its permissions changed | role_id | cache invalidation, audit |
+| `iam.device.enrolment_issued` | Field-device enrolment code issued | membership_id | security monitoring |
+| `iam.api_client.created` / `.revoked` | API client lifecycle | api_client_id | integrations, security monitoring |
+| `tenancy.setting.changed` · `tenancy.branch.created` | Configuration changes | key / branch_id | caches, audit |
 | **Customer** | | | |
 | `customer.customer.created` / `.merged` / `.updated` | Customer lifecycle | customer_id, merged_from | CRM timeline, search, AI memory |
 | `customer.consent.granted` / `.withdrawn` | Consent change | customer_id, purpose, channel | comm (suppression) |
+| `customer.organization.created` / `.terms_changed` | Organization lifecycle; B2B agreement terms changed | organization_id | finance (confirmation guards), CRM |
+| `customer.traveller.created` / `.updated` | Traveller data | traveller_id | rules (passport/permit readiness), search |
+| **Catalog / supply** | | | |
+| `catalog.location.created` · `catalog.route.created` · `catalog.product.created` / `.updated` | Catalog master data | id | search, pricing |
+| `catalog.rate.created` · `catalog.company_fee_rule.created` | Selling rates; optional company fee rule (OD-23) | id | pricing, booking (snapshot at item creation) |
+| `supply.supplier.created` · `supply.supplier_rate.created` · `supply.driver.created` · `supply.vehicle.created` | Supply master data (supplier rates after four-eyes approval) | id | ops (candidates), finance (cost snapshots) |
+| `supply.availability.changed` | Availability or block recorded | resource_type, resource_id | ops (candidates, conflicts) |
 | **Sales / quote** | | | |
 | `sales.lead.created` / `.qualified` / `.converted` / `.disqualified` | Lead lifecycle | lead_id, source | CRM, reporting |
 | `sales.inquiry.opened` / `.won` / `.lost` | Inquiry lifecycle | inquiry_id, reason | reporting |
 | `sales.offer.drafted` / `.sent` / `.accepted` / `.declined` / `.expired` | Upsell lifecycle | offer_id, booking_id, amount | booking (on accepted), reporting |
 | `quote.version.approved` / `.sent` / `.accepted` / `.declined` / `.expired` | Quote lifecycle | quote_id, version | booking (on accepted), comm, reporting |
+| `quote.availability_hold.requested` / `.held` / `.not_available` / `.released` / `.expired` / `.converted` | Hotel availability hold while a quote is open (`23` §8a) | hold_id, quote_version_id, supplier_id | quote, reservations, sales tasks (release on final quote) |
 | **Booking** | | | |
 | `booking.booking.created` | Booking created (any source) | booking_id, source_channel, integration_id | ops (jobs), CRM, comm (welcome workflow), commerce (payment intents; receivables open only at delivery if unpaid, `14` §3), AI (upsell evaluation), search |
 | `booking.booking.confirmed` / `.in_service` / `.completed` / `.cancelled` / `.rejected` | Booking status | booking_id, reason | ops, finance, comm, reporting |
+| `booking.booking.travellers_changed` / `.note_added` | Travellers linked/unlinked; internal note added | booking_id | ops (manifests), timeline |
 | `booking.item.added` / `.confirmed` / `.declined` / `.in_service` / `.cancelled` / `.completed` / `.no_show` / `.failed` / `.outcome_corrected` | Item lifecycle (`.outcome_corrected` always emitted on an outcome change, `23` §5.0; finance handles all item-final events idempotently per item, one effective recognition, `14` §3) | booking_item_id, service_type | ops, finance, reservation |
 | `booking.segment.outcome_corrected` | Outcome command changed a segment outcome | segment_id, from, to, reason | finance, ops, audit |
 | `booking.segment.scheduled` / `.changed` / `.ready` / `.cancelled` | Segment created/changed (time, place, flight, pax, room) | segment_id, changed_fields | finance (on `.cancelled`: cancellation fee), ops (job update), rules, comm (change notice draft) |
@@ -88,6 +102,7 @@ Status: PROPOSED (ADR-0006, ADR-0028).
 | `ops.job.acknowledged` / `.en_route` / `.arrived` / `.client_on_board` / `.completed` / `.no_show` / `.aborted` | Field transitions | job_id, at, device_seq | live board, comm (pickup info), finance (on completed: cost postings), CRM (follow-up), review request workflow |
 | `ops.assignment.offered` / `.accepted` / `.declined` / `.expired` / `.withdrawn` | Assignment lifecycle | assignment_id, job_id, resource | dispatch board, comm, supplier portal |
 | `ops.run.dispatched` / `.completed` | Vehicle run lifecycle | run_id, job_ids | manifest, finance (driver cost per run) |
+| `ops.run.planned` / `.changed` / `.cancelled` | Run planned, its jobs changed, or cancelled | run_id | dispatch board, manifests |
 | `ops.job_event.conflicted` | A field event arrived that conflicts with the current job state (recorded, not discarded) | job_id, job_event_id | ops inbox (issue) |
 | `ops.issue.opened` / `.resolved` / `.dismissed` / `.reopened` | Issue lifecycle (finance releases held recognition on `.resolved` or `.dismissed` of an "unconfirmed service" Issue) | issue_id, subject, severity | finance (held recognition), ops inbox, management alerts |
 | `ops.incident.reported` | Safety/security event | incident_id, severity | restricted alerting |
@@ -95,10 +110,12 @@ Status: PROPOSED (ADR-0006, ADR-0028).
 | `pay.cash.recorded` / `.handed_over` / `.confirmed` / `.disputed` / `.written_off` / `.not_collected` | Driver cash (Commerce owns CashCollection) | cash_collection_id, amount | finance, ops (driver balance) |
 | **Commerce / finance** | | | |
 | `pay.payment.captured` / `.settled` / `.failed` / `.reversed` | Payment lifecycle | payment_id, method, amount, currency, booking_id | finance (posting for **non-CASH** methods; cash posts on `pay.cash.*`, `23` §7.3), booking payment status read model, comm (receipt) |
+| `pay.payment_intent.opened` | Expected payment / link created | payment_intent_id, booking_id, amount | comm (payment link message draft), booking payment status |
 | `pay.refund.requested` / `.approved` / `.completed` / `.rejected` / `.failed` | Refund lifecycle | refund_id, amount | finance, comm, audit |
 | `fin.entry.posted` | Journal entry posted | entry_id, source | reporting, reconciliation |
 | `fin.receivable.opened` / `.settled` · `fin.payable.opened` / `.settled` | Open items | id, party, amount | reporting, reminders |
 | `fin.period.closed` | Period closed | period_id | reporting snapshots |
+| `fin.settlement.approved` / `.executed` / `.reversed` | Settlement lifecycle | settlement_id, amount | finance (postings), reporting |
 | **Communication / documents** | | | |
 | `comm.message.drafted` / `.approved` / `.queued` / `.sent` / `.delivered` / `.read` / `.failed` | Outbound lifecycle | message_id, channel, template_version | timeline, monitoring |
 | `comm.message.received` | Inbound message | message_id, conversation_id | intake (if booking-like), CRM, AI support |
@@ -107,11 +124,16 @@ Status: PROPOSED (ADR-0006, ADR-0028).
 | `integ.external_record.received` / `.changed` / `.orphaned` | Provider object received/changed/removed | external_record_id, provider, type | intake |
 | `integ.external_record.conflict` | Provider change collides with Travel-OS-owned data | external_record_id, fields | review queue |
 | `integ.integration.degraded` / `.recovered` / `.paused` | Connector health | integration_id, error | management alert, ops banner |
+| `integ.integration.created` | Connector instance configured (approved connector contract only) | integration_id, provider | monitoring |
 | `intake.item.received` / `.proposed` / `.needs_review` / `.committed` / `.rejected` / `.duplicate_detected` / `.failed` | Intake pipeline | intake_item_id, intent, confidence, booking_id | review queue, booking |
 | **Rules / automation / AI** | | | |
 | `rules.violation.raised` / `.cleared` | Rule result changed for a subject | subject, rule_id, effect | ops inbox, risk queue |
+| `rules.violation.overridden` · `rules.rule.published` | Human override of a blocking rule (permission + reason); new rule version | subject, rule_id | ops inbox, audit |
 | `wf.automation.executed` / `.failed` | Automation run | policy_id, action, result | audit, monitoring |
+| `wf.automation.activated` / `.paused` | AutomationPolicy approved / paused | policy_id | workflow runner, audit |
+| `wf.approval_request.requested` / `.executed` / `.rejected` / `.expired` / `.cancelled` / `.stale` | Human four-eyes request lifecycle (`23` §15a) | approval_request_id, action_name | approval inbox, audit |
 | `ai.action.proposed` / `.invalid` / `.pending_approval` / `.approved` / `.rejected` / `.executed` / `.failed` / `.expired` / `.stale` | AI action lifecycle | ai_action_id, risk_class, action_name, requested_by, approved_by | approval inbox, audit, AI metrics, security monitoring (`.invalid`) |
+| `ai.settings.changed` | Kill switch / draft-only mode changed | scope, enabled | AI runtime, audit |
 | **Scheduled (time) events** | | | |
 | `time.segment.due_in` (`T-48h`, `T-24h`, `T-2h`, configurable) | Scheduler for upcoming segments | segment_id, offset | rules (room number before departure), comm (reminders), ops brief |
 | `time.day.opened` (per tenant **branch**, local midnight in the branch's time zone) | Daily rollover | tenant_id, branch_id, local_date | daily operations brief, manifests |

@@ -1,0 +1,355 @@
+# Integration Hub, intake, communication, documents, AI, automation, portal, partner API.
+schemas:
+  Integration:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      provider: {type: string}
+      kind: {type: string, enum: [source, channel, payment, data]}
+      status: {type: string, x-status-machine: integration}
+      public_endpoint_id: {type: string, readOnly: true, description: "Path segment of /hooks/v1/{public_endpoint_id}; not a secret"}
+      last_success_at: {$ref: '#/components/schemas/Instant'}
+      last_error_at: {$ref: '#/components/schemas/Instant'}
+      health: {$ref: '#/components/schemas/IntegrationHealth'}
+      mapping_version: {type: integer}
+      field_ownership_policy_id: {$ref: '#/components/schemas/Uuid'}
+  IntegrationHealth:
+    type: object
+    readOnly: true
+    properties:
+      error_count_24h: {type: integer}
+      retry_queue_depth: {type: integer}
+      rate_limit_remaining: {type: integer}
+      expected_interval_minutes: {type: integer}
+      silent_since: {$ref: '#/components/schemas/Instant'}
+  IntegrationCreate:
+    description: Only for providers with an approved connector contract (`connectors/<provider>.md`, ADR-0014). Credentials are stored in the secrets manager; the API never returns them.
+    type: object
+    additionalProperties: false
+    required: [provider, kind, connector_contract_version]
+    properties:
+      provider: {type: string, pattern: "^[a-z0-9_]{2,40}$"}
+      kind: {type: string, enum: [source, channel, payment, data]}
+      connector_contract_version: {type: string, maxLength: 20}
+      config: {type: object, description: Validated against the adapter's config schema}
+      credentials: {type: object, writeOnly: true, description: Moved to the secrets manager in the same request; never stored in the database}
+  ExternalRecord:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      integration_id: {$ref: '#/components/schemas/Uuid'}
+      provider: {type: string}
+      record_type: {type: string}
+      external_id: {type: string}
+      payload_hash: {type: string}
+      sync_state: {type: string, x-status-machine: external_record_sync}
+      canonical: {$ref: '#/components/schemas/RecordRef'}
+      last_synced_at: {$ref: '#/components/schemas/Instant'}
+      last_error: {type: string}
+      conflicts: {type: array, items: {$ref: '#/components/schemas/FieldConflict'}}
+  FieldConflict:
+    type: object
+    readOnly: true
+    properties:
+      field_path: {type: string}
+      provider_value: {}
+      travel_os_value: {}
+      reason: {type: string, enum: [shared_changed_locally, dispatched_work]}
+  ConflictResolve:
+    type: object
+    additionalProperties: false
+    required: [field_path, choose, reason]
+    properties:
+      field_path: {type: string, maxLength: 200}
+      choose: {type: string, enum: [provider, travel_os]}
+      reason: {$ref: '#/components/schemas/Reason'}
+  IntakeItem:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      source_kind: {type: string, enum: [provider, email, whatsapp, upload, paste, form, api, manual]}
+      source_authenticated: {type: boolean, description: Set by the Integration Hub only (`10` §7)}
+      source_ref: {type: string}
+      intent: {type: string, enum: [NEW, AMEND, CANCEL, UNKNOWN]}
+      target_booking_id: {$ref: '#/components/schemas/Uuid'}
+      status: {type: string, x-status-machine: intake_item}
+      received_at: {$ref: '#/components/schemas/Instant'}
+      proposal: {$ref: '#/components/schemas/IntakeProposal'}
+  IntakeSubmit:
+    type: object
+    additionalProperties: false
+    required: [source_kind]
+    properties:
+      source_kind: {type: string, enum: [paste, upload, manual]}
+      text: {type: string, maxLength: 50000}
+      file_id: {$ref: '#/components/schemas/Uuid'}
+      intent_hint: {type: string, enum: [NEW, AMEND, CANCEL, UNKNOWN]}
+      target_booking_id: {$ref: '#/components/schemas/Uuid'}
+  IntakeProposal:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      intent: {type: string, enum: [NEW, AMEND, CANCEL, UNKNOWN]}
+      target_booking_id: {$ref: '#/components/schemas/Uuid'}
+      draft: {description: "CanonicalBookingDraft (adapters/canonical-booking-draft.schema.json)", type: object}
+      duplicate_candidates: {type: array, items: {type: object, properties: {booking_id: {$ref: '#/components/schemas/Uuid'}, score_bp: {$ref: '#/components/schemas/BasisPoints'}}}}
+      overall_confidence_bp: {$ref: '#/components/schemas/BasisPoints'}
+      status: {type: string, x-status-machine: intake_proposal}
+      reviewed_by: {$ref: '#/components/schemas/Uuid'}
+      committed_booking_id: {$ref: '#/components/schemas/Uuid'}
+  ProposalAccept:
+    type: object
+    additionalProperties: false
+    properties:
+      edits: {type: object, description: "Replacement CanonicalBookingDraft fragments; when present the proposal becomes EDITED_AND_ACCEPTED and both versions are kept"}
+      customer_id: {$ref: '#/components/schemas/Uuid'}
+      branch_id: {$ref: '#/components/schemas/Uuid'}
+  MarkDuplicate:
+    type: object
+    additionalProperties: false
+    required: [booking_id]
+    properties:
+      booking_id: {$ref: '#/components/schemas/Uuid'}
+      reason: {$ref: '#/components/schemas/Reason'}
+  ImportCreate:
+    type: object
+    additionalProperties: false
+    required: [integration_id, file_id, format]
+    properties:
+      integration_id: {$ref: '#/components/schemas/Uuid'}
+      file_id: {$ref: '#/components/schemas/Uuid'}
+      format: {type: string, maxLength: 40, description: An import format declared in the connector contract}
+  ImportResult:
+    type: object
+    readOnly: true
+    properties:
+      sync_run_id: {$ref: '#/components/schemas/Uuid'}
+      status: {type: string, x-status-machine: sync_run}
+  Conversation:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      channel: {type: string, enum: [whatsapp, email, sms, portal]}
+      customer_id: {$ref: '#/components/schemas/Uuid'}
+      booking_id: {$ref: '#/components/schemas/Uuid'}
+      status: {type: string, x-status-machine: conversation}
+      last_message_at: {$ref: '#/components/schemas/Instant'}
+  Message:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      conversation_id: {$ref: '#/components/schemas/Uuid'}
+      direction: {type: string, enum: [inbound, outbound]}
+      channel: {type: string, enum: [whatsapp, email, sms, portal]}
+      template_version_id: {$ref: '#/components/schemas/Uuid'}
+      language: {type: string}
+      body: {type: string}
+      author_type: {type: string, enum: [user, ai_draft_approved, ai_concierge, automation, system, inbound]}
+      author_id: {$ref: '#/components/schemas/Uuid'}
+      ai_action_id: {$ref: '#/components/schemas/Uuid'}
+      status: {type: string, x-status-machine: message}
+      sent_at: {$ref: '#/components/schemas/Instant'}
+  MessageDraft:
+    description: The recipient is a contact point of a record — never a free-text address (`09` §6).
+    type: object
+    additionalProperties: false
+    required: [contact_point_id, channel]
+    properties:
+      conversation_id: {$ref: '#/components/schemas/Uuid'}
+      booking_id: {$ref: '#/components/schemas/Uuid'}
+      contact_point_id: {$ref: '#/components/schemas/Uuid'}
+      channel: {type: string, enum: [whatsapp, email, sms]}
+      template_version_id: {$ref: '#/components/schemas/Uuid'}
+      variables: {type: object, additionalProperties: {type: string, maxLength: 1000}}
+      body: {type: string, maxLength: 4000}
+      language: {type: string, maxLength: 10}
+  MessageTemplate:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      key: {type: string}
+      channel: {type: string}
+      status: {$ref: '#/components/schemas/MasterStatus'}
+      versions:
+        type: array
+        items:
+          type: object
+          properties:
+            id: {$ref: '#/components/schemas/Uuid'}
+            version: {type: integer}
+            language: {type: string}
+            provider_approval_status: {type: string, x-status-machine: template_provider_approval}
+  TemplateVersionCreate:
+    type: object
+    additionalProperties: false
+    required: [template_key, channel, language, body, variables_schema]
+    properties:
+      template_key: {type: string, pattern: "^[a-z0-9_]{2,60}$"}
+      channel: {type: string, enum: [whatsapp, email, sms]}
+      language: {type: string, maxLength: 10}
+      body: {type: string, minLength: 1, maxLength: 4000}
+      variables_schema: {type: object}
+  Document:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      kind: {type: string, enum: [voucher, invoice, receipt, itinerary, quote, name_board, supplier_confirmation, manifest]}
+      subject: {$ref: '#/components/schemas/RecordRef'}
+      template_version_id: {$ref: '#/components/schemas/Uuid'}
+      input_snapshot_hash: {type: string}
+      file_id: {$ref: '#/components/schemas/Uuid'}
+      number: {type: string}
+      generated_at: {$ref: '#/components/schemas/Instant'}
+  DocumentGenerate:
+    type: object
+    additionalProperties: false
+    required: [kind, subject, language]
+    properties:
+      kind: {type: string, enum: [voucher, receipt, itinerary, name_board, supplier_confirmation, manifest]}
+      subject: {$ref: '#/components/schemas/RecordRef'}
+      language: {type: string, maxLength: 10}
+      template_version_id: {$ref: '#/components/schemas/Uuid'}
+  FileAccessRequest:
+    type: object
+    additionalProperties: false
+    required: [purpose]
+    properties:
+      purpose: {$ref: '#/components/schemas/Reason'}
+  SignedUrl:
+    type: object
+    readOnly: true
+    properties:
+      url: {type: string}
+      expires_at: {$ref: '#/components/schemas/Instant'}
+  AiAction:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      ai_run_id: {$ref: '#/components/schemas/Uuid'}
+      agent: {type: string}
+      requested_by: {$ref: '#/components/schemas/Uuid'}
+      action_name: {type: string}
+      risk_class: {$ref: '#/components/schemas/RiskClass'}
+      payload: {type: object}
+      as_of: {type: object, additionalProperties: {type: integer}, description: Referenced record → version}
+      rationale: {type: string}
+      evidence_refs: {type: array, items: {type: string}}
+      status: {type: string, x-status-machine: ai_action}
+      expires_at: {$ref: '#/components/schemas/Instant'}
+      approved_by: {$ref: '#/components/schemas/Uuid'}
+      result: {type: object}
+  AiActionApprove:
+    description: Approver must hold the proposed action's own permission and scope at execution time (`09` §3). An edited payload is re-validated; both versions are kept.
+    type: object
+    additionalProperties: false
+    properties:
+      edited_payload: {type: object}
+      note: {$ref: '#/components/schemas/OptionalNote'}
+  AiKillSwitch:
+    type: object
+    additionalProperties: false
+    required: [scope, enabled, reason]
+    properties:
+      scope: {type: string, enum: [all_ai, agent, automation_policies, draft_only]}
+      agent: {type: string, maxLength: 60}
+      enabled: {type: boolean}
+      reason: {$ref: '#/components/schemas/Reason'}
+  AutomationPolicy:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      trigger_event_type: {type: string}
+      conditions: {type: object}
+      action_name: {type: string}
+      action_params: {type: object}
+      risk_class: {$ref: '#/components/schemas/RiskClass'}
+      approved_by: {$ref: '#/components/schemas/Uuid'}
+      status: {type: string, x-status-machine: automation_policy}
+      version: {type: integer}
+      rate_limit_per_hour: {type: integer}
+  AutomationPolicyCreate:
+    description: Only actions with `automatable = true` in the registry are accepted (no money movements, no cancellations — owner decision OD-21(e)).
+    type: object
+    additionalProperties: false
+    required: [trigger_event_type, conditions, action_name, action_params, rate_limit_per_hour]
+    properties:
+      trigger_event_type: {type: string, pattern: "^[a-z_]+\\.[a-z_]+\\.[a-z_]+$"}
+      conditions: {type: object, description: Deterministic condition DSL (rules engine), never a model}
+      action_name: {type: string}
+      action_params: {type: object}
+      rate_limit_per_hour: {type: integer, minimum: 1, maximum: 10000}
+  Trip:
+    description: Customer "My Trip" view (`12` §9) — never internal notes, costs or supplier data.
+    type: object
+    readOnly: true
+    properties:
+      booking_id: {$ref: '#/components/schemas/Uuid'}
+      reference: {$ref: '#/components/schemas/Reference'}
+      status: {type: string, x-status-machine: booking}
+      payment_status: {type: string, x-status-machine: booking_payment_status}
+      amount_due: {$ref: '#/components/schemas/Money'}
+      services:
+        type: array
+        items:
+          type: object
+          properties:
+            segment_id: {$ref: '#/components/schemas/Uuid'}
+            service_type: {$ref: '#/components/schemas/ServiceType'}
+            kind: {$ref: '#/components/schemas/SegmentKind'}
+            title: {type: string}
+            start: {$ref: '#/components/schemas/TravelTime'}
+            local_end_date: {$ref: '#/components/schemas/LocalDate'}
+            pickup_info: {type: string, description: Shown once the pickup is confirmed}
+            driver_info: {type: string, description: When tenant policy allows and close to service time}
+            status: {type: string, x-status-machine: service_segment}
+      documents: {type: array, items: {$ref: '#/components/schemas/Document'}}
+  SupplierPortalItem:
+    description: Supplier user view (read-only first release, `12` §8) — no selling prices unless configured, minimal customer data.
+    type: object
+    readOnly: true
+    properties:
+      reservation_id: {$ref: '#/components/schemas/Uuid'}
+      job_id: {$ref: '#/components/schemas/Uuid'}
+      service_type: {$ref: '#/components/schemas/ServiceType'}
+      start: {$ref: '#/components/schemas/TravelTime'}
+      local_end_date: {$ref: '#/components/schemas/LocalDate'}
+      pax: {type: integer}
+      lead_name: {type: string}
+      pickup_or_hotel_text: {type: string}
+      requirements: {type: string}
+      status: {type: string}
+      voucher_document_id: {$ref: '#/components/schemas/Uuid'}
+  PortalMessage:
+    type: object
+    additionalProperties: false
+    required: [body]
+    properties:
+      body: {type: string, minLength: 1, maxLength: 4000}
+  PartnerBookingRequest:
+    description: |
+      Structured booking request from an authenticated partner. Becomes an IntakeItem (source_kind api,
+      source_authenticated = true set by the hub); auto-commit only under `23` §10 conditions.
+      The body is a CanonicalBookingDraft; `source.authenticated` in the body is ignored.
+    type: object
+    additionalProperties: false
+    required: [partner_reference, draft]
+    properties:
+      partner_reference: {type: string, minLength: 1, maxLength: 80}
+      draft: {type: object, description: "adapters/canonical-booking-draft.schema.json"}
+  PartnerRequestStatus:
+    type: object
+    readOnly: true
+    properties:
+      intake_item_id: {$ref: '#/components/schemas/Uuid'}
+      partner_reference: {type: string}
+      status: {type: string, x-status-machine: intake_item}
+      booking_reference: {$ref: '#/components/schemas/Reference'}
+      booking_status: {type: string, x-status-machine: booking}

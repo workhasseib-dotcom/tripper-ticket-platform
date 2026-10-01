@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "travel-os/intake/canonical-booking-draft/v0",
-  "title": "CanonicalBookingDraft (DRAFT v0) \u2014 output of adapters and intake extraction",
+  "$id": "travel-os/intake/canonical-booking-draft/v1",
+  "title": "CanonicalBookingDraft v1 (DRAFT for owner review) — output of adapters and intake extraction",
   "type": "object",
   "required": [
     "source",
@@ -50,9 +50,10 @@
         },
         "idempotency_key": {
           "type": "string",
-          "description": "provider (external_id+version) \u00b7 e-mail Message-ID+body hash \u00b7 WhatsApp message id \u00b7 file hash"
+          "description": "provider (external_id+version) · e-mail Message-ID+body hash · WhatsApp message id · file hash"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "customer": {
       "type": "object",
@@ -191,7 +192,7 @@
         "CANCEL",
         "UNKNOWN"
       ],
-      "description": "AMEND/CANCEL target an existing booking; unauthenticated channels always go to review (23 \u00a710.1)"
+      "description": "AMEND/CANCEL target an existing booking; unauthenticated channels always go to review (23 §10.1)"
     },
     "target": {
       "type": "object",
@@ -296,5 +297,7 @@
         }
       }
     }
-  }
+  },
+  "additionalProperties": false,
+  "description": "Internal intake contract. Confidence values are model scores 0..1 (not money, not API money fields); auto-commit thresholds are OQ-AI-2. Money is integer minor units + ISO currency."
 }

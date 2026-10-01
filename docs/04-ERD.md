@@ -146,13 +146,15 @@ erDiagram
 | `quote.quote_version` | tenant_id, id, quote_id, version, valid_until, currency, totals (sell/cost/markup/discount/commission/tax/margin), approved_by, accepted_at |
 | `quote.quote_line` | tenant_id, id, quote_version_id, parent_line_id (package components), service_type, product_variant_id, supplier_id, dates, pax, sell/cost/markup/discount/commission/tax amounts, currency, cost_currency, fx_rate_id, detail (validated JSON) |
 | `quote.package_template` | tenant_id, id, name, components (validated JSON), pricing_formula_id, date_rules |
+| `quote.availability_hold` | tenant_id, id, quote_version_id, quote_line_id, booking_item_id (after acceptance), supplier_id, hold_reference, held_until, status (`23` §8a), reservation_id |
 
 ### booking
 | Table | Defining columns |
 |---|---|
 | `booking.booking` | tenant_id, id, reference, customer_id, branch_id, status (derived), rejected_at, reject_reason, source_channel, integration_id, primary_external_record_id (nullable; all links are in `integ.external_record.canonical_id`), quote_version_id, currency, lead_traveller_id, notes, owner_membership_id |
-| `booking.booking_item` | tenant_id, id, booking_id, parent_item_id (package components are child items of the package item), service_type, product_variant_id, supplier_id, pre_service_state (REQUESTED/ON_REQUEST/CONFIRMED, commanded), cancelled_at, declined_at, cancel_reason, status (derived), cancellation_policy_snapshot (e.g. hotel policy at booking time), adults, children, infants, sell_amount_minor, cost_amount_minor, markup_minor, discount_minor, commission_minor, currency, cost_currency, revenue_allocation (for package components), detail (validated per service type) |
-| `booking.service_segment` | tenant_id, id, booking_item_id, kind (arrival/departure/inter_hotel/tour_day/stay/activity/rep_service/extra), requires_job, local_start_date, local_time, local_end_date, tz, starts_at (derived), origin_location_id, destination_location_id, flight_number, flight_date, pax, requirements, room_number (where relevant), cancelled_at, cancellation_fee_minor, outcome, outcome_by, outcome_at, outcome_reason, status (derived) |
+| `booking.booking_item` | tenant_id, id, booking_id, parent_item_id (package components are child items of the package item), service_type, product_variant_id, supplier_id, fulfilment_mode (SUPPLIER/OPERATIONS, commanded at creation — posting-rules §5.1), pre_service_state (REQUESTED/ON_REQUEST/CONFIRMED, commanded), cancelled_at, declined_at, cancel_reason, status (derived), cancellation_policy_snapshot (e.g. hotel policy at booking time), company_fee_rule_snapshot (OD-23, posting-rules §6.3), adults, children, infants, sell_amount_minor, cost_amount_minor, markup_minor, discount_minor, commission_minor, currency, cost_currency, revenue_allocation (for package components), detail (validated per service type) |
+| `booking.service_segment` | tenant_id, id, booking_item_id, kind (arrival/departure/inter_hotel/tour_day/stay/activity/rep_service/extra), requires_job, local_start_date, local_time, local_end_date, tz, starts_at (derived), origin_location_id, destination_location_id, flight_number, flight_date, pax, requirements, room_number (where relevant), price_share_minor, cost_share_minor (item amounts allocated to segments; shares sum to the item amounts), cancelled_at, cancellation_charge_id, outcome, outcome_by, outcome_at, outcome_reason, outcome_charge_id, status (derived) |
+| `booking.service_charge` | tenant_id, id, booking_item_id, kind (CANCELLATION/NO_SHOW), segment_ids, command_id, computed_at, policy_snapshot_ref, customer_charge_minor, company_fee_minor, currency, supplier_charge_minor, supplier_currency, fx_rate_id, override_reason, override_approved_by — append-only (posting-rules §6) |
 | `booking.booking_traveller` | tenant_id, booking_id, traveller_id, booking_item_id (nullable), is_lead |
 | `booking.reservation` | tenant_id, id, booking_item_id, supplier_id, supplier_reference, status, confirmed_at, document_id |
 | `booking.booking_change` | tenant_id, id, booking_id, changed_at, actor_type, actor_id, ai_action_id, field_path, before, after, source, reason — append-only |
@@ -162,7 +164,7 @@ erDiagram
 |---|---|
 | `ops.operation_job` | tenant_id, id, service_segment_id, part_no (UNIQUE (service_segment_id, part_no): a large group split across vehicles = one job per part), run_id (nullable), branch_id, kind, scheduled_at, local_date, local_time, tz, pickup_location_id, pickup_point_text, dropoff_location_id, pax, vehicle_type_required, language_required, status, risk_level, dispatch_cutoff_at |
 | `ops.run` | tenant_id, id, local_date, vehicle_id, driver_id, status, planned_start_at — groups jobs executed together (shared shuttle across bookings) |
-| `ops.assignment` | tenant_id, id, job_id, resource_type (driver/rep/guide/vehicle/supplier), resource_id, status, assigned_by, acknowledged_at, superseded_by |
+| `ops.assignment` | tenant_id, id, job_id, resource_type (driver/rep/guide/vehicle/supplier), resource_id, status, assigned_by, acknowledged_at, superseded_by, response_deadline, rate_basis (PER_JOB/PER_RUN/PER_DAY/NONE), agreed_cost_minor, late_cancel_cost_minor, cost_currency (snapshots, posting-rules §8) |
 | `ops.job_event` | tenant_id, id, job_id, kind (acknowledged/en_route/arrived/client_on_board/completed/no_show/aborted/issue_reported/cash_recorded), device_id, device_seq (UNIQUE (device_id, device_seq)), device_at, received_at, applied (bool), conflict_reason, actor, geo (optional, policy-controlled), note — append-only; conflicting events are recorded, never discarded |
 | `ops.manifest` | tenant_id, id, kind (driver/supplier/day), subject_id, local_date, version, document_id |
 | `ops.issue` | tenant_id, id, subject_type, subject_id, kind, severity, status, owner_membership_id, sla_due_at, resolution |
@@ -174,10 +176,11 @@ erDiagram
 |---|---|
 | `pay.payment_intent` | tenant_id, id, booking_id, amount_minor, currency, due_at, provider, link_ref, status |
 | `pay.payment` | tenant_id, id, booking_id, customer_id, method (card/bank/cash/b2b/marketplace), amount_minor, currency, provider, provider_txn_id (unique per provider), received_at, status, reverses_payment_id (unique) |
-| `pay.refund` | tenant_id, id, payment_id, amount_minor, currency, reason, status, requested_by, approved_by, provider_refund_id |
+| `pay.refund` | tenant_id, id, payment_id, amount_minor, currency, reason_kind (DEPOSIT_RETURN/ALLOWANCE, posting-rules §10), reason, status, requested_by, approved_by, provider_refund_id |
 | `pay.cash_collection` | tenant_id, id, job_id, driver_id, payment_id, amount_minor, currency, collected_at, status (RECORDED/HANDED_OVER/CONFIRMED/DISPUTED/WRITTEN_OFF/NOT_COLLECTED) |
 | `fin.ledger_account` | tenant_id, id, code, name, kind (asset/liability/equity/income/expense), currency (or multi), parent_id |
-| `fin.journal_entry` | tenant_id, id, posted_at, effective_date, source_type, source_id, description, reverses_entry_id (unique), period_id — append-only |
+| `fin.journal_entry` | tenant_id, id, posted_at, effective_date, source_type, source_id, posting_key (unique per tenant), description, reverses_entry_id (unique), period_id — append-only |
+| `fin.item_recognition` | tenant_id, booking_item_id (unique), current_entry_id, held (bool), last_target_hash, updated_at — lock row of the recognizer (posting-rules §5.4) |
 | `fin.journal_line` | tenant_id, id, entry_id, account_id, debit_minor, credit_minor, currency, base_amount_minor, fx_rate_id, booking_id, booking_item_id, party_type, party_id — entry balances per currency and in base currency |
 | `fin.receivable`, `fin.payable` | tenant_id, id, party, booking_id / booking_item_id, amount_minor, currency, due_at, status |
 | `fin.settlement` | tenant_id, id, party_type, party_id, amount_minor, currency, method, settled_at, status (`23` §7.7), reverses_settlement_id (unique) |
@@ -213,6 +216,7 @@ erDiagram
 | `intake.proposal` | tenant_id, id, intake_item_id, intent, target_booking_id, proposed_changes, duplicate_candidates, overall_confidence, status, reviewed_by, committed_booking_id |
 | `wf.automation_policy` | tenant_id, id, trigger (event type + conditions), action (typed action + params), risk_class, approved_by, status (`23` §15), version |
 | `wf.workflow_run` | tenant_id, id, policy_id / built-in, trigger_event_id, status, steps |
+| `wf.approval_request` | tenant_id, id, action_name, target_type, target_id, as_of_version, payload, requested_by, requested_at, reason, status (`23` §15a), decided_by, decided_at, expires_at |
 | `ai.ai_run` | tenant_id, id, agent, task, model_class, provider, model, prompt_version, context_refs, input_tokens, output_tokens, cost_minor, latency_ms, outcome, membership_id (requesting user) |
 | `ai.ai_action` | tenant_id, id, ai_run_id, requested_by (membership the AI acted for, or automation policy), action_name, risk_class, payload, as_of (map of referenced record → version), rationale, evidence_refs, status, expires_at, approved_by, executed_command_id, result |
 | `ai.ai_approval` | tenant_id, id, ai_action_id, decided_by, decision, edited_payload, decided_at, reason |

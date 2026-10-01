@@ -51,6 +51,10 @@ Expressed as code in the `auth` package (versioned, unit-tested, reviewable), no
   (owner decision per tenant).
 - **Four-eyes**: refund approval, write-off, cash marked not collected, manual journal entry, price override below margin
   floor, supplier rate change → approver ≠ requester, approver holds the approve permission.
+  Contracts v1 proposes four more (OQ-CON-2): payment reversal, a cancellation/no-show charge
+  that differs from the policy, settlement approval/reversal, execution-cost adjustment. The full
+  list is the `four_eyes` field of `contracts/actions/registry.v1.yaml`; requests without their own
+  approval states use `ApprovalRequest` (`23` §15a).
 - **Step-up**: high-risk actions require MFA within the last N minutes (re-authentication).
 - **State gates**: e.g. cancel not allowed for `COMPLETED` bookings; dispatch refused while a
   blocking rule fails (Rules Engine).

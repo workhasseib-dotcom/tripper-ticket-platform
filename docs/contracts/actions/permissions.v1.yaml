@@ -1,0 +1,173 @@
+# Permission keys, field masks and default role templates (contracts v1, `06`).
+# Every action (`registry.v1.yaml`) and query (`../api/queries.v1.yaml`) names one key from
+# here; tools/validate.py fails on unknown or unused keys. Role templates are the PROPOSED
+# defaults copied into each tenant at provisioning; tenants edit their own roles afterwards.
+# `surface` = the only surface a key can be granted on (external principals, `06` §3).
+version: 1
+permissions:
+  # tenancy / identity / audit
+  tenancy.settings.view: {surface: console, desc: View tenant settings}
+  tenancy.settings.manage: {surface: console, desc: Change tenant settings, step_up: true}
+  tenancy.branches.manage: {surface: console, desc: Create and change branches}
+  iam.members.view: {surface: console, desc: View memberships and role assignments}
+  iam.members.manage: {surface: console, desc: Invite, suspend, reactivate, revoke members, step_up: true}
+  iam.roles.manage: {surface: console, desc: Create roles, change role permissions and role assignments, step_up: true}
+  iam.sessions.manage: {surface: console, desc: Revoke other users' sessions}
+  iam.api_clients.manage: {surface: console, desc: Create and rotate API clients, step_up: true}
+  iam.field_devices.manage: {surface: console, desc: Issue field-device enrolment codes and revoke devices}
+  audit.view: {surface: console, desc: Read audit events}
+  # customer
+  customer.read: {surface: console, desc: Read customers, travellers and organizations}
+  customer.create: {surface: console, desc: Create customers and travellers}
+  customer.update: {surface: console, desc: Change customer and traveller data and contact points}
+  customer.merge: {surface: console, desc: Merge duplicate customers}
+  customer.pii.view: {surface: console, desc: See personal data fields (contact points, names beyond display name), mask: true}
+  customer.consent.manage: {surface: console, desc: Record and withdraw consents}
+  customer.organization.manage: {surface: console, desc: Create and change organizations}
+  customer.organization.terms.manage: {surface: console, desc: Change B2B agreement terms (prepayment, credit limit, due days), step_up: true}
+  traveller.passport.view: {surface: console, desc: See passport data (purpose-bound, access-logged), mask: true}
+  traveller.passport.manage: {surface: console, desc: Record passport data}
+  # catalog / supply
+  catalog.read: {surface: console, desc: Read locations, routes, products, rates}
+  catalog.manage: {surface: console, desc: Create and change locations, routes, products, variants}
+  catalog.rates.manage: {surface: console, desc: Create and change selling rates}
+  catalog.fees.manage: {surface: console, desc: Manage company fee rules (OD-23)}
+  supply.read: {surface: console, desc: Read suppliers, drivers, vehicles, availability}
+  supply.manage: {surface: console, desc: Create and change suppliers, drivers, vehicles, availability}
+  supply.rates.manage: {surface: console, desc: Propose supplier rate changes}
+  supply.rates.approve: {surface: console, desc: Approve supplier rate changes (four-eyes)}
+  finance.cost.view: {surface: console, desc: See net cost, supplier rates and agreed costs, mask: true}
+  finance.margin.view: {surface: console, desc: See margin amounts, mask: true}
+  # booking
+  booking.read: {surface: console, desc: Read bookings, items, segments, reservations, timeline}
+  booking.create: {surface: console, desc: Create bookings and add items or segments}
+  booking.update: {surface: console, desc: Amend segments, travellers and notes}
+  booking.confirm: {surface: console, desc: Move items to ON_REQUEST, CONFIRMED or DECLINED}
+  booking.cancel: {surface: console, desc: Cancel bookings, items and segments}
+  booking.reject: {surface: console, desc: Reject a booking as duplicate or invalid}
+  booking.outcome.record: {surface: console, desc: Record or correct a segment outcome}
+  booking.price.change: {surface: console, desc: Change an item's price snapshot}
+  booking.price.override.approve: {surface: console, desc: Approve a price below the margin floor (four-eyes)}
+  booking.charge.override.approve: {surface: console, desc: Approve a cancellation/no-show charge that differs from the policy (four-eyes)}
+  booking.reservation.manage: {surface: console, desc: Request, record and cancel supplier reservations and availability holds}
+  # operations
+  ops.read: {surface: console, desc: Read jobs, runs, assignments, issues, manifests}
+  ops.dispatch: {surface: console, desc: Assign, unassign, withdraw and record supplier responses}
+  ops.jobs.cancel: {surface: console, desc: Cancel operation jobs}
+  ops.no_show.confirm: {surface: console, desc: Confirm a driver-reported no-show}
+  ops.runs.manage: {surface: console, desc: Create, dispatch and cancel runs}
+  ops.manifests.generate: {surface: console, desc: Generate manifests}
+  ops.issues.manage: {surface: console, desc: Open, assign and change issues}
+  ops.incidents.view: {surface: console, desc: Read incidents (restricted)}
+  ops.incidents.manage: {surface: console, desc: Change incidents (restricted)}
+  rules.override: {surface: console, desc: Override a blocking readiness rule with a reason}
+  rules.manage: {surface: console, desc: Create and change rule sets}
+  # field
+  field.jobs.read: {surface: field, desc: Read own assigned jobs (minimum columns)}
+  field.jobs.execute: {surface: field, desc: Record job events on own assigned jobs}
+  field.cash.record: {surface: field, desc: Record and declare hand-over of collected cash}
+  field.assignments.respond: {surface: field, desc: Accept or decline own offered assignments}
+  field.incidents.report: {surface: field, desc: Report an incident on own job}
+  # payments / finance
+  pay.read: {surface: console, desc: Read payment intents, payments, refunds, cash collections}
+  pay.intent.manage: {surface: console, desc: Create and cancel payment intents and links}
+  pay.payment.record: {surface: console, desc: Record received payments (bank, B2B, marketplace)}
+  pay.payment.settle: {surface: console, desc: Mark non-cash payments settled after reconciliation}
+  pay.payment.reverse: {surface: console, desc: Request a payment reversal}
+  pay.payment.reverse.approve: {surface: console, desc: Approve a payment reversal (four-eyes)}
+  pay.refund.request: {surface: console, desc: Request a refund}
+  pay.refund.approve: {surface: console, desc: Approve or reject a refund (four-eyes)}
+  pay.refund.process: {surface: console, desc: Execute approved refunds and record results}
+  pay.cash.confirm: {surface: console, desc: Confirm and dispute driver cash hand-overs}
+  pay.cash.resolve: {surface: console, desc: Request write-off or not-collected for disputed cash}
+  pay.cash.resolve.approve: {surface: console, desc: Approve cash write-off / not-collected (four-eyes)}
+  fin.read: {surface: console, desc: Read ledger, open items, settlements, periods}
+  fin.journal.manual: {surface: console, desc: Request manual journal entries and reversals}
+  fin.journal.manual.approve: {surface: console, desc: Approve manual journal entries and reversals (four-eyes)}
+  fin.settlement.manage: {surface: console, desc: Create and execute settlements}
+  fin.settlement.approve: {surface: console, desc: Approve and reverse settlements (four-eyes)}
+  fin.write_off: {surface: console, desc: Request open-item write-offs}
+  fin.write_off.approve: {surface: console, desc: Approve open-item write-offs (four-eyes)}
+  fin.execution_cost.adjust: {surface: console, desc: Request execution-cost adjustments}
+  fin.execution_cost.adjust.approve: {surface: console, desc: Approve execution-cost adjustments (four-eyes)}
+  fin.period.close: {surface: console, desc: Close financial periods, step_up: true}
+  fx.rates.manage: {surface: console, desc: Set tenant FX rates}
+  # integration / intake
+  intake.read: {surface: console, desc: Read intake items and proposals}
+  intake.submit: {surface: console, desc: Submit paste/upload/manual intake items and imports}
+  intake.review: {surface: console, desc: Accept, edit, reject proposals; mark duplicates}
+  integ.read: {surface: console, desc: Read integrations, health, external records}
+  integ.manage: {surface: console, desc: Create, pause, resume integrations; resync records, step_up: true}
+  integ.conflicts.resolve: {surface: console, desc: Resolve field-ownership conflicts}
+  integ.secrets.manage: {surface: console, desc: Rotate webhook secrets and credentials, step_up: true}
+  # communication / documents
+  comm.read: {surface: console, desc: Read conversations and messages}
+  comm.draft: {surface: console, desc: Draft messages}
+  comm.send: {surface: console, desc: Send own drafts}
+  comm.approve: {surface: console, desc: Approve or reject messages pending approval}
+  comm.templates.manage: {surface: console, desc: Manage message templates, step_up: true}
+  doc.read: {surface: console, desc: Read generated documents and file metadata}
+  doc.generate: {surface: console, desc: Generate documents}
+  doc.sensitive.access: {surface: console, desc: Open files of sensitive classes (purpose required, access-logged)}
+  # AI / automation
+  ai.approvals.view: {surface: console, desc: See the AI approval inbox (approving needs the action's own permission)}
+  ai.settings.manage: {surface: console, desc: Kill switches, draft-only mode, agent settings, step_up: true}
+  wf.policies.manage: {surface: console, desc: Draft and pause automation policies}
+  wf.policies.approve: {surface: console, desc: Approve and retire automation policies, step_up: true}
+  # portal / partner
+  portal.trip.read: {surface: portal, desc: Customer reads own trip}
+  portal.messages.send: {surface: portal, desc: Customer writes in own conversation}
+  portal.supplier.read: {surface: portal, desc: Supplier user reads own supplier's reservations and jobs}
+  partner.bookings.submit: {surface: partner, desc: Submit booking requests, amendments and cancellations}
+  partner.bookings.read: {surface: partner, desc: Read own submitted requests and their bookings}
+
+# Field masks: response fields omitted unless the principal holds the key (CONVENTIONS §11).
+masks:
+  finance.cost.view: [cost, cost_minor, cost_share_minor, net_amount, agreed_cost, supplier_charge_minor, late_cancel_cost]
+  finance.margin.view: [margin, margin_minor]
+  customer.pii.view: [contact_points, email, phone, given_name, family_name, birth_year]
+  traveller.passport.view: [passport]
+
+# Default role templates (PROPOSED). `*` suffix = every key with that prefix.
+role_templates:
+  owner: {scope_default: GLOBAL, permissions: ["*"], exclude_surfaces: [field, portal, partner]}
+  manager:
+    scope_default: BRANCH
+    permissions: [tenancy.settings.view, iam.members.view, audit.view, "customer.*", "catalog.*", "supply.*",
+                  finance.cost.view, finance.margin.view, "booking.*", "ops.*", rules.override, pay.read, fin.read,
+                  "intake.*", integ.read, "comm.*", doc.read, doc.generate, ai.approvals.view]
+  sales_agent:
+    scope_default: OWN
+    permissions: [customer.read, customer.create, customer.update, customer.pii.view, customer.consent.manage,
+                  catalog.read, booking.read, booking.create, booking.update, booking.confirm, pay.read,
+                  pay.intent.manage, intake.read, intake.submit, comm.read, comm.draft, comm.send, doc.read,
+                  doc.generate, ai.approvals.view]
+  reservations:
+    scope_default: BRANCH
+    permissions: [customer.read, customer.create, customer.update, customer.pii.view, catalog.read, supply.read,
+                  booking.read, booking.create, booking.update, booking.confirm, booking.cancel,
+                  booking.reservation.manage, intake.read, intake.submit, intake.review, comm.read, comm.draft,
+                  comm.send, doc.read, doc.generate, ai.approvals.view]
+  operations_dispatcher:
+    scope_default: BRANCH
+    permissions: [customer.read, customer.pii.view, catalog.read, supply.read, booking.read, booking.update,
+                  ops.read, ops.dispatch, ops.manifests.generate, ops.issues.manage, comm.read, comm.draft,
+                  comm.send, doc.read, doc.generate, ai.approvals.view]
+  operations_manager:
+    scope_default: BRANCH
+    permissions: [customer.read, customer.pii.view, catalog.read, supply.read, supply.manage, booking.read,
+                  booking.update, booking.cancel, booking.outcome.record, "ops.*", rules.override, rules.manage,
+                  iam.field_devices.manage, comm.read, comm.draft, comm.send, comm.approve, doc.read, doc.generate,
+                  ai.approvals.view]
+  finance:
+    scope_default: GLOBAL
+    permissions: [customer.read, booking.read, finance.cost.view, finance.margin.view, "pay.*", "fin.*",
+                  fx.rates.manage, supply.read, doc.read, doc.generate, audit.view, ai.approvals.view]
+  accountant_read: {scope_default: GLOBAL, permissions: [booking.read, finance.cost.view, finance.margin.view, pay.read, fin.read, doc.read]}
+  auditor: {scope_default: GLOBAL, permissions: [audit.view, booking.read, pay.read, fin.read, ops.read, customer.read, integ.read, intake.read]}
+  driver: {scope_default: ASSIGNED, permissions: [field.jobs.read, field.jobs.execute, field.cash.record, field.assignments.respond, field.incidents.report]}
+  representative: {scope_default: ASSIGNED, permissions: [field.jobs.read, field.jobs.execute, field.assignments.respond, field.incidents.report]}
+  guide: {scope_default: ASSIGNED, permissions: [field.jobs.read, field.jobs.execute, field.assignments.respond, field.incidents.report]}
+  supplier_user: {scope_default: ASSIGNED, permissions: [portal.supplier.read]}
+  customer_portal: {scope_default: OWN, permissions: [portal.trip.read, portal.messages.send]}
+  integration_client: {scope_default: OWN, permissions: [partner.bookings.submit, partner.bookings.read]}

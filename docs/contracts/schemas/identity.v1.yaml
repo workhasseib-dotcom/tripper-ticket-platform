@@ -1,0 +1,234 @@
+# Auth (pre-tenant), tenancy, identity, audit.
+schemas:
+  LoginRequest:
+    type: object
+    additionalProperties: false
+    required: [email, password]
+    properties:
+      email: {type: string, format: email, maxLength: 320}
+      password: {type: string, minLength: 1, maxLength: 1024, writeOnly: true}
+  LoginResult:
+    description: Identical response shape and timing for unknown e-mail and wrong password (no account enumeration).
+    type: object
+    additionalProperties: false
+    required: [status]
+    properties:
+      status: {type: string, enum: [MFA_REQUIRED, AUTHENTICATED, MFA_ENROLMENT_REQUIRED]}
+      challenge_id: {$ref: '#/components/schemas/Uuid'}
+  MfaVerifyRequest:
+    type: object
+    additionalProperties: false
+    required: [challenge_id, method]
+    properties:
+      challenge_id: {$ref: '#/components/schemas/Uuid'}
+      method: {type: string, enum: [totp, webauthn]}
+      code: {type: string, pattern: "^[0-9]{6}$", writeOnly: true}
+      webauthn_assertion: {type: object, writeOnly: true}
+  MembershipChoice:
+    type: object
+    readOnly: true
+    properties:
+      membership_id: {$ref: '#/components/schemas/Uuid'}
+      tenant_display_name: {type: string}
+      kind: {$ref: '#/components/schemas/MembershipKind'}
+      surfaces: {type: array, items: {$ref: '#/components/schemas/Surface'}}
+  SessionCreateRequest:
+    type: object
+    additionalProperties: false
+    required: [membership_id, surface]
+    properties:
+      membership_id: {$ref: '#/components/schemas/Uuid'}
+      surface: {type: string, enum: [console, portal]}
+  SessionInfo:
+    type: object
+    readOnly: true
+    properties:
+      session_id: {$ref: '#/components/schemas/Uuid'}
+      surface: {$ref: '#/components/schemas/Surface'}
+      expires_at: {$ref: '#/components/schemas/Instant'}
+      csrf_token: {type: string}
+  MagicLinkRedeemRequest:
+    description: Sent from the confirm step after the user opens the link (16 §2) — link scanners cannot consume it.
+    type: object
+    additionalProperties: false
+    required: [token]
+    properties:
+      token: {type: string, minLength: 32, maxLength: 256, writeOnly: true}
+  DeviceEnrolRequest:
+    type: object
+    additionalProperties: false
+    required: [code, device_label]
+    properties:
+      code: {type: string, minLength: 8, maxLength: 64, writeOnly: true}
+      device_label: {type: string, maxLength: 80}
+  InvitationAcceptRequest:
+    type: object
+    additionalProperties: false
+    required: [token, password]
+    properties:
+      token: {type: string, minLength: 32, maxLength: 256, writeOnly: true}
+      password: {type: string, minLength: 12, maxLength: 1024, writeOnly: true}
+      display_name: {type: string, maxLength: 120}
+  Me:
+    type: object
+    readOnly: true
+    properties:
+      user_id: {$ref: '#/components/schemas/Uuid'}
+      membership_id: {$ref: '#/components/schemas/Uuid'}
+      display_name: {type: string}
+      tenant: {$ref: '#/components/schemas/TenantSummary'}
+      branch_id: {$ref: '#/components/schemas/Uuid'}
+      permissions: {type: array, items: {type: string}}
+      locale: {type: string}
+      mfa_verified_at: {$ref: '#/components/schemas/Instant'}
+  TenantSummary:
+    type: object
+    readOnly: true
+    properties:
+      display_name: {type: string}
+      base_currency: {$ref: '#/components/schemas/Currency'}
+      allowed_currencies: {type: array, items: {$ref: '#/components/schemas/Currency'}}
+      default_locale: {type: string}
+      timezone: {$ref: '#/components/schemas/TimeZone'}
+      status: {type: string, x-status-machine: tenant}
+  Branch:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      name: {type: string}
+      timezone: {$ref: '#/components/schemas/TimeZone'}
+      status: {$ref: '#/components/schemas/MasterStatus'}
+      audit: {$ref: '#/components/schemas/AuditStamp'}
+  BranchCreate:
+    type: object
+    additionalProperties: false
+    required: [name, timezone]
+    properties:
+      name: {type: string, minLength: 1, maxLength: 120}
+      timezone: {$ref: '#/components/schemas/TimeZone'}
+  TenantSetting:
+    type: object
+    properties:
+      key: {type: string}
+      value: {description: Validated against the setting's own JSON Schema (settings registry, P1)}
+      version: {type: integer}
+  TenantSettingUpdate:
+    type: object
+    additionalProperties: false
+    required: [value, reason]
+    properties:
+      value: {}
+      reason: {$ref: '#/components/schemas/Reason'}
+  Membership:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      display_name: {type: string}
+      email: {type: string}
+      kind: {$ref: '#/components/schemas/MembershipKind'}
+      status: {type: string, x-status-machine: membership}
+      branch_id: {$ref: '#/components/schemas/Uuid'}
+      driver_id: {$ref: '#/components/schemas/Uuid'}
+      supplier_id: {$ref: '#/components/schemas/Uuid'}
+      customer_id: {$ref: '#/components/schemas/Uuid'}
+      role_assignments: {type: array, items: {$ref: '#/components/schemas/RoleAssignment'}}
+      audit: {$ref: '#/components/schemas/AuditStamp'}
+  MembershipInvite:
+    type: object
+    additionalProperties: false
+    required: [email, kind]
+    properties:
+      email: {type: string, format: email, maxLength: 320}
+      kind: {$ref: '#/components/schemas/MembershipKind'}
+      branch_id: {$ref: '#/components/schemas/Uuid'}
+      driver_id: {$ref: '#/components/schemas/Uuid'}
+      supplier_id: {$ref: '#/components/schemas/Uuid'}
+      customer_id: {$ref: '#/components/schemas/Uuid'}
+      role_assignments: {type: array, items: {$ref: '#/components/schemas/RoleAssignmentCreate'}}
+  RoleAssignment:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      role_id: {$ref: '#/components/schemas/Uuid'}
+      role_name: {type: string}
+      scope: {$ref: '#/components/schemas/ScopeKind'}
+      scope_ref: {$ref: '#/components/schemas/Uuid'}
+  RoleAssignmentCreate:
+    type: object
+    additionalProperties: false
+    required: [role_id, scope]
+    properties:
+      role_id: {$ref: '#/components/schemas/Uuid'}
+      scope: {$ref: '#/components/schemas/ScopeKind'}
+      scope_ref: {$ref: '#/components/schemas/Uuid'}
+  Role:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      name: {type: string}
+      template: {type: string}
+      permissions: {type: array, items: {type: string}}
+      audit: {$ref: '#/components/schemas/AuditStamp'}
+  RoleCreate:
+    type: object
+    additionalProperties: false
+    required: [name, permissions]
+    properties:
+      name: {type: string, minLength: 1, maxLength: 80}
+      template: {type: string}
+      permissions: {type: array, items: {type: string}, uniqueItems: true}
+  RolePermissionsUpdate:
+    type: object
+    additionalProperties: false
+    required: [permissions, reason]
+    properties:
+      permissions: {type: array, items: {type: string}, uniqueItems: true}
+      reason: {$ref: '#/components/schemas/Reason'}
+  Session:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      membership_id: {$ref: '#/components/schemas/Uuid'}
+      surface: {$ref: '#/components/schemas/Surface'}
+      created_at: {$ref: '#/components/schemas/Instant'}
+      last_seen_at: {$ref: '#/components/schemas/Instant'}
+      device_label: {type: string}
+  ApiClientCreate:
+    type: object
+    additionalProperties: false
+    required: [integration_id, scopes]
+    properties:
+      integration_id: {$ref: '#/components/schemas/Uuid'}
+      scopes: {type: array, items: {type: string, enum: [partner.bookings.submit, partner.bookings.read]}, minItems: 1}
+  ApiClientSecret:
+    description: The key is returned exactly once; only its hash is stored.
+    type: object
+    readOnly: true
+    properties:
+      api_client_id: {$ref: '#/components/schemas/Uuid'}
+      api_key: {type: string}
+  DeviceEnrolmentCode:
+    type: object
+    readOnly: true
+    properties:
+      code: {type: string}
+      expires_at: {$ref: '#/components/schemas/Instant'}
+  AuditEvent:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      occurred_at: {$ref: '#/components/schemas/Instant'}
+      actor_type: {$ref: '#/components/schemas/ActorType'}
+      actor_id: {$ref: '#/components/schemas/Uuid'}
+      requested_by: {$ref: '#/components/schemas/Uuid'}
+      approved_by: {$ref: '#/components/schemas/Uuid'}
+      action: {type: string}
+      resource: {$ref: '#/components/schemas/RecordRef'}
+      before: {type: object, description: Redacted per data classification}
+      after: {type: object, description: Redacted per data classification}
+      reason: {type: string}
+      source: {type: string, enum: [ui, api, integration, ai, automation, system]}
+      request_id: {type: string}

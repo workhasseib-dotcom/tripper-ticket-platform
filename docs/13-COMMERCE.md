@@ -90,6 +90,9 @@ margin = selling − net cost − commission − (non-recoverable tax)
   amount refunded, and the amount payable to the hotel — each posted as new entries. **The customer is charged the same
   as the hotel's charge (owner decision 2026-10-01)**, plus an **optional company fee** that each
   tenant can enable and configure in settings.
+- **Contracts v1:** the hold lifecycle is `23` §8a; the confirmation guards (B2C paid in full,
+  B2B prepayment % and credit limit), charge records, the company-fee snapshot and every posting
+  are specified in `contracts/finance/posting-rules.v1.md` §6, §9 and §14 with executable vectors.
 
 ## 5. Payments (Commerce module)
 

@@ -1,0 +1,262 @@
+# Payments, refunds, cash, ledger, settlements (`13` §5, `14`, `23` §7, finance/posting-rules.v1.md).
+schemas:
+  PaymentIntent:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      booking_id: {$ref: '#/components/schemas/Uuid'}
+      amount: {$ref: '#/components/schemas/PositiveMoney'}
+      due_at: {$ref: '#/components/schemas/Instant'}
+      provider: {type: string}
+      link_url: {type: string, readOnly: true}
+      status: {type: string, x-status-machine: payment_intent}
+      audit: {$ref: '#/components/schemas/AuditStamp'}
+  PaymentIntentCreate:
+    type: object
+    additionalProperties: false
+    required: [booking_id, amount]
+    properties:
+      booking_id: {$ref: '#/components/schemas/Uuid'}
+      amount: {$ref: '#/components/schemas/PositiveMoney'}
+      due_at: {$ref: '#/components/schemas/Instant'}
+      provider: {type: string, maxLength: 40, description: Payment provider key (OD-10); absent → manual (bank transfer instructions)}
+  Payment:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      booking_id: {$ref: '#/components/schemas/Uuid'}
+      customer_id: {$ref: '#/components/schemas/Uuid'}
+      method: {type: string, enum: [card, bank, cash, b2b, marketplace]}
+      amount: {$ref: '#/components/schemas/PositiveMoney'}
+      booking_currency_amount: {$ref: '#/components/schemas/PositiveMoney'}
+      fx_rate: {$ref: '#/components/schemas/DecimalRate'}
+      provider: {type: string}
+      provider_txn_id: {type: string}
+      received_at: {$ref: '#/components/schemas/Instant'}
+      status: {type: string, x-status-machine: payment}
+      reverses_payment_id: {$ref: '#/components/schemas/Uuid'}
+      refundable: {$ref: '#/components/schemas/NonNegativeMoney'}
+      audit: {$ref: '#/components/schemas/AuditStamp'}
+  PaymentRecord:
+    description: Manual record of money already received (bank transfer, B2B, marketplace report). Cash is recorded only by the field app (CashCollection).
+    type: object
+    additionalProperties: false
+    required: [booking_id, method, amount, received_at, reference]
+    properties:
+      booking_id: {$ref: '#/components/schemas/Uuid'}
+      method: {type: string, enum: [bank, b2b, marketplace]}
+      amount: {$ref: '#/components/schemas/PositiveMoney'}
+      fx_rate_id: {$ref: '#/components/schemas/Uuid'}
+      received_at: {$ref: '#/components/schemas/Instant'}
+      reference: {type: string, minLength: 1, maxLength: 120, description: Bank/marketplace transaction reference — unique per tenant and method}
+      bank_account_id: {$ref: '#/components/schemas/Uuid'}
+      marketplace_party_id: {$ref: '#/components/schemas/Uuid'}
+      payment_intent_id: {$ref: '#/components/schemas/Uuid'}
+  Refund:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      payment_id: {$ref: '#/components/schemas/Uuid'}
+      amount: {$ref: '#/components/schemas/PositiveMoney'}
+      reason_kind: {type: string, enum: [DEPOSIT_RETURN, ALLOWANCE]}
+      reason: {type: string}
+      status: {type: string, x-status-machine: refund}
+      requested_by: {$ref: '#/components/schemas/Uuid'}
+      approved_by: {$ref: '#/components/schemas/Uuid'}
+      provider_refund_id: {type: string}
+      failure_reason: {type: string}
+      audit: {$ref: '#/components/schemas/AuditStamp'}
+  RefundRequest:
+    description: amount.currency = the payment currency; the cap (13 §5) is checked under a row lock on the payment.
+    type: object
+    additionalProperties: false
+    required: [amount, reason_kind, reason]
+    properties:
+      amount: {$ref: '#/components/schemas/PositiveMoney'}
+      reason_kind: {type: string, enum: [DEPOSIT_RETURN, ALLOWANCE], description: posting-rules §10 — fixes whether the refund is a deposit return or P&L}
+      reason: {$ref: '#/components/schemas/Reason'}
+      payout: {type: string, enum: [original_method, bank_transfer, cash], default: original_method}
+  RefundResult:
+    type: object
+    additionalProperties: false
+    required: [result]
+    properties:
+      result: {type: string, enum: [COMPLETED, FAILED]}
+      provider_refund_id: {type: string, maxLength: 120}
+      failure_reason: {$ref: '#/components/schemas/Reason'}
+  CashCollection:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      job_id: {$ref: '#/components/schemas/Uuid'}
+      driver_id: {$ref: '#/components/schemas/Uuid'}
+      payment_id: {$ref: '#/components/schemas/Uuid'}
+      booking_id: {$ref: '#/components/schemas/Uuid'}
+      amount: {$ref: '#/components/schemas/PositiveMoney'}
+      collected_at: {$ref: '#/components/schemas/Instant'}
+      status: {type: string, x-status-machine: cash_collection}
+      audit: {$ref: '#/components/schemas/AuditStamp'}
+  LedgerAccount:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      code: {type: string}
+      name: {type: string}
+      kind: {type: string, enum: [asset, liability, equity, income, expense]}
+      currency: {$ref: '#/components/schemas/Currency'}
+      parent_id: {$ref: '#/components/schemas/Uuid'}
+  JournalEntry:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      posted_at: {$ref: '#/components/schemas/Instant'}
+      effective_date: {$ref: '#/components/schemas/LocalDate'}
+      source_type: {type: string}
+      source_id: {$ref: '#/components/schemas/Uuid'}
+      posting_key: {type: string}
+      description: {type: string}
+      reverses_entry_id: {$ref: '#/components/schemas/Uuid'}
+      reversed_by_entry_id: {$ref: '#/components/schemas/Uuid'}
+      period_id: {$ref: '#/components/schemas/Uuid'}
+      lines: {type: array, items: {$ref: '#/components/schemas/JournalLine'}}
+  JournalLine:
+    type: object
+    properties:
+      account_id: {$ref: '#/components/schemas/Uuid'}
+      account_code: {type: string, readOnly: true}
+      currency: {$ref: '#/components/schemas/Currency'}
+      debit_minor: {$ref: '#/components/schemas/NonNegativeMinorAmount'}
+      credit_minor: {$ref: '#/components/schemas/NonNegativeMinorAmount'}
+      base_amount_minor: {$ref: '#/components/schemas/MinorAmount'}
+      fx_rate_id: {$ref: '#/components/schemas/Uuid'}
+      booking_id: {$ref: '#/components/schemas/Uuid'}
+      booking_item_id: {$ref: '#/components/schemas/Uuid'}
+      party_type: {type: string, enum: [customer, supplier, driver, marketplace, provider, bank_account]}
+      party_id: {$ref: '#/components/schemas/Uuid'}
+  ManualJournalCreate:
+    description: Four-eyes (14 §7). Lines must balance per currency and in base (posting-rules L1); no customer-position accounts (2100/1100) — those move only through payments, refunds and recognition.
+    type: object
+    additionalProperties: false
+    required: [effective_date, description, lines]
+    properties:
+      effective_date: {$ref: '#/components/schemas/LocalDate'}
+      description: {type: string, minLength: 1, maxLength: 500}
+      lines:
+        type: array
+        minItems: 2
+        maxItems: 50
+        items:
+          type: object
+          additionalProperties: false
+          required: [account_id, currency, debit_minor, credit_minor]
+          properties:
+            account_id: {$ref: '#/components/schemas/Uuid'}
+            currency: {$ref: '#/components/schemas/Currency'}
+            debit_minor: {$ref: '#/components/schemas/NonNegativeMinorAmount'}
+            credit_minor: {$ref: '#/components/schemas/NonNegativeMinorAmount'}
+            fx_rate_id: {$ref: '#/components/schemas/Uuid'}
+            party_type: {type: string, enum: [customer, supplier, driver, marketplace, provider, bank_account]}
+            party_id: {$ref: '#/components/schemas/Uuid'}
+  OpenItem:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      kind: {type: string, enum: [receivable, payable]}
+      party_type: {type: string}
+      party_id: {$ref: '#/components/schemas/Uuid'}
+      booking_id: {$ref: '#/components/schemas/Uuid'}
+      booking_item_id: {$ref: '#/components/schemas/Uuid'}
+      amount: {$ref: '#/components/schemas/Money'}
+      open_amount: {$ref: '#/components/schemas/Money'}
+      due_at: {$ref: '#/components/schemas/Instant'}
+      status: {type: string, x-status-machine: open_item}
+  Settlement:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      party_type: {type: string, enum: [customer, supplier, driver, marketplace]}
+      party_id: {$ref: '#/components/schemas/Uuid'}
+      amount: {$ref: '#/components/schemas/PositiveMoney'}
+      fees: {$ref: '#/components/schemas/NonNegativeMoney'}
+      method: {type: string, enum: [bank, cash, offset]}
+      status: {type: string, x-status-machine: settlement}
+      allocations: {type: array, items: {$ref: '#/components/schemas/SettlementAllocation'}}
+      reverses_settlement_id: {$ref: '#/components/schemas/Uuid'}
+      audit: {$ref: '#/components/schemas/AuditStamp'}
+  SettlementAllocation:
+    type: object
+    additionalProperties: false
+    required: [open_item_id, allocated]
+    properties:
+      open_item_id: {$ref: '#/components/schemas/Uuid'}
+      allocated: {$ref: '#/components/schemas/PositiveMoney'}
+      fx_rate_id: {$ref: '#/components/schemas/Uuid'}
+  SettlementCreate:
+    type: object
+    additionalProperties: false
+    required: [party_type, party_id, amount, method, allocations]
+    properties:
+      party_type: {type: string, enum: [customer, supplier, driver, marketplace]}
+      party_id: {$ref: '#/components/schemas/Uuid'}
+      amount: {$ref: '#/components/schemas/PositiveMoney'}
+      fees: {$ref: '#/components/schemas/NonNegativeMoney'}
+      method: {type: string, enum: [bank, cash, offset]}
+      bank_account_id: {$ref: '#/components/schemas/Uuid'}
+      allocations: {type: array, items: {$ref: '#/components/schemas/SettlementAllocation'}, minItems: 1, maxItems: 1000}
+  FinancialPeriod:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      starts_on: {$ref: '#/components/schemas/LocalDate'}
+      ends_on: {$ref: '#/components/schemas/LocalDate'}
+      status: {type: string, x-status-machine: financial_period}
+  ExecutionCostAdjust:
+    type: object
+    additionalProperties: false
+    required: [new_amount, reason]
+    properties:
+      new_amount: {$ref: '#/components/schemas/NonNegativeMoney'}
+      reason: {$ref: '#/components/schemas/Reason'}
+  TenantRateCreate:
+    type: object
+    additionalProperties: false
+    required: [base, quote, rate, kind, as_of]
+    properties:
+      base: {$ref: '#/components/schemas/Currency'}
+      quote: {$ref: '#/components/schemas/Currency'}
+      rate: {$ref: '#/components/schemas/DecimalRate'}
+      kind: {type: string, enum: [booking, settlement]}
+      as_of: {$ref: '#/components/schemas/Instant'}
+      source: {type: string, maxLength: 80}
+  ExchangeRate:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      base: {$ref: '#/components/schemas/Currency'}
+      quote: {$ref: '#/components/schemas/Currency'}
+      rate: {$ref: '#/components/schemas/DecimalRate'}
+      kind: {type: string, enum: [reference, booking, settlement]}
+      source: {type: string}
+      as_of: {$ref: '#/components/schemas/Instant'}
+  ApprovalRequest:
+    description: Human four-eyes request for an action without its own approval states (`23` §15a).
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      action_name: {type: string}
+      target: {$ref: '#/components/schemas/RecordRef'}
+      payload: {type: object}
+      requested_by: {$ref: '#/components/schemas/Uuid'}
+      requested_at: {$ref: '#/components/schemas/Instant'}
+      reason: {type: string}
+      status: {type: string, x-status-machine: approval_request}
+      decided_by: {$ref: '#/components/schemas/Uuid'}
+      decided_at: {$ref: '#/components/schemas/Instant'}
+      expires_at: {$ref: '#/components/schemas/Instant'}
+      as_of_version: {type: integer}

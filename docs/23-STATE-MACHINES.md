@@ -1,6 +1,8 @@
 # 23 — State Machines (canonical status vocabulary)
 
-Status: PROPOSED. **This file is the only place where status values are defined.** Every
+Status: PROPOSED. **This file is the only place where status values are defined.** A
+machine-readable copy is `contracts/common/state-machines.v1.yaml`, checked against this file by
+`contracts/tools/validate.py`. Every
 status column holds exactly these UPPER_CASE values (CHECK constraint); transitions are enforced
 in the domain layer, and for money/audit-critical aggregates also by a database guard trigger.
 For **commanded** facts a transition not listed is refused; **derived** statuses are total pure
@@ -56,7 +58,7 @@ Only the invitee accepts an invitation; nobody changes their own membership stat
 
 - **Commands write input facts**, stored as columns (`04-ERD.md`): booking `rejected_at`;
   item `pre_service_state` (`REQUESTED`/`ON_REQUEST`/`CONFIRMED`), `cancelled_at`, `declined_at`;
-  segment `cancelled_at` (+ fee), and the segment **outcome fact** (`outcome`, `outcome_by`,
+  segment `cancelled_at` (+ `cancellation_charge_id` → a `booking.service_charge` record), and the segment **outcome fact** (`outcome`, `outcome_by`,
   `outcome_at`, `outcome_reason`). Commanded edges listed in this file are enforced; anything
   else is refused. **No commanded final fact may be written once service has started** where it
   would hide delivered service: `DECLINED`, item cancel and package cancel are allowed only while
@@ -71,7 +73,7 @@ Only the invitee accepts an invitation; nobody changes their own membership stat
 - **Commands validate against inputs, not against derived values.** Cancelling a segment/item
   with jobs is executed through Operations first: unstarted jobs are cancelled under row locks.
   A **late cancellation** (job already `EN_ROUTE` or `ARRIVED`, `23` §6.2) is one command that
-  cancels the job **and** writes the segment's cancel fact with the applicable fee in the same
+  cancels the job **and** writes the segment's cancel fact with its charge record (`contracts/finance/posting-rules.v1.md` §6) in the same
   step, so the segment becomes final (`CANCELLED`) — allowed only while no job of that segment is
   `CLIENT_ON_BOARD` or later; otherwise only the affected job is cancelled and delivered parts
   stay. An "unserved segment" Issue can only be closed once its segment is cancelled or has an
@@ -250,10 +252,10 @@ authorization) · `PENDING|AUTHORIZED → FAILED | CANCELLED`
 ledger postings per booking; never an editable field.
 
 ### 7.5 PaymentIntent
-`OPEN → PARTIALLY_PAID → PAID` · `OPEN|PARTIALLY_PAID → CANCELLED | EXPIRED`
+`OPEN → PARTIALLY_PAID → PAID` · `OPEN → PAID` (one payment covers all) · `OPEN|PARTIALLY_PAID → CANCELLED | EXPIRED`
 
 ### 7.6 Receivable / Payable (open items)
-`OPEN → PARTIALLY_SETTLED → SETTLED` · `OPEN|PARTIALLY_SETTLED → WRITTEN_OFF` (four-eyes) ·
+`OPEN → PARTIALLY_SETTLED → SETTLED` · `OPEN → SETTLED` · `OPEN|PARTIALLY_SETTLED → WRITTEN_OFF` (four-eyes) ·
 `OPEN → CANCELLED` (source document cancelled before any settlement)
 
 ### 7.7 Settlement
@@ -275,6 +277,17 @@ the original confirmation stands; event `booking.reservation.amendment_declined`
 `CONFIRMED|AMENDMENT_REQUESTED → CANCELLATION_REQUESTED → CANCELLED`
 - A supplier decline after service has started does not change the item: operations records
   what actually happened with the outcome command and opens an Issue.
+
+## 8a. AvailabilityHold (hotel availability while a quote is open — owner-approved 2026-10-01)
+`REQUESTED → HELD | NOT_AVAILABLE` · `REQUESTED → RELEASED` · `HELD → CONVERTED | RELEASED | EXPIRED`
+- A hold belongs to a quote version line and a supplier; `HELD` carries the hotel's reference and
+  `held_until`. Staff record the hotel's answer (`quote.record_hold_response`).
+- When the quote version becomes `SUPERSEDED`, `DECLINED` or `EXPIRED`, the system opens a task to
+  release the hold with the hotel; releasing is a staff action (`quote.release_hold`), never an
+  automation (OD-21(e)). `HELD` past `held_until` → `EXPIRED` (scheduler).
+- On acceptance **and** payment in full (B2C) or agreement terms met (B2B), the hold becomes a
+  Reservation linked to the booking item (`CONVERTED`; the reservation starts `REQUESTED`).
+- Holds are commitments, never journal entries (`contracts/finance/posting-rules.v1.md` §9).
 
 ## 9. Message and conversation
 ```
@@ -357,10 +370,21 @@ APPROVED → STALE                (a referenced record changed after the proposa
 - AutomationPolicy: `DRAFT → PENDING_APPROVAL → ACTIVE ⇄ PAUSED → RETIRED`.
 - WorkflowRun: `RUNNING → SUCCEEDED | FAILED | CANCELLED` · `FAILED → RUNNING` (retry).
 
+## 15a. ApprovalRequest (human four-eyes for actions without their own approval states)
+`PENDING → EXECUTED | REJECTED | EXPIRED | CANCELLED | STALE`
+- Created when a four-eyes action (`contracts/actions/registry.v1.yaml`, `four_eyes`) is invoked:
+  e.g. cash write-off / not collected, payment reversal, manual journal, write-off of open items,
+  supplier rate, price below floor, charge override, settlement approval, execution-cost adjustment.
+  Refunds keep their own `REQUESTED → APPROVED` states (§7.2).
+- `EXECUTED`: an approver ≠ requester holding the action's approve permission approves; the action
+  runs in the same transaction under the approver's authority. `STALE`: the target record changed
+  after the request (version check). `CANCELLED`: withdrawn by the requester.
+
 ## 16. Master and configuration data (one shared lifecycle)
 Applies to: Rule, RuleSet, Branch, Supplier, Driver, Representative, Guide, Vehicle, Product, Customer,
-Organization, ApiClient, ChannelAccount, KnowledgeSource, MessageTemplate / DocumentTemplate
+Organization, ApiClient, ChannelAccount, KnowledgeSource, CompanyFeeRule, MessageTemplate / DocumentTemplate
 (per template; versions are immutable) — each of these tables has a `status` column with these
 values:
 `DRAFT → ACTIVE ⇄ INACTIVE → ARCHIVED` (`DRAFT → ARCHIVED` allowed). Customers merged into
-another customer move to `ARCHIVED` with `merged_into_id`.
+another customer move to `ARCHIVED` with `merged_into_id` — the merge command is the only path
+`ACTIVE → ARCHIVED`.

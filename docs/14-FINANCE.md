@@ -46,7 +46,7 @@ currency, tax and e-invoicing remain to be confirmed with the accountant (OD-08)
 | Cancellation / no-show fee retained (per product or hotel policy) | Customer deposits / Receivable (if unpaid, e.g. B2B) | Cancellation fees (income); for hotels also Cost of sales against Supplier payable for what the hotel charges |
 | Cash not collected (dispute: customer never paid; four-eyes) — reversal payment of the CASH payment, no write-off | Customer deposits / Receivable | Cash in transit |
 | Marketplace payout with commission withheld (gross 100, commission 15, net 85) | Bank 85 · Commission expense 15 | Marketplace receivable 100 |
-| Refund completed | Customer deposits / Revenue (per timing) | Provider clearing / Bank |
+| Refund completed | `DEPOSIT_RETURN`: Customer deposits (then Receivable if no deposit is left) · `ALLOWANCE`: Customer allowances (contra-revenue) — `contracts/finance/posting-rules.v1.md` §10 | Provider clearing / Bank |
 | Supplier settlement | Supplier payable | Bank |
 | Commission accrued | Commission expense | Commissions payable |
 
@@ -57,7 +57,7 @@ end), the revenue is recognized at delivery against a **receivable** on that cus
 tenants may configure another policy; it is implemented as posting rules, not code forks.
 Base currency, VAT and e-invoicing remain open (OD-08, with the accountant).
 
-*Proposed mechanism (architect — to be confirmed with the accountant, OD-08):*
+*Proposed mechanism (architect — to be confirmed with the accountant, OD-08; specified exactly in `contracts/finance/posting-rules.v1.md` with executable vectors):*
 **One effective recognition per item:** finance keeps, per component item, one current
 recognition = revenue or fee **plus** the related cost-of-sales / supplier-payable accrual. Every
 item-final event (`booking.item.completed`, `.no_show`, `.failed`, `.outcome_corrected`) is handled
@@ -119,10 +119,10 @@ minor); conversion rate at collection 1 EUR = 53.00 EGP (→ EUR 50.00). One jou
 | Customer receivable | EUR | | 5,000 | 5,000 Cr |
 
 EGP lines balance (265,000 = 265,000), EUR lines balance (5,000 = 5,000), base lines balance.
-If the conversion produced a fraction of a minor unit, the rounded difference is posted as a
-**line pair in base currency**: FX rounding (expense/income) against FX position (base currency),
-so every currency's lines and the base lines still balance. When the EGP is later deposited and converted at a different
-rate, the FX position accounts carry the difference into **FX gain/loss**. Refunds in a
+Base amounts are allocated per currency group so that every group — and the entry — balances in
+base without residue lines; when the EGP is later deposited and converted at a different rate,
+the FX position accounts carry the difference into **FX gain/loss** (exact rules:
+`contracts/finance/posting-rules.v1.md` §2 and §11; vector `V09`). Refunds in a
 currency different from the original payment use the same pattern; the refund cap (`13` §5)
 is evaluated in the payment's currency.
 

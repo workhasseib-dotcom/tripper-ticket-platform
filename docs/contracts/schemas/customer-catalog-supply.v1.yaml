@@ -1,0 +1,427 @@
+# Customer, catalog, supply (P2).
+schemas:
+  Customer:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      kind: {type: string, enum: [person, organization]}
+      display_name: {type: string}
+      organization_id: {$ref: '#/components/schemas/Uuid'}
+      language: {type: string}
+      tags: {type: array, items: {type: string}}
+      owner_membership_id: {$ref: '#/components/schemas/Uuid'}
+      status: {$ref: '#/components/schemas/MasterStatus'}
+      merged_into_id: {$ref: '#/components/schemas/Uuid'}
+      contact_points: {type: array, items: {$ref: '#/components/schemas/ContactPoint'}}
+      consents: {type: array, items: {$ref: '#/components/schemas/Consent'}}
+      can: {$ref: '#/components/schemas/Can'}
+      meta: {$ref: '#/components/schemas/Meta'}
+      audit: {$ref: '#/components/schemas/AuditStamp'}
+  CustomerCreate:
+    type: object
+    additionalProperties: false
+    required: [kind, display_name]
+    properties:
+      kind: {type: string, enum: [person, organization]}
+      display_name: {type: string, minLength: 1, maxLength: 200}
+      organization_id: {$ref: '#/components/schemas/Uuid'}
+      language: {type: string, maxLength: 10}
+      tags: {type: array, items: {type: string, maxLength: 40}, maxItems: 20}
+      contact_points: {type: array, items: {$ref: '#/components/schemas/ContactPointInput'}, maxItems: 10}
+  CustomerUpdate:
+    type: object
+    additionalProperties: false
+    minProperties: 1
+    properties:
+      display_name: {type: string, minLength: 1, maxLength: 200}
+      language: {type: string, maxLength: 10}
+      tags: {type: array, items: {type: string, maxLength: 40}, maxItems: 20}
+      owner_membership_id: {$ref: '#/components/schemas/Uuid'}
+  CustomerMerge:
+    type: object
+    additionalProperties: false
+    required: [merge_from_customer_id, reason]
+    properties:
+      merge_from_customer_id: {$ref: '#/components/schemas/Uuid'}
+      reason: {$ref: '#/components/schemas/Reason'}
+  Consent:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      purpose: {type: string, enum: [operational_messages, marketing]}
+      channel: {type: string, enum: [whatsapp, email, sms, phone]}
+      granted_at: {$ref: '#/components/schemas/Instant'}
+      withdrawn_at: {$ref: '#/components/schemas/Instant'}
+      source: {type: string}
+  ConsentGrant:
+    type: object
+    additionalProperties: false
+    required: [purpose, channel, source]
+    properties:
+      purpose: {type: string, enum: [operational_messages, marketing]}
+      channel: {type: string, enum: [whatsapp, email, sms, phone]}
+      source: {type: string, enum: [verbal, written, web_form, message_reply, imported], description: How consent was obtained}
+      evidence_file_id: {$ref: '#/components/schemas/Uuid'}
+  Organization:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      name: {type: string}
+      kind: {type: string, enum: [b2b_partner, agency, corporate, supplier_as_customer]}
+      tax_id: {type: string}
+      terms: {$ref: '#/components/schemas/AgreementTerms'}
+      status: {$ref: '#/components/schemas/MasterStatus'}
+      audit: {$ref: '#/components/schemas/AuditStamp'}
+  OrganizationCreate:
+    type: object
+    additionalProperties: false
+    required: [name, kind]
+    properties:
+      name: {type: string, minLength: 1, maxLength: 200}
+      kind: {type: string, enum: [b2b_partner, agency, corporate, supplier_as_customer]}
+      tax_id: {type: string, maxLength: 40}
+  AgreementTerms:
+    description: B2B terms approved by the owner (13 §4b) — prepayment %, credit limit, due days.
+    type: object
+    additionalProperties: false
+    required: [prepayment_bp, credit_limit, due_days]
+    properties:
+      prepayment_bp: {$ref: '#/components/schemas/BasisPoints'}
+      credit_limit: {$ref: '#/components/schemas/NonNegativeMoney'}
+      due_days: {type: integer, minimum: 0, maximum: 365}
+  AgreementTermsUpdate:
+    type: object
+    additionalProperties: false
+    required: [terms, reason]
+    properties:
+      terms: {$ref: '#/components/schemas/AgreementTerms'}
+      reason: {$ref: '#/components/schemas/Reason'}
+  Traveller:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      given_name: {type: string}
+      family_name: {type: string}
+      age_band: {type: string, enum: [adult, child, infant]}
+      birth_year: {type: integer}
+      nationality: {type: string, pattern: "^[A-Z]{2}$"}
+      has_passport_data: {type: boolean, readOnly: true}
+      passport: {$ref: '#/components/schemas/PassportView'}
+      meta: {$ref: '#/components/schemas/Meta'}
+      audit: {$ref: '#/components/schemas/AuditStamp'}
+  TravellerCreate:
+    type: object
+    additionalProperties: false
+    required: [given_name, family_name, age_band]
+    properties:
+      given_name: {type: string, minLength: 1, maxLength: 100}
+      family_name: {type: string, minLength: 1, maxLength: 100}
+      age_band: {type: string, enum: [adult, child, infant]}
+      birth_year: {type: integer, minimum: 1900, maximum: 2100}
+      nationality: {type: string, pattern: "^[A-Z]{2}$", description: Only where a rule requires it}
+  TravellerUpdate:
+    type: object
+    additionalProperties: false
+    minProperties: 1
+    properties:
+      given_name: {type: string, minLength: 1, maxLength: 100}
+      family_name: {type: string, minLength: 1, maxLength: 100}
+      age_band: {type: string, enum: [adult, child, infant]}
+      birth_year: {type: integer, minimum: 1900, maximum: 2100}
+      nationality: {type: string, pattern: "^[A-Z]{2}$"}
+  PassportSet:
+    description: Stored encrypted (16 §4); only where a rule requires it (e.g. permit routes).
+    type: object
+    additionalProperties: false
+    required: [number, issuing_country, expiry_date, purpose]
+    properties:
+      number: {type: string, minLength: 3, maxLength: 20, writeOnly: true}
+      issuing_country: {type: string, pattern: "^[A-Z]{2}$"}
+      expiry_date: {$ref: '#/components/schemas/LocalDate'}
+      purpose: {$ref: '#/components/schemas/Reason'}
+      scan_file_id: {$ref: '#/components/schemas/Uuid'}
+  PassportView:
+    type: object
+    readOnly: true
+    properties:
+      number: {type: string}
+      issuing_country: {type: string}
+      expiry_date: {$ref: '#/components/schemas/LocalDate'}
+  Location:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      kind: {type: string, enum: [airport, hotel, port, city, poi, zone, address]}
+      name: {type: string}
+      reference_location_id: {$ref: '#/components/schemas/Uuid'}
+      zone_id: {$ref: '#/components/schemas/Uuid'}
+      geo: {$ref: '#/components/schemas/GeoPoint'}
+      timezone: {$ref: '#/components/schemas/TimeZone'}
+      status: {$ref: '#/components/schemas/MasterStatus'}
+  LocationCreate:
+    type: object
+    additionalProperties: false
+    required: [kind, name, timezone]
+    properties:
+      kind: {type: string, enum: [airport, hotel, port, city, poi, zone, address]}
+      name: {type: string, minLength: 1, maxLength: 200}
+      reference_location_id: {$ref: '#/components/schemas/Uuid'}
+      zone_id: {$ref: '#/components/schemas/Uuid'}
+      geo: {$ref: '#/components/schemas/GeoPoint'}
+      timezone: {$ref: '#/components/schemas/TimeZone'}
+  GeoPoint:
+    description: WGS84 decimal degrees as strings (no float drift in storage/compare).
+    type: object
+    additionalProperties: false
+    required: [lat, lng]
+    properties:
+      lat: {type: string, pattern: "^-?[0-9]{1,2}\\.[0-9]{1,7}$"}
+      lng: {type: string, pattern: "^-?[0-9]{1,3}\\.[0-9]{1,7}$"}
+  Route:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      origin_zone_id: {$ref: '#/components/schemas/Uuid'}
+      destination_zone_id: {$ref: '#/components/schemas/Uuid'}
+      est_minutes: {type: integer}
+      est_km: {type: integer}
+      requires_passport: {type: boolean}
+      requires_permit: {type: boolean}
+  RouteCreate:
+    type: object
+    additionalProperties: false
+    required: [origin_zone_id, destination_zone_id]
+    properties:
+      origin_zone_id: {$ref: '#/components/schemas/Uuid'}
+      destination_zone_id: {$ref: '#/components/schemas/Uuid'}
+      est_minutes: {type: integer, minimum: 0}
+      est_km: {type: integer, minimum: 0}
+      requires_passport: {type: boolean}
+      requires_permit: {type: boolean}
+  CancellationPolicy:
+    description: Versioned policy; snapshotted on the item at booking time (posting-rules §6.2).
+    type: object
+    additionalProperties: false
+    required: [tiers]
+    properties:
+      non_refundable: {type: boolean}
+      tiers:
+        type: array
+        description: Evaluated from the largest hours_before_start downwards; first match wins.
+        items:
+          type: object
+          additionalProperties: false
+          required: [hours_before_start, charge]
+          properties:
+            hours_before_start: {type: integer, minimum: 0}
+            charge: {$ref: '#/components/schemas/PolicyCharge'}
+      no_show: {$ref: '#/components/schemas/PolicyCharge'}
+  PolicyCharge:
+    type: object
+    additionalProperties: false
+    required: [kind]
+    properties:
+      kind: {type: string, enum: [NONE, FULL, NIGHTS, PERCENT, FIXED]}
+      nights: {type: integer, minimum: 1}
+      percent_bp: {$ref: '#/components/schemas/BasisPoints'}
+      fixed: {$ref: '#/components/schemas/NonNegativeMoney'}
+  Product:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      service_type: {$ref: '#/components/schemas/ServiceType'}
+      name: {type: object, additionalProperties: {type: string}, description: i18n map locale → text}
+      description: {type: object, additionalProperties: {type: string}}
+      duration_minutes: {type: integer}
+      instant_confirmation: {type: boolean}
+      selling_policy: {$ref: '#/components/schemas/CancellationPolicy'}
+      status: {$ref: '#/components/schemas/MasterStatus'}
+  ProductCreate:
+    type: object
+    additionalProperties: false
+    required: [service_type, name]
+    properties:
+      service_type: {$ref: '#/components/schemas/ServiceType'}
+      name: {type: object, additionalProperties: {type: string, maxLength: 200}, minProperties: 1}
+      description: {type: object, additionalProperties: {type: string, maxLength: 5000}}
+      duration_minutes: {type: integer, minimum: 0}
+      instant_confirmation: {type: boolean}
+      selling_policy: {$ref: '#/components/schemas/CancellationPolicy'}
+  ProductVariant:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      product_id: {$ref: '#/components/schemas/Uuid'}
+      name: {type: object, additionalProperties: {type: string}}
+      vehicle_type: {type: string}
+      room_type: {type: string}
+      tour_option: {type: string}
+      pax_capacity: {type: integer}
+  ProductVariantCreate:
+    type: object
+    additionalProperties: false
+    required: [name]
+    properties:
+      name: {type: object, additionalProperties: {type: string, maxLength: 200}, minProperties: 1}
+      vehicle_type: {type: string, maxLength: 40}
+      room_type: {type: string, maxLength: 40}
+      tour_option: {type: string, maxLength: 80}
+      pax_capacity: {type: integer, minimum: 1}
+  Rate:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      product_variant_id: {$ref: '#/components/schemas/Uuid'}
+      valid_from: {$ref: '#/components/schemas/LocalDate'}
+      valid_to: {$ref: '#/components/schemas/LocalDate'}
+      pax_min: {type: integer}
+      pax_max: {type: integer}
+      channel: {type: string, enum: [direct, b2b, marketplace]}
+      organization_id: {$ref: '#/components/schemas/Uuid'}
+      sell: {$ref: '#/components/schemas/NonNegativeMoney'}
+  RateCreate:
+    type: object
+    additionalProperties: false
+    required: [product_variant_id, valid_from, valid_to, channel, sell]
+    properties:
+      product_variant_id: {$ref: '#/components/schemas/Uuid'}
+      valid_from: {$ref: '#/components/schemas/LocalDate'}
+      valid_to: {$ref: '#/components/schemas/LocalDate'}
+      pax_min: {type: integer, minimum: 1}
+      pax_max: {type: integer, minimum: 1}
+      channel: {type: string, enum: [direct, b2b, marketplace]}
+      organization_id: {$ref: '#/components/schemas/Uuid'}
+      sell: {$ref: '#/components/schemas/NonNegativeMoney'}
+  CompanyFeeRule:
+    description: Optional company fee on top of the supplier's charge (OD-23); snapshotted on items (posting-rules §6.3).
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      kind: {type: string, enum: [CANCELLATION, NO_SHOW]}
+      applies_to_service_type: {$ref: '#/components/schemas/ServiceType'}
+      applies_to_product_id: {$ref: '#/components/schemas/Uuid'}
+      calc: {type: string, enum: [FIXED, PERCENT_OF_CHARGE, PERCENT_OF_PRICE]}
+      fixed: {$ref: '#/components/schemas/NonNegativeMoney'}
+      percent_bp: {$ref: '#/components/schemas/BasisPoints'}
+      status: {$ref: '#/components/schemas/MasterStatus'}
+  CompanyFeeRuleCreate:
+    type: object
+    additionalProperties: false
+    required: [kind, calc]
+    properties:
+      kind: {type: string, enum: [CANCELLATION, NO_SHOW]}
+      applies_to_service_type: {$ref: '#/components/schemas/ServiceType'}
+      applies_to_product_id: {$ref: '#/components/schemas/Uuid'}
+      calc: {type: string, enum: [FIXED, PERCENT_OF_CHARGE, PERCENT_OF_PRICE]}
+      fixed: {$ref: '#/components/schemas/NonNegativeMoney'}
+      percent_bp: {$ref: '#/components/schemas/BasisPoints'}
+  Supplier:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      kind: {type: string, enum: [hotel, transport, boat, guide_agency, activity]}
+      name: {type: string}
+      currency: {$ref: '#/components/schemas/Currency'}
+      payment_terms_days: {type: integer}
+      status: {$ref: '#/components/schemas/MasterStatus'}
+      contact_points: {type: array, items: {$ref: '#/components/schemas/ContactPoint'}}
+  SupplierCreate:
+    type: object
+    additionalProperties: false
+    required: [kind, name, currency]
+    properties:
+      kind: {type: string, enum: [hotel, transport, boat, guide_agency, activity]}
+      name: {type: string, minLength: 1, maxLength: 200}
+      currency: {$ref: '#/components/schemas/Currency'}
+      payment_terms_days: {type: integer, minimum: 0, maximum: 365}
+      contact_points: {type: array, items: {$ref: '#/components/schemas/ContactPointInput'}, maxItems: 10}
+  SupplierRate:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      supplier_id: {$ref: '#/components/schemas/Uuid'}
+      product_variant_id: {$ref: '#/components/schemas/Uuid'}
+      valid_from: {$ref: '#/components/schemas/LocalDate'}
+      valid_to: {$ref: '#/components/schemas/LocalDate'}
+      net_amount: {$ref: '#/components/schemas/NonNegativeMoney'}
+      cancellation_policy: {$ref: '#/components/schemas/CancellationPolicy'}
+      policy_version: {type: integer}
+  SupplierRateCreate:
+    type: object
+    additionalProperties: false
+    required: [supplier_id, product_variant_id, valid_from, valid_to, net_amount, cancellation_policy, reason]
+    properties:
+      supplier_id: {$ref: '#/components/schemas/Uuid'}
+      product_variant_id: {$ref: '#/components/schemas/Uuid'}
+      valid_from: {$ref: '#/components/schemas/LocalDate'}
+      valid_to: {$ref: '#/components/schemas/LocalDate'}
+      net_amount: {$ref: '#/components/schemas/NonNegativeMoney'}
+      cancellation_policy: {$ref: '#/components/schemas/CancellationPolicy'}
+      reason: {$ref: '#/components/schemas/Reason'}
+  Driver:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      display_name: {type: string}
+      membership_id: {$ref: '#/components/schemas/Uuid'}
+      employer: {type: string, enum: [own, supplier]}
+      supplier_id: {$ref: '#/components/schemas/Uuid'}
+      languages: {type: array, items: {type: string}}
+      branch_id: {$ref: '#/components/schemas/Uuid'}
+      rate: {$ref: '#/components/schemas/ResourceRate'}
+      status: {$ref: '#/components/schemas/MasterStatus'}
+  DriverCreate:
+    type: object
+    additionalProperties: false
+    required: [display_name, employer, branch_id]
+    properties:
+      display_name: {type: string, minLength: 1, maxLength: 120}
+      employer: {type: string, enum: [own, supplier]}
+      supplier_id: {$ref: '#/components/schemas/Uuid'}
+      languages: {type: array, items: {type: string, maxLength: 10}}
+      branch_id: {$ref: '#/components/schemas/Uuid'}
+      rate: {$ref: '#/components/schemas/ResourceRate'}
+      contact_points: {type: array, items: {$ref: '#/components/schemas/ContactPointInput'}, maxItems: 5}
+  ResourceRate:
+    description: Execution-cost rate snapshot source (posting-rules §8). Masked without finance.cost.view.
+    type: object
+    additionalProperties: false
+    required: [rate_basis]
+    properties:
+      rate_basis: {type: string, enum: [PER_JOB, PER_RUN, PER_DAY, NONE]}
+      amount: {$ref: '#/components/schemas/NonNegativeMoney'}
+      late_cancel_cost: {$ref: '#/components/schemas/NonNegativeMoney'}
+  Vehicle:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      kind: {type: string}
+      pax_capacity: {type: integer}
+      luggage_capacity: {type: integer}
+      plate: {type: string}
+      owner: {type: string, enum: [own, supplier]}
+      supplier_id: {$ref: '#/components/schemas/Uuid'}
+      status: {$ref: '#/components/schemas/MasterStatus'}
+  VehicleCreate:
+    type: object
+    additionalProperties: false
+    required: [kind, pax_capacity, owner]
+    properties:
+      kind: {type: string, maxLength: 40}
+      pax_capacity: {type: integer, minimum: 1, maximum: 80}
+      luggage_capacity: {type: integer, minimum: 0}
+      plate: {type: string, maxLength: 20}
+      owner: {type: string, enum: [own, supplier]}
+      supplier_id: {$ref: '#/components/schemas/Uuid'}
+  AvailabilityCreate:
+    type: object
+    additionalProperties: false
+    required: [resource_type, resource_id, starts_at, ends_at, kind]
+    properties:
+      resource_type: {type: string, enum: [driver, representative, guide, vehicle]}
+      resource_id: {$ref: '#/components/schemas/Uuid'}
+      starts_at: {$ref: '#/components/schemas/Instant'}
+      ends_at: {$ref: '#/components/schemas/Instant'}
+      kind: {type: string, enum: [available, blocked]}
+      reason: {$ref: '#/components/schemas/Reason'}

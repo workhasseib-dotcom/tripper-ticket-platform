@@ -1,0 +1,227 @@
+# Shared schemas (JSON Schema 2020-12, embedded in OpenAPI 3.1 components by tools/build.py).
+# `x-status-machine: <name>` → the builder injects `enum` from common/state-machines.v1.yaml.
+# `x-money: true` marks integer minor-unit fields: the API checks their lexical form
+# (CONVENTIONS §7) — non-integer literals are refused with 400 non_integer_minor_units.
+schemas:
+  Uuid:
+    type: string
+    format: uuid
+    pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+  MinorAmount:
+    type: integer
+    minimum: -9007199254740991
+    maximum: 9007199254740991
+    x-money: true
+  NonNegativeMinorAmount:
+    type: integer
+    minimum: 0
+    maximum: 9007199254740991
+    x-money: true
+  Currency:
+    type: string
+    pattern: "^[A-Z]{3}$"
+  Money:
+    type: object
+    additionalProperties: false
+    required: [amount_minor, currency]
+    properties:
+      amount_minor: {$ref: '#/components/schemas/MinorAmount'}
+      currency: {$ref: '#/components/schemas/Currency'}
+  NonNegativeMoney:
+    type: object
+    additionalProperties: false
+    required: [amount_minor, currency]
+    properties:
+      amount_minor: {$ref: '#/components/schemas/NonNegativeMinorAmount'}
+      currency: {$ref: '#/components/schemas/Currency'}
+  PositiveMoney:
+    type: object
+    additionalProperties: false
+    required: [amount_minor, currency]
+    properties:
+      amount_minor: {type: integer, minimum: 1, maximum: 9007199254740991, x-money: true}
+      currency: {$ref: '#/components/schemas/Currency'}
+  BasisPoints:
+    description: Integer basis points (10000 = 100%). Never a float.
+    type: integer
+    minimum: 0
+    maximum: 10000
+  DecimalRate:
+    description: FX rate as a decimal string (numeric(20,10)); units of quote currency per unit of base.
+    type: string
+    pattern: "^[0-9]{1,10}(\\.[0-9]{1,10})?$"
+  LocalDate: {type: string, format: date}
+  LocalTime: {type: string, pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$"}
+  TimeZone:
+    description: IANA time zone name, validated against the server's tzdata.
+    type: string
+    pattern: "^[A-Za-z_]+(/[A-Za-z0-9_+-]+){0,2}$"
+    maxLength: 64
+  Instant: {type: string, format: date-time}
+  TravelTime:
+    description: Authoritative local fact (ADR-0020). starts_at is derived and read-only.
+    type: object
+    additionalProperties: false
+    required: [local_date, tz]
+    properties:
+      local_date: {$ref: '#/components/schemas/LocalDate'}
+      local_time: {$ref: '#/components/schemas/LocalTime'}
+      tz: {$ref: '#/components/schemas/TimeZone'}
+      starts_at: {allOf: [{$ref: '#/components/schemas/Instant'}], readOnly: true}
+  Reason: {type: string, minLength: 1, maxLength: 500}
+  OptionalNote: {type: string, maxLength: 2000}
+  Reference:
+    description: Per-tenant human reference (read-only), e.g. TH-2026-004512.
+    type: string
+    readOnly: true
+    maxLength: 40
+  RecordRef:
+    type: object
+    additionalProperties: false
+    required: [type, id]
+    properties:
+      type: {type: string, enum: [booking, booking_item, service_segment, operation_job, customer, traveller, supplier, driver, reservation, payment, refund, cash_collection, issue, run, quote_version, intake_item, conversation]}
+      id: {$ref: '#/components/schemas/Uuid'}
+  Can:
+    description: Server-computed flags for rendering only (CONVENTIONS §11).
+    type: object
+    readOnly: true
+    additionalProperties: {type: boolean}
+  Meta:
+    type: object
+    readOnly: true
+    additionalProperties: false
+    properties:
+      masked: {type: array, items: {type: string}, description: JSON pointers of omitted fields}
+  Problem:
+    type: object
+    required: [type, title, status, code]
+    properties:
+      type: {type: string, pattern: "^urn:travel-os:problem:[a-z_]+$"}
+      title: {type: string}
+      status: {type: integer}
+      code:
+        type: string
+        enum: [malformed_request, non_integer_minor_units, unknown_field, unauthenticated, session_expired,
+               forbidden, step_up_required, four_eyes_required, not_found, invalid_transition,
+               idempotency_key_reused, charges_changed, duplicate, version_conflict, if_match_required,
+               payload_too_large, validation_failed, rule_blocked, guard_failed, refund_cap_exceeded,
+               period_closed, currency_not_allowed, rate_limited, internal_error, unavailable]
+      detail: {type: string}
+      request_id: {type: string}
+      current_version: {type: integer}
+      errors:
+        type: array
+        items:
+          type: object
+          required: [path, code]
+          properties:
+            path: {type: string}
+            code: {type: string}
+      rule_violations:
+        type: array
+        items:
+          type: object
+          required: [rule_id, rule_version, effect, message_key]
+          properties:
+            rule_id: {$ref: '#/components/schemas/Uuid'}
+            rule_version: {type: integer}
+            effect: {type: string, enum: [BLOCK, WARN, REQUIRE_FIELD, REQUIRE_APPROVAL]}
+            message_key: {type: string}
+      missing:
+        allOf: [{$ref: '#/components/schemas/Money'}]
+        description: For guard_failed on money guards — the amount still missing.
+  ServiceType: {type: string, enum: [transfer, tour, activity, stay, package, guide, ticket, extra]}
+  SegmentKind: {type: string, enum: [arrival, departure, inter_hotel, tour_day, stay, activity, rep_service, extra]}
+  FulfilmentMode: {type: string, enum: [SUPPLIER, OPERATIONS]}
+  RiskClass: {type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL]}
+  ScopeKind: {type: string, enum: [GLOBAL, BRANCH, TEAM, ASSIGNED, OWN]}
+  Surface: {type: string, enum: [console, field, portal, api]}
+  MembershipKind: {type: string, enum: [staff, field, supplier, customer]}
+  SourceChannel: {type: string, enum: [manual, website, portal, partner_api, provider, email, whatsapp, import, quote]}
+  ActorType: {type: string, enum: [user, ai, system, integration, automation, api_client]}
+  MasterStatus: {type: string, x-status-machine: master_data}
+  MasterStatusChange:
+    type: object
+    additionalProperties: false
+    required: [to, reason]
+    properties:
+      to: {$ref: '#/components/schemas/MasterStatus'}
+      reason: {$ref: '#/components/schemas/Reason'}
+  ReasonOnly:
+    type: object
+    additionalProperties: false
+    required: [reason]
+    properties:
+      reason: {$ref: '#/components/schemas/Reason'}
+  Empty:
+    type: object
+    additionalProperties: false
+  CommandAccepted:
+    description: Result of a command; `approval_request_id` is set when a four-eyes action waits for an approver.
+    type: object
+    additionalProperties: false
+    required: [status]
+    properties:
+      status: {type: string, enum: [EXECUTED, PENDING_APPROVAL]}
+      resource: {$ref: '#/components/schemas/RecordRef'}
+      version: {type: integer}
+      approval_request_id: {$ref: '#/components/schemas/Uuid'}
+  AuditStamp:
+    type: object
+    readOnly: true
+    additionalProperties: false
+    properties:
+      created_at: {$ref: '#/components/schemas/Instant'}
+      created_by: {$ref: '#/components/schemas/Uuid'}
+      updated_at: {$ref: '#/components/schemas/Instant'}
+      version: {type: integer}
+  ContactPointKind: {type: string, enum: [phone, email, whatsapp]}
+  ContactPointInput:
+    type: object
+    additionalProperties: false
+    required: [kind, value]
+    properties:
+      kind: {$ref: '#/components/schemas/ContactPointKind'}
+      value: {type: string, minLength: 3, maxLength: 320, description: "E.164 phone or e-mail; normalized by the server"}
+      preferred: {type: boolean}
+  ContactPoint:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      kind: {$ref: '#/components/schemas/ContactPointKind'}
+      value: {type: string}
+      verified_at: {$ref: '#/components/schemas/Instant'}
+      preferred: {type: boolean}
+      source: {type: string, enum: [staff, customer, provider, intake]}
+  AcceptedCharge:
+    description: A charge the user saw in the preview (posting-rules §6.2.5); a server mismatch → 409 charges_changed.
+    type: object
+    additionalProperties: false
+    required: [customer_charge, company_fee]
+    properties:
+      segment_ids: {type: array, items: {$ref: '#/components/schemas/Uuid'}, minItems: 1}
+      customer_charge: {$ref: '#/components/schemas/NonNegativeMoney'}
+      company_fee: {$ref: '#/components/schemas/NonNegativeMoney'}
+  ChargePreview:
+    type: object
+    readOnly: true
+    properties:
+      kind: {type: string, enum: [CANCELLATION, NO_SHOW]}
+      segment_ids: {type: array, items: {$ref: '#/components/schemas/Uuid'}}
+      customer_charge: {$ref: '#/components/schemas/NonNegativeMoney'}
+      company_fee: {$ref: '#/components/schemas/NonNegativeMoney'}
+      supplier_charge: {$ref: '#/components/schemas/NonNegativeMoney'}
+      policy_tier: {type: string}
+      refundable_estimate: {$ref: '#/components/schemas/NonNegativeMoney'}
+  StreamNotice:
+    description: SSE invalidation notice — ids only (CONVENTIONS §12).
+    type: object
+    additionalProperties: false
+    required: [type, aggregate_type, id, version]
+    properties:
+      type: {type: string}
+      aggregate_type: {type: string}
+      id: {$ref: '#/components/schemas/Uuid'}
+      version: {type: integer}

@@ -1,0 +1,21 @@
+{
+  "description": "CONVENTIONS §7 — lexical rule for *_minor fields. `raw` is the JSON text of the value as received.",
+  "cases": [
+    {"raw": "0", "valid": true},
+    {"raw": "12345", "valid": true},
+    {"raw": "-500", "valid": true},
+    {"raw": "9007199254740991", "valid": true},
+    {"raw": "-9007199254740991", "valid": true},
+    {"raw": "9007199254740992", "valid": false},
+    {"raw": "12.5", "valid": false},
+    {"raw": "12.0", "valid": false},
+    {"raw": "1e3", "valid": false},
+    {"raw": "1E3", "valid": false},
+    {"raw": "-0.0", "valid": false},
+    {"raw": "\"123\"", "valid": false},
+    {"raw": "true", "valid": false},
+    {"raw": "null", "valid": false},
+    {"raw": "NaN", "valid": false},
+    {"raw": "Infinity", "valid": false}
+  ]
+}

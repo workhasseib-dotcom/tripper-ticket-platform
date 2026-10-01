@@ -1,8 +1,10 @@
-"""Validates the contracts package. Usage: python docs/contracts/tools/validate.py
+"""Validates the whole contracts package. Usage: python docs/contracts/tools/validate.py
 
-Requires: jsonschema, pyyaml, openapi-spec-validator (contract tooling only).
-Exit code 0 = all checks pass.
+Tooling requirements (contract checks only, not product dependencies):
+jsonschema, pyyaml, openapi-spec-validator. Exit code 0 = every section passes.
 """
+import contextlib
+import io
 import pathlib
 import sys
 
@@ -13,7 +15,10 @@ CONTRACTS = HERE.parent
 DOCS = CONTRACTS.parent
 sys.path.insert(0, str(HERE))
 
+import check_contracts  # noqa: E402
 import check_vectors  # noqa: E402
+import test_check_contracts  # noqa: E402
+import test_check_vectors  # noqa: E402
 
 
 def load(rel: str):
@@ -22,26 +27,20 @@ def load(rel: str):
 
 
 def run() -> int:
-    results = []
-
-    def section(name, errors):
-        results.append((name, errors))
-
-    section("finance vectors", check_vectors.check(
-        load("finance/posting-vectors.v1.yaml"), load("finance/chart-of-accounts.template.v1.yaml")))
-
-    try:
-        import check_contracts  # noqa: E402
-        for name, errors in check_contracts.run_all(CONTRACTS, DOCS, load):
-            section(name, errors)
-    except ModuleNotFoundError as exc:
-        if exc.name != "check_contracts":
-            raise
+    results = [("finance vectors", check_vectors.check(
+        load("finance/posting-vectors.v1.yaml"), load("finance/chart-of-accounts.template.v1.yaml")))]
+    results += check_contracts.run_all(CONTRACTS, DOCS, load)
+    for name, mod in (("mutation tests: finance checks", test_check_vectors),
+                      ("mutation tests: contract checks", test_check_contracts)):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = mod.main()
+        lines = out.getvalue().splitlines()
+        results.append((f"{name} ({lines[0] if lines else 'no output'})", [] if code == 0 else lines[1:]))
 
     failed = 0
     for name, errors in results:
-        status = "PASS" if not errors else f"FAIL ({len(errors)})"
-        print(f"{status:10} {name}")
+        print(f"{'PASS' if not errors else f'FAIL ({len(errors)})':10} {name}")
         for e in errors:
             print(f"           - {e}")
         failed += bool(errors)

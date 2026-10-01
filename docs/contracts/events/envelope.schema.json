@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "travel-os/events/envelope/v0",
-  "title": "Domain event envelope (DRAFT v0)",
+  "$id": "travel-os/events/envelope/v1",
+  "title": "Domain event envelope v1 (DRAFT for owner review) — 07 §2; payloads in payloads.v1.json",
   "type": "object",
   "required": [
     "event_id",
@@ -139,7 +139,8 @@
       ]
     },
     "payload": {
-      "type": "object"
+      "type": "object",
+      "description": "Validated against events/payloads.v1.json $defs[<type>] (or $defs.status_changed for *.status_changed)"
     }
   }
 }

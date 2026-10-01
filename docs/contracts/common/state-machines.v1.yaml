@@ -553,6 +553,18 @@ machines:
       - [RUNNING, FAILED]
       - [RUNNING, CANCELLED]
       - [FAILED, RUNNING]
+  approval_request:
+    section: "15a"
+    columns: [wf.approval_request.status]
+    kind: commanded
+    values: [PENDING, EXECUTED, REJECTED, EXPIRED, CANCELLED, STALE]
+    final: [EXECUTED, REJECTED, EXPIRED, CANCELLED, STALE]
+    transitions:
+      - [PENDING, EXECUTED]          # approver (≠ requester, holds the approve permission) approves; the action runs in the same transaction
+      - [PENDING, REJECTED]
+      - [PENDING, EXPIRED]
+      - [PENDING, CANCELLED]         # requester withdraws
+      - [PENDING, STALE]             # the target changed after the request (as_of_version)
   master_data:
     section: "16"
     columns:
@@ -582,3 +594,5 @@ machines:
       - [INACTIVE, ACTIVE]
       - [INACTIVE, ARCHIVED]
       - [DRAFT, ARCHIVED]
+    command_only_transitions:
+      - {edge: [ACTIVE, ARCHIVED], only_by: customer.merge}

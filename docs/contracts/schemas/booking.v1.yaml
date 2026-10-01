@@ -1,0 +1,438 @@
+# Booking (canonical, `03` §3.5, `23` §5, §8, §8a). Status values come from state-machines.
+schemas:
+  Booking:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      reference: {$ref: '#/components/schemas/Reference'}
+      customer_id: {$ref: '#/components/schemas/Uuid'}
+      customer_display_name: {type: string, readOnly: true}
+      branch_id: {$ref: '#/components/schemas/Uuid'}
+      status: {type: string, x-status-machine: booking, readOnly: true}
+      payment_status: {type: string, x-status-machine: booking_payment_status, readOnly: true}
+      rejected_at: {$ref: '#/components/schemas/Instant'}
+      source_channel: {$ref: '#/components/schemas/SourceChannel'}
+      integration_id: {$ref: '#/components/schemas/Uuid'}
+      quote_version_id: {$ref: '#/components/schemas/Uuid'}
+      currency: {$ref: '#/components/schemas/Currency'}
+      lead_traveller_id: {$ref: '#/components/schemas/Uuid'}
+      owner_membership_id: {$ref: '#/components/schemas/Uuid'}
+      totals: {$ref: '#/components/schemas/BookingTotals'}
+      items: {type: array, items: {$ref: '#/components/schemas/BookingItem'}}
+      travellers: {type: array, items: {$ref: '#/components/schemas/BookingTraveller'}}
+      can: {$ref: '#/components/schemas/Can'}
+      meta: {$ref: '#/components/schemas/Meta'}
+      audit: {$ref: '#/components/schemas/AuditStamp'}
+  BookingSummary:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      reference: {$ref: '#/components/schemas/Reference'}
+      customer_display_name: {type: string}
+      status: {type: string, x-status-machine: booking}
+      payment_status: {type: string, x-status-machine: booking_payment_status}
+      first_service_date: {$ref: '#/components/schemas/LocalDate'}
+      branch_id: {$ref: '#/components/schemas/Uuid'}
+      source_channel: {$ref: '#/components/schemas/SourceChannel'}
+      total_sell: {$ref: '#/components/schemas/Money'}
+  BookingTotals:
+    description: Commercial snapshot derived from items; finance (ledger) is authoritative (`14` §1).
+    type: object
+    readOnly: true
+    properties:
+      sell: {$ref: '#/components/schemas/Money'}
+      cost: {$ref: '#/components/schemas/Money'}
+      margin: {$ref: '#/components/schemas/Money'}
+  BookingItem:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      parent_item_id: {$ref: '#/components/schemas/Uuid'}
+      service_type: {$ref: '#/components/schemas/ServiceType'}
+      product_variant_id: {$ref: '#/components/schemas/Uuid'}
+      supplier_id: {$ref: '#/components/schemas/Uuid'}
+      fulfilment_mode: {$ref: '#/components/schemas/FulfilmentMode'}
+      pre_service_state: {type: string, x-status-machine: booking_item_pre_service}
+      status: {type: string, x-status-machine: booking_item, readOnly: true}
+      cancelled_at: {$ref: '#/components/schemas/Instant'}
+      declined_at: {$ref: '#/components/schemas/Instant'}
+      cancel_reason: {type: string}
+      adults: {type: integer}
+      children: {type: integer}
+      infants: {type: integer}
+      sell: {$ref: '#/components/schemas/NonNegativeMoney'}
+      cost: {$ref: '#/components/schemas/NonNegativeMoney'}
+      markup: {$ref: '#/components/schemas/NonNegativeMoney'}
+      discount: {$ref: '#/components/schemas/NonNegativeMoney'}
+      commission: {$ref: '#/components/schemas/NonNegativeMoney'}
+      revenue_allocation: {$ref: '#/components/schemas/NonNegativeMoney'}
+      cancellation_policy_snapshot: {$ref: '#/components/schemas/CancellationPolicy'}
+      company_fee_rule_snapshot: {type: array, items: {$ref: '#/components/schemas/CompanyFeeRule'}, readOnly: true}
+      detail: {$ref: '#/components/schemas/ServiceDetail'}
+      segments: {type: array, items: {$ref: '#/components/schemas/ServiceSegment'}}
+      reservations: {type: array, items: {$ref: '#/components/schemas/Reservation'}}
+      charges: {type: array, items: {$ref: '#/components/schemas/ServiceCharge'}}
+      can: {$ref: '#/components/schemas/Can'}
+  ServiceDetail:
+    description: |
+      Type-specific detail, validated by the service-type module (ADR-0024): transfer → TransferDetail,
+      stay → StayDetail, tour/activity → TourDetail, others → GenericDetail.
+    oneOf:
+      - {$ref: '#/components/schemas/TransferDetail'}
+      - {$ref: '#/components/schemas/StayDetail'}
+      - {$ref: '#/components/schemas/TourDetail'}
+      - {$ref: '#/components/schemas/GenericDetail'}
+  TransferDetail:
+    type: object
+    additionalProperties: false
+    required: [detail_type, vehicle_type, private]
+    properties:
+      detail_type: {const: transfer}
+      vehicle_type: {type: string, maxLength: 40}
+      private: {type: boolean}
+      child_seats: {type: integer, minimum: 0, maximum: 8}
+      luggage_pieces: {type: integer, minimum: 0}
+  StayDetail:
+    type: object
+    additionalProperties: false
+    required: [detail_type, hotel_location_id, room_type, rooms, board]
+    properties:
+      detail_type: {const: stay}
+      hotel_location_id: {$ref: '#/components/schemas/Uuid'}
+      room_type: {type: string, maxLength: 60}
+      rooms: {type: integer, minimum: 1}
+      board: {type: string, enum: [RO, BB, HB, FB, AI]}
+      customer_segment: {type: string, enum: [B2C, B2B], description: Drives the confirmation guard (posting-rules §14); derived from the customer at creation, read-only}
+  TourDetail:
+    type: object
+    additionalProperties: false
+    required: [detail_type]
+    properties:
+      detail_type: {const: tour}
+      language: {type: string, maxLength: 10}
+      option: {type: string, maxLength: 80}
+      meeting_point_text: {type: string, maxLength: 300}
+  GenericDetail:
+    type: object
+    additionalProperties: false
+    required: [detail_type]
+    properties:
+      detail_type: {type: string, enum: [package, guide, ticket, extra]}
+      note: {type: string, maxLength: 500}
+  ServiceSegment:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      booking_item_id: {$ref: '#/components/schemas/Uuid'}
+      kind: {$ref: '#/components/schemas/SegmentKind'}
+      requires_job: {type: boolean}
+      start: {$ref: '#/components/schemas/TravelTime'}
+      local_end_date: {$ref: '#/components/schemas/LocalDate'}
+      origin_location_id: {$ref: '#/components/schemas/Uuid'}
+      destination_location_id: {$ref: '#/components/schemas/Uuid'}
+      pickup_point_text: {type: string}
+      flight: {$ref: '#/components/schemas/FlightRef'}
+      pax: {type: integer}
+      requirements: {type: string}
+      room_number: {type: string}
+      price_share: {$ref: '#/components/schemas/NonNegativeMoney'}
+      cost_share: {$ref: '#/components/schemas/NonNegativeMoney'}
+      cancelled_at: {$ref: '#/components/schemas/Instant'}
+      cancellation_charge_id: {$ref: '#/components/schemas/Uuid'}
+      outcome: {type: string, x-status-machine: segment_outcome}
+      outcome_reason: {type: string}
+      outcome_at: {$ref: '#/components/schemas/Instant'}
+      outcome_charge_id: {$ref: '#/components/schemas/Uuid'}
+      status: {type: string, x-status-machine: service_segment, readOnly: true}
+      job_ids: {type: array, items: {$ref: '#/components/schemas/Uuid'}, readOnly: true}
+      can: {$ref: '#/components/schemas/Can'}
+  FlightRef:
+    type: object
+    additionalProperties: false
+    required: [number, date]
+    properties:
+      number: {type: string, pattern: "^[A-Z0-9]{2,3}[0-9]{1,4}[A-Z]?$"}
+      date: {$ref: '#/components/schemas/LocalDate'}
+  ServiceCharge:
+    description: booking.service_charge record (posting-rules §6.1) — append-only.
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      kind: {type: string, enum: [CANCELLATION, NO_SHOW]}
+      segment_ids: {type: array, items: {$ref: '#/components/schemas/Uuid'}}
+      customer_charge: {$ref: '#/components/schemas/NonNegativeMoney'}
+      company_fee: {$ref: '#/components/schemas/NonNegativeMoney'}
+      supplier_charge: {$ref: '#/components/schemas/NonNegativeMoney'}
+      computed_at: {$ref: '#/components/schemas/Instant'}
+      override_reason: {type: string}
+      override_approved_by: {$ref: '#/components/schemas/Uuid'}
+  BookingTraveller:
+    type: object
+    readOnly: true
+    properties:
+      traveller_id: {$ref: '#/components/schemas/Uuid'}
+      booking_item_id: {$ref: '#/components/schemas/Uuid'}
+      is_lead: {type: boolean}
+      display_name: {type: string}
+      age_band: {type: string, enum: [adult, child, infant]}
+  BookingCreate:
+    type: object
+    additionalProperties: false
+    required: [customer_id, branch_id, currency, items]
+    properties:
+      customer_id: {$ref: '#/components/schemas/Uuid'}
+      branch_id: {$ref: '#/components/schemas/Uuid'}
+      currency: {$ref: '#/components/schemas/Currency'}
+      source_channel: {type: string, enum: [manual], default: manual, description: Other channels arrive through intake or quote acceptance}
+      travellers: {type: array, items: {$ref: '#/components/schemas/TravellerLink'}, maxItems: 200}
+      items: {type: array, items: {$ref: '#/components/schemas/ItemCreate'}, minItems: 1, maxItems: 100}
+      notes: {$ref: '#/components/schemas/OptionalNote'}
+  ItemCreate:
+    description: |
+      `sell.currency` must equal the booking currency. Segment price shares (and cost shares) must sum to
+      `sell` (`cost`), or are allocated by the server (posting-rules §2.3). Package children reference their
+      parent through `parent_client_ref`; a package item has no segments of its own (`23` §5.2).
+      `pre_service_state = CONFIRMED` is subject to the confirmation guard on every entry into CONFIRMED.
+    type: object
+    additionalProperties: false
+    required: [service_type, fulfilment_mode, adults, sell, pre_service_state, detail]
+    properties:
+      client_ref: {type: string, maxLength: 40}
+      parent_client_ref: {type: string, maxLength: 40}
+      service_type: {$ref: '#/components/schemas/ServiceType'}
+      product_variant_id: {$ref: '#/components/schemas/Uuid'}
+      supplier_id: {$ref: '#/components/schemas/Uuid'}
+      fulfilment_mode: {$ref: '#/components/schemas/FulfilmentMode'}
+      pre_service_state: {type: string, enum: [REQUESTED, CONFIRMED]}
+      adults: {type: integer, minimum: 0, maximum: 500}
+      children: {type: integer, minimum: 0, maximum: 500}
+      infants: {type: integer, minimum: 0, maximum: 500}
+      sell: {$ref: '#/components/schemas/NonNegativeMoney'}
+      cost: {$ref: '#/components/schemas/NonNegativeMoney'}
+      markup: {$ref: '#/components/schemas/NonNegativeMoney'}
+      discount: {$ref: '#/components/schemas/NonNegativeMoney'}
+      commission: {$ref: '#/components/schemas/NonNegativeMoney'}
+      revenue_allocation: {$ref: '#/components/schemas/NonNegativeMoney'}
+      below_floor_reason: {$ref: '#/components/schemas/Reason'}
+      detail: {$ref: '#/components/schemas/ServiceDetail'}
+      segments: {type: array, items: {$ref: '#/components/schemas/SegmentCreate'}, maxItems: 60}
+  SegmentCreate:
+    type: object
+    additionalProperties: false
+    required: [kind, start, pax]
+    properties:
+      kind: {$ref: '#/components/schemas/SegmentKind'}
+      requires_job: {type: boolean, description: Defaults from the segment kind (12 §1)}
+      start: {$ref: '#/components/schemas/TravelTime'}
+      local_end_date: {$ref: '#/components/schemas/LocalDate'}
+      origin_location_id: {$ref: '#/components/schemas/Uuid'}
+      destination_location_id: {$ref: '#/components/schemas/Uuid'}
+      pickup_point_text: {type: string, maxLength: 300}
+      flight: {$ref: '#/components/schemas/FlightRef'}
+      pax: {type: integer, minimum: 1, maximum: 500}
+      requirements: {type: string, maxLength: 1000}
+      room_number: {type: string, maxLength: 20}
+      price_share: {$ref: '#/components/schemas/NonNegativeMoney'}
+      cost_share: {$ref: '#/components/schemas/NonNegativeMoney'}
+  SegmentAmend:
+    description: Changes to a segment whose job is ASSIGNED or later raise an Issue and notify the assignee (12 §1); never silent.
+    type: object
+    additionalProperties: false
+    required: [reason]
+    minProperties: 2
+    properties:
+      start: {$ref: '#/components/schemas/TravelTime'}
+      local_end_date: {$ref: '#/components/schemas/LocalDate'}
+      origin_location_id: {$ref: '#/components/schemas/Uuid'}
+      destination_location_id: {$ref: '#/components/schemas/Uuid'}
+      pickup_point_text: {type: string, maxLength: 300}
+      flight: {$ref: '#/components/schemas/FlightRef'}
+      pax: {type: integer, minimum: 1, maximum: 500}
+      requirements: {type: string, maxLength: 1000}
+      room_number: {type: string, maxLength: 20}
+      reason: {$ref: '#/components/schemas/Reason'}
+  TravellerLink:
+    type: object
+    additionalProperties: false
+    required: [traveller_id]
+    properties:
+      traveller_id: {$ref: '#/components/schemas/Uuid'}
+      is_lead: {type: boolean}
+      item_client_ref: {type: string, maxLength: 40}
+      booking_item_id: {$ref: '#/components/schemas/Uuid'}
+  NoteAdd:
+    type: object
+    additionalProperties: false
+    required: [text]
+    properties:
+      text: {type: string, minLength: 1, maxLength: 2000}
+  ItemConfirm:
+    type: object
+    additionalProperties: false
+    properties:
+      reservation_id: {$ref: '#/components/schemas/Uuid'}
+      note: {$ref: '#/components/schemas/OptionalNote'}
+  CancelCommand:
+    description: Used by item, segment and booking cancellation. Charges are computed by the server (posting-rules §6.2).
+    type: object
+    additionalProperties: false
+    required: [reason, accepted_charges]
+    properties:
+      reason: {$ref: '#/components/schemas/Reason'}
+      accepted_charges: {type: array, items: {$ref: '#/components/schemas/AcceptedCharge'}}
+      supplier_charge_override: {$ref: '#/components/schemas/NonNegativeMoney'}
+      override_reason: {$ref: '#/components/schemas/Reason'}
+  CancellationQuote:
+    type: object
+    readOnly: true
+    properties:
+      charges: {type: array, items: {$ref: '#/components/schemas/ChargePreview'}}
+      late: {type: boolean, description: True when a job is EN_ROUTE or ARRIVED}
+      blocked_reason: {type: string, description: Set when cancellation is not allowed (e.g. a job is CLIENT_ON_BOARD)}
+  BookingReject:
+    type: object
+    additionalProperties: false
+    required: [reason]
+    properties:
+      reason: {$ref: '#/components/schemas/Reason'}
+      duplicate_of_booking_id: {$ref: '#/components/schemas/Uuid'}
+  OutcomeRecord:
+    type: object
+    additionalProperties: false
+    required: [outcome, reason]
+    properties:
+      outcome: {type: string, x-status-machine: segment_outcome}
+      reason: {$ref: '#/components/schemas/Reason'}
+      accepted_charges: {type: array, items: {$ref: '#/components/schemas/AcceptedCharge'}}
+      supplier_charge_override: {$ref: '#/components/schemas/NonNegativeMoney'}
+      override_reason: {$ref: '#/components/schemas/Reason'}
+  PriceChange:
+    type: object
+    additionalProperties: false
+    required: [sell, reason]
+    properties:
+      sell: {$ref: '#/components/schemas/NonNegativeMoney'}
+      cost: {$ref: '#/components/schemas/NonNegativeMoney'}
+      segment_shares:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [segment_id, price_share]
+          properties:
+            segment_id: {$ref: '#/components/schemas/Uuid'}
+            price_share: {$ref: '#/components/schemas/NonNegativeMoney'}
+            cost_share: {$ref: '#/components/schemas/NonNegativeMoney'}
+      reason: {$ref: '#/components/schemas/Reason'}
+      below_floor_reason: {$ref: '#/components/schemas/Reason'}
+  BookingChange:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      changed_at: {$ref: '#/components/schemas/Instant'}
+      actor_type: {$ref: '#/components/schemas/ActorType'}
+      actor_id: {$ref: '#/components/schemas/Uuid'}
+      ai_action_id: {$ref: '#/components/schemas/Uuid'}
+      field_path: {type: string}
+      before: {}
+      after: {}
+      source: {type: string, enum: [staff, integration, intake, ai_approved, automation, system]}
+      reason: {type: string}
+  Reservation:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      booking_item_id: {$ref: '#/components/schemas/Uuid'}
+      supplier_id: {$ref: '#/components/schemas/Uuid'}
+      supplier_reference: {type: string}
+      status: {type: string, x-status-machine: reservation}
+      confirmed_at: {$ref: '#/components/schemas/Instant'}
+      document_id: {$ref: '#/components/schemas/Uuid'}
+      hold_id: {$ref: '#/components/schemas/Uuid'}
+      audit: {$ref: '#/components/schemas/AuditStamp'}
+  ReservationRequest:
+    type: object
+    additionalProperties: false
+    required: [supplier_id, channel]
+    properties:
+      supplier_id: {$ref: '#/components/schemas/Uuid'}
+      channel: {type: string, enum: [email, phone, whatsapp, supplier_portal]}
+      note: {$ref: '#/components/schemas/OptionalNote'}
+  ReservationConfirm:
+    type: object
+    additionalProperties: false
+    required: [supplier_reference, source]
+    properties:
+      supplier_reference: {type: string, minLength: 1, maxLength: 80}
+      document_id: {$ref: '#/components/schemas/Uuid'}
+      source: {type: string, enum: [email, phone, whatsapp, supplier_portal], description: How the supplier answered (recorded on its behalf, 12 §8)}
+  ReservationAmendmentRequest:
+    type: object
+    additionalProperties: false
+    required: [changes, reason]
+    properties:
+      changes: {type: string, minLength: 1, maxLength: 2000}
+      reason: {$ref: '#/components/schemas/Reason'}
+  ReservationAmendmentResponse:
+    type: object
+    additionalProperties: false
+    required: [accepted, source]
+    properties:
+      accepted: {type: boolean}
+      supplier_reference: {type: string, maxLength: 80}
+      source: {type: string, enum: [email, phone, whatsapp, supplier_portal]}
+      note: {$ref: '#/components/schemas/OptionalNote'}
+  ReservationDecline:
+    type: object
+    additionalProperties: false
+    required: [reason, source]
+    properties:
+      reason: {$ref: '#/components/schemas/Reason'}
+      source: {type: string, enum: [email, phone, whatsapp, supplier_portal]}
+  AvailabilityHold:
+    description: Hotel availability hold while a quote is open (owner-approved, `23` §8a).
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      quote_version_id: {$ref: '#/components/schemas/Uuid'}
+      quote_line_id: {$ref: '#/components/schemas/Uuid'}
+      booking_item_id: {$ref: '#/components/schemas/Uuid'}
+      supplier_id: {$ref: '#/components/schemas/Uuid'}
+      hold_reference: {type: string}
+      held_until: {$ref: '#/components/schemas/Instant'}
+      status: {type: string, x-status-machine: availability_hold}
+      reservation_id: {$ref: '#/components/schemas/Uuid'}
+  HoldRequest:
+    type: object
+    additionalProperties: false
+    required: [quote_line_id, supplier_id, channel]
+    properties:
+      quote_line_id: {$ref: '#/components/schemas/Uuid'}
+      supplier_id: {$ref: '#/components/schemas/Uuid'}
+      channel: {type: string, enum: [email, phone, whatsapp, supplier_portal]}
+      note: {$ref: '#/components/schemas/OptionalNote'}
+  HoldResponse:
+    type: object
+    additionalProperties: false
+    required: [outcome, source]
+    properties:
+      outcome: {type: string, enum: [HELD, NOT_AVAILABLE]}
+      hold_reference: {type: string, maxLength: 80}
+      held_until: {$ref: '#/components/schemas/Instant'}
+      source: {type: string, enum: [email, phone, whatsapp, supplier_portal]}
+  BookingFinance:
+    description: Derived money view (posting-rules §13); read model, never edited.
+    type: object
+    readOnly: true
+    properties:
+      currency: {$ref: '#/components/schemas/Currency'}
+      payment_status: {type: string, x-status-machine: booking_payment_status}
+      received: {$ref: '#/components/schemas/Money'}
+      refunded: {$ref: '#/components/schemas/Money'}
+      net_received: {$ref: '#/components/schemas/Money'}
+      amount_due: {$ref: '#/components/schemas/Money'}
+      deposits: {$ref: '#/components/schemas/Money'}
+      receivable: {$ref: '#/components/schemas/Money'}

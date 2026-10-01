@@ -1,0 +1,308 @@
+# Operations and field app (`12`, `23` §6, §13).
+schemas:
+  Job:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      service_segment_id: {$ref: '#/components/schemas/Uuid'}
+      booking_id: {$ref: '#/components/schemas/Uuid'}
+      booking_reference: {$ref: '#/components/schemas/Reference'}
+      part_no: {type: integer}
+      run_id: {$ref: '#/components/schemas/Uuid'}
+      branch_id: {$ref: '#/components/schemas/Uuid'}
+      kind: {$ref: '#/components/schemas/SegmentKind'}
+      service_type: {$ref: '#/components/schemas/ServiceType'}
+      scheduled: {$ref: '#/components/schemas/TravelTime'}
+      pickup_location_id: {$ref: '#/components/schemas/Uuid'}
+      pickup_point_text: {type: string}
+      dropoff_location_id: {$ref: '#/components/schemas/Uuid'}
+      flight: {$ref: '#/components/schemas/FlightRef'}
+      pax: {type: integer}
+      vehicle_type_required: {type: string}
+      language_required: {type: string}
+      status: {type: string, x-status-machine: operation_job}
+      risk_level: {type: string, x-status-machine: risk_level, readOnly: true}
+      readiness: {type: array, items: {$ref: '#/components/schemas/RuleResult'}, readOnly: true}
+      dispatch_cutoff_at: {$ref: '#/components/schemas/Instant'}
+      assignments: {type: array, items: {$ref: '#/components/schemas/Assignment'}}
+      open_issue_count: {type: integer, readOnly: true}
+      can: {$ref: '#/components/schemas/Can'}
+      meta: {$ref: '#/components/schemas/Meta'}
+      audit: {$ref: '#/components/schemas/AuditStamp'}
+  JobBoardRow:
+    description: Operations Control Center grid row (12 §3) — TIME · CLIENT · SERVICE · ROUTE · FLIGHT · HOTEL · PAX · DRIVER · SUPPLIER · STATUS · PAYMENT · ISSUE.
+    type: object
+    readOnly: true
+    properties:
+      job_id: {$ref: '#/components/schemas/Uuid'}
+      scheduled: {$ref: '#/components/schemas/TravelTime'}
+      client_display_name: {type: string}
+      service_type: {$ref: '#/components/schemas/ServiceType'}
+      kind: {$ref: '#/components/schemas/SegmentKind'}
+      route_text: {type: string}
+      flight: {$ref: '#/components/schemas/FlightRef'}
+      hotel_text: {type: string}
+      pax: {type: integer}
+      driver_display_name: {type: string}
+      supplier_display_name: {type: string}
+      status: {type: string, x-status-machine: operation_job}
+      risk_level: {type: string, x-status-machine: risk_level}
+      payment_status: {type: string, x-status-machine: booking_payment_status}
+      open_issue_count: {type: integer}
+      version: {type: integer}
+  RuleResult:
+    type: object
+    readOnly: true
+    properties:
+      rule_id: {$ref: '#/components/schemas/Uuid'}
+      rule_version: {type: integer}
+      effect: {type: string, enum: [BLOCK, WARN, REQUIRE_FIELD, REQUIRE_APPROVAL]}
+      passed: {type: boolean}
+      overridden_by: {$ref: '#/components/schemas/Uuid'}
+      message_key: {type: string}
+  Assignment:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      job_id: {$ref: '#/components/schemas/Uuid'}
+      resource_type: {type: string, enum: [driver, representative, guide, vehicle, supplier]}
+      resource_id: {$ref: '#/components/schemas/Uuid'}
+      resource_display_name: {type: string, readOnly: true}
+      status: {type: string, x-status-machine: assignment}
+      response_deadline: {$ref: '#/components/schemas/Instant'}
+      acknowledged_at: {$ref: '#/components/schemas/Instant'}
+      agreed_cost: {$ref: '#/components/schemas/NonNegativeMoney'}
+      late_cancel_cost: {$ref: '#/components/schemas/NonNegativeMoney'}
+      rate_basis: {type: string, enum: [PER_JOB, PER_RUN, PER_DAY, NONE]}
+      superseded_by: {$ref: '#/components/schemas/Uuid'}
+  AssignCommand:
+    description: |
+      Refused with 422 rule_blocked while a BLOCK rule fails (no override). Own drivers start ACCEPTED or OFFERED
+      per tenant policy; suppliers start OFFERED with a response deadline (23 §6.4). Cost snapshots come from
+      the resource rate unless given (supplier offers).
+    type: object
+    additionalProperties: false
+    required: [resource_type, resource_id]
+    properties:
+      resource_type: {type: string, enum: [driver, representative, guide, vehicle, supplier]}
+      resource_id: {$ref: '#/components/schemas/Uuid'}
+      response_deadline: {$ref: '#/components/schemas/Instant'}
+      agreed_cost: {$ref: '#/components/schemas/NonNegativeMoney'}
+      late_cancel_cost: {$ref: '#/components/schemas/NonNegativeMoney'}
+      rate_basis: {type: string, enum: [PER_JOB, PER_RUN, PER_DAY, NONE]}
+      note: {$ref: '#/components/schemas/OptionalNote'}
+  AssignmentResponseRecord:
+    description: Dispatcher records a supplier's or driver's answer received by phone/WhatsApp on their behalf (12 §4).
+    type: object
+    additionalProperties: false
+    required: [response, source]
+    properties:
+      response: {type: string, enum: [ACCEPTED, DECLINED]}
+      source: {type: string, enum: [phone, whatsapp, email, in_person]}
+      reason: {$ref: '#/components/schemas/Reason'}
+  AssignmentRespond:
+    description: Field principal answers its own OFFERED assignment.
+    type: object
+    additionalProperties: false
+    required: [response]
+    properties:
+      response: {type: string, enum: [ACCEPTED, DECLINED]}
+      reason: {$ref: '#/components/schemas/Reason'}
+  RuleOverride:
+    type: object
+    additionalProperties: false
+    required: [rule_id, reason]
+    properties:
+      rule_id: {$ref: '#/components/schemas/Uuid'}
+      reason: {$ref: '#/components/schemas/Reason'}
+  Run:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      local_date: {$ref: '#/components/schemas/LocalDate'}
+      tz: {$ref: '#/components/schemas/TimeZone'}
+      vehicle_id: {$ref: '#/components/schemas/Uuid'}
+      driver_id: {$ref: '#/components/schemas/Uuid'}
+      status: {type: string, x-status-machine: run}
+      job_ids: {type: array, items: {$ref: '#/components/schemas/Uuid'}}
+      audit: {$ref: '#/components/schemas/AuditStamp'}
+  RunCreate:
+    type: object
+    additionalProperties: false
+    required: [local_date, tz, job_ids]
+    properties:
+      local_date: {$ref: '#/components/schemas/LocalDate'}
+      tz: {$ref: '#/components/schemas/TimeZone'}
+      vehicle_id: {$ref: '#/components/schemas/Uuid'}
+      driver_id: {$ref: '#/components/schemas/Uuid'}
+      job_ids: {type: array, items: {$ref: '#/components/schemas/Uuid'}, minItems: 1, maxItems: 60, uniqueItems: true}
+  RunJobsChange:
+    type: object
+    additionalProperties: false
+    required: [add_job_ids, remove_job_ids]
+    properties:
+      add_job_ids: {type: array, items: {$ref: '#/components/schemas/Uuid'}, uniqueItems: true}
+      remove_job_ids: {type: array, items: {$ref: '#/components/schemas/Uuid'}, uniqueItems: true}
+  Manifest:
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      kind: {type: string, enum: [driver, supplier, day]}
+      subject_id: {$ref: '#/components/schemas/Uuid'}
+      local_date: {$ref: '#/components/schemas/LocalDate'}
+      version: {type: integer}
+      document_id: {$ref: '#/components/schemas/Uuid'}
+  ManifestGenerate:
+    type: object
+    additionalProperties: false
+    required: [kind, local_date]
+    properties:
+      kind: {type: string, enum: [driver, supplier, day]}
+      subject_id: {$ref: '#/components/schemas/Uuid'}
+      local_date: {$ref: '#/components/schemas/LocalDate'}
+      branch_id: {$ref: '#/components/schemas/Uuid'}
+  Issue:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      subject: {$ref: '#/components/schemas/RecordRef'}
+      kind: {$ref: '#/components/schemas/IssueKind'}
+      severity: {type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL]}
+      status: {type: string, x-status-machine: issue}
+      owner_membership_id: {$ref: '#/components/schemas/Uuid'}
+      sla_due_at: {$ref: '#/components/schemas/Instant'}
+      description: {type: string}
+      resolution: {type: string}
+      audit: {$ref: '#/components/schemas/AuditStamp'}
+  IssueKind:
+    type: string
+    enum: [MISSING_DATA, FLIGHT_CHANGE, SUPPLIER_DECLINE, NO_SHOW, COMPLAINT, VEHICLE_PROBLEM, PAYMENT_PROBLEM,
+           UNSERVED_SEGMENT, UNCONFIRMED_SERVICE, SERVICE_WITHOUT_CONFIRMATION, CHANGE_TO_DISPATCHED_WORK,
+           FIELD_EVENT_CONFLICT, PARTIAL_DELIVERY, PROVIDER_CONFLICT, OTHER]
+  IssueCreate:
+    type: object
+    additionalProperties: false
+    required: [subject, kind, severity, description]
+    properties:
+      subject: {$ref: '#/components/schemas/RecordRef'}
+      kind: {$ref: '#/components/schemas/IssueKind'}
+      severity: {type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL]}
+      description: {type: string, minLength: 1, maxLength: 2000}
+      owner_membership_id: {$ref: '#/components/schemas/Uuid'}
+  IssueStatusChange:
+    description: Transition per 23 §13; DISMISSED and RESOLVED need a reason/resolution; an UNSERVED_SEGMENT issue closes only when its segment is cancelled or has an outcome.
+    type: object
+    additionalProperties: false
+    required: [to]
+    properties:
+      to: {type: string, x-status-machine: issue}
+      reason: {$ref: '#/components/schemas/Reason'}
+      resolution: {type: string, maxLength: 2000}
+      owner_membership_id: {$ref: '#/components/schemas/Uuid'}
+  Incident:
+    type: object
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      job_id: {$ref: '#/components/schemas/Uuid'}
+      kind: {type: string, enum: [ACCIDENT, INJURY, THEFT, SECURITY, OTHER]}
+      severity: {type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL]}
+      status: {type: string, x-status-machine: incident}
+      description: {type: string}
+  IncidentReport:
+    type: object
+    additionalProperties: false
+    required: [job_id, kind, severity, description]
+    properties:
+      job_id: {$ref: '#/components/schemas/Uuid'}
+      kind: {type: string, enum: [ACCIDENT, INJURY, THEFT, SECURITY, OTHER]}
+      severity: {type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL]}
+      description: {type: string, minLength: 1, maxLength: 4000}
+  IncidentStatusChange:
+    type: object
+    additionalProperties: false
+    required: [to, reason]
+    properties:
+      to: {type: string, x-status-machine: incident}
+      reason: {$ref: '#/components/schemas/Reason'}
+  FieldJob:
+    description: Minimum-column view for drivers/reps/guides (05 §4, 12 §5, OD-12). Contact fields follow the tenant privacy policy.
+    type: object
+    readOnly: true
+    properties:
+      id: {$ref: '#/components/schemas/Uuid'}
+      kind: {$ref: '#/components/schemas/SegmentKind'}
+      scheduled: {$ref: '#/components/schemas/TravelTime'}
+      name_board: {type: string}
+      pickup_text: {type: string}
+      dropoff_text: {type: string}
+      flight: {$ref: '#/components/schemas/FlightRef'}
+      pax: {type: integer}
+      execution_notes: {type: string}
+      contact: {type: object, properties: {method: {type: string, enum: [direct, relay, none]}, value: {type: string}}}
+      status: {type: string, x-status-machine: operation_job}
+      assignment_id: {$ref: '#/components/schemas/Uuid'}
+      assignment_status: {type: string, x-status-machine: assignment}
+      cash_to_collect: {$ref: '#/components/schemas/NonNegativeMoney'}
+      version: {type: integer}
+  FieldEventBatch:
+    description: Ordered offline queue replay (12 §5). Idempotent per (device_id, device_seq).
+    type: object
+    additionalProperties: false
+    required: [device_id, events]
+    properties:
+      device_id: {$ref: '#/components/schemas/Uuid'}
+      events: {type: array, items: {$ref: '#/components/schemas/FieldEvent'}, minItems: 1, maxItems: 200}
+  FieldEvent:
+    type: object
+    additionalProperties: false
+    required: [client_event_id, device_seq, device_at, job_id, kind]
+    properties:
+      client_event_id: {$ref: '#/components/schemas/Uuid'}
+      device_seq: {type: integer, minimum: 1}
+      device_at: {$ref: '#/components/schemas/Instant'}
+      job_id: {$ref: '#/components/schemas/Uuid'}
+      kind: {type: string, enum: [acknowledged, en_route, arrived, client_on_board, completed, no_show_reported, aborted, issue_reported, cash_recorded]}
+      reason: {$ref: '#/components/schemas/Reason'}
+      note: {$ref: '#/components/schemas/OptionalNote'}
+      cash: {$ref: '#/components/schemas/PositiveMoney'}
+      geo: {$ref: '#/components/schemas/GeoPoint'}
+  FieldEventResult:
+    type: object
+    readOnly: true
+    properties:
+      client_event_id: {$ref: '#/components/schemas/Uuid'}
+      result: {type: string, enum: [APPLIED, RECORDED_AWAITING_CONFIRMATION, CONFLICTED, DUPLICATE]}
+      job_status: {type: string, x-status-machine: operation_job}
+      issue_id: {$ref: '#/components/schemas/Uuid'}
+      cash_collection_id: {$ref: '#/components/schemas/Uuid'}
+  FieldEventBatchResult:
+    type: object
+    readOnly: true
+    properties:
+      results: {type: array, items: {$ref: '#/components/schemas/FieldEventResult'}}
+  CashHandoverDeclare:
+    type: object
+    additionalProperties: false
+    required: [cash_collection_ids]
+    properties:
+      cash_collection_ids: {type: array, items: {$ref: '#/components/schemas/Uuid'}, minItems: 1, maxItems: 100, uniqueItems: true}
+      handed_to_membership_id: {$ref: '#/components/schemas/Uuid'}
+      note: {$ref: '#/components/schemas/OptionalNote'}
+  RuleCreate:
+    type: object
+    additionalProperties: false
+    required: [rule_key, scope, condition, effect, message_key]
+    properties:
+      rule_key: {type: string, pattern: "^[a-z0-9_]{2,60}$", description: Stable key; publishing again creates a new version}
+      scope:
+        type: object
+        additionalProperties: false
+        properties:
+          service_type: {$ref: '#/components/schemas/ServiceType'}
+          segment_kind: {$ref: '#/components/schemas/SegmentKind'}
+          route_id: {$ref: '#/components/schemas/Uuid'}
+      condition: {type: object, description: Versioned rule DSL (JSON), evaluated deterministically by the rules engine}
+      effect: {type: string, enum: [BLOCK, WARN, REQUIRE_FIELD, REQUIRE_APPROVAL]}
+      escalate_to_block_at: {type: string, enum: [DISPATCH_CUTOFF], description: e.g. REQUIRE_FIELD → BLOCK at cut-off (12 §2)}
+      message_key: {type: string, maxLength: 120}
