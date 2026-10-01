@@ -1,0 +1,87 @@
+# 14 — Finance Architecture
+
+Status: PROPOSED (ADR-0023). Accounting policies (revenue recognition timing, tax, e-invoicing)
+must be confirmed with the tenant's accountant (OD-08); the architecture supports the options.
+
+## 1. Principles
+
+1. **Financial truth is the ledger**, not the booking price. Booking/quote prices are
+   commercial snapshots; finance posts what actually happened (sales, costs, payments, refunds,
+   settlements, commissions, FX differences).
+2. **Double-entry, append-only.** Every posting is a `JournalEntry` whose lines balance (per
+   currency and in base currency). Entries are never updated or deleted; corrections are
+   reversing entries (`reverses_entry_id` unique — one reversal per entry).
+3. **Integer minor units + ISO currency.** No floats. Currency exponent from ISO 4217 (e.g.
+   EGP 2, EUR 2, USD 2, GBP 2; JPY 0 if ever needed).
+4. **Every entry has a source** (`source_type`, `source_id`: payment, refund, booking item
+   completion, supplier invoice, settlement, manual journal) and a correlation to the event
+   that caused it; manual journals require four-eyes.
+5. **Periods**: postings into a closed period are refused.
+
+## 2. Chart of accounts (default template, tenant-editable)
+
+| Group | Accounts (examples) |
+|---|---|
+| Assets | Cash on hand (per currency), Bank (per account/currency), Cash in transit (driver collections), Customer receivables, Payment provider clearing, Marketplace receivables |
+| Liabilities | Supplier payables, Driver payables, Customer deposits / deferred revenue, Refunds payable, Commissions payable, Taxes payable |
+| Income | Revenue by service type (transfer, tour, activity, stay, package, extras), Cancellation fees, FX gains |
+| Expenses | Cost of sales by service type (supplier cost, driver cost, fuel/vehicle if internal), Commission expense, Payment fees, FX losses, Write-offs |
+
+## 3. Posting model (examples)
+
+| Event | Debit | Credit |
+|---|---|---|
+| Customer pays deposit online (before service) | Provider clearing | Customer deposits (liability) |
+| Provider payout to bank | Bank | Provider clearing (− fees → Payment fees expense) |
+| Service completed (recognition policy = on service, default proposal) | Customer deposits / Receivable | Revenue (service type) |
+| Supplier cost accrued on completion | Cost of sales | Supplier payable |
+| Driver cash collected | Cash in transit | Customer deposits / Receivable |
+| Driver hands over cash, finance confirms | Cash on hand | Cash in transit |
+| Refund completed | Customer deposits / Revenue (per timing) | Provider clearing / Bank |
+| Supplier settlement | Supplier payable | Bank |
+| Commission accrued | Commission expense | Commissions payable |
+
+Recognition alternatives (on booking vs on service) are a tenant policy (OD-08), implemented as
+posting rules, not code forks.
+
+## 4. Receivables, payables, settlements
+
+- Open items per customer/partner (receivable) and per supplier/driver (payable), with due
+  dates and ageing; settlements allocate payments to one or many open items (e.g. a
+  marketplace payout covering 40 bookings).
+- Supplier invoices (later: via supplier portal) are matched to accrued payables; differences
+  require review.
+- Driver costs (per job or per day rates) accrue from completed jobs.
+
+## 5. Multi-currency
+
+- Supported at minimum: **EUR, USD, GBP, EGP**; currency list is data.
+- Each tenant has a **base currency** (OD-08 for Tenant Zero).
+- Every monetary line stores **original currency + original amount**; ledger lines also store
+  **base amount + fx_rate_id**; `fx.exchange_rate` stores rate, source, timestamp and kind.
+- Historical amounts are never rewritten when rates change. Revaluation of open foreign-currency
+  balances (if the accountant requires it) posts separate FX gain/loss entries.
+- Quote/booking FX: the rate used at quoting is stored on the quote line; payment in another
+  currency than the booking records the conversion and the FX difference.
+
+## 6. Derived views (read models, never edited)
+
+Gross revenue, net revenue, margin by booking / item / service type / source / route / supplier
+/ salesperson / period; cash collection; outstanding receivables/payables; refunds; booking
+payment status (`23` §7.4). Every figure is reproducible from ledger lines.
+
+## 7. Controls
+
+- Four-eyes: refunds, write-offs, manual journals, supplier rate changes, price below floor.
+- Database-level guards on money tables: append-only triggers, balanced-entry check (deferred
+  constraint trigger per entry), unique reversal, refund cap under concurrency, composite
+  tenant FKs, FORCE RLS — proven by adversarial tests (`19-TESTING.md`).
+- Daily reconciliation jobs (fail closed without tenant context): ledger vs payments, ledger vs
+  provider reports, cash-in-transit ageing, open items vs ledger balances; mismatches raise
+  issues for finance.
+
+## 8. Out of scope until decided
+
+Statutory accounting/export formats, Egyptian tax e-invoicing / e-receipt obligations and VAT
+treatment of tourism services (OQ-FIN-2), payroll. The ledger is designed to export to an
+accounting system rather than to become one in v1.

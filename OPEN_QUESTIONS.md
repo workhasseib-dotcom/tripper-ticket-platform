@@ -1,0 +1,44 @@
+# Open Questions and Owner Decisions
+
+Status as of 2026-10-01. **Nothing here is decided by the architect.** Each item lists a
+recommendation where one exists; the owner decides.
+
+## A. Owner decisions required (OD)
+
+| ID | Decision | Why it matters | Recommendation (not a decision) | Blocks |
+|---|---|---|---|---|
+| OD-01 | Product name | Domains, branding, repo, legal | Working name "Travel OS"; candidates to check for trademark/domain conflicts: "Rihla OS", "Waypoint OS", "Caravan OS" | Branding only |
+| OD-02 | Is the mission's "TripperTicket" the separate **Tripper Ticket** platform (own Phase 0, no API yet) or a third-party product? If the same: which system is authoritative for CRM, contracting, distribution, revenue? | Avoids two CRMs and mixing two businesses; defines adapter feasibility/timing | Keep businesses separate; integrate only via a published, versioned contract; define a capability-ownership matrix before P13 | `11`, P13 |
+| OD-03 | Legal entity that owns/operates Travel OS (Travel Hub Egypt, Hasseib, or a new company) | Contracts with tenants, DPAs, IP, billing | Separate operating entity if other companies will be tenants | Tenant onboarding, DPAs |
+| OD-04 | Hosting cloud and region / data residency (incl. AI processing region) | GDPR exposure for EU travellers, latency, cost | EU region with region-pinned services; provider-neutral design | P0 infra |
+| OD-05 | Approve stack ADRs (NestJS-on-Fastify, Drizzle + SQL migrations, BullMQ + outbox, Next.js, pgvector, PostgreSQL search) | Skeleton | As proposed in `02` §4 | P0 skeleton |
+| OD-06 | Authentication: self-hosted library-based auth vs managed identity provider | Data residency, cost, SSO later | Self-hosted, server-side sessions in PostgreSQL; managed IdP only if enterprise SSO is needed early | P1 |
+| OD-07 | Allowed AI providers and data policy (may personal data be sent? zero-retention required? pseudonymization?) | Legal + quality + cost | Allow ≥2 providers with zero-retention/no-training terms; pseudonymize where feasible; never passport data | P7 |
+| OD-08 | Tenant Zero base currency; accounting policies (revenue recognition timing, VAT, Egyptian e-invoice/e-receipt obligations, invoice numbering, historical ledger import) — with the accountant | Ledger posting rules | Decide with accountant before P6 | P6 |
+| OD-09 | WhatsApp: Cloud API direct vs BSP; phone numbers; template ownership | Cost, reliability, template approvals | Decide after cost comparison | P5 |
+| OD-10 | Payment providers (online cards, links) for Tenant Zero and generally | Commerce | Shortlist after market/fee review — no provider assumed | P6 |
+| OD-11 | Flight data provider; maps/geocoding provider | Cost, coverage of HRG/SSH/CAI etc. | Shortlist after coverage/cost test | P4 |
+| OD-12 | Driver privacy policy: which customer contact data drivers see (direct phone vs masked/relay), location sharing rules | Privacy + operations | Minimum necessary; masked contact where feasible; location only during active jobs | P4 |
+| OD-13 | Retention periods (passport copies, messages, AI logs, customer data, financial records) | Compliance | Set with legal advice | P2/P5 |
+| OD-14 | Phase order and first vertical slice | Time to value | Transfer-first slice (`21` §1–2) | Planning |
+| OD-15 | Team, budget, timeline expectations; who reviews (independent reviewers) | Feasibility | Small senior team + independent security/money review per gate | Planning |
+| OD-16 | Read-only discovery access to Travel Hub's current systems (stack, data, volumes) | Migration and intake design | Owner-approved read-only exports; no production changes | P3, P14 |
+| OD-17 | Partner access: TripperTicket, Intui, OnWayTransfers, FindTransfers, World Transfer — official API documentation, agreements, credentials | Adapters | Request documentation now; e-mail intake / import as fallback | P3, P13 |
+| OD-18 | Commercial model for other tenants (who, when, pricing) and isolation tier (shared vs silo DB for large tenants) | Onboarding and infra | Shared by default; silo as premium/contractual option | P15 |
+| OD-19 | UI languages vs communication languages (EN/AR/DE/RU for messages; which for staff UI and portal?) | i18n scope | Staff UI EN + AR; portal and messages EN/AR/DE/RU | P1/P5 |
+| OD-20 | Private repository host/organization and the new platform's domain/subdomains | Separation from Travel Hub Production | Private GitHub repo under an org owned by the operating entity; new domain separate from Travel Hub's | P0 |
+
+## B. Open technical/product questions (OQ)
+
+| ID | Question | Resolve by |
+|---|---|---|
+| OQ-PRD-1 | MVP success criteria thresholds (`00` §8) | P0 approval |
+| OQ-AI-2 | Confidence thresholds for auto-commit of intake fields; eval regression thresholds | P7 (after labelled sample) |
+| OQ-AI-5 | Whether to offer RLS-bound text-to-SQL exploration over reporting views | P12 |
+| OQ-SEC-1 | Legal review: GDPR, Egypt PDPL (Law 151/2020), lawful basis for operational vs marketing messages, processor register, cross-border transfers | Before first production tenant |
+| OQ-SEC-3 | Retention of AI prompts/outputs and raw provider payloads | P7 |
+| OQ-FIN-2 | Tax treatment and e-invoicing obligations per tenant jurisdiction | P6 |
+| OQ-OPS-1 | SLOs and RPO/RTO targets (proposed: 99.9%, RPO ≤ 15 min, RTO ≤ 4 h) | P1 |
+| OQ-OPS-2 | Cut-off times and readiness rules for Tenant Zero (room number deadline, permit routes, no-show wait time) | P4 |
+| OQ-OPS-3 | Driver cost model (per job, per day, per km) and cash handover process | P6 |
+| OQ-INT-1 | E-mail intake: per-tenant inbound domain/addresses and forwarding setup | P3 |

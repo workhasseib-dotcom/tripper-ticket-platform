@@ -1,0 +1,83 @@
+# 21 — Phase Plan (Roadmap)
+
+Status: PROPOSED — sequence and scope are owner decision OD-14.
+
+## 1. Challenge to the mission's draft order
+
+The mission's order is reasonable for platform layers but delays the first **usable** result:
+operations (Phase 5) comes before the transfer domain (Phase 6) it executes, communications
+(Phase 10) come long after operations needs pickup confirmations, and finance (Phase 9) comes
+after operations already creates costs and cash collections. AI intake (Phase 11) depends on
+the canonical model and intake pipeline but can deliver value early in a review-only mode.
+
+**Recommendation: build vertical slices around the job Tenant Zero does every day** — a
+transfer booking arrives, becomes a job, is assigned to a driver, executed, communicated and
+paid — then widen to tours, stays and packages.
+
+## 2. Proposed phases and gates
+
+Each phase ends with a gate: architecture/contract review for new modules, adversarial security
+and money tests green, independent review, owner acceptance on the agreed demo.
+
+| Phase | Name | Delivers | Depends on |
+|---|---|---|---|
+| **P0** | Architecture, contracts, repo foundation | This package → owner approval → contracts (OpenAPI, events, adapter, action registry) → monorepo skeleton, CI, local env, DB conventions, migration tooling | — |
+| **P1** | Tenancy, identity, RBAC/scopes, audit, platform plumbing | Tenants/branches, users/memberships, sessions + MFA + magic links, roles/scopes policy engine, audit, outbox + worker, observability baseline, RLS framework + adversarial test harness | P0 |
+| **P2** | Customer + canonical booking (transfer-first) + catalog-lite | Customers/travellers/contact points/consent, locations/zones/routes, transfer products and rates, Booking/Item/Segment with transfer detail, manual booking entry, booking timeline, search (PostgreSQL) | P1 |
+| **P3** | Integration Hub + intake (non-AI) | Connector framework, ExternalRecord, webhook inbox, structured import (CSV/XLSX), e-mail intake capture, dedup (exact + candidates), review queue, first real source connector after discovery | P2 |
+| **P4** | Operations + field app (transfers) | Job generator, rules engine (readiness), Operations Control Center (today/tomorrow/arrivals/departures/unassigned), assignment, manifests, driver PWA (incl. offline), issues, flight watch (provider OD-11) | P2 (P3 for real volume) |
+| **P5** | Communication hub v1 | WhatsApp + e-mail connectors, templates (EN/AR/DE/RU), consent, drafts + approval, delivery tracking; operational templates (pickup confirmation, room-number request, driver details, reminders) | P4 |
+| **P6** | Finance core + payments | Ledger, chart of accounts, receivables/payables, payments (manual + provider links), refunds (four-eyes), driver cash collection, supplier/driver cost accrual, FX rates, daily reconciliation | P2, P4 |
+| **P7** | AI foundation + booking intake brain | AI gateway, context engine, AiRun/AiAction/approval inbox, knowledge base (pgvector), AI extraction in intake (review-first), command bar (read + propose), eval harness | P3, P5 |
+| **P8** | CRM | Leads, inquiries, opportunities, tasks/follow-ups, customer timeline, segmentation, offers (manual) | P2, P5 |
+| **P9** | Tours / activities / excursions | Products, departures/capacity, tour segments → jobs (guides), vouchers | P4, P6 |
+| **P10** | Quotes, packages, stays/hotels | Quotation engine, package builder, pricing formulas, reservations (supplier confirmations), supplier portal (read-only) | P6, P9 |
+| **P11** | AI operations / CRM / sales intelligence | Ops brief, risk queue explanations, assignment suggestions, flight re-plan proposals, upsell recommender, message personalization, automation policies | P7, P8, P10 |
+| **P12** | Reporting + Management AI | Semantic metrics layer, dashboards, management Q&A with traceability, exports, Sheets export | P6, P8 |
+| **P13** | Additional adapters (TripperTicket per OD-02, marketplaces per OD-17, B2B partner API) | Each after its discovery + contract | P3 (any time an API is confirmed) |
+| **P14** | Travel Hub migration rehearsal | Discovery → mapping → dry runs → sign-off (`20`) | P2–P6 at minimum |
+| **P15** | Customer portal + tenant onboarding | Magic-link "My Trip", self-service tenant provisioning, tenant admin, billing hooks | P1, P5, P6 |
+
+Adapters (P13) are pulled earlier as soon as a provider's official interface is confirmed —
+the Integration Hub from P3 makes that a contained piece of work.
+
+## 3. Phase 1 proposal (after P0 approval)
+
+**Goal:** a secure, observable, multi-tenant foundation on which every later slice is built,
+proven by tests before any business feature exists.
+
+Scope:
+1. Monorepo skeleton (`24-REPOSITORY-STRUCTURE.md`), CI pipeline with the gates of `19-TESTING.md` §3.
+2. Database foundation: schemas, runtime roles, RLS framework (helpers + policy templates),
+   composite-FK convention, migration tooling (SQL-first), data-classification registry.
+3. Tenancy: tenant + branch + settings + provisioning command; platform admin (no tenant data).
+4. Identity: users, memberships (kinds), invitations, password + TOTP/WebAuthn, server-side
+   sessions per surface, magic-link primitive, rate limiting, account lifecycle.
+5. Authorization: action registry, permission keys, roles from templates, scopes
+   (GLOBAL/BRANCH/TEAM/ASSIGNED/OWN), policy engine, field-mask mechanism, route × role
+   matrix generator.
+6. Audit: append-only audit events in the same transaction; audit viewer (read-only).
+7. Events: outbox, relay, consumer framework with inbox dedup, tracing propagation.
+8. Observability baseline: logs, traces, metrics, error tracking, health endpoints, runbooks.
+9. Staff console shell: login, tenant switcher, global search placeholder, navigation shell,
+   settings for users/roles — no business modules yet.
+
+Exit criteria: two-tenant adversarial suite green (isolation for every table × role), route ×
+role matrix complete, session/MFA/magic-link security tests green, outbox atomicity and replay
+tests green, independent security review PASS, owner demo accepted.
+
+## 4. Build complexity (honest estimate)
+
+This is a **large** product: roughly 20 bounded contexts, 4 front-end surfaces, a dozen
+external connectors, double-entry finance, multi-tenant security and a governed AI layer.
+
+| Scope | Indicative effort (assumptions: senior team, decisions made on time, provider APIs available) |
+|---|---|
+| P0 (contracts + skeleton after approval) | 3–5 weeks |
+| P1 foundation | 6–10 weeks |
+| MVP for Tenant Zero transfers (P2–P6 + minimum of P7 intake) | 6–9 months for a team of 3–4 senior engineers + product/ops input |
+| Full scope in this mission (P8–P15) | additional 9–15 months, more with many connectors |
+
+These are ranges, not commitments: they move with team size, decisions (OD list), provider
+API availability and how much of Tenant Zero's process is standardized. AI-assisted development
+speeds up implementation, not decisions, discovery, testing or reviews.

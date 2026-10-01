@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "travel-os/intake/canonical-booking-draft/v0",
+  "title": "CanonicalBookingDraft (DRAFT v0) — output of adapters and intake extraction",
+  "type": "object",
+  "required": ["source", "items"],
+  "properties": {
+    "source": {
+      "type": "object", "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["provider", "email", "whatsapp", "upload", "paste", "form", "api", "manual"] },
+        "provider": { "type": "string" },
+        "external_booking_id": { "type": "string" },
+        "external_version": { "type": "string" },
+        "received_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "customer": {
+      "type": "object",
+      "properties": {
+        "name": { "$ref": "#/$defs/field_string" },
+        "phone": { "$ref": "#/$defs/field_string" },
+        "email": { "$ref": "#/$defs/field_string" },
+        "language": { "$ref": "#/$defs/field_string" }
+      }
+    },
+    "party": {
+      "type": "object",
+      "properties": {
+        "adults": { "$ref": "#/$defs/field_integer" },
+        "children": { "$ref": "#/$defs/field_integer" },
+        "infants": { "$ref": "#/$defs/field_integer" },
+        "lead_traveller": { "$ref": "#/$defs/field_string" }
+      }
+    },
+    "items": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["service_type", "segments"],
+        "properties": {
+          "service_type": { "enum": ["transfer", "tour", "activity", "stay", "package", "guide", "ticket", "extra"] },
+          "product_hint": { "$ref": "#/$defs/field_string" },
+          "price": { "$ref": "#/$defs/field_money" },
+          "segments": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object", "required": ["kind"],
+              "properties": {
+                "kind": { "enum": ["arrival", "departure", "inter_hotel", "tour_day", "stay", "activity"] },
+                "local_date": { "$ref": "#/$defs/field_string" },
+                "local_time": { "$ref": "#/$defs/field_string" },
+                "timezone": { "$ref": "#/$defs/field_string" },
+                "origin": { "$ref": "#/$defs/field_string" },
+                "destination": { "$ref": "#/$defs/field_string" },
+                "hotel": { "$ref": "#/$defs/field_string" },
+                "flight_number": { "$ref": "#/$defs/field_string" },
+                "flight_date": { "$ref": "#/$defs/field_string" },
+                "room_number": { "$ref": "#/$defs/field_string" },
+                "special_requirements": { "$ref": "#/$defs/field_string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "missing_information": { "type": "array", "items": { "type": "string" } },
+    "warnings": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "evidence": { "type": "object", "properties": { "source_ref": { "type": "string" }, "span": { "type": "string" } } },
+    "field_string": { "type": "object", "required": ["value", "confidence"], "properties": { "value": { "type": ["string", "null"] }, "confidence": { "type": "number", "minimum": 0, "maximum": 1 }, "evidence": { "$ref": "#/$defs/evidence" } } },
+    "field_integer": { "type": "object", "required": ["value", "confidence"], "properties": { "value": { "type": ["integer", "null"], "minimum": 0 }, "confidence": { "type": "number", "minimum": 0, "maximum": 1 }, "evidence": { "$ref": "#/$defs/evidence" } } },
+    "field_money": { "type": "object", "required": ["amount_minor", "currency", "confidence"], "properties": { "amount_minor": { "type": ["integer", "null"] }, "currency": { "type": ["string", "null"], "pattern": "^[A-Z]{3}$" }, "confidence": { "type": "number", "minimum": 0, "maximum": 1 }, "evidence": { "$ref": "#/$defs/evidence" } } }
+  }
+}

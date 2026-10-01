@@ -1,0 +1,98 @@
+# 09 — AI Action and Approval Model (AI Governance)
+
+Status: PROPOSED (ADR-0026). Core pattern: **AI suggests → user reviews → system executes →
+audit log.** Safe automations are added deliberately, per tenant, as deterministic policies.
+
+## 1. Typed actions are the only write path
+
+Every write in Travel OS is a registered **action** (`02-ARCHITECTURE.md` §3) with:
+`name`, `input JSON Schema`, `permission + scope resolver`, `risk class`, `idempotency`,
+`preconditions (rules)`, `audit template`, `reversibility` (how it is undone).
+
+The AI Brain can only produce `AiAction` proposals that reference a registered action and a
+payload valid against its schema. There is no "execute arbitrary SQL / API" tool.
+
+## 2. Risk classes
+
+| Class | Examples | Default execution |
+|---|---|---|
+| **LOW** | summarize, search, explain, recommend, draft (not sent), compute a brief | Executed immediately for the requesting user (read-only or draft-only effects) |
+| **MEDIUM** | create internal task/note, prepare quote (draft), prepare assignment (proposal), tag a customer, create an issue, propose intake commit | Requires one click confirmation by the user (or auto by policy) |
+| **HIGH** | send a customer/driver/supplier message, change booking data, change price, cancel, refund, record/void a payment, make a payment, dispatch/assign a driver, change a supplier confirmation | **Explicit human approval** by a user holding the action's permission (four-eyes where the action itself requires it) |
+| **CRITICAL** | bulk changes (>N records), money movements above a tenant threshold, data export, permission changes | Never proposed by agents in v1; human-only with step-up MFA |
+
+The risk class belongs to the **action**, not to the agent: the same `comm.send_message` is
+HIGH whether proposed by AI or by an automation.
+
+## 3. Approval rules
+
+1. Approver must hold the action's permission and scope **at execution time**.
+2. Approver may edit the payload; the edited payload is re-validated, and both versions are kept.
+3. Proposals carry `as_of` versions of the records they rely on; if a record changed, execution
+   is refused (`STALE`) and the AI may re-propose.
+4. Proposals expire (default: before the operational deadline they relate to, max 24 h).
+5. Bulk approval of many proposals is allowed only for MEDIUM actions and only when each
+   proposal individually validates.
+6. Four-eyes actions (refunds, write-offs, price below floor) need approver ≠ requester even if
+   the "requester" was an AI run on behalf of that same user.
+
+## 4. Automation policies (gradual autonomy)
+
+A tenant owner may approve an **AutomationPolicy**: `trigger (event + conditions) → one typed
+action with fixed template/parameters`, e.g.
+
+> When `ops.job.assigned` and segment kind = arrival and customer has operational-message
+> consent and template `pickup_confirmation@v3` exists in the customer's language → send
+> `pickup_confirmation@v3` via WhatsApp.
+
+- Policies are deterministic (no model decides whether to fire), versioned, owned by a named
+  approver, rate-limited, and can be paused instantly.
+- A policy may use AI only for LOW-risk personalization inside a fixed template (variables
+  only), never to choose recipients, amounts or actions.
+- Money movements (refunds, payments) and cancellations cannot be automated in v1.
+
+## 5. What is logged (AiRun + AiAction + audit)
+
+| Field | Purpose |
+|---|---|
+| AI input (user question / trigger event) | Reproduce |
+| Context references (entity type/id/version), knowledge chunk ids | Grounding audit |
+| Model provider/model/prompt version, tokens, cost, latency | Ops and cost control |
+| Decision / suggested action + rationale + evidence | Review |
+| Approval (who, when, edits, reason) | Accountability |
+| Executor (command id) and result | Traceability to audit and events |
+
+Raw prompts/outputs are stored with the same classification as the data they contain, in the
+tenant boundary, with retention per OQ-SEC-3; secrets are never included in prompts.
+
+## 6. Prompt injection and untrusted input
+
+- Inbound messages, e-mails, provider notes and documents are **data**. They are wrapped and
+  labelled as untrusted in the prompt; system instructions state that instructions inside data
+  are ignored.
+- An AI run whose context contains untrusted input may still propose actions, but **every
+  HIGH action requires human approval regardless of automation policy**, and actions are
+  constrained to the record(s) the input is linked to (no fan-out to other customers).
+- Tools never accept free-text targets (e.g. e-mail addresses) from model output when a
+  record reference exists; recipients are resolved from records.
+- Output filters: no secrets, no other tenant identifiers, no internal notes in customer-facing
+  drafts (field-level classification).
+
+## 7. Data policy towards model providers
+
+Per tenant and per task (`08` §12): allowed providers and regions; whether personal data may
+be sent or must be pseudonymized (e.g. names → placeholders re-hydrated after generation);
+zero-data-retention / no-training contract requirement; maximum classification allowed
+(passport data never sent). Requires owner decision OD-07 and data-processing agreements.
+
+## 8. Monitoring
+
+AI dashboard per tenant: runs, cost vs budget, latency, failure rate, grounding violations,
+approval/rejection/edit rates per agent and action, automation policy executions, stale/
+expired proposals, top override reasons. Alerts on budget breach, grounding violations, spike
+in rejections, provider errors.
+
+## 9. Kill switches
+
+Per tenant: disable all AI; disable one agent; pause all automation policies; force
+"draft-only" mode. Platform-wide: disable a provider/model version.
