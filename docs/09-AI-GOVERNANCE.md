@@ -56,8 +56,8 @@ action with fixed template/parameters`, e.g.
   AutomationPolicy (owner decision 2026-10-01). This rule is about tenant automation policies;
   facts received from an authenticated booking source (e.g. a provider's own cancellation) are
   source facts and follow `23` §10.1, never an automation policy.
-- Follow-up messages (reminders, confirmations, notifications) **may** be automated with
-  owner-approved templates (owner decision 2026-10-01).
+- Follow-up messages (reminders, confirmations, notifications) **may** be automated (owner
+  decision 2026-10-01); using owner-approved templates is the architect's proposed safeguard.
 
 ## 4a. Traveller concierge replies (proposed, OD-22)
 

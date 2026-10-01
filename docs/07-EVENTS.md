@@ -76,9 +76,9 @@ Status: PROPOSED (ADR-0006, ADR-0028).
 | **Booking** | | | |
 | `booking.booking.created` | Booking created (any source) | booking_id, source_channel, integration_id | ops (jobs), CRM, comm (welcome workflow), commerce (payment intents; receivables open only at delivery if unpaid, `14` §3), AI (upsell evaluation), search |
 | `booking.booking.confirmed` / `.in_service` / `.completed` / `.cancelled` / `.rejected` | Booking status | booking_id, reason | ops, finance, comm, reporting |
-| `booking.item.added` / `.confirmed` / `.declined` / `.in_service` / `.cancelled` / `.completed` / `.no_show` / `.failed` / `.outcome_corrected` | Item lifecycle (`.outcome_corrected` always emitted on an outcome change, `23` §5.0) | booking_item_id, service_type | ops, finance, reservation |
+| `booking.item.added` / `.confirmed` / `.declined` / `.in_service` / `.cancelled` / `.completed` / `.no_show` / `.failed` / `.outcome_corrected` | Item lifecycle (`.outcome_corrected` always emitted on an outcome change, `23` §5.0; finance handles all item-final events idempotently per item, one effective recognition, `14` §3) | booking_item_id, service_type | ops, finance, reservation |
 | `booking.segment.outcome_corrected` | Outcome command changed a segment outcome | segment_id, from, to, reason | finance, ops, audit |
-| `booking.segment.scheduled` / `.changed` / `.ready` / `.cancelled` | Segment created/changed (time, place, flight, pax, room) | segment_id, changed_fields | ops (job update), rules, comm (change notice draft) |
+| `booking.segment.scheduled` / `.changed` / `.ready` / `.cancelled` | Segment created/changed (time, place, flight, pax, room) | segment_id, changed_fields | finance (on `.cancelled`: cancellation fee), ops (job update), rules, comm (change notice draft) |
 | `booking.reservation.requested` / `.confirmed` / `.declined` / `.amendment_declined` / `.cancelled` | Supplier confirmation | reservation_id, supplier_id | ops, finance (payable), docs |
 | `booking.price.changed` | Item price snapshot amended | booking_item_id, before/after | finance (adjustment posting), audit |
 | **Operations** | | | |
@@ -89,7 +89,7 @@ Status: PROPOSED (ADR-0006, ADR-0028).
 | `ops.assignment.offered` / `.accepted` / `.declined` / `.expired` / `.withdrawn` | Assignment lifecycle | assignment_id, job_id, resource | dispatch board, comm, supplier portal |
 | `ops.run.dispatched` / `.completed` | Vehicle run lifecycle | run_id, job_ids | manifest, finance (driver cost per run) |
 | `ops.job_event.conflicted` | A field event arrived that conflicts with the current job state (recorded, not discarded) | job_id, job_event_id | ops inbox (issue) |
-| `ops.issue.opened` / `.resolved` / `.reopened` | Issue lifecycle | issue_id, subject, severity | ops inbox, management alerts |
+| `ops.issue.opened` / `.resolved` / `.reopened` | Issue lifecycle (finance releases held recognition on `.resolved` of an "unconfirmed service" Issue) | issue_id, subject, severity | ops inbox, management alerts |
 | `ops.incident.reported` | Safety/security event | incident_id, severity | restricted alerting |
 | `ops.flight.changed` | Flight status/time change detected | flight_watch_id, before/after, affected segments | ops (re-plan suggestion), comm (draft), AI |
 | `pay.cash.recorded` / `.handed_over` / `.confirmed` / `.disputed` / `.written_off` / `.not_collected` | Driver cash (Commerce owns CashCollection) | cash_collection_id, amount | finance, ops (driver balance) |

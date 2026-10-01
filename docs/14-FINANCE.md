@@ -27,7 +27,7 @@ currency, tax and e-invoicing remain to be confirmed with the accountant (OD-08)
 |---|---|
 | Assets | Cash on hand (per currency), Bank (per account/currency), Cash in transit (driver collections), Customer receivables, Payment provider clearing, Marketplace receivables |
 | Liabilities | Supplier payables, Driver payables, Customer deposits / deferred revenue, Refunds payable, Commissions payable, Taxes payable |
-| Income | Revenue by service type (transfer, tour, activity, stay, package, extras), Cancellation fees, FX gains |
+| Income | Revenue by service type (transfer, tour, activity, stay, extras — packages are recognized on their components), Cancellation fees, FX gains |
 | Expenses | Cost of sales by service type (supplier cost, driver cost, fuel/vehicle if internal), Commission expense, Payment fees, FX losses, Write-offs |
 
 ## 3. Posting model (examples)
@@ -43,7 +43,7 @@ currency, tax and e-invoicing remain to be confirmed with the accountant (OD-08)
 | Cash disputed | — (no posting; the open cash-in-transit balance stays visible and ages) | — |
 | Cash written off (customer paid, cash lost / not handed over; four-eyes) — the CASH payment stays `CAPTURED` (debt paid, never settled into company cash) | Write-offs expense (or Driver receivable, per policy) | Cash in transit |
 | Item outcome corrected (e.g. `COMPLETED` → `NO_SHOW`) | Reverse the previous recognition entry; post the new one (fee per policy) | (mirror) |
-| Cancellation / no-show fee retained (per product or hotel policy) | Customer deposits | Cancellation fees (income); for hotels also Cost of sales against Supplier payable for what the hotel charges |
+| Cancellation / no-show fee retained (per product or hotel policy) | Customer deposits / Receivable (if unpaid, e.g. B2B) | Cancellation fees (income); for hotels also Cost of sales against Supplier payable for what the hotel charges |
 | Cash not collected (dispute: customer never paid; four-eyes) — reversal payment of the CASH payment, no write-off | Customer deposits / Receivable | Cash in transit |
 | Marketplace payout with commission withheld (gross 100, commission 15, net 85) | Bank 85 · Commission expense 15 | Marketplace receivable 100 |
 | Refund completed | Customer deposits / Revenue (per timing) | Provider clearing / Bank |
@@ -56,6 +56,18 @@ If the service is delivered and the money has not arrived (e.g. a B2B agent payi
 end), the revenue is recognized at delivery against a **receivable** on that customer. Other
 tenants may configure another policy; it is implemented as posting rules, not code forks.
 Base currency, VAT and e-invoicing remain open (OD-08, with the accountant).
+**One effective recognition per item:** finance keeps, per component item, one current
+recognition = revenue or fee **plus** the related cost-of-sales / supplier-payable accrual. Every
+item-final event (`booking.item.completed`, `.no_show`, `.failed`, `.outcome_corrected`) is handled
+idempotently per item: compute the target recognition; if it differs from the current one,
+reverse the current one (revenue **and** cost accruals) and post the target. Example (prepaid
+hotel stay, guest paid 100, hotel cost 70; the hotel later reports a no-show and charges 23,
+company fee optional): completion → revenue 100, cost 70; correction → reverse both; post fee
+income 23 (+ optional company fee) and cost 23 payable to the hotel; refund the rest of the
+deposit. Cancelled legs of an item that ends `COMPLETED` contribute only their cancellation fee
+(posted on `booking.segment.cancelled`); their price is excluded from recognized revenue.
+Recognition held by an "unconfirmed service" Issue is released on `ops.issue.resolved`.
+
 *Proposed details (architect — to be confirmed with the accountant, OD-08):* recognition runs on
 `booking.item.completed` of **component items only** (a package's parent item recognizes nothing;
 its price is allocated to the children by `revenue_allocation`); an item `COMPLETED` with one

@@ -74,18 +74,22 @@ margin = selling − net cost − commission − (non-recoverable tax)
 ## 4b. Hotel stays (owner decision 2026-10-01)
 
 - **Hotel stays are prepaid (owner decision 2026-10-01).** Direct customers (B2C) pay the **full
-  amount before the booking is confirmed** to them; only then is the stay requested/confirmed
-  with the hotel. The money is a customer deposit until the stay is delivered (`14` §3).
-  **Companies / B2B partners** follow the payment terms of **their contract** (stored on the
-  organization's agreement: prepayment percentage, credit limit, due days); a stay for a B2B
-  customer is confirmed when its contract terms are met (e.g. within credit limit).
+  amount before the booking is confirmed** to them; **companies / B2B partners** follow the
+  payment terms of **their contract**. The money is a customer deposit until the stay is
+  delivered (`14` §3).
+  *Architect's proposal (to confirm):* availability is checked/held with the hotel while the
+  quote is open; the hotel confirmation is finalized once payment is received; B2B terms are
+  stored on the organization's agreement (prepayment percentage, credit limit, due days) and a
+  B2B stay is confirmed when they are met. The general rule "instant confirmation (or paid at
+  booking)" (§4a) never confirms a B2C stay without payment in full.
 - **Cancellation and no-show follow each hotel's own policy.** The policy is stored as data on
   the supplier contract/rate (deadlines, nights or percentage charged, non-refundable flags) and
   is versioned; the policy in force at booking time is snapshotted on the item. For a
   cancellation or no-show (including one reported late by the hotel, via the outcome command,
   `23` §5.0) the system computes, from that policy: the amount retained from the customer, the
-  amount refunded, and the amount payable to the hotel — each posted as new entries. Whether the
-  company adds its own fee on top of the hotel's charge is OD-23.
+  amount refunded, and the amount payable to the hotel — each posted as new entries. **The customer is charged the same
+  as the hotel's charge (owner decision 2026-10-01)**, plus an **optional company fee** that each
+  tenant can enable and configure in settings.
 
 ## 5. Payments (Commerce module)
 

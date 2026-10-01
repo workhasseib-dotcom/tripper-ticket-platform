@@ -26,7 +26,7 @@ ADR-0001 … ADR-0030, listed in `docs/ADR/README.md`.
 
 ## Owner decisions — OPEN
 
-OD-01 … OD-22 in `OPEN_QUESTIONS.md`.
+OD-01 … OD-23 in `OPEN_QUESTIONS.md`.
 
 ## Owner decisions — given 2026-10-01
 
@@ -44,5 +44,6 @@ OD-01 … OD-22 in `OPEN_QUESTIONS.md`.
   shopping), for drivers and for staff (`08` §14). Concierge autonomy limits proposed as OD-22.
 - **Hotel stays (owner clarification):** direct customers (B2C) pay the full amount before the
   booking is confirmed to them; companies/B2B partners follow their contract terms. Cancellation
-  and no-show follow each hotel's own cancellation policy (`13` §4b). Open: whether the company
-  may add its own fee on top (OD-23).
+  and no-show follow each hotel's own cancellation policy (`13` §4b).
+- **OD-23 DECIDED:** the customer is charged the same as the hotel's cancellation/no-show charge,
+  with an optional additional company fee configurable in settings.

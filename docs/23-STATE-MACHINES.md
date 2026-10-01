@@ -72,19 +72,27 @@ Only the invitee accepts an invitation; nobody changes their own membership stat
   with jobs is executed through Operations first: unstarted jobs are cancelled under row locks.
   A **late cancellation** (job already `EN_ROUTE` or `ARRIVED`, `23` §6.2) is one command that
   cancels the job **and** writes the segment's cancel fact with the applicable fee in the same
-  step, so the segment becomes final (`CANCELLED`). An "unserved segment" Issue can only be closed
-  once its segment is cancelled or has an outcome.
+  step, so the segment becomes final (`CANCELLED`) — allowed only while no job of that segment is
+  `CLIENT_ON_BOARD` or later; otherwise only the affected job is cancelled and delivered parts
+  stay. An "unserved segment" Issue can only be closed once its segment is cancelled or has an
+  outcome (the outcome command may record `FAILED` once the start time has passed with no active
+  job).
 - **Outcome command** (audited, permission + reason): records `NO_SHOW`, `FAILED` or `DONE` on a
-  segment that has **started or is already final** — e.g. a hotel reports "no room on arrival"
-  during the stay, or a no-show after the stay was marked done. It is the only way an outcome
-  changes after the fact.
+  segment that has **actually started** (a job `EN_ROUTE` or later, or its start date reached),
+  that already has an outcome, or that is unserved past its start time (`FAILED` only) — e.g. a
+  hotel reports "no room on arrival" during the stay, or a no-show after the stay was marked done.
+  It is **refused** on a segment cancelled before it started, and whenever the item, package or
+  booking carries a commanded final fact (`CANCELLED`, `DECLINED`, `REJECTED`); a guest who
+  "stayed anyway" is recorded as a new item. It is the only way an outcome changes after the fact.
+  Segment final values: `DONE`, `NO_SHOW`, `FAILED`, `CANCELLED`.
 - **Finals stay final** except through the outcome command: a final segment accepts no new jobs,
   no date or `requires_job` edits and no cancel; a final item accepts no new segments; a final
   package accepts no new children; a final booking accepts no new items.
 - **Outcome changes reach finance:** whenever a segment's or item's final outcome changes (by the
   outcome command), `booking.segment.outcome_corrected` / `booking.item.outcome_corrected`
-  (`from`, `to`, `reason`) are **always** emitted (not first-entry-only); finance reverses the
-  item's previous recognition entry and posts the new one (`14` §3).
+  (`from`, `to`, `reason`) are **always** emitted (not first-entry-only). Finance keeps **one
+  effective recognition per item** and handles every item-final event idempotently (`14` §3), so
+  a named event and an `outcome_corrected` event for the same change never post twice.
 - **Events:** `status_changed` fires on every change; named events (`07`) fire only on the
   **first** entry into a state, so a derived value moving back and forth never re-triggers
   communication or finance consumers.
@@ -114,6 +122,8 @@ Commanded pre-service edges:
 ```
 REQUESTED → ON_REQUEST → CONFIRMED         (ON_REQUEST = waiting for supplier confirmation, §8)
 REQUESTED → CONFIRMED                       (own fulfilment / instant confirmation)
+  guard: a B2C hotel stay → CONFIRMED requires payment in full (owner decision, `13` §4b);
+         a B2B stay requires its contract terms to be met
 ON_REQUEST → DECLINED                       (supplier cannot fulfil; only while no segment has started —
                                              cancels all segments and jobs. After start, the
                                              outcome command records what actually happened)
@@ -260,6 +270,8 @@ entry.
 `CONFIRMED → AMENDMENT_REQUESTED → CONFIRMED` (amendment accepted, or declined by the supplier —
 the original confirmation stands; event `booking.reservation.amendment_declined`) ·
 `CONFIRMED|AMENDMENT_REQUESTED → CANCELLATION_REQUESTED → CANCELLED`
+- A supplier decline after service has started does not change the item: operations records
+  what actually happened with the outcome command and opens an Issue.
 
 ## 9. Message and conversation
 ```

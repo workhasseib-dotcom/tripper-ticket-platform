@@ -111,7 +111,7 @@ erDiagram
 | Table | Defining columns |
 |---|---|
 | `customer` | tenant_id, id, kind (person/organization), organization_id, display_name, language, tags, owner_membership_id, value_tier (computed), status |
-| `organization` | tenant_id, id, name, kind (b2b_partner/agency/corporate/supplier_as_customer), tax_id, credit_terms, status |
+| `organization` | tenant_id, id, name, kind (b2b_partner/agency/corporate/supplier_as_customer), tax_id, agreement terms (prepayment_pct, credit_limit_minor, currency, due_days), status |
 | `traveller` | tenant_id, id, given_name, family_name, birth_year/age_band, nationality (only if required), passport_ref (encrypted, only if required) |
 | `contact_point` | tenant_id, id, owner_type (customer/traveller/supplier/driver), owner_id, kind, value (normalized E.164 / lower-case e-mail), verified_at, preferred |
 | `consent` | tenant_id, id, customer_id, purpose, channel, granted_at, withdrawn_at, source, evidence_ref |
@@ -126,9 +126,10 @@ erDiagram
 | `catalog.product` | tenant_id, id, service_type, name (i18n), description (i18n), duration, policies, status |
 | `catalog.product_variant` | tenant_id, id, product_id, vehicle_type / room_type / tour_option, capacity rules |
 | `catalog.price_list`, `catalog.rate` | tenant_id, id, product_variant_id, valid_from/to, pax_band, sell_amount_minor, currency, channel, b2b_partner_id |
+| `catalog.company_fee_rule` | tenant_id, id, kind (cancellation/no-show), applies_to (service type/product), amount or %, currency, status — optional company fee on top of the supplier's charge (`13` §4b) |
 | `catalog.pricing_rule` | tenant_id, id, kind (markup/discount/commission/formula), condition, value, priority |
 | `supply.supplier` | tenant_id, id, kind (hotel/transport/boat/guide_agency/activity), name, payment_terms, currency, status |
-| `supply.supplier_contract`, `supply.supplier_rate` | tenant_id, id, supplier_id, product_variant_id, valid_from/to, net_amount_minor, currency |
+| `supply.supplier_contract`, `supply.supplier_rate` | tenant_id, id, supplier_id, product_variant_id, valid_from/to, net_amount_minor, currency, cancellation_policy (versioned: deadlines, nights or % charged, non-refundable flag, no-show charge) |
 | `supply.driver`, `supply.representative`, `supply.guide` | tenant_id, id, membership_id, employer (own/supplier_id), languages, licence data (restricted), status |
 | `supply.vehicle` | tenant_id, id, kind, pax_capacity, luggage_capacity, plate (restricted), owner (own/supplier_id), status |
 | `supply.availability` | tenant_id, resource_type, resource_id, starts_at, ends_at, kind (available/blocked) |

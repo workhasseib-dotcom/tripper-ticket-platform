@@ -157,7 +157,7 @@ Specialized agents share the context engine but have **explicit tool allow-lists
 | Revenue Agent | ledger read models, metrics | analyses (LOW) | any write except notes/tasks |
 | Customer Support Agent | conversation, own booking context | reply drafts (HIGH: send), issue creation (MEDIUM) | cancellations, refunds (proposal → finance) |
 | Content Agent | catalog, knowledge | product description drafts (MEDIUM) | publishing |
-| Traveller concierge (OD-22) | the verified customer's own booking(s) via the portal pool, published catalog/prices, tenant destination knowledge | reply in the same conversation only (`09` §4a); quote/booking requests handed to staff | anything with side effects, other customers' data, internal notes/costs |
+| Traveller concierge (OD-22) | the verified customer's own booking(s) via the portal pool, published catalog/prices, tenant destination knowledge | reply in the same conversation, or hand the conversation over to staff with a structured note (`09` §4a) | anything with side effects, other customers' data, internal notes/costs |
 | Driver assistant | the driver's own assigned jobs/run, flight status of those jobs, SOPs | issue reports (MEDIUM, as the driver) | other jobs, customer data beyond the assignment, job changes |
 | Management Analyst | metrics layer | reports (LOW) | operational writes |
 
@@ -215,7 +215,7 @@ Rules specific to the traveller concierge (to be approved as OD-22):
    not in inventory, amendment, cancellation, refund, complaint resolution) is handed to staff
    as an inquiry, quote request or Issue, and the customer is told a person will confirm.
 3. Proactive (business-initiated) messages remain template-based (`15` §4); follow-ups may be
-   automated by policy (owner decision 2026-10-01).
+   automated by policy (owner decision 2026-10-01; templates are the architect's safeguard).
 4. Destination content is curated per tenant and versioned; the concierge never presents
    unverified opening hours, prices of third-party venues or safety advice as fact — it labels
    such content with its source and date, or says it cannot confirm.
