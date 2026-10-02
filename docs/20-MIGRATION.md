@@ -1,6 +1,8 @@
 # 20 — Migration Strategy from Travel Hub
 
-Status: PROPOSED. **Travel Hub Production is not touched by this project.** Migration is a
+Status: PROPOSED; **discovery started 2026-10-02** (`docs/migration/`). **WordPress is out of scope**
+(owner, 2026-10-02: "بدون wordpress"): nothing is exported from, installed on or changed in the Travel Hub
+WordPress website, and its content is not migrated. **Travel Hub Production is not touched by this project.** Migration is a
 separate, gated project (Phase "Migration rehearsal" in `21-ROADMAP.md`) with its own owner
 approval.
 
@@ -16,8 +18,8 @@ approval.
 
 1. **Parallel intake (no production change)**: Travel OS receives Tenant Zero bookings through
    channels that do not require modifying production — e-mail forwarding of booking
-   notifications, provider exports, manual entry, and (only after owner approval) read-only
-   exports or an outbound webhook from the website.
+   notifications, provider exports and manual entry. The WordPress website is not connected
+   (out of scope, owner 2026-10-02).
 2. **Shadow operations**: operations team uses Travel OS for a subset (e.g. transfers in one
    branch) while existing tools remain the system of record; daily reconciliation compares both.
 3. **Module-by-module cutover**: when a module's reconciliation is clean for an agreed period,

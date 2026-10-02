@@ -128,4 +128,8 @@ principle decided); decided: OD-04, OD-05, OD-20 (principle; names pending), OD-
   the database never listens on a public address (application ↔ database over a private tunnel); alerts on
   failed backups, replication lag and disk. Go-live gate: backup, restore and failover rehearsed and
   measured against the RPO/RTO of OQ-OPS-1.
+- **Migration rehearsal scope** (owner, 2026-10-02: "بروفة النقل من Travel Hub — بدون wordpress"): the
+  Travel Hub migration rehearsal (P14) starts with discovery and mapping now, in parallel with P1–P6;
+  **WordPress is excluded** — nothing exported from, installed on or changed in it, and its content is not
+  migrated. Dry runs wait for the P2–P6 tables. Kit: `docs/migration/`.
 
