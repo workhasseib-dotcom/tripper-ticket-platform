@@ -1,6 +1,8 @@
 # Canonical connector contract (DRAFT v1 — proposal)
 
-Status: **draft for owner review**; becomes part of contracts only through `../contracts/CONVENTIONS.md` §14.
+Status: **DIRECTIONALLY_APPROVED, NOT_FROZEN** (owner, 2026-10-02, OD-25D). Not expanded speculatively. Frozen as v1 only
+after (1) the documented Intui field mapping and (2) one second, materially different partner mapping — so it never
+becomes an Intui-specific contract. Becomes part of contracts through `../contracts/CONVENTIONS.md` §14.
 Machine-readable: [`connector-event.v1.draft.schema.json`](connector-event.v1.draft.schema.json). Implemented in
 the mock lab (`packages/connectors`).
 

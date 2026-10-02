@@ -4,10 +4,22 @@ import {
   genericMarketplace,
   hmacHex,
   IntegrationGateway,
-  mockIntui,
+  INTUI_LIVE_SUPPLIER,
+  INTUI_MIGRATION_READONLY,
+  INTUI_RESELLER,
+  mockIntuiHypothetical,
   mockOnway,
+  SUPPLIER_WRITES,
   type Connection,
+  type ConnectionProfile,
 } from '../src/index.js';
+
+export const GENERIC_LIVE_SUPPLIER: ConnectionProfile = {
+  name: 'GENERIC_LIVE_SUPPLIER',
+  role: 'SUPPLIER',
+  mode: 'LIVE',
+  allowedOutbound: SUPPLIER_WRITES,
+};
 
 export const NOW = '2026-10-02T12:00:00.000Z';
 export const TS = String(Date.parse(NOW) / 1000);
@@ -18,6 +30,7 @@ const TEST_SECRETS: Record<string, string[]> = {
   'ref:onway-a': ['test-secret-onway-a'],
   'ref:generic-a': ['test-secret-generic-a', 'test-secret-generic-a-next'],
   'ref:intui-a-migration': ['test-secret-intui-a-ro'],
+  'ref:intui-a-reseller': ['test-secret-intui-a-reseller'],
 };
 
 export const mapping = {
@@ -26,53 +39,81 @@ export const mapping = {
 };
 
 const conn = (
-  c: Partial<Connection> & Pick<Connection, 'tenantId' | 'partnerId' | 'connectionId' | 'secretRef'>,
+  c: Partial<Connection> &
+    Pick<Connection, 'tenantId' | 'partnerId' | 'connectionId' | 'secretRef' | 'profile'>,
 ): Connection => ({
-  mode: 'LIVE',
+  mode: c.profile.mode,
   channel: 'webhook',
   mapping,
   authorizedLiveWrites: [],
   ...c,
 });
 
+export { conn };
+
 export function lab() {
   const generic = genericMarketplace('generic');
   const gw = new IntegrationGateway(
-    { intui: mockIntui, onway: mockOnway, generic },
-    { intui: mockIntui, generic },
+    { intui: mockIntuiHypothetical, onway: mockOnway, generic },
+    { intui: mockIntuiHypothetical, generic },
     (ref) => TEST_SECRETS[ref] ?? [],
   );
+  const a = 'tenant-a';
   gw.addConnection(
     conn({
-      tenantId: 'tenant-a',
+      tenantId: a,
       partnerId: 'intui',
       connectionId: 'c-intui-a',
       secretRef: 'ref:intui-a',
-      authorizedLiveWrites: ['accept'],
+      profile: INTUI_LIVE_SUPPLIER,
+      authorizedLiveWrites: ['accept', 'meeting_instructions', 'driver_assignment', 'vehicle_assignment'],
     }),
   );
   gw.addConnection(
-    conn({ tenantId: 'tenant-b', partnerId: 'intui', connectionId: 'c-intui-b', secretRef: 'ref:intui-b' }),
-  );
-  gw.addConnection(
-    conn({ tenantId: 'tenant-a', partnerId: 'onway', connectionId: 'c-onway-a', secretRef: 'ref:onway-a' }),
+    conn({
+      tenantId: 'tenant-b',
+      partnerId: 'intui',
+      connectionId: 'c-intui-b',
+      secretRef: 'ref:intui-b',
+      profile: INTUI_LIVE_SUPPLIER,
+    }),
   );
   gw.addConnection(
     conn({
-      tenantId: 'tenant-a',
+      tenantId: a,
+      partnerId: 'onway',
+      connectionId: 'c-onway-a',
+      secretRef: 'ref:onway-a',
+      profile: GENERIC_LIVE_SUPPLIER,
+    }),
+  );
+  gw.addConnection(
+    conn({
+      tenantId: a,
       partnerId: 'generic',
       connectionId: 'c-generic-a',
       secretRef: 'ref:generic-a',
+      profile: GENERIC_LIVE_SUPPLIER,
     }),
   );
   gw.addConnection(
     conn({
-      tenantId: 'tenant-a',
+      tenantId: a,
       partnerId: 'intui',
       connectionId: 'c-intui-a-migration',
       secretRef: 'ref:intui-a-migration',
-      mode: 'MIGRATION_READ_ONLY',
+      profile: INTUI_MIGRATION_READONLY,
       channel: 'poll',
+    }),
+  );
+  gw.addConnection(
+    conn({
+      tenantId: a,
+      partnerId: 'intui',
+      connectionId: 'c-intui-a-reseller',
+      secretRef: 'ref:intui-a-reseller',
+      profile: INTUI_RESELLER,
+      authorizedLiveWrites: ['reseller_search'],
     }),
   );
   return gw;

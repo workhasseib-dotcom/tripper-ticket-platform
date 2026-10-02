@@ -14,66 +14,46 @@ basis, retention) · commercial contract status.
 
 ---
 
-## P01 Intui — first pilot research target
+## P01 Intui — PILOT CONNECTOR #1
 
-| Item | Status | Evidence / note |
-|---|---|---|
-| Supplier onboarding | CONFIRMED (E1) | register in the sales system, fill account and payment details, contact Intui for API access |
-| API credentials | REQUIRES_PARTNER_CONTACT | issued after the steps above |
-| Test / sandbox | UNCONFIRMED | not mentioned in the public summary |
-| Inventory / rate publishing | CONFIRMED (E1) | "set up and manage offers and prices on your side with real-time display in the partner network" |
-| New booking receipt | CONFIRMED (E1) | "receive new orders in your system with detailed transfer details" |
-| Confirm / decline | CONFIRMED (E1) | "confirm or decline new orders" |
-| Amendments | CONFIRMED (E1) | "receive amended order information with confirmation/declination options" |
-| Cancellations | CONFIRMED (E1) | "receive information about canceled orders" |
-| Driver / vehicle updates | UNCONFIRMED | not in the public summary |
-| Polling / webhook model | UNCONFIRMED | documentation (`fleet.intui.travel/en/apifleet/`) not yet read |
-| Commercial prerequisites | partly CONFIRMED (E1) | registration + payment details; commission/settlement terms UNCONFIRMED |
-| Reseller (consume) | UNCONFIRMED | an "API solution for travel trade" page exists (`partner.intui.travel`), capabilities not read |
-| Suitability note | E1 | Intui states the API suits carriers with "a large fleet, a CRM system, and IT specialists" |
-
-Gates: G0 likely (existing channel — owner to confirm account) · G1 pending (read docs) · G2 partly (mock mapping
-of a **hypothetical** payload) · G3 met for the hypothetical mock · G4–G9 not started.
-**Next action:** owner confirms the Intui carrier account → read the API documentation (allow
-`fleet.intui.travel` in the environment or provide the PDF) → request API access/sandbox through Intui support →
-replace the hypothetical mock payload with the documented one. **No call to the live API** until credentials and
-written authorization exist.
+Supplier/carrier API, Test Mode and sandbox, and the reseller/travel-trade API are **CONFIRMED** from official
+sources verified by the owner (`EVIDENCE-REGISTER.md` EV-01…EV-05). Two opportunities, never sharing credentials or
+permissions: A. Travel Hub as transport supplier; B. Travel Hub/Travel OS as reseller. Pilot plan, connection
+profiles, gates and the required test list: [`intui/INTUI-PILOT.md`](intui/INTUI-PILOT.md). The real payload schema is
+**not** described until the documentation is captured (G1, blocked in this environment).
 
 ## P02 OnWayTransfers
 
-| Item | Status | Evidence / note |
+| Item | Status | Evidence |
 |---|---|---|
-| Consumer / reseller API | owner-reported public evidence of an XML API for agencies/resellers; **not verified in this session** | to read directly |
-| Supplier / provider API | **REQUIRES_PARTNER_CONTACT** | not inferred from the agency API |
-| Existing relationship | channel export is business-known (P14 S03) | how bookings arrive today to confirm |
+| Agency / reseller XML API | **CONFIRMED** | EV-06 (official agency material) |
+| Supplier / provider API | **UNCONFIRMED** — not inferred from the agency API | — |
 
-Gates: G0 to establish per direction · G1 pending · G2/G3 hypothetical mock only.
-**Next action:** read the agency API documentation (reseller direction); send the integration inquiry asking
-specifically whether a **supplier/provider** API exists.
+**Next action:** formal supplier-integration inquiry asking for: supplier/provider API, booking delivery,
+amendments, cancellations, availability, rates, webhooks/polling, sandbox, historical bookings
+(`INTEGRATION-INQUIRY-TEMPLATE.md`).
 
 ## P03 FindTransfers
 
-| Item | Status |
-|---|---|
-| Supplier relationship | **CONFIRMED** (owner) |
-| API | **UNCONFIRMED** |
-| Supplier portal | used today (owner context) — **not scraped or automated** |
-| Supplier terms | page exists (`findtransfers.com/terms-supplier`), not yet read (blocked here) |
+| Item | Status | Evidence |
+|---|---|---|
+| Supplier relationship | **CONFIRMED from official terms** | EV-07: supplier accounts, quotation/service offering, booking relationship, referral-fee model |
+| Public supplier API | **UNCONFIRMED** | — |
+| Portal | no scraping, no browser automation | — |
 
-**Next action:** formal integration inquiry (`INTEGRATION-INQUIRY-TEMPLATE.md`); read the supplier terms for
-automation clauses, cancellation liability and payment timing.
+**Next action:** formal technical integration inquiry.
 
 ## P04 World Transfer
 
-| Item | Status |
-|---|---|
-| Provider cooperation | known (owner) |
-| Public provider API | **UNCONFIRMED** |
-| Identity | to confirm with the owner: exact company/website. A different brand, "World Airport Transfer", markets a reseller XML/JSON API through integrators; it must not be assumed to be the same company |
-| Web portal | not automated without written permission |
+| Item | Status | Evidence |
+|---|---|---|
+| Provider relationship | **CONFIRMED** | EV-08 (Transfer Service Provider application) |
+| Company identity | **PROVISIONALLY MATCHED** to World Transfer TNC GmbH (world-transfer.com) | EV-08 |
+| Provider API | **REQUIRES_PARTNER_CONTACT** | the API-based central booking in the CrewMobility offering (EV-09) is **not** taken as a supplier interface |
 
-**Next action:** request API/XML/webhook capabilities, supplier integration documentation, sandbox/test access
-and the booking lifecycle contract (`INTEGRATION-INQUIRY-TEMPLATE.md`).
+**Next action:** the owner compares the domain/company with Travel Hub's actual World Transfer booking/account
+correspondence (OD-25A) → identity CONFIRMED → API/XML/webhook, supplier documentation, sandbox and booking
+lifecycle inquiry.
 
 ## P05 TripperTicket
 

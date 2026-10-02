@@ -33,7 +33,10 @@ PARTNER → ADAPTER → INTEGRATION GATEWAY → CANONICAL CONTRACT → DOMAIN
 | [`TRAVEL-HUB-PARTNER-API-v1.md`](TRAVEL-HUB-PARTNER-API-v1.md) | DESIGN ONLY: Travel Hub's own external partner API facade |
 | [`CONNECTOR-SECURITY.md`](CONNECTOR-SECURITY.md) | credentials, rotation, signatures, replay protection, rate limits, audit, isolation |
 | [`INTEGRATION-INQUIRY-TEMPLATE.md`](INTEGRATION-INQUIRY-TEMPLATE.md) | formal integration inquiry to send to partners |
-| `packages/connectors` | mock connector lab (synthetic fixtures only) |
+| [`EVIDENCE-REGISTER.md`](EVIDENCE-REGISTER.md) | every source behind a CONFIRMED capability |
+| [`intui/`](intui/INTUI-PILOT.md) | Intui pilot connector #1: modes, gates, mapping template, sandbox request, commercial requirements |
+| [`partner-policy.schema.json`](partner-policy.schema.json) | partner commercial/operational policy as configuration (draft) |
+| `packages/connectors` | mock connector lab (synthetic fixtures only): `mock-intui-hypothetical` (invented shape, no fidelity claimed), `mock-onway`, generic marketplace; documented Intui fixtures go to `fixtures/intui-documented/` (empty until G1/G3) |
 
 ## Two directions, tracked independently
 

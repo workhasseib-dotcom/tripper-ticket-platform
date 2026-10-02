@@ -36,5 +36,4 @@ shown as finished.
 | B4 | A site administrator to run the SELECT-only script on a backup copy or with a SELECT-only user (`stage1-request-S08.md`) | owner | S08 |
 | B5 | Payment and accounting sources inspected; accountant's history requirement (OD-08) | owner / accountant | S09, S10 |
 | B6 | Approved encrypted channel and approved storage for exports | owner | all stage-2 samples |
-| B7 | Owner decision OD-24 DATA_RESIDENCY_REGION | owner | stage-2 samples and real dry runs |
 | B8 | P2–P6 canonical tables (incl. the G1 requirement structure and G2 identity) | P2–P6 delivery | F, G |

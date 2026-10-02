@@ -1,8 +1,8 @@
-# Source inventory data (schema: source-inventory.schema.json, frozen v1 2026-10-02).
+# Source inventory data (schema: source-inventory.schema.json, frozen v2 2026-10-02 (OD-24)).
 # BUSINESS_KNOWN = the owner confirms the business uses it; NOT technically confirmed for migration access.
 # A source becomes TECHNICALLY_CONFIRMED only when all seven confirmation fields are known.
-version: 1
-data_residency: TBD
+version: 2
+data_residency: GERMANY_EU
 sources:
 - id: S01
   name: Google Sheets operational workbook

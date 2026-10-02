@@ -167,4 +167,15 @@ principle decided); decided: OD-04, OD-05, OD-20 (principle; names pending), OD-
   live connectors share the adapter library but never credentials or modes; no scraping, no live partner
   mutation, no change to Travel Hub Production, Step15, WordPress or the current Transfer Engine. Mock connector
   lab in `packages/connectors` (hypothetical payloads, synthetic fixtures).
+- **P14-J owner review** (2026-10-02, base `eb21029` accepted): Intui supplier/carrier API, Test Mode/sandbox and
+  reseller/travel-trade API CONFIRMED from owner-verified official sources (evidence register EV-01…EV-05; not
+  re-read here, partner domains blocked); **Intui = pilot connector #1** (G1 capture → G2 mapping → G3 documented
+  mock → G4 sandbox → G5 e2e; no live API, no production credentials); separate profiles
+  INTUI_MIGRATION_READONLY / INTUI_LIVE_SUPPLIER / INTUI_RESELLER with independent credentials and permissions;
+  OnWay agency XML API CONFIRMED, supplier API UNCONFIRMED; FindTransfers supplier relationship CONFIRMED from
+  official terms, API UNCONFIRMED; World Transfer provider relationship CONFIRMED, identity provisionally World
+  Transfer TNC GmbH, provider API REQUIRES_PARTNER_CONTACT; canonical connector contract DIRECTIONALLY_APPROVED,
+  NOT_FROZEN; hypothetical Intui mock renamed `mock-intui-hypothetical`, documented fixtures kept separate;
+  commercial policy as configuration, never connector code; Partner API = P1 after Transfer go-live stabilization;
+  **OD-24 APPROVED**: default data residency Germany/EU, processors verified individually; OD-25 split into A–E.
 

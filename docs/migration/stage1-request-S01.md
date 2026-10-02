@@ -22,4 +22,4 @@ Easiest way: download each tab as CSV and run the PII-free profiler on your own 
 (`packages/migration-kit`, command `profile`), then send only its output after reading it. The profiler prints
 headers, row counts, date ranges and distinct values of code-like columns only.
 
-Transfer through the approved encrypted channel only. Data residency for migrated data: TBD.
+Transfer through the approved encrypted channel only. Data residency for migrated data: Germany / EU (OD-24).

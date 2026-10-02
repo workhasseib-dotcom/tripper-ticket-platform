@@ -56,7 +56,7 @@ jobs:
       - run: python docs/contracts/tools/validate.py
       - run: python docs/contracts/tools/test_check_vectors.py
       - run: python docs/contracts/tools/test_check_contracts.py
-      - name: migration source inventory matches its frozen schema
+      - name: migration source inventory matches its frozen schema (v2)
         run: |
           python -c 'import json, yaml, jsonschema
           s = json.load(open("docs/migration/inventory/source-inventory.schema.json"))

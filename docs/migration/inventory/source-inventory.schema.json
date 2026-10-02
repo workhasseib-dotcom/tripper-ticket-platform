@@ -1,65 +1,224 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "travel-os/migration/source-inventory.v1",
-  "title": "Travel Hub migration source inventory (frozen schema v1, 2026-10-02)",
+  "$id": "travel-os/migration/source-inventory.v2",
+  "title": "Travel Hub migration source inventory (frozen schema v2, 2026-10-02: OD-24 data residency)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "data_residency", "sources"],
+  "required": [
+    "version",
+    "data_residency",
+    "sources"
+  ],
   "properties": {
-    "version": { "const": 1 },
-    "data_residency": { "enum": ["TBD"], "description": "No owner-approved region yet (DATA_RESIDENCY_REGION open)" },
-    "sources": { "type": "array", "items": { "$ref": "#/$defs/source" }, "minItems": 1 }
+    "version": {
+      "const": 2
+    },
+    "data_residency": {
+      "enum": [
+        "GERMANY_EU"
+      ],
+      "description": "OD-24 approved 2026-10-02; processors verified individually"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      },
+      "minItems": 1
+    }
   },
   "$defs": {
-    "classification": { "enum": ["AUTHORITATIVE", "DERIVED", "REPORTING_ONLY", "DUPLICATE", "LEGACY", "READ_ONLY_LEGACY_SOURCE", "UNKNOWN"] },
-    "known": { "description": "\"?\" until confirmed", "type": "string", "minLength": 1 },
-    "count": { "oneOf": [{ "const": "?" }, { "type": "integer", "minimum": 0 }] },
+    "classification": {
+      "enum": [
+        "AUTHORITATIVE",
+        "DERIVED",
+        "REPORTING_ONLY",
+        "DUPLICATE",
+        "LEGACY",
+        "READ_ONLY_LEGACY_SOURCE",
+        "UNKNOWN"
+      ]
+    },
+    "known": {
+      "description": "\"?\" until confirmed",
+      "type": "string",
+      "minLength": 1
+    },
+    "count": {
+      "oneOf": [
+        {
+          "const": "?"
+        },
+        {
+          "type": "integer",
+          "minimum": 0
+        }
+      ]
+    },
     "confirmation": {
       "type": "object",
       "additionalProperties": false,
       "description": "Technical confirmation: all seven must be confirmed before a source counts as TECHNICALLY_CONFIRMED",
-      "required": ["location", "owner", "record_count", "date_range", "export_mechanism", "entity_ownership", "quality_assessment"],
+      "required": [
+        "location",
+        "owner",
+        "record_count",
+        "date_range",
+        "export_mechanism",
+        "entity_ownership",
+        "quality_assessment"
+      ],
       "properties": {
-        "location": { "$ref": "#/$defs/known" },
-        "owner": { "$ref": "#/$defs/known" },
-        "record_count": { "$ref": "#/$defs/count" },
-        "date_range": { "$ref": "#/$defs/known" },
-        "export_mechanism": { "$ref": "#/$defs/known" },
-        "entity_ownership": { "$ref": "#/$defs/known" },
-        "quality_assessment": { "$ref": "#/$defs/known" }
+        "location": {
+          "$ref": "#/$defs/known"
+        },
+        "owner": {
+          "$ref": "#/$defs/known"
+        },
+        "record_count": {
+          "$ref": "#/$defs/count"
+        },
+        "date_range": {
+          "$ref": "#/$defs/known"
+        },
+        "export_mechanism": {
+          "$ref": "#/$defs/known"
+        },
+        "entity_ownership": {
+          "$ref": "#/$defs/known"
+        },
+        "quality_assessment": {
+          "$ref": "#/$defs/known"
+        }
       }
     },
     "entity": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "present", "classification", "canonical_target"],
+      "required": [
+        "name",
+        "present",
+        "classification",
+        "canonical_target"
+      ],
       "properties": {
-        "name": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
-        "present": { "enum": ["?", "yes", "no"] },
-        "classification": { "$ref": "#/$defs/classification" },
-        "canonical_target": { "type": "string" },
-        "record_count": { "$ref": "#/$defs/count" },
-        "date_range": { "$ref": "#/$defs/known" },
-        "notes": { "type": "string" }
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "present": {
+          "enum": [
+            "?",
+            "yes",
+            "no"
+          ]
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "canonical_target": {
+          "type": "string"
+        },
+        "record_count": {
+          "$ref": "#/$defs/count"
+        },
+        "date_range": {
+          "$ref": "#/$defs/known"
+        },
+        "notes": {
+          "type": "string"
+        }
       }
     },
     "source": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "name", "family", "business_status", "technical_status", "classification", "source_system", "pii", "stage", "confirmation", "entities"],
+      "required": [
+        "id",
+        "name",
+        "family",
+        "business_status",
+        "technical_status",
+        "classification",
+        "source_system",
+        "pii",
+        "stage",
+        "confirmation",
+        "entities"
+      ],
       "properties": {
-        "id": { "type": "string", "pattern": "^S[0-9]{2}$" },
-        "name": { "type": "string" },
-        "family": { "enum": ["spreadsheet", "channel_export", "manual", "partner_export", "website", "payments", "accounting", "files", "crm"] },
-        "business_status": { "enum": ["BUSINESS_KNOWN", "UNKNOWN"] },
-        "technical_status": { "enum": ["UNCONFIRMED", "TECHNICALLY_CONFIRMED", "NOT_PRESENT"] },
-        "classification": { "$ref": "#/$defs/classification", "description": "source-level default; entities carry their own" },
-        "source_system": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
-        "pii": { "enum": ["?", "yes", "no"] },
-        "stage": { "enum": ["none", "stage1_requested", "stage1_received", "stage2_requested", "stage2_received", "full_export"] },
-        "write_policy": { "enum": ["READ_ONLY"] },
-        "confirmation": { "$ref": "#/$defs/confirmation" },
-        "entities": { "type": "array", "items": { "$ref": "#/$defs/entity" } }
+        "id": {
+          "type": "string",
+          "pattern": "^S[0-9]{2}$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "family": {
+          "enum": [
+            "spreadsheet",
+            "channel_export",
+            "manual",
+            "partner_export",
+            "website",
+            "payments",
+            "accounting",
+            "files",
+            "crm"
+          ]
+        },
+        "business_status": {
+          "enum": [
+            "BUSINESS_KNOWN",
+            "UNKNOWN"
+          ]
+        },
+        "technical_status": {
+          "enum": [
+            "UNCONFIRMED",
+            "TECHNICALLY_CONFIRMED",
+            "NOT_PRESENT"
+          ]
+        },
+        "classification": {
+          "$ref": "#/$defs/classification",
+          "description": "source-level default; entities carry their own"
+        },
+        "source_system": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "pii": {
+          "enum": [
+            "?",
+            "yes",
+            "no"
+          ]
+        },
+        "stage": {
+          "enum": [
+            "none",
+            "stage1_requested",
+            "stage1_received",
+            "stage2_requested",
+            "stage2_received",
+            "full_export"
+          ]
+        },
+        "write_policy": {
+          "enum": [
+            "READ_ONLY"
+          ]
+        },
+        "confirmation": {
+          "$ref": "#/$defs/confirmation"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/entity"
+          }
+        }
       }
     }
   }

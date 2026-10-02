@@ -22,7 +22,7 @@ Run: `pnpm --filter @travel-os/migration-kit test`.
 | Requirement metadata (PERMIT crosswalk, ROOM_NUMBER presence) mapped; unknown → quarantine | requirement metadata |
 | Reconciliation math: every record accounted for; balances per currency, never across currencies; a lost leg is detected | reconciliation math |
 | Stage-1 profiler never prints personal or free-text values | `profile.test.ts` |
-| Source inventory matches its frozen rules (TBD residency, nothing AUTHORITATIVE, WordPress read-only) | `inventory.test.ts` |
+| Source inventory matches its frozen rules (Germany/EU residency per OD-24, nothing AUTHORITATIVE, WordPress read-only) | `inventory.test.ts` |
 
 Shapes used here (`BookingDraft`, `LegDraft`, `Requirement`, `Provenance`) are drafts that inform the P2–P6
 contracts; they are not the canonical tables. The reconciliation's source-side totals use an independent parser

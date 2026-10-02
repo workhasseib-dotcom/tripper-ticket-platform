@@ -43,8 +43,8 @@ verified mappings, approved exports and executed runs ([`progress.md`](progress.
 ## Non-negotiable rules
 
 1. Read-only exports only, each approved by the owner; no write access to any source.
-2. **DATA_RESIDENCY = TBD** (no owner-approved region for migrated data yet; owner decision
-   DATA_RESIDENCY_REGION is open). Safeguards in force: encrypted transfer, approved storage only, no personal
+2. **DATA_RESIDENCY = GERMANY / EU** (OD-24 approved 2026-10-02: default architecture; every external processor
+   handling protected customer data is verified individually — none is assumed EU-resident). Safeguards in force: encrypted transfer, approved storage only, no personal
    data in Git, redacted discovery samples, least-privilege access, provenance for every imported record.
 3. Original currency preserved; a missing currency is rejected/quarantined, never guessed.
 4. An unknown status is rejected/quarantined, never inferred.

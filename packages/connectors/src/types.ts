@@ -130,7 +130,67 @@ export interface InboundAdapter {
 
 /** Outbound / distribution direction (DRAFT interface, beyond ProviderAdapter v1). */
 export type OutboundKind =
-  'service_areas' | 'vehicle_classes' | 'availability' | 'rates' | 'accept' | 'decline' | 'assignment';
+  | 'service_areas'
+  | 'vehicle_classes'
+  | 'availability'
+  | 'rates'
+  | 'accept'
+  | 'decline'
+  | 'meeting_instructions'
+  | 'driver_assignment'
+  | 'vehicle_assignment'
+  | 'reseller_search'
+  | 'reseller_book'
+  | 'reseller_cancel';
+
+/** Supplier-side writes (Travel Hub as transport supplier) and reseller-side calls (Travel Hub as consumer). */
+export const SUPPLIER_WRITES: readonly OutboundKind[] = [
+  'service_areas',
+  'vehicle_classes',
+  'availability',
+  'rates',
+  'accept',
+  'decline',
+  'meeting_instructions',
+  'driver_assignment',
+  'vehicle_assignment',
+];
+export const RESELLER_CALLS: readonly OutboundKind[] = [
+  'reseller_search',
+  'reseller_book',
+  'reseller_cancel',
+];
+
+/**
+ * A connection profile fixes the permission boundary of a connection. Profiles of the same partner share adapter
+ * code but never credentials, configuration or permissions (e.g. INTUI_MIGRATION_READONLY vs INTUI_LIVE_SUPPLIER).
+ */
+export interface ConnectionProfile {
+  readonly name: string;
+  readonly role: 'SUPPLIER' | 'RESELLER';
+  readonly mode: ConnectionMode;
+  /** Upper bound of outbound kinds this profile can ever perform; the owner authorizes a subset per connection. */
+  readonly allowedOutbound: readonly OutboundKind[];
+}
+
+export const INTUI_MIGRATION_READONLY: ConnectionProfile = {
+  name: 'INTUI_MIGRATION_READONLY',
+  role: 'SUPPLIER',
+  mode: 'MIGRATION_READ_ONLY',
+  allowedOutbound: [],
+};
+export const INTUI_LIVE_SUPPLIER: ConnectionProfile = {
+  name: 'INTUI_LIVE_SUPPLIER',
+  role: 'SUPPLIER',
+  mode: 'LIVE',
+  allowedOutbound: SUPPLIER_WRITES,
+};
+export const INTUI_RESELLER: ConnectionProfile = {
+  name: 'INTUI_RESELLER',
+  role: 'RESELLER',
+  mode: 'LIVE',
+  allowedOutbound: RESELLER_CALLS,
+};
 export interface OutboundChange {
   readonly kind: OutboundKind;
   readonly externalBookingId?: string;
@@ -148,6 +208,7 @@ export interface DistributionAdapter {
 }
 
 export interface Connection {
+  readonly profile: ConnectionProfile;
   readonly tenantId: string;
   readonly partnerId: string;
   readonly connectionId: string;

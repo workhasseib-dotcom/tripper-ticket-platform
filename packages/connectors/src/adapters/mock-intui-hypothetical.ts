@@ -1,8 +1,9 @@
 /**
- * mock-intui — HYPOTHETICAL payload shape. It is NOT Intui's real API format: Intui's carrier API documentation
- * (fleet.intui.travel/en/apifleet/) has not been read yet (gate G1). This mock exercises the canonical mapping for
- * the capabilities Intui states publicly (new orders, confirm/decline, amendments, cancellations, prices) and is
- * replaced by the documented format before any sandbox work.
+ * mock-intui-hypothetical — an INVENTED payload shape. It is NOT Intui's API format and claims no fidelity to it.
+ * The authoritative documentation (fleet.intui.travel/en/apifleet/) has not been captured yet (gate G1). This mock
+ * only exercises the gateway and the canonical mapping for capabilities Intui documents (new orders, confirm/
+ * decline, amendments, cancellations, prices, meeting instructions, driver/car details). Documented examples will
+ * live separately in `fixtures/intui-documented/` (gate G3) — this file is not edited into them.
  */
 import { fromLocal, verifyTimestampedHmac, type Step } from '../common.js';
 import type {
@@ -75,9 +76,9 @@ const place = (p: IntuiPlace): Place => ({
   ...(p.code ? { code: p.code } : {}),
 });
 
-export const mockIntui: InboundAdapter & DistributionAdapter = {
+export const mockIntuiHypothetical: InboundAdapter & DistributionAdapter = {
   partnerId: 'intui',
-  adapterVersion: '0.1.0-mock',
+  adapterVersion: '0.1.0-hypothetical',
   payloadShape: 'HYPOTHETICAL',
 
   verify(headers, body, secrets, now) {
@@ -152,7 +153,12 @@ export const mockIntui: InboundAdapter & DistributionAdapter = {
       rates: '/mock/offers',
       accept: `/mock/orders/${change.externalBookingId}/confirm`,
       decline: `/mock/orders/${change.externalBookingId}/decline`,
-      assignment: `/mock/orders/${change.externalBookingId}/driver`,
+      meeting_instructions: `/mock/orders/${change.externalBookingId}/meeting`,
+      driver_assignment: `/mock/orders/${change.externalBookingId}/driver`,
+      vehicle_assignment: `/mock/orders/${change.externalBookingId}/car`,
+      reseller_search: '/mock/n-a',
+      reseller_book: '/mock/n-a',
+      reseller_cancel: '/mock/n-a',
     };
     return {
       method: 'POST',

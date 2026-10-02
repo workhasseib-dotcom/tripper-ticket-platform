@@ -12,7 +12,8 @@
 ## 2. Rules
 
 - Samples for design are redacted: P1 values replaced by placeholders, P2 never included.
-- **DATA_RESIDENCY = TBD** — no region is assumed (open owner decision DATA_RESIDENCY_REGION). Personal data
+- **DATA_RESIDENCY = GERMANY / EU** (OD-24 approved); each external processor handling protected data is verified
+  individually. Personal data
   travels only through the approved encrypted channel into approved storage, with least-privilege access.
 - Nothing with personal data is committed to this repository or pasted into chats or tickets.
 - Card numbers, CVV and full bank details are never imported.

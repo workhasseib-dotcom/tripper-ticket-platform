@@ -24,7 +24,7 @@ step "contracts v1 validation"
 "$PY" docs/contracts/tools/test_check_vectors.py
 "$PY" docs/contracts/tools/test_check_contracts.py
 
-step "migration source inventory (frozen schema v1)"
+step "migration source inventory (frozen schema v2) and integration schemas"
 "$PY" -c 'import json, yaml, jsonschema
 s = json.load(open("docs/migration/inventory/source-inventory.schema.json"))
 jsonschema.Draft202012Validator.check_schema(s)
@@ -32,7 +32,9 @@ jsonschema.Draft202012Validator(s).validate(yaml.safe_load(open("docs/migration/
 print("source inventory: valid")
 c = json.load(open("docs/integrations/connector-event.v1.draft.schema.json"))
 jsonschema.Draft202012Validator.check_schema(c)
-print("connector event schema: valid")'
+print("connector event schema: valid")
+jsonschema.Draft202012Validator.check_schema(json.load(open("docs/integrations/partner-policy.schema.json")))
+print("partner policy schema: valid")'
 
 if [ -f .local/app.env ] && [ -z "${TEST_DATABASE_ADMIN_URL:-}" ]; then set -a; . .local/app.env; set +a; fi
 if [ -n "${TEST_DATABASE_ADMIN_URL:-}" ]; then

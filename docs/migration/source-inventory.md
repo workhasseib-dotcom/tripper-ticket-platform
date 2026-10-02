@@ -1,8 +1,8 @@
 # Source inventory
 
 The machine-readable inventory is [`inventory/sources.v1.yaml`](inventory/sources.v1.yaml), validated against the
-**frozen schema** [`inventory/source-inventory.schema.json`](inventory/source-inventory.schema.json) (v1,
-2026-10-02; changes need a new schema version). This page explains it. "?" = unknown.
+**frozen schema** [`inventory/source-inventory.schema.json`](inventory/source-inventory.schema.json) (v2,
+2026-10-02: data residency Germany/EU after OD-24; changes need a new schema version). This page explains it. "?" = unknown.
 
 Two separate statuses per source (owner, 2026-10-02):
 

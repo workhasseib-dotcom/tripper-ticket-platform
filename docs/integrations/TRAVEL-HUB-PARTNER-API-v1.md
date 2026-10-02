@@ -1,7 +1,8 @@
 # Travel Hub Partner API v1 — DESIGN ONLY
 
-Status: **design proposal (v0.1) — no endpoint is implemented or exposed.** Building it is future work, after the
-current Travel Hub Transfer flow is stable live (owner, 2026-10-02). It is an **external facade**: it never exposes
+Status: **design proposal (v0.1) — no endpoint is implemented or exposed.** Priority (OD-25E): **P1 after the current
+Transfer go-live is stabilized**; until then contract design only. Before implementation the design is validated
+against (1) Intui supplier requirements, (2) OnWay reseller requirements and (3) Travel Hub B2B requirements. It is an **external facade**: it never exposes
 internal domain APIs or tables, and it is served on the contracts' partner surface (`/partner/v1`, one API client
 bound to one tenant and one integration, `../contracts/CONVENTIONS.md` §1).
 

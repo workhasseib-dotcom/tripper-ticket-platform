@@ -53,8 +53,8 @@ dedup report; orphan detection (bookings without customers, jobs without booking
 
 - No production write access is requested for migration; read-only exports only, approved by
   the owner per source.
-- Data residency for migrated data: **TBD** (owner decision DATA_RESIDENCY_REGION, not yet taken; no region
-  is assumed). Personal data moves only through encrypted channels into approved storage; staging
+- Data residency for migrated data: **Germany / EU** (OD-24 approved 2026-10-02); every external processor handling
+  protected customer data is verified individually. Personal data moves only through encrypted channels into approved storage; staging
   uses anonymized copies.
 - Financial history: imported as opening balances + historical documents for reference, unless
   the accountant requires full historical ledger reconstruction (OD-08).

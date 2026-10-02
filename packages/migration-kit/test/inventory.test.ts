@@ -18,9 +18,9 @@ const inv = parse(
   sources: Source[];
 };
 
-describe('source inventory (frozen schema v1; full JSON-Schema validation runs in scripts/verify.sh)', () => {
-  it('keeps data residency TBD and confirms nothing that is not confirmed', () => {
-    expect(inv.data_residency).toBe('TBD');
+describe('source inventory (frozen schema v2; full JSON-Schema validation runs in scripts/verify.sh)', () => {
+  it('records data residency Germany/EU (OD-24) and confirms nothing that is not confirmed', () => {
+    expect(inv.data_residency).toBe('GERMANY_EU');
     expect(inv.sources).toHaveLength(12);
     expect(inv.sources.filter((s) => s.business_status === 'BUSINESS_KNOWN').map((s) => s.id)).toEqual([
       'S01',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bookingKey, mockIntui, mockOnway, genericMarketplace } from '../src/index.js';
+import { bookingKey, mockIntuiHypothetical, mockOnway, genericMarketplace } from '../src/index.js';
 import {
   NOW,
   TS,
@@ -65,11 +65,11 @@ describe('canonical mapping', () => {
   });
 
   it('marks every mock payload as HYPOTHETICAL until the partner documentation is read', () => {
-    expect([mockIntui.payloadShape, mockOnway.payloadShape, genericMarketplace('x').payloadShape]).toEqual([
-      'HYPOTHETICAL',
-      'HYPOTHETICAL',
-      'HYPOTHETICAL',
-    ]);
+    expect([
+      mockIntuiHypothetical.payloadShape,
+      mockOnway.payloadShape,
+      genericMarketplace('x').payloadShape,
+    ]).toEqual(['HYPOTHETICAL', 'HYPOTHETICAL', 'HYPOTHETICAL']);
   });
 });
 

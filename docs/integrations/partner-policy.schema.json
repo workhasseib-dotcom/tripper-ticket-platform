@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "travel-os/integrations/partner-policy.v1.draft",
+  "title": "Partner commercial / operational policy (DRAFT) — configuration per tenant and partner connection, never code",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["partner_id", "source", "status"],
+  "properties": {
+    "partner_id": { "type": "string" },
+    "source": { "type": "object", "required": ["document", "captured_at"], "properties": { "document": { "type": "string" }, "version": { "type": "string" }, "captured_at": { "type": "string" } } },
+    "status": { "enum": ["DRAFT_TO_CAPTURE", "CAPTURED", "OWNER_APPROVED"] },
+    "acceptance": { "type": "object", "properties": { "deadline_minutes": { "type": "integer", "minimum": 0 }, "mode": { "enum": ["AUTO", "STAFF_REVIEW"] }, "clause": { "type": "string" } } },
+    "decline": { "type": "object", "properties": { "allowed_reasons": { "type": "array", "items": { "type": "string" } }, "deadline_minutes": { "type": "integer", "minimum": 0 }, "clause": { "type": "string" } } },
+    "cancellation": { "type": "object", "properties": { "liability_rules": { "type": "array", "items": { "type": "object" } }, "clause": { "type": "string" } } },
+    "service_failure": { "type": "object", "properties": { "penalties": { "type": "array", "items": { "type": "object" } }, "clause": { "type": "string" } } },
+    "assignment": { "type": "object", "properties": { "driver_details_deadline_hours": { "type": "number", "minimum": 0 }, "clause": { "type": "string" } } },
+    "quality": { "type": "object", "properties": { "requirements": { "type": "array", "items": { "type": "string" } }, "clause": { "type": "string" } } },
+    "settlement": { "type": "object", "properties": { "model": { "enum": ["NET_RATE", "COMMISSION", "REFERRAL_FEE", "OTHER"] }, "payment_terms_days": { "type": "integer", "minimum": 0 }, "currency": { "type": "string" }, "clause": { "type": "string" } } },
+    "support": { "type": "object", "properties": { "contact_channels": { "type": "array", "items": { "type": "string" } }, "clause": { "type": "string" } } },
+    "performance": { "type": "object", "properties": { "rules": { "type": "array", "items": { "type": "object" } }, "clause": { "type": "string" } } }
+  }
+}
