@@ -139,3 +139,5 @@ channel, never by extraction.
 | Flight data | Data | TBD (OD-11) | Pull by flight + date |
 | Maps | Data | TBD | Geocoding + ETA |
 | Google Sheets | Bridge | Google Sheets API | Export first |
+
+Partner connectivity discovery, the draft canonical connector contract, the Travel Hub Partner API design and the mock connector lab: `docs/integrations/` (P14-J, 2026-10-02).

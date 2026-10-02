@@ -29,7 +29,10 @@ step "migration source inventory (frozen schema v1)"
 s = json.load(open("docs/migration/inventory/source-inventory.schema.json"))
 jsonschema.Draft202012Validator.check_schema(s)
 jsonschema.Draft202012Validator(s).validate(yaml.safe_load(open("docs/migration/inventory/sources.v1.yaml")))
-print("source inventory: valid")'
+print("source inventory: valid")
+c = json.load(open("docs/integrations/connector-event.v1.draft.schema.json"))
+jsonschema.Draft202012Validator.check_schema(c)
+print("connector event schema: valid")'
 
 if [ -f .local/app.env ] && [ -z "${TEST_DATABASE_ADMIN_URL:-}" ]; then set -a; . .local/app.env; set +a; fi
 if [ -n "${TEST_DATABASE_ADMIN_URL:-}" ]; then

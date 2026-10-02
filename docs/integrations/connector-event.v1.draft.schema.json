@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "travel-os/integrations/connector-event.v1.draft",
+  "title": "Canonical connector event (DRAFT v1 — proposal, not an approved contract)",
+  "description": "Partner-neutral event every inbound adapter produces. Partner-specific fields go to partner_metadata only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tenant_id", "partner_id", "connection_id", "connection_mode", "event_id", "event_type", "booking_direction", "external_booking_id", "version", "legs", "partner_status_raw", "canonical_status", "provenance"],
+  "properties": {
+    "tenant_id": { "type": "string", "minLength": 1 },
+    "partner_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "connection_id": { "type": "string", "minLength": 1 },
+    "connection_mode": { "enum": ["MIGRATION_READ_ONLY", "LIVE"] },
+    "event_id": { "type": "string", "minLength": 1, "description": "partner event/request id; body hash when the partner sends none" },
+    "event_type": { "enum": ["BOOKING_NEW", "BOOKING_AMENDED", "BOOKING_CANCELLED", "STATUS_CHANGED", "HISTORICAL_SNAPSHOT"] },
+    "booking_direction": { "enum": ["INBOUND_SUPPLIER", "OUTBOUND_DISTRIBUTION", "RESALE"] },
+    "external_booking_id": { "type": "string", "minLength": 1 },
+    "version": { "type": "integer", "minimum": 0, "description": "partner version or monotonic order of changes; older versions are ignored" },
+    "service_type": { "enum": ["transfer", "tour", "activity", "stay", "extra"] },
+    "legs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["external_leg_id", "kind", "pickup", "dropoff", "service_datetime", "passengers"],
+        "properties": {
+          "external_leg_id": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["ARRIVAL", "DEPARTURE", "POINT_TO_POINT", "TOUR", "ACTIVITY"] },
+          "cancelled": { "type": "boolean" },
+          "pickup": { "$ref": "#/$defs/place" },
+          "dropoff": { "$ref": "#/$defs/place" },
+          "service_datetime": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["original", "source_timezone", "local_date", "local_time", "timezone", "instant"],
+            "properties": {
+              "original": { "type": "string" },
+              "source_timezone": { "type": "string", "description": "IANA, UTC or OFFSET_IN_VALUE as declared for the partner field" },
+              "local_date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+              "local_time": { "type": "string", "pattern": "^\\d{2}:\\d{2}$" },
+              "timezone": { "type": "string", "description": "IANA zone of the service place" },
+              "instant": { "type": "string" }
+            }
+          },
+          "passengers": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["adults"],
+            "properties": {
+              "adults": { "type": "integer", "minimum": 0 },
+              "children": { "type": "integer", "minimum": 0 },
+              "infants": { "type": "integer", "minimum": 0 },
+              "lead_name": { "type": "string" },
+              "contact_ref": { "type": "string", "description": "reference to contact data held in the gateway's protected store, not the value" }
+            }
+          },
+          "vehicle_class": { "type": "string", "description": "canonical vehicle class code; partner code kept in partner_metadata" },
+          "flight": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": { "number": { "type": "string" }, "date": { "type": "string" }, "airport": { "type": "string" } }
+          },
+          "room": { "type": "object", "additionalProperties": false, "properties": { "provided": { "type": "boolean" } }, "description": "metadata only (ROOM_NUMBER requirement); the number itself stays in the protected store" },
+          "extras": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["code", "quantity"], "properties": { "code": { "type": "string" }, "quantity": { "type": "integer", "minimum": 1 } } } },
+          "assignment": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": { "driver_ref": { "type": "string" }, "vehicle_ref": { "type": "string" }, "meeting_instructions": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "price": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["original_amount", "original_currency", "amount_minor", "currency", "basis"],
+      "properties": {
+        "original_amount": { "type": "string" },
+        "original_currency": { "type": "string" },
+        "amount_minor": { "type": "integer" },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "basis": { "enum": ["NET_TO_SUPPLIER", "GROSS_TO_CUSTOMER", "UNKNOWN"] }
+      }
+    },
+    "partner_status_raw": { "type": "string" },
+    "canonical_status": { "enum": ["REQUESTED", "CONFIRMED", "DECLINED", "CANCELLED", "COMPLETED", "NO_SHOW"] },
+    "cancellation_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "text_ref": { "type": "string" }, "free_until": { "type": "string" }, "liability": { "enum": ["PARTNER", "SUPPLIER", "SHARED", "UNKNOWN"] } }
+    },
+    "partner_metadata": { "type": "object", "description": "opaque partner-specific fields; never read by the domain" },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["adapter", "adapter_version", "mapping_version", "received_at", "payload_hash", "channel"],
+      "properties": {
+        "adapter": { "type": "string" },
+        "adapter_version": { "type": "string" },
+        "mapping_version": { "type": "string" },
+        "received_at": { "type": "string" },
+        "payload_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "channel": { "enum": ["webhook", "poll", "import", "api_response"] },
+        "signature_verified": { "type": "boolean" }
+      }
+    }
+  },
+  "$defs": {
+    "place": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name"],
+      "properties": {
+        "kind": { "enum": ["AIRPORT", "HOTEL", "PORT", "ADDRESS", "POINT"] },
+        "code": { "type": "string" },
+        "name": { "type": "string" },
+        "location_ref": { "type": "string", "description": "tenant location id after mapping" }
+      }
+    }
+  }
+}

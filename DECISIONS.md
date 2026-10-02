@@ -158,4 +158,13 @@ principle decided); decided: OD-04, OD-05, OD-20 (principle; names pending), OD-
   classified per domain; (8)–(10) time, currency and status rules approved (SOURCE_STATUS_RAW kept); (11)
   provenance fields; (12) synthetic migration harness = pipeline proof, not a real dry run; (13) progress tracks
   A–I, framework status separate from data readiness; (15) REMOTE_SYNC_PENDING is non-blocking.
+- **P14-J partner API & connectivity discovery** (owner, 2026-10-02): a separate track of P14, not migration
+  completion. Binding architecture: partner → adapter → integration gateway → canonical contract → domain; no
+  partner types in core modules. Inbound and outbound directions tracked separately (plus resale). Travel Hub
+  Partner API v1 is **design only** (future work until the current Transfer flow is stable live). Canonical
+  connector contract and `DistributionAdapter` are **drafts** for owner review (`docs/integrations/`).
+  Connector gates G0–G9; capabilities never CONFIRMED without evidence (E1–E4); read-only first; migration and
+  live connectors share the adapter library but never credentials or modes; no scraping, no live partner
+  mutation, no change to Travel Hub Production, Step15, WordPress or the current Transfer Engine. Mock connector
+  lab in `packages/connectors` (hypothetical payloads, synthetic fixtures).
 

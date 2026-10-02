@@ -61,3 +61,4 @@ truth; `packages/contracts` is generated from them (`pnpm contracts:build`).
 | 25 | [Experience, search, documents, files, customization](docs/25-EXPERIENCE-SEARCH-DOCUMENTS.md) |
 | — | [Contracts v1 (approved)](docs/contracts/README.md) |
 | — | [Migration rehearsal — discovery layer (P14)](docs/migration/README.md) |
+| — | [Partner API & connectivity discovery (P14-J)](docs/integrations/README.md) |
