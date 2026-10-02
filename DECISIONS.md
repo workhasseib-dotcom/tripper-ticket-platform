@@ -119,3 +119,13 @@ principle decided); decided: OD-04, OD-05, OD-20 (principle; names pending), OD-
   providers, so the connection is TLS with server verification and restricted to the VPS addresses; Redis runs
   on the VPS (queues are rebuilt from the outbox, never the source of truth). *Correction:* commit `6e5859b`
   recorded France/Paris from an earlier version of the owner's message; the owner's message is Germany.
+- **OD-04 database operating model changed to self-run** (owner, 2026-10-02: "VPS زي ما احنا", confirmed
+  "أيوه، الداتابيز على الـ VPS"): PostgreSQL 16 runs on Hostinger VPS in Germany, operated by us (option A),
+  replacing the managed-database choice recorded above; no Aiven/IONOS. Conditions attached (architect,
+  from the option as presented to the owner; risk R19): continuous WAL archiving with point-in-time recovery
+  to encrypted backups stored **off the server** in EU storage; a streaming standby on a second VPS in
+  another EU location before real bookings are stored; a restore drill every month and before go-live;
+  the database never listens on a public address (application ↔ database over a private tunnel); alerts on
+  failed backups, replication lag and disk. Go-live gate: backup, restore and failover rehearsed and
+  measured against the RPO/RTO of OQ-OPS-1.
+

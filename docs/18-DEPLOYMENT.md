@@ -33,11 +33,16 @@ DNS + CDN/WAF ─► app.<domain> (web) · field.<domain> (PWA) · portal.<domai
 ```
 - The new platform lives on its **own domain/subdomain** and infrastructure, separate from
   Travel Hub Production (OD-20).
-- **Hosting as decided (OD-04, 2026-10-01):** containers run on Hostinger VPS in Germany (a Hostinger account
-  separate from any Travel Hub hosting); PostgreSQL is a managed EU service in Germany (provider to be
-  confirmed). Across providers the database connection uses TLS with server-certificate verification and an
-  allow-list of the VPS addresses; Redis runs on the VPS and is never the source of truth (the outbox is).
-  The diagram above is the logical shape; managed Kubernetes is not used at this stage.
+- **Hosting as decided (OD-04, 2026-10-01/02):** everything runs on Hostinger VPS in Germany (a Hostinger
+  account separate from any Travel Hub hosting): containers for web/field/portal/api/worker and Redis on an
+  application VPS; PostgreSQL 16 **self-run** on a database VPS (not a managed service). Because we operate the
+  database ourselves: continuous WAL archiving and base backups (pgBackRest or equivalent), encrypted, kept
+  off the server in EU storage, giving point-in-time recovery; a streaming standby on a VPS in another EU
+  location before real bookings are stored; the database listens only on a private tunnel to the application
+  VPS (never a public address), TLS + SCRAM; alerts on failed backups, replication lag and disk; a restore
+  drill every month and before go-live (runbook in `docs/runbooks/`, written with P0 infra). Redis is never the
+  source of truth (the outbox is). The diagram above is the logical shape; managed Kubernetes is not used at
+  this stage.
 - Workers are split by queue class so a provider outage or AI backlog cannot starve operations
   messaging.
 - The edge forwards to `api` only the surface prefixes (`/auth/v1`, `/console/v1`, `/field/v1`,

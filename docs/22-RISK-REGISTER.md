@@ -23,5 +23,6 @@ once the team exists.
 | R16 | **Owner-decision backlog** (21 open ODs gate phases) | 4 | 4 | Decisions grouped by the phase they block (`CURRENT_STATE.md`); weekly decision review | A phase waits on an OD |
 | R17 | Lost/stolen field devices with cached customer data | 3 | 3 | Minimal cache window, encrypted at rest, wipe on revoke, TTL, re-auth after offline grace | Device loss reports |
 | R18 | Short-notice time-zone / DST rule changes (Egypt has changed DST rules at short notice) | 3 | 4 | Local time authoritative, instants recomputed on tzdata updates, tzdata update runbook | Government DST announcement |
+| R19 | **Self-run PostgreSQL on VPS** (OD-04): a lost disk, failed backup or missed upgrade loses or exposes bookings and the ledger | 3 | 5 | Off-server encrypted backups with PITR; standby VPS in another EU location before real bookings; monthly restore drill; private tunnel only; backup/replication/disk alerts; go-live gate on a measured restore and failover | Backup job fails or ages > 24 h; replication lag; restore drill missed or failed |
 
 **Top 10 for owner attention:** R1, R3, R2, R4, R6, R7, R5, R16, R9, R10.
