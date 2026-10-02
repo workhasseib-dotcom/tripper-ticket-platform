@@ -1,7 +1,17 @@
 # Source inventory
 
-**Nothing here is confirmed yet.** Each source is a *candidate* given by the owner (2026-10-02) until its
-existence, owner, volume and export method are confirmed. "?" = unknown.
+The machine-readable inventory is [`inventory/sources.v1.yaml`](inventory/sources.v1.yaml), validated against the
+**frozen schema** [`inventory/source-inventory.schema.json`](inventory/source-inventory.schema.json) (v1,
+2026-10-02; changes need a new schema version). This page explains it. "?" = unknown.
+
+Two separate statuses per source (owner, 2026-10-02):
+
+| Status | Values | Meaning |
+|---|---|---|
+| Business status | `BUSINESS_KNOWN` / `UNKNOWN` | the owner confirms the business uses this source family |
+| Technical status | `UNCONFIRMED` / `TECHNICALLY_CONFIRMED` / `NOT_PRESENT` | confirmed for migration access only when all seven are known: **location, owner, record count, date range, export mechanism, entity ownership, quality assessment** |
+
+No source is marked AUTHORITATIVE yet.
 
 ## Classifications
 
@@ -20,24 +30,25 @@ and derived for revenue). Classification is per **source × entity**, recorded i
 
 ## Candidate sources
 
-| ID | Source | Kind | Class (provisional) | To confirm |
-|---|---|---|---|---|
-| S01 | Google Sheets operational workbook | spreadsheet | UNKNOWN | which workbook(s), tabs, owners, since when |
-| S02 | Intui exports | channel export | UNKNOWN | export format, booking id field, timestamp zone, currency per row |
-| S03 | OnWayTransfers exports | channel export | UNKNOWN | same as S02 |
-| S04 | FindTransfers exports | channel export | UNKNOWN | same as S02 |
-| S05 | World Transfer exports | channel export | UNKNOWN | same as S02 |
-| S06 | Direct WhatsApp / manual booking records | messages / manual log | UNKNOWN | whether a structured log exists or bookings live only in chats and S01 |
-| S07 | B2B partner exports | partner files | UNKNOWN | which partners, formats, partner booking ids |
-| S08 | Travel Hub website / WooCommerce | **READ_ONLY_LEGACY_SOURCE** | READ_ONLY_LEGACY_SOURCE | see below |
-| S09 | Payment / revenue files | files | UNKNOWN | payment provider statements, bank, cash books; currency handling |
-| S10 | Finance / accounting exports (if any) | accounting | UNKNOWN | system name, what history (OD-08) |
-| S11 | Local operational CSV/XLSX files | files | UNKNOWN | where they live, who maintains them, overlap with S01 |
-| S12 | CRM / customer lists (if separate) | list / tool | UNKNOWN | overlap with S01 CLIENTS and S08 customers |
+| ID | Source | Business status | Technical status | Class | Priority / to confirm |
+|---|---|---|---|---|---|
+| S01 | Google Sheets operational workbook | BUSINESS_KNOWN | UNCONFIRMED | per domain (below) | **first** — stage 1: `stage1-request-S01.md` |
+| S02 | Intui exports | BUSINESS_KNOWN | UNCONFIRMED | UNKNOWN | export format, booking id field, timestamp zone, currency per row |
+| S03 | OnWayTransfers exports | BUSINESS_KNOWN | UNCONFIRMED | UNKNOWN | same as S02 |
+| S04 | FindTransfers exports | BUSINESS_KNOWN | UNCONFIRMED | UNKNOWN | same as S02 |
+| S05 | World Transfer exports | BUSINESS_KNOWN | UNCONFIRMED | UNKNOWN | same as S02 |
+| S06 | Direct WhatsApp / manual booking records | BUSINESS_KNOWN | UNCONFIRMED | UNKNOWN | whether a structured log exists or bookings live only in chats and S01 |
+| S07 | B2B partner exports | BUSINESS_KNOWN | UNCONFIRMED | UNKNOWN | which partners, formats, partner booking ids |
+| S08 | Travel Hub website / WordPress / WooCommerce | BUSINESS_KNOWN | UNCONFIRMED | **READ_ONLY_LEGACY_SOURCE** | second — stage 1: `stage1-request-S08.md` |
+| S09 | Payment / revenue files | UNKNOWN | UNCONFIRMED | UNKNOWN | until inspected |
+| S10 | Finance / accounting exports (if any) | UNKNOWN | UNCONFIRMED | UNKNOWN | until inspected (OD-08) |
+| S11 | Local operational CSV/XLSX files | UNKNOWN | UNCONFIRMED | UNKNOWN | where they live, who maintains them, overlap with S01 |
+| S12 | CRM / customer lists (if separate) | UNKNOWN | UNCONFIRMED | UNKNOWN | overlap with S01 CLIENTS and S08 customers |
 
 ## S01 — Google Sheets operational workbook: domains to inventory
 
-Inventory each domain **where present**; none is assumed authoritative.
+Inventory each domain **where present**; each domain is classified **separately** — the workbook never gets one
+label; none is assumed authoritative.
 
 | Domain (tab) | Present? | Class (per entity) | Likely canonical target | Notes to verify |
 |---|---|---|---|---|
@@ -58,6 +69,10 @@ Inventory each domain **where present**; none is assumed authoritative.
 
 Rules: **no install, no plugin, no modification, no write, no database change, no personal-data export.**
 WordPress is not a Travel OS target.
+
+Stage 1 collects **only**: schema/table presence, record counts, date ranges, status vocabulary, key names,
+product/order types. **No** names, e-mails, phones, addresses, passport values or payment-reference values.
+Preferred: a backup copy, or a database account with SELECT-only privileges.
 
 Discovery must determine whether it contains, with counts and date ranges only:
 

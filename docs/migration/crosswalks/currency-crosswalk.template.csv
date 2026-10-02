@@ -1,0 +1,2 @@
+source_system,field,source_value_raw,count,scope,iso_currency,notes,confirmed_by,confirmed_at
+# scope: row (value written on the row) | export (whole file in one currency) | period (from-to); "$" and other symbols need an explicit owner confirmation; empty iso_currency = QUARANTINE

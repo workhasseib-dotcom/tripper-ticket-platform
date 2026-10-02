@@ -16,8 +16,14 @@ not listed here is **rejected/quarantined, never inferred**. Source values are f
 | lead | commanded | NEW, CONTACTED, QUALIFIED, CONVERTED, DISQUALIFIED |
 | inquiry | commanded | OPEN, QUOTING, QUOTED, WON, LOST, EXPIRED |
 
+Every record keeps **`SOURCE_STATUS_RAW`** (the exact source value) beside the crosswalk result; source statuses
+are never forced directly into canonical enums. Unknown values go to **quarantine / review**, never a guess.
+
 Derived statuses are never imported as values: the import records the facts (segment outcomes, cancellations,
 payments) and Travel OS computes booking and item status. A source status is therefore mapped to **facts**.
+
+Fill-in template: [`crosswalks/status-crosswalk.template.csv`](crosswalks/status-crosswalk.template.csv) (requirements:
+[`crosswalks/requirement-crosswalk.template.csv`](crosswalks/requirement-crosswalk.template.csv)).
 
 ## Crosswalk (per source)
 

@@ -1,0 +1,2 @@
+source_system,field,source_value_raw,count,canonical_fact,notes,verified_by,verified_at
+# one row per distinct raw value from a stage-1 profile; canonical_fact one of REQUESTED CONFIRMED CANCELLED NO_SHOW DONE or QUARANTINE

@@ -24,6 +24,13 @@ step "contracts v1 validation"
 "$PY" docs/contracts/tools/test_check_vectors.py
 "$PY" docs/contracts/tools/test_check_contracts.py
 
+step "migration source inventory (frozen schema v1)"
+"$PY" -c 'import json, yaml, jsonschema
+s = json.load(open("docs/migration/inventory/source-inventory.schema.json"))
+jsonschema.Draft202012Validator.check_schema(s)
+jsonschema.Draft202012Validator(s).validate(yaml.safe_load(open("docs/migration/inventory/sources.v1.yaml")))
+print("source inventory: valid")'
+
 if [ -f .local/app.env ] && [ -z "${TEST_DATABASE_ADMIN_URL:-}" ]; then set -a; . .local/app.env; set +a; fi
 if [ -n "${TEST_DATABASE_ADMIN_URL:-}" ]; then
   step "database: migrate, conformance, adversarial tests"

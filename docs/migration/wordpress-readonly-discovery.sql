@@ -1,5 +1,7 @@
 -- Travel Hub WordPress / WooCommerce — READ-ONLY discovery (P14, source S08).
--- Returns counts, date ranges, structure and key NAMES only: no names, e-mails, phones, addresses or
+-- Stage 1 returns ONLY: schema/table presence, record counts, date ranges, status vocabulary, key names,
+-- product/order types. No names, e-mails, phones, addresses, passport values or payment-reference values.
+-- Approved approach (owner, 2026-10-02). Original note: no names, e-mails, phones, addresses or
 -- message bodies. Every statement is a SELECT.
 --
 -- How to run (by the Travel Hub site administrator, not by Travel OS):

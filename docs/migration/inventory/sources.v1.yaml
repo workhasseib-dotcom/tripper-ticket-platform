@@ -1,0 +1,392 @@
+# Source inventory data (schema: source-inventory.schema.json, frozen v1 2026-10-02).
+# BUSINESS_KNOWN = the owner confirms the business uses it; NOT technically confirmed for migration access.
+# A source becomes TECHNICALLY_CONFIRMED only when all seven confirmation fields are known.
+version: 1
+data_residency: TBD
+sources:
+- id: S01
+  name: Google Sheets operational workbook
+  family: spreadsheet
+  business_status: BUSINESS_KNOWN
+  technical_status: UNCONFIRMED
+  classification: UNKNOWN
+  source_system: travelhub_sheets
+  pii: 'yes'
+  stage: none
+  write_policy: READ_ONLY
+  confirmation:
+    location: '?'
+    owner: '?'
+    record_count: '?'
+    date_range: '?'
+    export_mechanism: '?'
+    entity_ownership: '?'
+    quality_assessment: '?'
+  entities:
+  - name: MASTER_BOOKINGS
+    present: '?'
+    classification: UNKNOWN
+    canonical_target: Booking, BookingItem
+    record_count: '?'
+    date_range: '?'
+  - name: ARRIVALS
+    present: '?'
+    classification: UNKNOWN
+    canonical_target: Booking legs (arrival)
+    record_count: '?'
+    date_range: '?'
+  - name: DEPARTURES
+    present: '?'
+    classification: UNKNOWN
+    canonical_target: Booking legs (departure)
+    record_count: '?'
+    date_range: '?'
+  - name: TOURS
+    present: '?'
+    classification: UNKNOWN
+    canonical_target: BookingItem (tour)
+    record_count: '?'
+    date_range: '?'
+  - name: ACTIVITIES
+    present: '?'
+    classification: UNKNOWN
+    canonical_target: BookingItem (activity)
+    record_count: '?'
+    date_range: '?'
+  - name: CLIENTS
+    present: '?'
+    classification: UNKNOWN
+    canonical_target: Customer, Organization, ContactPoint
+    record_count: '?'
+    date_range: '?'
+  - name: DRIVERS
+    present: '?'
+    classification: UNKNOWN
+    canonical_target: Driver, Vehicle
+    record_count: '?'
+    date_range: '?'
+  - name: SUPPLIERS
+    present: '?'
+    classification: UNKNOWN
+    canonical_target: Supplier, SupplierRate
+    record_count: '?'
+    date_range: '?'
+  - name: CHANNELS
+    present: '?'
+    classification: UNKNOWN
+    canonical_target: source-system registry
+    record_count: '?'
+    date_range: '?'
+  - name: PAYMENTS
+    present: '?'
+    classification: UNKNOWN
+    canonical_target: Payment, CashCollection
+    record_count: '?'
+    date_range: '?'
+  - name: REVENUE
+    present: '?'
+    classification: UNKNOWN
+    canonical_target: reconciliation figures only
+    record_count: '?'
+    date_range: '?'
+  - name: FOLLOW_UP
+    present: '?'
+    classification: UNKNOWN
+    canonical_target: Task / Inquiry history
+    record_count: '?'
+    date_range: '?'
+- id: S02
+  name: Intui exports
+  family: channel_export
+  business_status: BUSINESS_KNOWN
+  technical_status: UNCONFIRMED
+  classification: UNKNOWN
+  source_system: intui
+  pii: '?'
+  stage: none
+  write_policy: READ_ONLY
+  confirmation:
+    location: '?'
+    owner: '?'
+    record_count: '?'
+    date_range: '?'
+    export_mechanism: '?'
+    entity_ownership: '?'
+    quality_assessment: '?'
+  entities: &id001
+  - &id002
+    name: BOOKINGS
+    present: '?'
+    classification: UNKNOWN
+    canonical_target: Booking, BookingItem, legs
+    record_count: '?'
+    date_range: '?'
+- id: S03
+  name: OnWayTransfers exports
+  family: channel_export
+  business_status: BUSINESS_KNOWN
+  technical_status: UNCONFIRMED
+  classification: UNKNOWN
+  source_system: onwaytransfers
+  pii: '?'
+  stage: none
+  write_policy: READ_ONLY
+  confirmation:
+    location: '?'
+    owner: '?'
+    record_count: '?'
+    date_range: '?'
+    export_mechanism: '?'
+    entity_ownership: '?'
+    quality_assessment: '?'
+  entities: *id001
+- id: S04
+  name: FindTransfers exports
+  family: channel_export
+  business_status: BUSINESS_KNOWN
+  technical_status: UNCONFIRMED
+  classification: UNKNOWN
+  source_system: findtransfers
+  pii: '?'
+  stage: none
+  write_policy: READ_ONLY
+  confirmation:
+    location: '?'
+    owner: '?'
+    record_count: '?'
+    date_range: '?'
+    export_mechanism: '?'
+    entity_ownership: '?'
+    quality_assessment: '?'
+  entities: *id001
+- id: S05
+  name: World Transfer exports
+  family: channel_export
+  business_status: BUSINESS_KNOWN
+  technical_status: UNCONFIRMED
+  classification: UNKNOWN
+  source_system: world_transfer
+  pii: '?'
+  stage: none
+  write_policy: READ_ONLY
+  confirmation:
+    location: '?'
+    owner: '?'
+    record_count: '?'
+    date_range: '?'
+    export_mechanism: '?'
+    entity_ownership: '?'
+    quality_assessment: '?'
+  entities: *id001
+- id: S06
+  name: Direct WhatsApp / manual booking records
+  family: manual
+  business_status: BUSINESS_KNOWN
+  technical_status: UNCONFIRMED
+  classification: UNKNOWN
+  source_system: travelhub_direct
+  pii: 'yes'
+  stage: none
+  write_policy: READ_ONLY
+  confirmation:
+    location: '?'
+    owner: '?'
+    record_count: '?'
+    date_range: '?'
+    export_mechanism: '?'
+    entity_ownership: '?'
+    quality_assessment: '?'
+  entities: *id001
+- id: S07
+  name: B2B partner exports
+  family: partner_export
+  business_status: BUSINESS_KNOWN
+  technical_status: UNCONFIRMED
+  classification: UNKNOWN
+  source_system: b2b_partner
+  pii: '?'
+  stage: none
+  write_policy: READ_ONLY
+  confirmation:
+    location: '?'
+    owner: '?'
+    record_count: '?'
+    date_range: '?'
+    export_mechanism: '?'
+    entity_ownership: '?'
+    quality_assessment: '?'
+  entities:
+  - *id002
+  - name: PARTNERS
+    present: '?'
+    classification: UNKNOWN
+    canonical_target: Organization
+    record_count: '?'
+    date_range: '?'
+- id: S08
+  name: Travel Hub website / WordPress / WooCommerce
+  family: website
+  business_status: BUSINESS_KNOWN
+  technical_status: UNCONFIRMED
+  classification: READ_ONLY_LEGACY_SOURCE
+  source_system: travelhub_wordpress
+  pii: 'yes'
+  stage: none
+  write_policy: READ_ONLY
+  confirmation:
+    location: '?'
+    owner: '?'
+    record_count: '?'
+    date_range: '?'
+    export_mechanism: '?'
+    entity_ownership: '?'
+    quality_assessment: '?'
+  entities:
+  - name: ORDERS
+    present: '?'
+    classification: READ_ONLY_LEGACY_SOURCE
+    canonical_target: 'review: Booking or reference only'
+    record_count: '?'
+    date_range: '?'
+  - name: INQUIRIES
+    present: '?'
+    classification: READ_ONLY_LEGACY_SOURCE
+    canonical_target: Inquiry history
+    record_count: '?'
+    date_range: '?'
+  - name: CUSTOMERS
+    present: '?'
+    classification: READ_ONLY_LEGACY_SOURCE
+    canonical_target: Customer (review)
+    record_count: '?'
+    date_range: '?'
+  - name: FORM_SUBMISSIONS
+    present: '?'
+    classification: READ_ONLY_LEGACY_SOURCE
+    canonical_target: Inquiry history
+    record_count: '?'
+    date_range: '?'
+  - name: PAYMENT_REFERENCES
+    present: '?'
+    classification: READ_ONLY_LEGACY_SOURCE
+    canonical_target: presence only
+    record_count: '?'
+    date_range: '?'
+- id: S09
+  name: Payment / revenue files
+  family: payments
+  business_status: UNKNOWN
+  technical_status: UNCONFIRMED
+  classification: UNKNOWN
+  source_system: travelhub_payments
+  pii: '?'
+  stage: none
+  write_policy: READ_ONLY
+  confirmation:
+    location: '?'
+    owner: '?'
+    record_count: '?'
+    date_range: '?'
+    export_mechanism: '?'
+    entity_ownership: '?'
+    quality_assessment: '?'
+  entities:
+  - name: PAYMENTS
+    present: '?'
+    classification: UNKNOWN
+    canonical_target: Payment
+    record_count: '?'
+    date_range: '?'
+  - name: REVENUE
+    present: '?'
+    classification: UNKNOWN
+    canonical_target: reconciliation figures only
+    record_count: '?'
+    date_range: '?'
+- id: S10
+  name: Finance / accounting exports
+  family: accounting
+  business_status: UNKNOWN
+  technical_status: UNCONFIRMED
+  classification: UNKNOWN
+  source_system: travelhub_accounting
+  pii: '?'
+  stage: none
+  write_policy: READ_ONLY
+  confirmation:
+    location: '?'
+    owner: '?'
+    record_count: '?'
+    date_range: '?'
+    export_mechanism: '?'
+    entity_ownership: '?'
+    quality_assessment: '?'
+  entities:
+  - name: INVOICES
+    present: '?'
+    classification: UNKNOWN
+    canonical_target: reference / opening balances
+    record_count: '?'
+    date_range: '?'
+  - name: RECEIVABLES
+    present: '?'
+    classification: UNKNOWN
+    canonical_target: OpenItem
+    record_count: '?'
+    date_range: '?'
+  - name: PAYABLES
+    present: '?'
+    classification: UNKNOWN
+    canonical_target: OpenItem
+    record_count: '?'
+    date_range: '?'
+- id: S11
+  name: Local operational CSV/XLSX files
+  family: files
+  business_status: UNKNOWN
+  technical_status: UNCONFIRMED
+  classification: UNKNOWN
+  source_system: travelhub_local_files
+  pii: '?'
+  stage: none
+  write_policy: READ_ONLY
+  confirmation:
+    location: '?'
+    owner: '?'
+    record_count: '?'
+    date_range: '?'
+    export_mechanism: '?'
+    entity_ownership: '?'
+    quality_assessment: '?'
+  entities: []
+- id: S12
+  name: CRM / customer lists (if separate)
+  family: crm
+  business_status: UNKNOWN
+  technical_status: UNCONFIRMED
+  classification: UNKNOWN
+  source_system: travelhub_crm
+  pii: '?'
+  stage: none
+  write_policy: READ_ONLY
+  confirmation:
+    location: '?'
+    owner: '?'
+    record_count: '?'
+    date_range: '?'
+    export_mechanism: '?'
+    entity_ownership: '?'
+    quality_assessment: '?'
+  entities:
+  - name: CUSTOMERS
+    present: '?'
+    classification: UNKNOWN
+    canonical_target: Customer (review)
+    record_count: '?'
+    date_range: '?'
+  - name: LEADS
+    present: '?'
+    classification: UNKNOWN
+    canonical_target: Lead
+    record_count: '?'
+    date_range: '?'

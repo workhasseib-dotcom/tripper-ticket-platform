@@ -104,6 +104,9 @@ CREATE POLICY tenant_isolation ON booking.booking_item
 - `idempotency_key (tenant_id, scope, principal_id, action, key)` UNIQUE, with `request_hash`,
   `response_ref`, `expires_at` (≥ 24 h; ≥ 30 days for money actions).
 - `outbox.inbox_dedup (consumer, event_id)` UNIQUE (non-tenant technical table).
+- **Source identity of imported or synchronized bookings** (owner, 2026-10-02, G2): `UNIQUE (tenant_id,
+  source_system_or_channel, external_booking_id)` — per tenant, never global; held by the external-record
+  table for record type `booking`. Name, phone, e-mail, route, date or amount never form identity.
 - **Pre-tenant identities are globally unique** (they decide the tenant before any context
   exists, `05` §2a): `comm.channel_account (channel, provider, provider_account_id)`, inbound e-mail
   addresses (platform-generated) and `integ.integration.public_endpoint_id` each carry a UNIQUE

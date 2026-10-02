@@ -1,0 +1,2 @@
+source_system,field,source_value_raw,count,requirement_type,status,notes,verified_by,verified_at
+# requirement_type: PASSPORT PERMIT ROOM_NUMBER; status: NOT_REQUIRED REQUIRED REQUESTED RECEIVED VERIFIED NOT_AVAILABLE; never a passport number value

@@ -20,7 +20,7 @@ the architect (contract fit). Rows below the "Domain mapping" heading are planne
 | Source domain | Canonical | Key rule |
 |---|---|---|
 | S01 MASTER_BOOKINGS / S02–S05 / S07 bookings | Booking + BookingItem; ExternalRecord(provider = source system, external_id = external booking id) | identity = source system + external booking id (`identity-dedup-rules.md`) |
-| S01 ARRIVALS / DEPARTURES | ServiceSegment per leg (TransferDetail) | a round trip is one booking with two legs only when the source links them explicitly; otherwise two bookings (no inference) |
+| S01 ARRIVALS / DEPARTURES | legs of one booking (ServiceSegment / service item per leg, TransferDetail) | **a round trip is one booking with outbound and return legs**; source leg references kept; look-alike rows without a link → review candidate |
 | S01 TOURS / ACTIVITIES | BookingItem (tour / activity) + ServiceSegment | |
 | S01 CLIENTS / S12 | Customer / Organization / ContactPoint | dedup candidates → review queue |
 | S01 DRIVERS | Driver, Vehicle | identity documents → metadata only |
@@ -31,13 +31,13 @@ the architect (contract fit). Rows below the "Domain mapping" heading are planne
 | S01 FOLLOW_UP | Task / Inquiry history | |
 | S08 WordPress orders / forms | ExternalRecord(provider = `travelhub_wordpress`), Inquiry or Booking only when the record is not already present from an authoritative source | read-only source; never written back |
 
-## Contract gaps found (for a contract change through `../contracts/CONVENTIONS.md` §14, owner approval)
+## Contract gaps — owner decisions (2026-10-02)
 
-| # | Gap | Proposed change (not applied) |
+| # | Gap | Decision |
 |---|---|---|
-| G1 | Passport metadata: canonical has `requires_passport` / `requires_permit` on products and routes, and passport numbers only through `PassportSet`; there is no field for *passport_received* (per traveller) or *permit_status* (per segment/booking) | add `passport_received` (boolean, per BookingTraveller) and `permit_status` (state machine per ServiceSegment); never a number |
-| G2 | Booking identity across sources relies on ExternalRecord; a uniqueness rule per tenant on (provider, record_type, external_id) is implied but not written in the database contract | add `UNIQUE (tenant_id, provider, record_type, external_id)` to `../contracts/database/conventions.v1.md` §5 |
-| G3 | Original timestamp and source zone are not canonical fields | keep them in the import staging record (ExternalRecord payload, by hash) — no canonical change proposed |
+| G1 | Passport / permit metadata | **Business need approved.** Not four ad-hoc booking columns: an extensible **requirement** structure (`service_requirement` / `booking_requirement`) with `requirement_type` (initially PASSPORT, PERMIT, ROOM_NUMBER), `required`, `status` (NOT_REQUIRED, REQUIRED, REQUESTED, RECEIVED, VERIFIED, NOT_AVAILABLE), `received_at`, `source`, and a reference to the service item or leg. Exact schema is defined in the P2–P6 contract phase. **Passport number values are never stored**: in migration an actual number is dropped/rejected; presence/status metadata is mapped |
+| G2 | Booking identity | **Approved (multi-tenant):** `UNIQUE (tenant_id, source_system_or_channel, external_booking_id)`; never global. Recorded in `../contracts/database/conventions.v1.md` §5 |
+| G3 | Original timestamp and source zone | kept in the import staging record (provenance) — no canonical change |
 
 ## Field-level mapping
 

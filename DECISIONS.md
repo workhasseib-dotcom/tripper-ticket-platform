@@ -145,4 +145,17 @@ principle decided); decided: OD-04, OD-05, OD-20 (principle; names pending), OD-
   when linked explicitly; (6) the full discovery layer is produced before dry runs; (7) progress is reported in
   seven measures and marked PROVISIONAL until the inventory is confirmed; (8) the missing remote does not block
   local work (REMOTE_SYNC_PENDING).
+- **P14 discovery baseline and corrections** (owner, 2026-10-02, "P14 MIGRATION DISCOVERY — OWNER DECISIONS + NEXT
+  EXECUTION"): commit `fa21523` accepted as the discovery baseline. Corrections: (1) **DATA_RESIDENCY = TBD** for
+  migration (open decision OD-24 DATA_RESIDENCY_REGION; safeguards: encrypted transfer, approved storage, no PII in
+  Git, redacted samples, least privilege, provenance); (2) **G2 approved**: `UNIQUE (tenant_id,
+  source_system_or_channel, external_booking_id)`, never global; name/phone/e-mail/route/date/amount only review
+  signals; (3) **round trip = one canonical booking** with separate outbound/return legs, source leg refs kept;
+  (4) **G1 business need approved** as an extensible requirement structure (PASSPORT, PERMIT, ROOM_NUMBER;
+  NOT_REQUIRED…NOT_AVAILABLE), schema in the P2–P6 contract phase, passport numbers never stored; (5) WordPress
+  stays READ_ONLY_LEGACY_SOURCE, stage 1 limited to structure/counts/vocabulary; (6) eight source families
+  BUSINESS_KNOWN, none technically confirmed or AUTHORITATIVE; payment/accounting UNKNOWN; (7) Google Sheets first,
+  classified per domain; (8)–(10) time, currency and status rules approved (SOURCE_STATUS_RAW kept); (11)
+  provenance fields; (12) synthetic migration harness = pipeline proof, not a real dry run; (13) progress tracks
+  A–I, framework status separate from data readiness; (15) REMOTE_SYNC_PENDING is non-blocking.
 

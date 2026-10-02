@@ -19,7 +19,7 @@ Strategy and general rules: `../20-MIGRATION.md`.
 
 | Deliverable | File | State |
 |---|---|---|
-| Source inventory | [`source-inventory.md`](source-inventory.md) | framework ready; **0 of 12 sources confirmed** |
+| Source inventory | [`source-inventory.md`](source-inventory.md), [`inventory/`](inventory/) (frozen schema v1) | 8 business-known; **0 of 12 technically confirmed** |
 | Coverage matrix | [`coverage-matrix.md`](coverage-matrix.md) | all rows UNKNOWN until owner input |
 | Field dictionary | [`field-dictionary.md`](field-dictionary.md) | expected fields listed as hypotheses; nothing verified |
 | Source-to-canonical mapping | [`mapping-spec.md`](mapping-spec.md) | canonical targets fixed; source rows pending samples |
@@ -32,7 +32,10 @@ Strategy and general rules: `../20-MIGRATION.md`.
 | Reconciliation spec | [`reconciliation-spec.md`](reconciliation-spec.md) | spec fixed |
 | Export requests | [`export-requests.md`](export-requests.md) | drafted per source; none approved or sent |
 | Migration risk register | [`migration-risk-register.md`](migration-risk-register.md) | initial |
-| Progress (seven measures) | [`progress.md`](progress.md) | all 0 % — PROVISIONAL |
+| Stage-1 requests | [`stage1-request-S01.md`](stage1-request-S01.md), [`stage1-request-S08.md`](stage1-request-S08.md) | prepared; not yet approved/sent |
+| Crosswalk templates | [`crosswalks/`](crosswalks/) (status, currency, requirement) | templates ready |
+| Synthetic migration harness | [`synthetic-harness.md`](synthetic-harness.md), `packages/migration-kit` | pipeline proof passing (26 tests) |
+| Progress (tracks A–I) | [`progress.md`](progress.md) | framework complete; data readiness 0 % — PROVISIONAL |
 
 Writing a rule or a template is not progress on the migration itself: progress counts confirmed sources,
 verified mappings, approved exports and executed runs ([`progress.md`](progress.md)).
@@ -40,8 +43,9 @@ verified mappings, approved exports and executed runs ([`progress.md`](progress.
 ## Non-negotiable rules
 
 1. Read-only exports only, each approved by the owner; no write access to any source.
-2. Personal data stays in the EU and moves only through an approved encrypted channel; design work uses
-   redacted samples; nothing with personal data is committed to this repository.
+2. **DATA_RESIDENCY = TBD** (no owner-approved region for migrated data yet; owner decision
+   DATA_RESIDENCY_REGION is open). Safeguards in force: encrypted transfer, approved storage only, no personal
+   data in Git, redacted discovery samples, least-privilege access, provenance for every imported record.
 3. Original currency preserved; a missing currency is rejected/quarantined, never guessed.
 4. An unknown status is rejected/quarantined, never inferred.
 5. Duplicate candidates go to a review queue, never an automatic merge.

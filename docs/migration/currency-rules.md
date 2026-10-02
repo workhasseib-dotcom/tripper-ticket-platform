@@ -15,3 +15,6 @@
    correction), never netted into another row.
 7. **Derived money columns** (totals, revenue, profit formulas) are not imported; they are used only as
    reconciliation figures.
+
+Fill-in template for owner confirmations: [`crosswalks/currency-crosswalk.template.csv`](crosswalks/currency-crosswalk.template.csv).
+Never aggregate different currencies before an explicit conversion layer exists.
