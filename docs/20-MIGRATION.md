@@ -1,15 +1,18 @@
 # 20 — Migration Strategy from Travel Hub
 
-Status: PROPOSED; **discovery started 2026-10-02** (`docs/migration/`). **WordPress is out of scope**
-(owner, 2026-10-02: "بدون wordpress"): nothing is exported from, installed on or changed in the Travel Hub
-WordPress website, and its content is not migrated. **Travel Hub Production is not touched by this project.** Migration is a
+Status: PROPOSED; **discovery in progress since 2026-10-02** (`docs/migration/`, percentages PROVISIONAL).
+**WordPress / WooCommerce is not a Travel OS target** — nothing is installed on, modified in or written to it,
+and its database is never changed — **but it is inventoried read-only as a legacy historical source**
+(`READ_ONLY_LEGACY_SOURCE`; counts, schema and redacted samples first, no personal-data export). Passport
+numbers are not migrated (metadata only). **Travel Hub Production is not touched by this project.** Migration is a
 separate, gated project (Phase "Migration rehearsal" in `21-ROADMAP.md`) with its own owner
 approval.
 
 ## 1. What is known and unknown
 
 - Known (from the mission): Travel Hub Egypt currently runs production systems (a WordPress
-  website and other operational tools; Google Sheets is used in operations).
+  website and other operational tools; Google Sheets is used in operations). Candidate sources named by
+  the owner (2026-10-02) are listed in `docs/migration/source-inventory.md`; none is confirmed yet.
 - **Unknown (discovery required, OD-16)**: the exact current stack, where bookings, customers,
   drivers, suppliers and payments are recorded today, data volumes, data quality, and which
   integrations already exist. No assumption is made; nothing is migrated before discovery.
@@ -18,8 +21,8 @@ approval.
 
 1. **Parallel intake (no production change)**: Travel OS receives Tenant Zero bookings through
    channels that do not require modifying production — e-mail forwarding of booking
-   notifications, provider exports and manual entry. The WordPress website is not connected
-   (out of scope, owner 2026-10-02).
+   notifications, provider exports and manual entry. The WordPress website is not connected to
+   Travel OS; it is only read (read-only discovery) as a historical source.
 2. **Shadow operations**: operations team uses Travel OS for a subset (e.g. transfers in one
    branch) while existing tools remain the system of record; daily reconciliation compares both.
 3. **Module-by-module cutover**: when a module's reconciliation is clean for an agreed period,

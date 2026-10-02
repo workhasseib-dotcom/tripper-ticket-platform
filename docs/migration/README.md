@@ -1,41 +1,51 @@
-# Travel Hub → Travel OS migration rehearsal (P14)
+# Travel Hub → Travel OS migration rehearsal (P14) — discovery layer
 
-Status: **discovery started 2026-10-02** (owner: "بروفة النقل من Travel Hub — بدون wordpress").
-Strategy and rules: `../20-MIGRATION.md`. Nothing here touches Travel Hub Production: no access to its
-servers or databases is requested, nothing is installed on it, and nothing is migrated before owner
-sign-off per module.
+Status: **discovery in progress — all percentages PROVISIONAL until the real source inventory is confirmed.**
+Owner decisions: 2026-10-02 ("بروفة النقل من Travel Hub", then "P14 MIGRATION DISCOVERY — OWNER DECISIONS").
+Strategy and general rules: `../20-MIGRATION.md`.
 
 ## Scope
 
-| In scope | Out of scope |
-|---|---|
-| Operational and commercial data of Travel Hub Egypt (Tenant Zero) held outside WordPress: bookings, customers and travellers, suppliers, drivers and vehicles, rates, payments and cash, operations records — wherever they live today (sheets, files, other tools) | **WordPress** (owner decision 2026-10-02): no data is exported from it, no plugin or webhook is installed on it, and its pages, posts, media, users and plugins are not migrated. The website keeps running unchanged |
+- **Travel OS target:** the operational and commercial history of Travel Hub Egypt (Tenant Zero).
+- **WordPress / WooCommerce is NOT a Travel OS target**, and nothing is installed on, modified in, written to
+  or changed in its database. It **is** inventoried **read-only** as a possible historical source
+  (`READ_ONLY_LEGACY_SOURCE`), because some bookings, inquiries, orders or payment references may exist only
+  there. First pass: counts, schema and redacted samples only — no personal data export
+  ([`wordpress-readonly-discovery.sql`](wordpress-readonly-discovery.sql)).
+- **Passport numbers are not migrated** — metadata only ([`pii-classification.md`](pii-classification.md) §3).
+- Travel Hub Production is never written to; no production credentials are shared with this project.
 
-Consequence to confirm with the owner (`OPEN_QUESTIONS.md`, OD-16): if some bookings or customer records
-exist **only** inside WordPress (booking forms, WooCommerce orders, contact-form entries), they will not
-reach Travel OS history unless they also exist in another source.
+## Discovery layer (complete before dry runs)
 
-## Steps and where each one stands
+| Deliverable | File | State |
+|---|---|---|
+| Source inventory | [`source-inventory.md`](source-inventory.md) | framework ready; **0 of 12 sources confirmed** |
+| Coverage matrix | [`coverage-matrix.md`](coverage-matrix.md) | all rows UNKNOWN until owner input |
+| Field dictionary | [`field-dictionary.md`](field-dictionary.md) | expected fields listed as hypotheses; nothing verified |
+| Source-to-canonical mapping | [`mapping-spec.md`](mapping-spec.md) | canonical targets fixed; source rows pending samples |
+| Status crosswalk | [`status-crosswalk.md`](status-crosswalk.md) | canonical side fixed; source values pending |
+| Currency rules | [`currency-rules.md`](currency-rules.md) | rules fixed |
+| Timezone rules | [`timezone-rules.md`](timezone-rules.md) | rules fixed; per-source zone UNKNOWN |
+| Identity / dedup rules | [`identity-dedup-rules.md`](identity-dedup-rules.md) | rules fixed |
+| PII classification + passport policy | [`pii-classification.md`](pii-classification.md) | rules fixed |
+| Data quality rules | [`data-quality-rules.md`](data-quality-rules.md) | rules fixed |
+| Reconciliation spec | [`reconciliation-spec.md`](reconciliation-spec.md) | spec fixed |
+| Export requests | [`export-requests.md`](export-requests.md) | drafted per source; none approved or sent |
+| Migration risk register | [`migration-risk-register.md`](migration-risk-register.md) | initial |
+| Progress (seven measures) | [`progress.md`](progress.md) | all 0 % — PROVISIONAL |
 
-| # | Step | Can start | Output | State |
-|---|---|---|---|---|
-| 1 | Discovery (read-only) | now | [`source-inventory.md`](source-inventory.md) filled per source; sample exports (anonymized) | **waiting for owner input** — which sources exist |
-| 2 | Mapping specification | after 1, per source | [`mapping-spec.md`](mapping-spec.md) rows per source field | template ready |
-| 3 | Export requests | after 1 | [`export-request.md`](export-request.md) sent per source, approved by the owner | template ready |
-| 4 | Dry run #1 (staging, anonymized) | after P2–P6 tables exist | import report: counts, rejects, duplicates, reconciliation | not started |
-| 5 | Fix + dry run #2 | after 4 | zero unexplained differences ([`reconciliation.md`](reconciliation.md)) | not started |
-| 6 | Owner sign-off per module | after 5 | go / no-go | not started |
-| 7 | Production import window | after 6 | freeze source module → import → reconcile → sign-off | not started |
+Writing a rule or a template is not progress on the migration itself: progress counts confirmed sources,
+verified mappings, approved exports and executed runs ([`progress.md`](progress.md)).
 
-Steps 1–3 run in parallel with P1–P6: discovery findings feed the design of the first slices (real field
-lists, real volumes, real data quality) instead of waiting for P14.
+## Non-negotiable rules
 
-## Rules (from `20` §5, repeated because they gate every step)
-
-- Read-only exports only, each approved by the owner; no production credentials are shared with this project.
-- Personal data stays in the EU region and moves only through encrypted channels; samples used for design are
-  anonymized; nothing with personal data is committed to the repository.
-- Every imported record keeps its source key (`ExternalRecord`: source, source id, batch) so an import batch can
-  be reversed and every Travel OS record traces back to its origin.
-- Imports go through the Intake/Import pipeline (`10` §5) — never direct SQL into core tables.
-- The source stays authoritative until the owner signs off a module.
+1. Read-only exports only, each approved by the owner; no write access to any source.
+2. Personal data stays in the EU and moves only through an approved encrypted channel; design work uses
+   redacted samples; nothing with personal data is committed to this repository.
+3. Original currency preserved; a missing currency is rejected/quarantined, never guessed.
+4. An unknown status is rejected/quarantined, never inferred.
+5. Duplicate candidates go to a review queue, never an automatic merge.
+6. Every imported record keeps its source system, source identifier and import batch (provenance).
+7. Timestamps are interpreted in the **source's** time zone, never assumed to be Cairo.
+8. Imports go through the Intake/Import pipeline (`../10-INTEGRATIONS.md` §5), never direct SQL into core tables.
+9. The source stays authoritative until the owner signs off a module; every import batch is reversible.

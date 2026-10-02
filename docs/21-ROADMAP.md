@@ -36,7 +36,7 @@ and money tests green, independent review, owner acceptance on the agreed demo.
 | **P11** | AI operations / CRM / sales intelligence + **AI assistants** (traveller concierge, driver assistant, staff copilot — `08` §14) | Ops brief, risk queue explanations, assignment suggestions, flight re-plan proposals, upsell recommender, message personalization (inside approved templates) | P7, P8, P10 |
 | **P12** | Reporting + Management AI | Semantic metrics layer, dashboards, management Q&A with traceability, exports, Sheets export | P6, P8 |
 | **P13** | Additional adapters (TripperTicket per OD-02, marketplaces per OD-17, B2B partner API) | Each after its discovery + contract | P3 (any time an API is confirmed) |
-| **P14** | Travel Hub migration rehearsal (WordPress out of scope) | Discovery → mapping → dry runs → sign-off (`20`, `docs/migration/`). Discovery and mapping started 2026-10-02 in parallel with P1–P6; dry runs need the P2–P6 tables | Dry runs: P2–P6 at minimum |
+| **P14** | Travel Hub migration rehearsal | Discovery → mapping → dry runs → sign-off (`20`, `docs/migration/`). Discovery layer started 2026-10-02 in parallel with P1–P6 (WordPress read-only as a legacy source; passport numbers not migrated); dry runs need the P2–P6 tables | Dry runs: P2–P6 at minimum |
 | **P15** | Full customer portal + tenant onboarding | Customer accounts, self-service package building and booking in the portal, support requests; self-service tenant provisioning, tenant admin, billing hooks | P1, P5, P6, P10 |
 
 Adapters (P13) are pulled earlier as soon as a provider's official interface is confirmed —

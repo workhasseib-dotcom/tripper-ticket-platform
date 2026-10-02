@@ -60,4 +60,4 @@ truth; `packages/contracts` is generated from them (`pnpm contracts:build`).
 | 24 | [Repository structure](docs/24-REPOSITORY-STRUCTURE.md) |
 | 25 | [Experience, search, documents, files, customization](docs/25-EXPERIENCE-SEARCH-DOCUMENTS.md) |
 | — | [Contracts v1 (approved)](docs/contracts/README.md) |
-| — | [Migration rehearsal kit (P14, WordPress excluded)](docs/migration/README.md) |
+| — | [Migration rehearsal — discovery layer (P14)](docs/migration/README.md) |

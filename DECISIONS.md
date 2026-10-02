@@ -132,4 +132,17 @@ principle decided); decided: OD-04, OD-05, OD-20 (principle; names pending), OD-
   Travel Hub migration rehearsal (P14) starts with discovery and mapping now, in parallel with P1–P6;
   **WordPress is excluded** — nothing exported from, installed on or changed in it, and its content is not
   migrated. Dry runs wait for the P2–P6 tables. Kit: `docs/migration/`.
+- **P14 migration discovery corrections** (owner, 2026-10-02, "P14 MIGRATION DISCOVERY — OWNER DECISIONS"),
+  superseding the previous entry's "WordPress excluded": (1) WordPress/WooCommerce is **not a Travel OS
+  target** — no install, modification, write or database change — but is inventoried **read-only** as
+  `READ_ONLY_LEGACY_SOURCE` (counts/schema/redacted samples first, no personal-data export); (2) initial
+  candidate sources S01–S12 with the Google Sheets domains, each classified AUTHORITATIVE / DERIVED /
+  REPORTING_ONLY / DUPLICATE / LEGACY / UNKNOWN; (3) **passport numbers are not migrated by default** —
+  metadata only (passport_required, passport_received, permit_required, permit_status); actual numbers need a
+  separate security/data-retention decision first; (4) time is read in each source's own zone
+  (SOURCE_TIMEZONE / ORIGINAL_TIMESTAMP / NORMALIZED_TIMESTAMP), never assumed to be Cairo; (5) booking identity
+  = source system/channel + external booking id; no dedup by name, phone, route or amount; round trips only
+  when linked explicitly; (6) the full discovery layer is produced before dry runs; (7) progress is reported in
+  seven measures and marked PROVISIONAL until the inventory is confirmed; (8) the missing remote does not block
+  local work (REMOTE_SYNC_PENDING).
 
