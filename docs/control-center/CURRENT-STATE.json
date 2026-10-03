@@ -1,6 +1,6 @@
 {
   "schema": "travel-os-control-center/3",
-  "mission": "P0: finish Travel Hub Egypt WordPress to full production complete (owner Master Control Contract, 2026-10-03)",
+  "mission": "TRAVEL HUB EGYPT WORDPRESS 1.0 FULL PRODUCTION LIVE (owner GO-LIVE directive 2026-10-03); completion only at PRODUCTION_ACCEPTED",
   "truth_priority": [
     "PRODUCTION OBSERVATION",
     "GIT / EXACT SHA",
@@ -158,7 +158,7 @@
     "Step15 / WordPress / Theme repositories are not reachable from the controller: their SHAs stay RELAYED_TRANSCRIPT",
     "Earlier dashboard events labelled 'anonymous API' were proxy-authenticated (session proxy injects an app token); only the unauthenticated web check is anonymous"
   ],
-  "updated_at": "2026-10-03T19:40:08Z",
+  "updated_at": "2026-10-03T19:48:28Z",
   "production_baselines": {
     "transfer_runtime": "b1111b55f36a28def5c8cc8d2e3fa43d6ba5df1d",
     "inquiry": "9ccc25a9e41c457b0b525d969015b0675f2924f6",
@@ -169,16 +169,16 @@
   },
   "timestamp_policy": "UTC from the runtime clock only (date -u +%Y-%m-%dT%H:%M:%SZ); suspect history marked timestamp_quality=SUSPECT_LOCAL_AS_UTC, never rewritten (MCC-002 §7)",
   "program_priority": {
-    "decision": "OWNER PRIORITY DIRECTIVE 2026-10-03 (supersedes nothing; refines MCC-001 order)",
+    "decision": "OWNER GO-LIVE DIRECTIVE 2026-10-03 (refines OWNER PRIORITY DIRECTIVE)",
     "p0_a": "TRANSFERS = PRODUCTION COMPLETE: live journey accepted end-to-end (pricing, booking path, Transfer Booking activated under approved policy, cart/checkout, CRM handoff, no unexpected legacy fallback, rollback valid, observation PASS). Engineering/tests/deploy alone do not count",
     "p0_b": "Travel Hub system closure: Tours, Hotels, Transfers, Transfer Booking, Inquiry, API trust boundaries, Woo canonical routing (R5P-1 frozen until its turn), cart/checkout, pricing, CRM, integrations, security, full regression. No rebuild, no architecture reset, no feature expansion",
     "order": [
-      "Transfer Step15 Phase 3 (NOW)",
-      "Phase 4 / Transfer Booking Production activation",
-      "Travel Hub core system closure",
-      "Theme / browser / responsive closure (EN/AR; mobile/tablet/desktop; Chrome/Edge/Firefox/WebKit)",
-      "Full WordPress regression + Production acceptance + observation",
-      "TRAVEL HUB EGYPT WORDPRESS 1.0 FULL PRODUCTION COMPLETE"
+      "G1 Step15 Phase 3 engineering → READY → owner Production approval",
+      "G2 Step15 Phase 3 Production → PASS",
+      "G3 Transfer Booking / Phase 4 → TRANSFERS PRODUCTION COMPLETE",
+      "G4 Travel Hub core closure (R5P-1 Production gate) → TRAVEL_HUB_CORE PRODUCTION COMPLETE",
+      "G5 Final Theme (separate Production gate) → THEME PRODUCTION COMPLETE",
+      "G6 Final E2E regression + observation (P0 = 0, P1 = 0, rollback valid) → WORDPRESS 1.0 FULL PRODUCTION COMPLETE"
     ],
     "hold": [
       "UOI-1",
@@ -188,7 +188,17 @@
       "optional integrations",
       "new features",
       "non-critical cleanup",
-      "unrelated infrastructure"
+      "unrelated infrastructure",
+      "Tripper Ticket implementation"
+    ],
+    "state_ladder": [
+      "CODE_EXISTS",
+      "TESTED",
+      "REVIEWED",
+      "CLONE_PROVEN",
+      "PRODUCTION_READY",
+      "PRODUCTION_LIVE",
+      "PRODUCTION_ACCEPTED"
     ]
   },
   "control_center_repo": {

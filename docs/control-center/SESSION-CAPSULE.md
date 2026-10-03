@@ -1,8 +1,9 @@
-# SESSION CAPSULE — Travel OS agent (v4, 2026-10-03T19:40:08Z)
+# SESSION CAPSULE — Travel OS agent (v5, 2026-10-03T19:48:28Z)
 
-MISSION: P0 — finish Travel Hub Egypt WordPress to FULL PRODUCTION COMPLETE (MCC-001, MCC-002, OWNER-PRIORITY).
-PRIORITY: P0-A Transfers = PRODUCTION COMPLETE → P0-B Travel Hub system closure → Theme closure → full regression +
-acceptance → WordPress 1.0. Everything else HOLD (UOI-1, P14-J, Travel OS expansion, branding, optional integrations).
+MISSION: TRAVEL HUB EGYPT WORDPRESS 1.0 FULL PRODUCTION LIVE (owner GO-LIVE directive). Completion only at PRODUCTION_ACCEPTED.
+ORDER: G1 Step15 Phase 3 → READY (stop for owner approval) → G2 Phase 3 Production → G3 Transfer Booking / Phase 4 →
+TRANSFERS PRODUCTION COMPLETE → G4 Travel Hub core (R5P-1 gate) → G5 final Theme → G6 final regression + acceptance.
+HOLD: UOI-1, P14-J, Travel OS expansion, Tripper Ticket, new features, brand exploration, optional integrations, cleanup.
 
 PRODUCTION TRUTH (relayed): WordPress LIVE/HEALTHY; Tours LIVE 144/144 Woo containers; Hotels LIVE; Inquiry LIVE
 (R5H2-F2); Transfer Phase 1+2 PASS; T2 OFF; Transfer Booking OFF; proxy ABSENT. Production mutation since: NONE.
@@ -20,10 +21,11 @@ CONTROL CENTER: repo private (PRIVATE_VERIFIED 19:13:14Z); incident CC-SEC-1 CON
 controlled writes resumed; commit author = owner-approved noreply identity (CC-AUTHOR).
 CONTROLLER LOOP: check-in every ~30 min on the dashboard transfer row (ack of WP1-CANDV3-v1, SHA lineage, V3 scope,
 READY, Production). ≥60 min without ack → CONTROL_PLANE_BLOCK / BUILDER_ACK_TIMEOUT + compact wakeup handoff to owner.
-RETURN TO OWNER ONLY ON: owner decision required · READY_FOR_PHASE_3_OWNER_GATE = YES · independent review BLOCK ·
-unexpected canonical SHA change · unexpected Production mutation.
+RETURN TO OWNER ONLY ON: Production authorization · owner policy/business decision · review BLOCK needing owner action ·
+unexpected Production mutation · unreconciled canonical SHA change · READY_FOR_PHASE_3_OWNER_GATE = YES · rollback/safety
+not provable (+ BUILDER ack-timeout hand-off, owner being the only route to BUILDER).
 
-OWNER DECISIONS: DECISIONS.md — MCC-001, MCC-002, STEP15-PHP, STEP15-O1..O4, WP1-RECON, WP1-V3-GO, OWNER-PRIORITY, CC-SEC-1,
+OWNER DECISIONS: DECISIONS.md — MCC-001, MCC-002, STEP15-PHP, STEP15-O1..O4, WP1-RECON, WP1-V3-GO, OWNER-PRIORITY, GO-LIVE, CC-SEC-1,
 CC-AUTHOR, TOS-R17, TOS-R18.
 DO-NOT-TOUCH: no Production writes (O-4 read-only only); Smart App Control stays ON; one Production gate at a time;
 no work on 4aee2af4 / 418e93c6 beyond read-only reference; UOI-1 HOLD; P14-J frozen at c5a69bd; relayed facts stay

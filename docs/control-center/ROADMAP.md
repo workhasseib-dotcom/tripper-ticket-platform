@@ -1,6 +1,6 @@
 # WordPress P0 critical path (MCC-001)
 
-Status words keep states apart: CODE_EXISTS · TESTED · REVIEWED · CLONE_PROVEN · PRODUCTION_READY · PRODUCTION_LIVE.
+Status words keep states apart: CODE_EXISTS · TESTED · REVIEWED · CLONE_PROVEN · PRODUCTION_READY · PRODUCTION_LIVE · PRODUCTION_ACCEPTED.
 
 | Gate | Scope | State (source) |
 |---|---|---|
@@ -15,6 +15,13 @@ Status words keep states apart: CODE_EXISTS · TESTED · REVIEWED · CLONE_PROVE
 | WP-9 | Production acceptance + observation | NOT STARTED |
 | WP-10 | WORDPRESS FULL SYSTEM COMPLETE | — |
 
-Owner priority (2026-10-03): P0-A Transfers = PRODUCTION COMPLETE (WP-1 → WP-3, live journey accepted end-to-end) → P0-B Travel Hub system closure (WP-4, WP-5, core surfaces) → Theme closure (WP-6, WP-7) → WP-8 → WP-9 → WP-10.
+Go-live order (owner GO-LIVE directive, 2026-10-03) — gate mapping:
+- G1 = WP-1 (engineering → READY_FOR_PHASE_3_OWNER_GATE = YES → stop for owner Production approval)
+- G2 = WP-2 (Phase 3 Production → PHASE_3_PRODUCTION = PASS)
+- G3 = WP-3 (Transfer Booking / Phase 4 → TRANSFERS = PRODUCTION COMPLETE, never on deployment alone)
+- G4 = WP-4 + WP-5 + core surfaces (R5P-1 Production gate on its frozen candidate → TRAVEL_HUB_CORE = PRODUCTION COMPLETE)
+- G5 = WP-6 + WP-7 (final Theme, separate Production gate → THEME = PRODUCTION COMPLETE)
+- G6 = WP-8 + WP-9 + WP-10 (final E2E regression + observation; P0 = 0, P1 = 0; rollback valid → WORDPRESS 1.0 FULL PRODUCTION COMPLETE)
+Completion is claimed only at PRODUCTION_ACCEPTED.
 
-HOLD (not on the critical path): UOI-1, P14-J, Travel OS expansion, branding, optional integrations, new features, non-critical cleanup, unrelated infrastructure.
+HOLD (not on the critical path): UOI-1, P14-J, Travel OS expansion, Tripper Ticket implementation, branding, optional integrations, new features, non-critical cleanup, unrelated infrastructure.
