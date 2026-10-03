@@ -4,7 +4,7 @@ Status words keep states apart: CODE_EXISTS · TESTED · REVIEWED · CLONE_PROVE
 
 | Gate | Scope | State (source) |
 |---|---|---|
-| WP-1 | Step15 Phase 3 tooling: O-4 read-only Production audit, local PHP runtime validation, tooling commit, unit/tooling tests, regression, freeze, fresh clone, failure drills, zero-residue proof, final independent review | BLOCK — canonical 8e364c0a2e46 (owner reconciliation, class C); stopped fresh clone INCOMPLETE; WP1-P1DIAG-v1 (diagnostic only) active; READY_FOR_PHASE_3_OWNER_GATE = NO |
+| WP-1 | Step15 Phase 3 tooling: O-4 read-only Production audit, local PHP runtime validation, tooling commit, unit/tooling tests, regression, freeze, fresh clone, failure drills, zero-residue proof, final independent review | CANDIDATE_V3_BUILD — P1 diagnosis PASS (HARNESS_BUG); bounded Candidate-v3 (C1–C3) from 8e364c0a authorized and delegated (WP1-CANDV3-v1); READY_FOR_PHASE_3_OWNER_GATE = NO |
 | WP-2 | Step15 Phase 3 Production gate | NOT AUTHORIZED — owner gate after WP-1 |
 | WP-3 | Phase 4 / Transfer Booking activation closure | NOT STARTED (T2 OFF, Transfer Booking OFF) |
 | WP-4 | Woo technical-container canonical redirect | NOT STARTED |
