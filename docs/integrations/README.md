@@ -35,8 +35,14 @@ PARTNER → ADAPTER → INTEGRATION GATEWAY → CANONICAL CONTRACT → DOMAIN
 | [`INTEGRATION-INQUIRY-TEMPLATE.md`](INTEGRATION-INQUIRY-TEMPLATE.md) | formal integration inquiry to send to partners |
 | [`EVIDENCE-REGISTER.md`](EVIDENCE-REGISTER.md) | every source behind a CONFIRMED capability |
 | [`intui/`](intui/INTUI-PILOT.md) | Intui pilot connector #1: modes, gates, mapping template, sandbox request, commercial requirements |
-| [`partner-policy.schema.json`](partner-policy.schema.json) | partner commercial/operational policy as configuration (draft) |
-| `packages/connectors` | mock connector lab (synthetic fixtures only): `mock-intui-hypothetical` (invented shape, no fidelity claimed), `mock-onway`, generic marketplace; documented Intui fixtures go to `fixtures/intui-documented/` (empty until G1/G3) |
+| [`CAPABILITY-AND-POLICY.md`](CAPABILITY-AND-POLICY.md) | **technical capability ≠ commercial permission**: tri-state capabilities, sourced policy rules |
+| [`partner-capabilities.v1.yaml`](partner-capabilities.v1.yaml) | evidence-based capabilities per partner and role (test-enforced) |
+| [`CREDENTIAL-MODEL.md`](CREDENTIAL-MODEL.md) | credential binding + scope (replaces "no shared credential") |
+| [`READ-ONLY-SEMANTICS.md`](READ-ONLY-SEMANTICS.md) | read-only = no business-state mutation, not "HTTP GET" |
+| [`RECONCILIATION-STRATEGIES.md`](RECONCILIATION-STRATEGIES.md) | strategy selection by capability; production readiness needs a safe one |
+| [`partner-policy.schema.json`](partner-policy.schema.json) | partner policy as versioned configuration with sourced rules (draft) + synthetic example |
+| [`inquiries/`](inquiries/README.md) | non-binding technical inquiries (authorized): Intui docs/sandbox, OnWay, FindTransfers, World Transfer |
+| `packages/connectors` | connector lab: capability, credential, policy, read-only and reconciliation model + mock adapters (synthetic fixtures only): `mock-intui-hypothetical` (invented shape, no fidelity claimed), `mock-onway`, generic marketplace; documented Intui fixtures go to `fixtures/intui-documented/` (empty until G1/G3) |
 
 ## Two directions, tracked independently
 
@@ -51,8 +57,8 @@ PARTNER → ADAPTER → INTEGRATION GATEWAY → CANONICAL CONTRACT → DOMAIN
 | | Migration connector (P14) | Live connector |
 |---|---|---|
 | Purpose | historical, read-only ingestion | ongoing operational synchronization |
-| Credentials | separate, read-only scope | separate, operational scope |
-| Writes to the partner | never | only after gate G7 (owner approves live credentials) |
+| Credentials | binding with read-only scope; a separate credential preferred where the partner issues one | binding with operational scope (`CREDENTIAL-MODEL.md`) |
+| Business-state mutation at the partner | never, whatever the HTTP method (`READ-ONLY-SEMANTICS.md`) | only after gate G7 (owner approves live credentials and each operation) |
 | Same adapter library | yes | yes |
 
 ## Read-only first

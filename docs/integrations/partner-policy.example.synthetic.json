@@ -1,0 +1,57 @@
+{
+  "partner_id": "synthetic-partner",
+  "policy_version": "synthetic-1",
+  "status": "DRAFT_TO_CAPTURE",
+  "operation_rules": [
+    {
+      "rule_id": "syn-decline",
+      "operation": "decline",
+      "permission": "CONDITIONAL",
+      "conditions": "SYNTHETIC: decline only with a stated reason",
+      "partner_id": "synthetic-partner",
+      "source_document": "SYNTHETIC test agreement v0 (not a real partner document)",
+      "source_clause": "\u00a70.1",
+      "effective_date": "2026-01-01",
+      "verification_status": "UNVERIFIED"
+    },
+    {
+      "rule_id": "syn-rates",
+      "operation": "rates",
+      "permission": "NOT_ALLOWED",
+      "partner_id": "synthetic-partner",
+      "source_document": "SYNTHETIC test agreement v0 (not a real partner document)",
+      "source_clause": "\u00a70.2",
+      "effective_date": "2026-01-01",
+      "verification_status": "UNVERIFIED"
+    }
+  ],
+  "acceptance_deadline": {
+    "value": {
+      "minutes": 60,
+      "relative_to": "booking_received"
+    },
+    "partner_id": "synthetic-partner",
+    "source_document": "SYNTHETIC test agreement v0 (not a real partner document)",
+    "source_clause": "\u00a70.3",
+    "effective_date": "2026-01-01",
+    "verification_status": "UNVERIFIED"
+  },
+  "settlement_model": {
+    "value": "OTHER",
+    "partner_id": "synthetic-partner",
+    "source_document": "SYNTHETIC test agreement v0 (not a real partner document)",
+    "source_clause": "\u00a70.4",
+    "effective_date": "2026-01-01",
+    "verification_status": "UNVERIFIED"
+  },
+  "performance_rules": {
+    "value": [
+      "SYNTHETIC rule text"
+    ],
+    "partner_id": "synthetic-partner",
+    "source_document": "SYNTHETIC test agreement v0 (not a real partner document)",
+    "source_clause": "\u00a70.5",
+    "effective_date": "2026-01-01",
+    "verification_status": "UNVERIFIED"
+  }
+}

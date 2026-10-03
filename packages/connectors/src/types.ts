@@ -1,3 +1,7 @@
+import type { Capability, CapabilityMap } from './capabilities.js';
+import type { CredentialEnvironment } from './credentials.js';
+import type { OfflineReconciliationSource } from './reconciliation.js';
+
 /**
  * Canonical connector contract (DRAFT v1, docs/integrations/connector-event.v1.draft.schema.json) and the common
  * connector interfaces. Partner-specific shapes never leave an adapter; the gateway adds tenant and connection.
@@ -119,6 +123,8 @@ export interface InboundAdapter {
   readonly adapterVersion: string;
   /** HYPOTHETICAL until the partner's documentation is read (gate G1). */
   readonly payloadShape: 'HYPOTHETICAL' | 'DOCUMENTED';
+  /** Every capability, tri-state; a mock advertises what the mock implements, never a partner claim. */
+  readonly capabilities: CapabilityMap;
   verify(
     headers: Readonly<Record<string, string>>,
     body: string,
@@ -128,7 +134,7 @@ export interface InboundAdapter {
   normalize(body: string, mapping: AdapterMapping): readonly Normalized[];
 }
 
-/** Outbound / distribution direction (DRAFT interface, beyond ProviderAdapter v1). */
+/** Calls Travel OS makes to a partner (DRAFT interface, beyond ProviderAdapter v1). */
 export type OutboundKind =
   | 'service_areas'
   | 'vehicle_classes'
@@ -141,10 +147,52 @@ export type OutboundKind =
   | 'vehicle_assignment'
   | 'reseller_search'
   | 'reseller_book'
+  | 'reseller_amend'
   | 'reseller_cancel';
+export type ReadKind =
+  | 'order_list'
+  | 'booking_get'
+  | 'historical_export'
+  | 'reconciliation_export'
+  | 'price_read'
+  | 'availability_read';
+export type OperationKind = OutboundKind | ReadKind;
+
+/**
+ * Effect of an operation on the partner's business state (J.5). READ_ONLY means no external business-state
+ * mutation, whatever HTTP method the partner uses: a search sent as POST is a READ; a confirmation sent as GET
+ * would still be a MUTATION. `requires` lists the partner capabilities the operation needs.
+ */
+export const OPERATIONS: Readonly<
+  Record<OperationKind, { readonly effect: 'READ' | 'MUTATION'; readonly requires: readonly Capability[] }>
+> = {
+  // Service areas and vehicle classes have no capability of their own in the owner's list; they are the supply
+  // catalogue that availability refers to, so they need AVAILABILITY_PUSH (open point in CANONICAL-CONNECTOR-CONTRACT.md).
+  service_areas: { effect: 'MUTATION', requires: ['AVAILABILITY_PUSH'] },
+  vehicle_classes: { effect: 'MUTATION', requires: ['AVAILABILITY_PUSH'] },
+  availability: { effect: 'MUTATION', requires: ['AVAILABILITY_PUSH'] },
+  rates: { effect: 'MUTATION', requires: ['PRICE_PUSH'] },
+  accept: { effect: 'MUTATION', requires: ['CONFIRM'] },
+  decline: { effect: 'MUTATION', requires: ['DECLINE'] },
+  meeting_instructions: { effect: 'MUTATION', requires: ['MEETING_INSTRUCTIONS'] },
+  driver_assignment: { effect: 'MUTATION', requires: ['DRIVER_UPDATE'] },
+  vehicle_assignment: { effect: 'MUTATION', requires: ['VEHICLE_UPDATE'] },
+  reseller_search: { effect: 'READ', requires: ['AVAILABILITY_READ', 'PRICE_READ'] },
+  reseller_book: { effect: 'MUTATION', requires: ['CREATE_BOOKING'] },
+  reseller_amend: { effect: 'MUTATION', requires: ['AMEND'] },
+  reseller_cancel: { effect: 'MUTATION', requires: ['CANCEL'] },
+  order_list: { effect: 'READ', requires: ['ORDER_LIST'] },
+  booking_get: { effect: 'READ', requires: ['GET_BOOKING'] },
+  historical_export: { effect: 'READ', requires: ['HISTORICAL_EXPORT'] },
+  reconciliation_export: { effect: 'READ', requires: ['RECONCILIATION_EXPORT'] },
+  price_read: { effect: 'READ', requires: ['PRICE_READ'] },
+  availability_read: { effect: 'READ', requires: ['AVAILABILITY_READ'] },
+};
+
+export const isMutation = (kind: OperationKind) => OPERATIONS[kind].effect === 'MUTATION';
 
 /** Supplier-side writes (Travel Hub as transport supplier) and reseller-side calls (Travel Hub as consumer). */
-export const SUPPLIER_WRITES: readonly OutboundKind[] = [
+export const SUPPLIER_WRITES: readonly OperationKind[] = [
   'service_areas',
   'vehicle_classes',
   'availability',
@@ -155,50 +203,63 @@ export const SUPPLIER_WRITES: readonly OutboundKind[] = [
   'driver_assignment',
   'vehicle_assignment',
 ];
-export const RESELLER_CALLS: readonly OutboundKind[] = [
+export const MIGRATION_READS: readonly OperationKind[] = [
+  'order_list',
+  'booking_get',
+  'historical_export',
+  'reconciliation_export',
+];
+export const RESELLER_CALLS: readonly OperationKind[] = [
   'reseller_search',
   'reseller_book',
+  'reseller_amend',
   'reseller_cancel',
+  'booking_get',
+  'order_list',
 ];
 
 /**
  * A connection profile fixes the permission boundary of a connection. Profiles of the same partner share adapter
- * code but never credentials, configuration or permissions (e.g. INTUI_MIGRATION_READONLY vs INTUI_LIVE_SUPPLIER).
+ * code but never permissions, environment, mutation rights or audit scope (e.g. INTUI_MIGRATION_READONLY vs
+ * INTUI_LIVE_SUPPLIER). A MIGRATION_READ_ONLY profile can only contain READ operations.
  */
 export interface ConnectionProfile {
   readonly name: string;
   readonly role: 'SUPPLIER' | 'RESELLER';
   readonly mode: ConnectionMode;
-  /** Upper bound of outbound kinds this profile can ever perform; the owner authorizes a subset per connection. */
-  readonly allowedOutbound: readonly OutboundKind[];
+  /** Upper bound of operations this profile can ever perform; the owner authorizes a subset per connection. */
+  readonly allowedOperations: readonly OperationKind[];
 }
 
 export const INTUI_MIGRATION_READONLY: ConnectionProfile = {
   name: 'INTUI_MIGRATION_READONLY',
   role: 'SUPPLIER',
   mode: 'MIGRATION_READ_ONLY',
-  allowedOutbound: [],
+  allowedOperations: MIGRATION_READS,
 };
 export const INTUI_LIVE_SUPPLIER: ConnectionProfile = {
   name: 'INTUI_LIVE_SUPPLIER',
   role: 'SUPPLIER',
   mode: 'LIVE',
-  allowedOutbound: SUPPLIER_WRITES,
+  allowedOperations: [...SUPPLIER_WRITES, 'order_list', 'booking_get', 'reconciliation_export'],
 };
 export const INTUI_RESELLER: ConnectionProfile = {
   name: 'INTUI_RESELLER',
   role: 'RESELLER',
   mode: 'LIVE',
-  allowedOutbound: RESELLER_CALLS,
+  allowedOperations: RESELLER_CALLS,
 };
 export interface OutboundChange {
-  readonly kind: OutboundKind;
+  readonly kind: OperationKind;
   readonly externalBookingId?: string;
   readonly payload: Readonly<Record<string, unknown>>;
   readonly idempotencyKey: string;
+  /** Policy rules whose conditions the requesting operator attests (CONDITIONAL rules, `policy.ts`). */
+  readonly attestedRuleIds?: readonly string[];
 }
 export interface DistributionAdapter {
   readonly partnerId: string;
+  readonly capabilities: CapabilityMap;
   /** Builds the partner request; sending is the gateway's job (and only in permitted modes). */
   toPartnerRequest(change: OutboundChange): {
     readonly method: string;
@@ -213,9 +274,13 @@ export interface Connection {
   readonly partnerId: string;
   readonly connectionId: string;
   readonly mode: ConnectionMode;
+  readonly environment: CredentialEnvironment;
   readonly channel: 'webhook' | 'poll';
-  readonly secretRef: string; // resolved by the gateway's secret store; never a value
+  /** The credential binding used (`credentials.ts`); secrets are resolved from it, never configured here. */
+  readonly credentialId: string;
   readonly mapping: AdapterMapping;
-  /** Outbound kinds the owner authorized in writing for this LIVE connection (gate G7). */
-  readonly authorizedLiveWrites: readonly OutboundKind[];
+  /** Operations the owner authorized in writing for this connection (gate G7 for mutations). */
+  readonly authorizedOperations: readonly OperationKind[];
+  /** Reconciliation reports the partner agreement provides outside the API. */
+  readonly offlineReconciliation?: readonly OfflineReconciliationSource[];
 }

@@ -37,8 +37,18 @@ and money tests green, independent review, owner acceptance on the agreed demo.
 | **P12** | Reporting + Management AI | Semantic metrics layer, dashboards, management Q&A with traceability, exports, Sheets export | P6, P8 |
 | **P13** | Additional adapters (TripperTicket per OD-02, marketplaces per OD-17, B2B partner API) | Each after its discovery + contract | P3 (any time an API is confirmed) |
 | **P14** | Travel Hub migration rehearsal | Discovery → mapping → dry runs → sign-off (`20`, `docs/migration/`). Discovery layer started 2026-10-02 in parallel with P1–P6 (WordPress read-only as a legacy source; passport numbers not migrated); dry runs need the P2–P6 tables | Dry runs: P2–P6 at minimum |
-| P14-J | Partner API & connectivity discovery (track of P14) | Capability matrix with evidence, canonical connector contract (draft), Travel Hub Partner API v1 (design only), mock connector lab; gates G0–G9 per connector (`docs/integrations/`) | Live connectors after G7; Partner API after the Transfer go-live |
 | **P15** | Full customer portal + tenant onboarding | Customer accounts, self-service package building and booking in the portal, support requests; self-service tenant provisioning, tenant admin, billing hooks | P1, P5, P6, P10 |
+
+## Cross-cutting workstreams (not roadmap phases)
+
+Workstreams run across phases and have their own progress metrics; they never change the phase table above
+(owner, 2026-10-02/03: the approved phase table stays unchanged — no phase added, removed or renumbered; P15 remains
+Full customer portal + tenant onboarding) and do not affect phase-weighted roadmap completion unless an approved
+weighting model is introduced later.
+
+| ID | Name | Delivers | Lands in / depends on |
+|---|---|---|---|
+| P14-J | Partner Connectivity / Integration Gateway | Capability matrix with evidence, canonical connector contract (draft, not frozen), capability ≠ policy model, credential binding + scope, read-only = no business-state mutation, reconciliation strategies, Travel Hub Partner API v1 (design only), connector lab; gates G0–G9 per connector (`docs/integrations/`) | P3/P13 for real connectors; live connectors after G7; Partner API after the Transfer go-live |
 
 Adapters (P13) are pulled earlier as soon as a provider's official interface is confirmed —
 the Integration Hub from P3 makes that a contained piece of work.

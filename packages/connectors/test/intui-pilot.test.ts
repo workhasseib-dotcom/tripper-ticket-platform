@@ -4,7 +4,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   bookingKey,
-  ConnectionConfigError,
   INTUI_LIVE_SUPPLIER,
   INTUI_MIGRATION_READONLY,
   type TransportResponse,
@@ -212,16 +211,17 @@ describe('Intui pilot scenarios (hypothetical payloads)', () => {
     const gw = lab();
     deliver(gw, intuiBody());
     deliver(gw, intuiBody({ id: 'n-b', order: 'I-2002', status: 'confirmed' }));
-    const ok = gw.reconcileWithPartner('c-intui-a', [
+    const ok = gw.reconcileWithPartner('c-intui-a', 'ORDER_LIST', [
       { external_booking_id: 'I-1001', canonical_status: 'REQUESTED', amount_minor: 4500, currency: 'EUR' },
       { external_booking_id: 'I-2002', canonical_status: 'CONFIRMED', amount_minor: 4500, currency: 'EUR' },
     ]);
     expect(ok.pass).toBe(true);
-    const bad = gw.reconcileWithPartner('c-intui-a', [
+    const bad = gw.reconcileWithPartner('c-intui-a', 'ORDER_LIST', [
       { external_booking_id: 'I-1001', canonical_status: 'CANCELLED', amount_minor: 4500, currency: 'EUR' },
       { external_booking_id: 'I-3003', canonical_status: 'CONFIRMED' },
     ]);
     expect(bad).toEqual({
+      strategy: 'ORDER_LIST',
       missingInTravelOs: ['I-3003'],
       missingAtPartner: ['I-2002'],
       statusMismatch: ['I-1001'],
@@ -232,28 +232,17 @@ describe('Intui pilot scenarios (hypothetical payloads)', () => {
 });
 
 describe('Intui connection modes keep separate permission boundaries', () => {
-  it('migration, live-supplier and reseller connections never share credentials or exceed their profile', () => {
+  it('migration, live-supplier and reseller profiles never exceed their profile or mode', () => {
     const gw = lab();
     expect(() =>
       gw.addConnection(
         conn({
           tenantId: 'tenant-a',
           partnerId: 'intui',
-          connectionId: 'c-dup',
-          secretRef: 'ref:intui-a',
-          profile: INTUI_MIGRATION_READONLY,
-        }),
-      ),
-    ).toThrow(ConnectionConfigError);
-    expect(() =>
-      gw.addConnection(
-        conn({
-          tenantId: 'tenant-a',
-          partnerId: 'intui',
           connectionId: 'c-bad',
-          secretRef: 'ref:new-1',
+          credentialId: 'cr-intui-a-migration',
           profile: INTUI_MIGRATION_READONLY,
-          authorizedLiveWrites: ['accept'],
+          authorizedOperations: ['accept'],
         }),
       ),
     ).toThrow(/outside profile/);
@@ -263,9 +252,9 @@ describe('Intui connection modes keep separate permission boundaries', () => {
           tenantId: 'tenant-a',
           partnerId: 'intui',
           connectionId: 'c-bad2',
-          secretRef: 'ref:new-2',
+          credentialId: 'cr-intui-a',
           profile: INTUI_LIVE_SUPPLIER,
-          authorizedLiveWrites: ['reseller_book'],
+          authorizedOperations: ['reseller_book'],
         }),
       ),
     ).toThrow(/outside profile/);
@@ -275,12 +264,27 @@ describe('Intui connection modes keep separate permission boundaries', () => {
           tenantId: 'tenant-a',
           partnerId: 'intui',
           connectionId: 'c-bad3',
-          secretRef: 'ref:new-3',
+          credentialId: 'cr-intui-a',
           profile: INTUI_LIVE_SUPPLIER,
           mode: 'MIGRATION_READ_ONLY',
         }),
       ),
     ).toThrow(/mode differs/);
+    expect(() =>
+      gw.addConnection(
+        conn({
+          tenantId: 'tenant-a',
+          partnerId: 'intui',
+          connectionId: 'c-bad4',
+          credentialId: 'cr-intui-a-migration',
+          profile: {
+            ...INTUI_MIGRATION_READONLY,
+            name: 'BROKEN_RO',
+            allowedOperations: ['order_list', 'rates'],
+          },
+        }),
+      ),
+    ).toThrow(/read-only profile BROKEN_RO lists mutations rates/);
   });
 
   it('a historical read through the migration connection never enables a write', () => {
@@ -289,5 +293,30 @@ describe('Intui connection modes keep separate permission boundaries', () => {
     expect(
       gw.outbound('c-intui-a-migration', { kind: 'rates', payload: {}, idempotencyKey: 'm-r' }, NOW),
     ).toEqual({ ok: false, reason: 'read_only_connection' });
+  });
+
+  it('IDEMPOTENT REPLAY: inbound redelivery and outbound retry with the same key change nothing twice', () => {
+    const gw = lab();
+    const body = intuiBody();
+    expect(deliver(gw, body)[0]?.outcome).toBe('applied');
+    for (let i = 0; i < 3; i++) expect(deliver(gw, body)[0]?.outcome).toBe('duplicate');
+    expect(gw.booking(KEY)?.activeJobs.size).toBe(1);
+    expect(gw.bookingsOf('tenant-a')).toHaveLength(1);
+    const change = {
+      kind: 'driver_assignment' as const,
+      externalBookingId: 'I-1001',
+      payload: { driver: 'synthetic-driver-1' },
+      idempotencyKey: 'drv-1',
+    };
+    const first = gw.outbound('c-intui-a', change, NOW);
+    const replays = [1, 2, 3].map(() => gw.outbound('c-intui-a', change, NOW));
+    expect(first).toMatchObject({ ok: true, replayed: false });
+    expect(replays.every((r) => r.ok && r.replayed)).toBe(true);
+    expect(replays.every((r) => r.ok && r.request === (first.ok ? first.request : null))).toBe(true);
+    expect(gw.recordedRequests).toHaveLength(1);
+    // the same key on another connection of the same partner is a different request (keys are per connection)
+    expect(gw.outbound('c-intui-a-reseller', { ...change, kind: 'reseller_search' }, NOW)).toMatchObject({
+      ok: false,
+    });
   });
 });

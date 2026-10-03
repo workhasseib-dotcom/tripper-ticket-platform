@@ -1,0 +1,117 @@
+# Partner TECHNICAL capabilities (P14-J J.2) — what each partner's API can do, per role.
+# This is NOT commercial permission (that is partner policy, partner-policy.schema.json).
+# Every capability is SUPPORTED, UNSUPPORTED or UNKNOWN. SUPPORTED and UNSUPPORTED need evidence rows from
+# EVIDENCE-REGISTER.md; UNKNOWN is the default and is never treated as available (no silent emulation).
+# Evidence of class EXTERNALLY_VERIFIED_OFFICIAL_SOURCE was verified by the owner, not captured in this
+# environment (partner domains are blocked here, OD-25C) — capture_status says so per partner.
+# Tested by packages/connectors/test/p14j-model.test.ts.
+version: 1
+as_of: '2026-10-02'
+partners:
+  - partner_id: intui
+    role: SUPPLIER
+    capture_status: NOT_CAPTURED
+    capabilities:
+      BOOKING_PUSH: { support: SUPPORTED, evidence: [EV-01, EV-02], note: 'new orders delivered to the carrier ("API IN" methods)' }
+      BOOKING_PULL: { support: UNKNOWN }
+      ORDER_LIST: { support: UNKNOWN, note: 'order retrieval is confirmed (EV-01); list vs single-order retrieval unknown until EV-03 is captured' }
+      WEBHOOKS: { support: UNKNOWN }
+      POLLING: { support: UNKNOWN }
+      CREATE_BOOKING: { support: UNKNOWN, note: 'not applicable to the supplier role' }
+      GET_BOOKING: { support: UNKNOWN, note: 'see ORDER_LIST' }
+      AMEND: { support: SUPPORTED, evidence: [EV-01, EV-02], note: 'amendments delivered and testable in Test Mode' }
+      CANCEL: { support: SUPPORTED, evidence: [EV-01, EV-02] }
+      CONFIRM: { support: SUPPORTED, evidence: [EV-01, EV-02] }
+      DECLINE: { support: SUPPORTED, evidence: [EV-01, EV-02], note: 'technical capability only; when a decline is allowed is policy (EV-04)' }
+      PRICE_READ: { support: UNKNOWN }
+      PRICE_PUSH: { support: SUPPORTED, evidence: [EV-01], note: 'offers/prices managed by the carrier' }
+      AVAILABILITY_READ: { support: UNKNOWN }
+      AVAILABILITY_PUSH: { support: UNKNOWN, note: 'availability model to be read in EV-03' }
+      MEETING_INSTRUCTIONS: { support: SUPPORTED, evidence: [EV-01] }
+      DRIVER_UPDATE: { support: SUPPORTED, evidence: [EV-01] }
+      VEHICLE_UPDATE: { support: SUPPORTED, evidence: [EV-01] }
+      HISTORICAL_EXPORT: { support: UNKNOWN }
+      RECONCILIATION_EXPORT: { support: UNKNOWN }
+  - partner_id: intui
+    role: RESELLER
+    capture_status: NOT_CAPTURED
+    capabilities:
+      BOOKING_PUSH: { support: UNKNOWN }
+      BOOKING_PULL: { support: UNKNOWN }
+      ORDER_LIST: { support: SUPPORTED, evidence: [EV-05], note: 'order-list retrieval for travel-trade partners' }
+      WEBHOOKS: { support: UNKNOWN }
+      POLLING: { support: UNKNOWN }
+      CREATE_BOOKING: { support: SUPPORTED, evidence: [EV-05], note: 'booking functions for OTAs / tour operators' }
+      GET_BOOKING: { support: UNKNOWN }
+      AMEND: { support: UNKNOWN }
+      CANCEL: { support: UNKNOWN }
+      CONFIRM: { support: UNKNOWN }
+      DECLINE: { support: UNKNOWN }
+      PRICE_READ: { support: UNKNOWN }
+      PRICE_PUSH: { support: UNKNOWN }
+      AVAILABILITY_READ: { support: UNKNOWN }
+      AVAILABILITY_PUSH: { support: UNKNOWN }
+      MEETING_INSTRUCTIONS: { support: UNKNOWN }
+      DRIVER_UPDATE: { support: UNKNOWN }
+      VEHICLE_UPDATE: { support: UNKNOWN }
+      HISTORICAL_EXPORT: { support: UNKNOWN }
+      RECONCILIATION_EXPORT: { support: UNKNOWN }
+  - partner_id: onwaytransfers
+    role: RESELLER
+    capture_status: NOT_CAPTURED
+    capabilities:
+      BOOKING_PUSH: { support: UNKNOWN }
+      BOOKING_PULL: { support: UNKNOWN }
+      ORDER_LIST: { support: UNKNOWN }
+      WEBHOOKS: { support: UNKNOWN }
+      POLLING: { support: UNKNOWN }
+      CREATE_BOOKING: { support: SUPPORTED, evidence: [EV-06], note: 'agency/reseller XML API to OnWay transfer portfolio' }
+      GET_BOOKING: { support: UNKNOWN }
+      AMEND: { support: UNKNOWN }
+      CANCEL: { support: UNKNOWN }
+      CONFIRM: { support: UNKNOWN }
+      DECLINE: { support: UNKNOWN }
+      PRICE_READ: { support: UNKNOWN }
+      PRICE_PUSH: { support: UNKNOWN }
+      AVAILABILITY_READ: { support: UNKNOWN }
+      AVAILABILITY_PUSH: { support: UNKNOWN }
+      MEETING_INSTRUCTIONS: { support: UNKNOWN }
+      DRIVER_UPDATE: { support: UNKNOWN }
+      VEHICLE_UPDATE: { support: UNKNOWN }
+      HISTORICAL_EXPORT: { support: UNKNOWN }
+      RECONCILIATION_EXPORT: { support: UNKNOWN }
+  - partner_id: onwaytransfers
+    role: SUPPLIER
+    capture_status: NO_SOURCE
+    note: 'supplier/provider API is UNKNOWN; formal supplier inquiry (inquiries/ONWAY-SUPPLIER-INQUIRY.md)'
+    capabilities: &all_unknown
+      BOOKING_PUSH: { support: UNKNOWN }
+      BOOKING_PULL: { support: UNKNOWN }
+      ORDER_LIST: { support: UNKNOWN }
+      WEBHOOKS: { support: UNKNOWN }
+      POLLING: { support: UNKNOWN }
+      CREATE_BOOKING: { support: UNKNOWN }
+      GET_BOOKING: { support: UNKNOWN }
+      AMEND: { support: UNKNOWN }
+      CANCEL: { support: UNKNOWN }
+      CONFIRM: { support: UNKNOWN }
+      DECLINE: { support: UNKNOWN }
+      PRICE_READ: { support: UNKNOWN }
+      PRICE_PUSH: { support: UNKNOWN }
+      AVAILABILITY_READ: { support: UNKNOWN }
+      AVAILABILITY_PUSH: { support: UNKNOWN }
+      MEETING_INSTRUCTIONS: { support: UNKNOWN }
+      DRIVER_UPDATE: { support: UNKNOWN }
+      VEHICLE_UPDATE: { support: UNKNOWN }
+      HISTORICAL_EXPORT: { support: UNKNOWN }
+      RECONCILIATION_EXPORT: { support: UNKNOWN }
+  - partner_id: findtransfers
+    role: SUPPLIER
+    capture_status: NO_SOURCE
+    note: 'supplier relationship CONFIRMED (EV-07); public API UNCONFIRMED; inquiry only, no scraping or portal automation'
+    capabilities: *all_unknown
+  - partner_id: world_transfer
+    role: SUPPLIER
+    capture_status: NO_SOURCE
+    note: 'provider relationship CONFIRMED (EV-08); identity World Transfer TNC GmbH PROBABLE (OD-25A); CrewMobility API is not the supplier API (EV-09); REQUIRES_PARTNER_CONTACT'
+    capabilities: *all_unknown

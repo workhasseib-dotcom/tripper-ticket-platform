@@ -1,6 +1,6 @@
 # Current State
 
-Updated: 2026-10-01
+Updated: 2026-10-02
 
 | Item | State |
 |---|---|
@@ -8,7 +8,7 @@ Updated: 2026-10-01
 | Product code | Skeleton only — no product features. Contracts v1 in `docs/contracts/` (`validate.py` 14/14 PASS, 85/85 mutants killed). `pnpm verify` runs format, lint (module boundaries), typecheck, unit tests, build, contract validation, migrations + catalog conformance + adversarial RLS tests, secret scan |
 | Repository | Local git repository `travel-os`; **REMOTE_SYNC_PENDING** — remote `hasseib/travel-os` (given 2026-10-01) not yet reachable from the Claude GitHub connection. Needs a **private** remote (OD-20 decided; owner to create it and give the account/org + repository name). Must not go into the public `travelhub` repository |
 | Migration (P14) | Discovery baseline `fa21523` accepted; framework complete (sources S01–S12 with a frozen inventory schema, rules, stage-1 requests for S01 and S08, crosswalk templates) and a **synthetic migration harness** (`packages/migration-kit`, pipeline proof on fabricated data). **Data migration readiness 0 % — PROVISIONAL**: 8 sources business-known, 0 technically confirmed. data residency Germany/EU (OD-24 approved). Nothing read from or changed in Travel Hub |
-| Partner connectivity (P14-J) | Baseline `eb21029` accepted. **Intui = pilot connector #1**: supplier API, test mode/sandbox and reseller API confirmed from owner-verified official sources; documentation capture (G1) **blocked here** by the network policy (OD-25C); separate migration / live-supplier / reseller profiles; 17 required pilot scenarios pass as architecture tests on a hypothetical shape (27 connector tests). OnWay agency XML API confirmed, supplier API unconfirmed; FindTransfers supplier confirmed, API unconfirmed; World Transfer identity provisional. Connector contract directionally approved, not frozen. No partner called |
+| Partner connectivity (P14-J) | Corrections on base `1f8a568` applied: capability ≠ policy (tri-state capabilities per adapter, sourced policy rules as data), credential binding + scope (replaces "no shared credential"), read-only = no business-state mutation, reconciliation strategy selection + production-readiness checks, evidence classes, Intui mapping split A/B (B empty), IDEMPOTENT REPLAY test; independent-review fixes (secret-reference sharing, policy ties); **47 connector tests**. Intui pilot #1: G1 documentation capture **NOT COMPLETE** (blocked here, OD-25C); inquiries to Intui (docs + sandbox), OnWay, FindTransfers, World Transfer drafted as authorized non-binding inquiries (owner sends; World Transfer after OD-25A). Connector contract NOT FROZEN. No partner called |
 | Databases / environments | Local development only: a private PostgreSQL 16 cluster created by `scripts/db-local.sh` (127.0.0.1:5544, separate from every other project; credentials generated into git-ignored `.local/`). No hosted environment, no cloud account |
 | Production impact | None. Travel Hub Production untouched |
 | Relationship to other projects | Independent of Travel Hub Production and of the Tripper Ticket platform (no shared code, data, credentials). OD-02 open |

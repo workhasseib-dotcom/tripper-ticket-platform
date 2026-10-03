@@ -12,6 +12,7 @@ step "install (frozen lockfile)";        pnpm install --frozen-lockfile --silent
 step "generated contracts are current";  pnpm --silent --filter @travel-os/contracts run check-generated
 step "format";                           pnpm --silent format:check
 step "lint";                             pnpm --silent lint
+step "dependency direction";             node --test scripts/check-deps.test.mjs && node scripts/check-deps.mjs
 step "typecheck";                        pnpm --silent typecheck --output-logs=errors-only
 step "unit tests";                       pnpm --silent test --output-logs=errors-only
 step "build";                            pnpm --silent build --output-logs=errors-only
@@ -33,8 +34,10 @@ print("source inventory: valid")
 c = json.load(open("docs/integrations/connector-event.v1.draft.schema.json"))
 jsonschema.Draft202012Validator.check_schema(c)
 print("connector event schema: valid")
-jsonschema.Draft202012Validator.check_schema(json.load(open("docs/integrations/partner-policy.schema.json")))
-print("partner policy schema: valid")'
+p = json.load(open("docs/integrations/partner-policy.schema.json"))
+jsonschema.Draft202012Validator.check_schema(p)
+jsonschema.Draft202012Validator(p).validate(json.load(open("docs/integrations/partner-policy.example.synthetic.json")))
+print("partner policy schema + synthetic example: valid")'
 
 if [ -f .local/app.env ] && [ -z "${TEST_DATABASE_ADMIN_URL:-}" ]; then set -a; . .local/app.env; set +a; fi
 if [ -n "${TEST_DATABASE_ADMIN_URL:-}" ]; then

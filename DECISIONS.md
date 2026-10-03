@@ -178,4 +178,33 @@ principle decided); decided: OD-04, OD-05, OD-20 (principle; names pending), OD-
   NOT_FROZEN; hypothetical Intui mock renamed `mock-intui-hypothetical`, documented fixtures kept separate;
   commercial policy as configuration, never connector code; Partner API = P1 after Transfer go-live stabilization;
   **OD-24 APPROVED**: default data residency Germany/EU, processors verified individually; OD-25 split into A–E.
-
+- **P14-J corrections** (owner, 2026-10-02, base `1f8a568`): (J.1) **technical capability
+  ≠ commercial permission** — two layers, PARTNER_CAPABILITY and PARTNER_POLICY/COMPLIANCE, no commercial rules in
+  Booking Core; (J.2) every adapter advertises every capability as SUPPORTED/UNSUPPORTED/UNKNOWN, no silent
+  emulation; (J.3) policy rules carry partner, source document, clause, effective date and verification status and
+  change as configuration only; (J.4) the blanket "no shared credential" rule is **replaced** by credential binding
+  + scope (tenant, partner, SANDBOX/PRODUCTION, account scope, allowed capabilities, secret reference, rotation
+  version, status), separate credentials per purpose preferred, sharing only when the partner allows it, the scope
+  is compatible and the audit records it; (J.5) MIGRATION_READONLY = no external business-state mutation, not
+  "HTTP GET"; (J.6) reconciliation strategy selected by capability, no production readiness without a safe one;
+  (J.7–J.13) Intui stays pilot #1 with gates G1–G9 and a stop before live mutation, evidence classes
+  (LOCAL_AUTHORITATIVE_CAPTURE, EXTERNALLY_VERIFIED_OFFICIAL_SOURCE, PARTNER_PROVIDED_DOCUMENT,
+  OWNER_PROVIDED_DOCUMENT), documentation capture never COMPLETE without the documents in the environment,
+  INTUI-CONTRACT-MAPPING split into publicly verified capabilities (A) and documented field mapping (B, empty),
+  mock-intui-hypothetical = ARCHITECTURE TEST ONLY, IDEMPOTENT REPLAY added, the three Intui profiles never silently
+  share permissions, environment, mutation rights or audit scope; (J.14) OnWay supplier API UNKNOWN (inquiry),
+  FindTransfers public API UNCONFIRMED (inquiry, no scraping/automation), World Transfer TNC GmbH probable identity,
+  CrewMobility not the supplier API; (J.15) non-binding technical inquiries AUTHORIZED; (J.16) connector contract NOT
+  FROZEN until the documented Intui mapping, a second different partner mapping, capability negotiation and
+  capability/policy separation. Connectors parse partner money and service times with the shared
+  `domain-kernel` primitive (`source-values`: original text kept, a missing currency never filled in, nothing
+  rounded). Workspace dependency direction is enforced in `scripts/verify.sh` (`scripts/check-deps.mjs` + ESLint):
+  `domain-kernel` imports no workspace package; `connectors` and `migration-kit` depend on `domain-kernel` only.
+- **Roadmap structure confirmed** (owner, 2026-10-03): the approved roadmap phase table stays unchanged (no phase
+  added, removed or renumbered). Cross-cutting workstreams are listed separately — **P14-J** Partner Connectivity /
+  Integration Gateway — with their own progress metrics; they do not affect phase-weighted roadmap completion unless
+  an approved weighting model is introduced later. P14-J is not placed back into the phase table.
+- **P14-J baselined on its own** (owner, 2026-10-03, decision on independent review #17, option A): the earlier
+  rule that P14-J is committed together with another workstream is superseded. P14-J establishes its own baseline
+  from base `1f8a568` after its own gates and one independent review of the split; work of other workstreams is not
+  part of this baseline and no readiness of other workstreams is implied by it.
