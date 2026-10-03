@@ -21,5 +21,6 @@
 | `WP1-STEP15-PHASE3-PACKAGE-v1.md` (WP-1 execution package) | ba80c7bf3971dc863db60016f33bd544dd5f1ddd74c53d88a06e03bbcf190069 | issued to owner for BUILDER / Codex |
 | `WP1-P1DIAG-v1.md` (COMPLETED — DIAG_RESULT HARNESS_BUG; dashboard control/wp1-p1diag-v1) | 382b90cc62c8f2fa8e0cc6510ed57a5b70d439c5390f1c67afc0dc412d7882d8 | issued 2026-10-03T18:56:36Z |
 | `WP1-DIAG-v1.md` (CANCELLED, on 4aee2af4) | 35ac237a261e6ac80827729a1bc1b7a9b91f5a9a51b074414c0f2ae6658e4203 | cancelled by owner reconciliation |
-| `WP1-CANDV3-v1.md` (active WP-1 package; dashboard control/wp1-candv3-v1) | bdf36190ad539b2db39af4dbbff94620377b388d544753c3cbb7304e7dc9db3f | issued 2026-10-03T19:39:39Z |
+| `WP1-CANDV3-v1.md` (COMPLETED → a8da1c76; acceptance superseded by WP1-V31-v1; dashboard control/wp1-candv3-v1) | bdf36190ad539b2db39af4dbbff94620377b388d544753c3cbb7304e7dc9db3f | issued 2026-10-03T19:39:39Z |
 | `WP1-CANDV3-v1-A1.md` (C4 amendment; dashboard control/wp1-candv3-v1-a1) | 89c2d4c2a0196d55b05580ea465cdc2d8a9b7a71b02a571976fd47a0f3adf1f6 | issued 2026-10-03T20:13:13Z |
+| `WP1-V31-v1.md` (active WP-1 package; dashboard control/wp1-v31-v1) | 189137cc7ce4be737f581637153b4914745edbf068d3e1cb4631215ed9e7e960 | issued 2026-10-03T21:40:36Z |
