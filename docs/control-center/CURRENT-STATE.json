@@ -1,5 +1,5 @@
 {
-  "schema": "travel-os-control-center/2",
+  "schema": "travel-os-control-center/3",
   "mission": "P0: finish Travel Hub Egypt WordPress to full production complete (owner Master Control Contract, 2026-10-03)",
   "truth_priority": [
     "PRODUCTION OBSERVATION",
@@ -25,27 +25,37 @@
     "transfer-step15": {
       "PROJECT": "Travel Hub Egypt",
       "SESSION_ID": "session_0167GNHjZmbuWWwYyChej2og",
-      "SESSION_CAPSULE_VERSION": 2,
-      "UPDATED_AT": "2026-10-03T16:32:28Z",
+      "SESSION_CAPSULE_VERSION": 3,
+      "UPDATED_AT": "2026-10-03T19:22:00Z",
       "WORKSTREAM": "Transfer Step15 (WP-1 → WP-3)",
-      "CURRENT_GATE": "WP-1 Step15 Phase 3 tooling — execution package v1 issued",
-      "STATUS": "RUNNING",
-      "BASE_SHA": "b1111b55f36a28def5c8cc8d2e3fa43d6ba5df1d",
-      "CURRENT_SHA": null,
-      "LAST_RESULT": "Phase 1 PASS, Phase 2 PASS; Phase 3 design v5 review PASS WITH REQUIRED CHANGES, changes applied, not executed",
-      "NEXT_ACTION": "BUILDER/Codex executes package v1 steps A–L (XAMPP PHP 8.2.12 validation, O-4 read-only audit, HEAD reconcile, tooling commit, tests, freeze, fresh clone, drills, proofs, independent review) → OWNER PHASE 3 EXECUTION PACK",
-      "BLOCKER": "no BUILDER/Codex session reachable from the controller; package relayed via owner",
+      "CURRENT_GATE": "P1_CLONE_FAILURE_DIAGNOSIS (WP-1)",
+      "STATUS": "BLOCK",
+      "BASE_SHA": "8e364c0a2e46907a658f2f9678e6d27f6f50b0c2",
+      "CURRENT_SHA": "8e364c0a2e46907a658f2f9678e6d27f6f50b0c2",
+      "LAST_RESULT": "Owner reconciliation: class C divergent lineage; canonical 8e364c0a. Stopped 8e364c0a fresh clone = INCOMPLETE (not resumed, partial checks not promoted)",
+      "NEXT_ACTION": "BUILDER executes WP1-P1DIAG-v1 (diagnostic only): classify each of the 15 P1 FAILs real vs stop-artifact; getent 4-case equivalence on 8e364c0a; then pre-authorized continuation",
+      "BLOCKER": "P1 fresh-clone result INCOMPLETE (stopped during reconciliation); cause not yet classified; BUILDER ack of WP1-P1DIAG-v1 pending",
       "OWNER_DECISION_REQUIRED": null,
       "PRODUCTION_MUTATION": false,
       "ROLLBACK_STATE": "Phase 1/2 rollback not used",
-      "SOURCE_MODE": "RELAYED_TRANSCRIPT",
-      "EVIDENCE_POINTER": "WP1-STEP15-PHASE3-PACKAGE-v1.md sha256 ba80c7bf…; BUILDER phase3-control-plan/04-PHASE3-DESIGN-V5.md",
-      "PRODUCTION_BASELINE_KEY": "transfer_runtime"
+      "SOURCE_MODE": "RELAYED_TRANSCRIPT (owner git evidence) + AGENT_DIRECT controller writes",
+      "EVIDENCE_POINTER": "dashboard status/current transfer row; WP1-P1DIAG-v1.md; WP1-RECON-v1.md",
+      "PRODUCTION_BASELINE_KEY": "transfer_runtime",
+      "CANONICAL_SHA": "8e364c0a2e46907a658f2f9678e6d27f6f50b0c2",
+      "NON_CANONICAL": {
+        "4aee2af42a776a23cf4861639adb1f167af081d4": "NON_CANONICAL / SUPERSEDED_BY_OWNER_RECONCILIATION (evidence preserved, incl. p3-getent-gate.sh and 22/22 getent matrix)",
+        "418e93c68d0f91d371ff855846da05cdea021542": "SUPERSEDED BASE (common parent; evidence preserved)"
+      },
+      "ACTIVE_PACKAGE": "WP1-P1DIAG-v1 (control/wp1-p1diag-v1, sha256 382b90cc62c8f2fa8e0cc6510ed57a5b70d439c5390f1c67afc0dc412d7882d8; issued 2026-10-03T18:56:36Z)",
+      "CANCELLED_PACKAGES": [
+        "WP1-DIAG-v1 (on 4aee2af4)"
+      ],
+      "READY_FOR_PHASE_3_OWNER_GATE": "NO"
     },
     "inquiry": {
       "PROJECT": "Travel Hub Egypt",
       "SESSION_ID": "session_0167GNHjZmbuWWwYyChej2og",
-      "SESSION_CAPSULE_VERSION": 2,
+      "SESSION_CAPSULE_VERSION": 3,
       "UPDATED_AT": "2026-10-03T16:32:28Z",
       "WORKSTREAM": "Inquiry / Lead Trust Boundary (R5H2-F2; WP-5 remainder)",
       "CURRENT_GATE": "WP-5 remaining REQUIRED inquiry / security trust boundaries",
@@ -65,7 +75,7 @@
     "woo-redirect": {
       "PROJECT": "Travel Hub Egypt",
       "SESSION_ID": "session_0167GNHjZmbuWWwYyChej2og",
-      "SESSION_CAPSULE_VERSION": 2,
+      "SESSION_CAPSULE_VERSION": 3,
       "UPDATED_AT": "2026-10-03T16:32:28Z",
       "WORKSTREAM": "Woo technical-container canonical redirect (WP-4)",
       "CURRENT_GATE": "WP-4",
@@ -84,7 +94,7 @@
     "theme": {
       "PROJECT": "Travel Hub Egypt",
       "SESSION_ID": "session_0167GNHjZmbuWWwYyChej2og",
-      "SESSION_CAPSULE_VERSION": 2,
+      "SESSION_CAPSULE_VERSION": 3,
       "UPDATED_AT": "2026-10-03T16:32:28Z",
       "WORKSTREAM": "Theme reskin (WP-6, WP-7)",
       "CURRENT_GATE": "WP-6 real-page QA (Firefox, WebKit, EN, AR, responsive)",
@@ -104,11 +114,11 @@
     "p14j": {
       "PROJECT": "Travel OS",
       "SESSION_ID": "session_0167GNHjZmbuWWwYyChej2og",
-      "SESSION_CAPSULE_VERSION": 2,
+      "SESSION_CAPSULE_VERSION": 3,
       "UPDATED_AT": "2026-10-03T16:32:28Z",
       "WORKSTREAM": "P14-J",
       "CURRENT_GATE": "baseline",
-      "STATUS": "BASELINED",
+      "STATUS": "BASELINED / HOLD",
       "BASE_SHA": "1f8a568",
       "CURRENT_SHA": "c5a69bd971b6603b2f9259265899fb3152eef98f",
       "LAST_RESULT": "independent split review PASS; verify PASS; gitleaks clean",
@@ -123,7 +133,7 @@
     "uoi1": {
       "PROJECT": "Travel OS",
       "SESSION_ID": "session_0167GNHjZmbuWWwYyChej2og",
-      "SESSION_CAPSULE_VERSION": 2,
+      "SESSION_CAPSULE_VERSION": 3,
       "UPDATED_AT": "2026-10-03T16:32:28Z",
       "WORKSTREAM": "UOI-1 Text Intake",
       "CURRENT_GATE": "final bounded cycle (Review #18 decision)",
@@ -142,9 +152,10 @@
   },
   "reconciliation_open": [
     "status/current transfer row carried 18:30Z (suspect local-as-UTC) — marked SUSPECT_LOCAL_AS_UTC on the controller write of 2026-10-03T16:32:28Z",
-    "WordPress / Step15 / Theme repositories not reachable from the controller: their SHAs stay RELAYED_TRANSCRIPT"
+    "Step15 / WordPress / Theme repositories are not reachable from the controller: their SHAs stay RELAYED_TRANSCRIPT",
+    "Earlier dashboard events labelled 'anonymous API' were proxy-authenticated (session proxy injects an app token); only the unauthenticated web check is anonymous"
   ],
-  "updated_at": "2026-10-03T16:32:28Z",
+  "updated_at": "2026-10-03T19:22:00Z",
   "production_baselines": {
     "transfer_runtime": "b1111b55f36a28def5c8cc8d2e3fa43d6ba5df1d",
     "inquiry": "9ccc25a9e41c457b0b525d969015b0675f2924f6",
@@ -153,5 +164,39 @@
     "other_surface": null,
     "note": "WordPress is composed of separately promoted surfaces; no single SHA represents the installation (MCC-002 §5). All values RELAYED_TRANSCRIPT."
   },
-  "timestamp_policy": "UTC from the runtime clock only (date -u +%Y-%m-%dT%H:%M:%SZ); suspect history marked timestamp_quality=SUSPECT_LOCAL_AS_UTC, never rewritten (MCC-002 §7)"
+  "timestamp_policy": "UTC from the runtime clock only (date -u +%Y-%m-%dT%H:%M:%SZ); suspect history marked timestamp_quality=SUSPECT_LOCAL_AS_UTC, never rewritten (MCC-002 §7)",
+  "program_priority": {
+    "decision": "OWNER PRIORITY DIRECTIVE 2026-10-03 (supersedes nothing; refines MCC-001 order)",
+    "p0_a": "TRANSFERS = PRODUCTION COMPLETE: live journey accepted end-to-end (pricing, booking path, Transfer Booking activated under approved policy, cart/checkout, CRM handoff, no unexpected legacy fallback, rollback valid, observation PASS). Engineering/tests/deploy alone do not count",
+    "p0_b": "Travel Hub system closure: Tours, Hotels, Transfers, Transfer Booking, Inquiry, API trust boundaries, Woo canonical routing (R5P-1 frozen until its turn), cart/checkout, pricing, CRM, integrations, security, full regression. No rebuild, no architecture reset, no feature expansion",
+    "order": [
+      "Transfer Step15 Phase 3 (NOW)",
+      "Phase 4 / Transfer Booking Production activation",
+      "Travel Hub core system closure",
+      "Theme / browser / responsive closure (EN/AR; mobile/tablet/desktop; Chrome/Edge/Firefox/WebKit)",
+      "Full WordPress regression + Production acceptance + observation",
+      "TRAVEL HUB EGYPT WORDPRESS 1.0 FULL PRODUCTION COMPLETE"
+    ],
+    "hold": [
+      "UOI-1",
+      "P14-J",
+      "Travel OS expansion",
+      "branding",
+      "optional integrations",
+      "new features",
+      "non-critical cleanup",
+      "unrelated infrastructure"
+    ]
+  },
+  "control_center_repo": {
+    "repo": "workhasseib-dotcom/travelhub (private)",
+    "incident": "CONTAINED",
+    "incident_class": "operational information exposure while the repo was public; no credential compromise",
+    "exposure_window": "2026-10-03T16:19:43Z (first push) to 2026-10-03T19:11:51Z (visibility change)",
+    "private_verified": "2026-10-03T19:13:14Z (authenticated API private=true; unauthenticated web HTTP 404)",
+    "full_history_scan": "CLEAN: gitleaks 8.30.1 --all on a fresh mirror clone, 2 commits, 0 findings (report sha256 37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570); supplementary pattern sweep of all blobs: 0 credentials, IPs, emails, phones, URLs, server paths, customer data",
+    "exposed_metadata": "5 control-center files (state, decisions, roadmap, evidence index, capsule): commit SHAs, workstream status, toolchain note, commit author metadata. GitHub side: 0 forks, 0 stars/watchers, 0 PRs/issues/releases/Actions runs, no Pages",
+    "remediation": "repo made private by owner; no history rewrite; no credential rotation (owner instruction)",
+    "commit_author": "224915920+workhasseib-dotcom@users.noreply.github.com (owner-approved 2026-10-03)"
+  }
 }

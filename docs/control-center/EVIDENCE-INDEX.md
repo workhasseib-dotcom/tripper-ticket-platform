@@ -2,10 +2,12 @@
 
 | Topic | Pointer | Holder | Verified here? |
 |---|---|---|---|
-| Live indicator | claude.ai artifact N7LJatAD4ohJNrvubti27y, `status/current` (+ `status/current/events`) | dashboard DB | read v215 |
+| Live indicator | claude.ai artifact N7LJatAD4ohJNrvubti27y, `status/current` (+ `status/current/events`) | dashboard DB | read v222 |
 | Step15 Phase 1/2 | BUILDER deploy log: DEPLOY_RESULT=PASS 07:54:56Z; Phase 2 healthy samples to 08:25Z; runtime SHA b1111b55 | BUILDER machine | no (relayed) |
 | Step15 Phase 3 design | phase3-control-plan/04-PHASE3-DESIGN-V5.md, REVIEW-RESULT-DESIGN-V5.md | BUILDER machine | no (relayed) |
 | Inquiry R5H2-F2 | live code 9ccc25a9e41c457b0b525d969015b0675f2924f6; evidence commit 9742bf68 | Theme / inquiry repo | no (owner statement) |
+| WP-1 lineage | canonical 8e364c0a2e46907a658f2f9678e6d27f6f50b0c2; 4aee2af4 + 418e93c6 superseded (evidence preserved on BUILDER machine) | BUILDER machine / owner git evidence | no (relayed) |
+| Control Center incident CC-SEC-1 | gitleaks full-history report sha256 37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570; dashboard events sec-private-verified / sec-history-scan / sec-incident-contained | controller session + dashboard DB | yes |
 | Theme R5 / remediation | commits f9a890d2 (R5-d), 88e3b6d3 (TR-B25 remediation); R5P-1 audit 144/144 | Theme Agent | no (relayed) |
 | P14-J baseline | c5a69bd — see Preservation | owner attachment + ephemeral container | yes (bundle verified) |
 | UOI-1 hold point | patch — see Preservation | owner attachment + ephemeral container | yes (patch verified) |
@@ -17,3 +19,5 @@
 | `travel-os-p14j-baseline.bundle` (head p14j-baseline = c5a69bd971b6…) | e3455d1e42419b5ad8e262b94a84c9164ca6b9fed7bad192c9ed16da00ef56fc | cloned from bundle → HEAD c5a69bd; gitleaks clean |
 | `uoi1-text-intake-hold.patch` (UOI-1 HOLD state, uncommitted, applies on c5a69bd) | b7de2b7216ace8af8d0f4be412dbede632bddbfd9e1c7bb3068e64f0f2cc6722 | applied to the bundle clone → candidate fingerprint ef6d949ca760… (= HOLD tree); gitleaks clean |
 | `WP1-STEP15-PHASE3-PACKAGE-v1.md` (WP-1 execution package) | ba80c7bf3971dc863db60016f33bd544dd5f1ddd74c53d88a06e03bbcf190069 | issued to owner for BUILDER / Codex |
+| `WP1-P1DIAG-v1.md` (active WP-1 diagnostic package; dashboard control/wp1-p1diag-v1) | 382b90cc62c8f2fa8e0cc6510ed57a5b70d439c5390f1c67afc0dc412d7882d8 | issued 2026-10-03T18:56:36Z |
+| `WP1-DIAG-v1.md` (CANCELLED, on 4aee2af4) | 35ac237a261e6ac80827729a1bc1b7a9b91f5a9a51b074414c0f2ae6658e4203 | cancelled by owner reconciliation |

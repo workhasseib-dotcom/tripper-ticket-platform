@@ -4,7 +4,7 @@ Status words keep states apart: CODE_EXISTS · TESTED · REVIEWED · CLONE_PROVE
 
 | Gate | Scope | State (source) |
 |---|---|---|
-| WP-1 | Step15 Phase 3 tooling: O-4 read-only Production audit, local PHP runtime validation, tooling commit, unit/tooling tests, regression, freeze, fresh clone, failure drills, zero-residue proof, final independent review | DESIGN REVIEWED (v5 PASS WITH REQUIRED CHANGES, applied); execution package v1 issued 2026-10-03 (XAMPP PHP 8.2.12; O-1..O-4 decided); tooling not yet committed |
+| WP-1 | Step15 Phase 3 tooling: O-4 read-only Production audit, local PHP runtime validation, tooling commit, unit/tooling tests, regression, freeze, fresh clone, failure drills, zero-residue proof, final independent review | BLOCK — canonical 8e364c0a2e46 (owner reconciliation, class C); stopped fresh clone INCOMPLETE; WP1-P1DIAG-v1 (diagnostic only) active; READY_FOR_PHASE_3_OWNER_GATE = NO |
 | WP-2 | Step15 Phase 3 Production gate | NOT AUTHORIZED — owner gate after WP-1 |
 | WP-3 | Phase 4 / Transfer Booking activation closure | NOT STARTED (T2 OFF, Transfer Booking OFF) |
 | WP-4 | Woo technical-container canonical redirect | NOT STARTED |
@@ -15,4 +15,6 @@ Status words keep states apart: CODE_EXISTS · TESTED · REVIEWED · CLONE_PROVE
 | WP-9 | Production acceptance + observation | NOT STARTED |
 | WP-10 | WORDPRESS FULL SYSTEM COMPLETE | — |
 
-BACKLOG / HOLD (not on the critical path): UOI-1 (HOLD), P14-J follow-ups, Travel OS feature expansion.
+Owner priority (2026-10-03): P0-A Transfers = PRODUCTION COMPLETE (WP-1 → WP-3, live journey accepted end-to-end) → P0-B Travel Hub system closure (WP-4, WP-5, core surfaces) → Theme closure (WP-6, WP-7) → WP-8 → WP-9 → WP-10.
+
+HOLD (not on the critical path): UOI-1, P14-J, Travel OS expansion, branding, optional integrations, new features, non-critical cleanup, unrelated infrastructure.
