@@ -26,14 +26,14 @@
       "PROJECT": "Travel Hub Egypt",
       "SESSION_ID": "session_0167GNHjZmbuWWwYyChej2og",
       "SESSION_CAPSULE_VERSION": 3,
-      "UPDATED_AT": "2026-10-03T19:40:08Z",
+      "UPDATED_AT": "2026-10-03T20:13:13Z",
       "WORKSTREAM": "Transfer Step15 (WP-1 → WP-3)",
       "CURRENT_GATE": "CANDIDATE_V3_BUILD (WP-1)",
       "STATUS": "RUNNING",
       "BASE_SHA": "8e364c0a2e46907a658f2f9678e6d27f6f50b0c2",
       "CURRENT_SHA": "8e364c0a2e46907a658f2f9678e6d27f6f50b0c2",
-      "LAST_RESULT": "P1 DIAGNOSIS PASS / HARNESS_BUG IDENTIFIED (owner accepted); Production UNCHANGED",
-      "NEXT_ACTION": "BUILDER: Candidate-v3 (C1–C3) → gates → freeze → NEW fresh clone → acceptance chain → fresh independent review",
+      "LAST_RESULT": "C1–C3 targeted 116/116 PASS (uncommitted, BUILDER 20:03:58Z); out-of-scope finding (tautological no-CDN gate) → owner approved C4",
+      "NEXT_ACTION": "BUILDER: C4 → targeted C1–C4 PASS → V3_COMMITTED → tooling/regression/freeze → NEW fresh clone → acceptance → fresh independent review",
       "BLOCKER": null,
       "OWNER_DECISION_REQUIRED": null,
       "PRODUCTION_MUTATION": false,
@@ -46,7 +46,7 @@
         "4aee2af42a776a23cf4861639adb1f167af081d4": "NON_CANONICAL / SUPERSEDED_BY_OWNER_RECONCILIATION (evidence preserved, incl. p3-getent-gate.sh and 22/22 getent matrix)",
         "418e93c68d0f91d371ff855846da05cdea021542": "SUPERSEDED BASE (common parent; evidence preserved)"
       },
-      "ACTIVE_PACKAGE": "WP1-CANDV3-v1 (control/wp1-candv3-v1, sha256 bdf36190ad539b2db39af4dbbff94620377b388d544753c3cbb7304e7dc9db3f; issued 2026-10-03T19:39:39Z)",
+      "ACTIVE_PACKAGE": "WP1-CANDV3-v1 (sha256 bdf36190…) + Amendment A1 (C4; control/wp1-candv3-v1-a1, sha256 89c2d4c2a0196d55b05580ea465cdc2d8a9b7a71b02a571976fd47a0f3adf1f6)",
       "CANCELLED_PACKAGES": [
         "WP1-DIAG-v1 (on 4aee2af4)"
       ],
@@ -158,7 +158,7 @@
     "Step15 / WordPress / Theme repositories are not reachable from the controller: their SHAs stay RELAYED_TRANSCRIPT",
     "Earlier dashboard events labelled 'anonymous API' were proxy-authenticated (session proxy injects an app token); only the unauthenticated web check is anonymous"
   ],
-  "updated_at": "2026-10-03T19:48:28Z",
+  "updated_at": "2026-10-03T20:13:13Z",
   "production_baselines": {
     "transfer_runtime": "b1111b55f36a28def5c8cc8d2e3fa43d6ba5df1d",
     "inquiry": "9ccc25a9e41c457b0b525d969015b0675f2924f6",

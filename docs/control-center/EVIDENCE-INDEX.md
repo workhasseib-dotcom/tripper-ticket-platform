@@ -22,3 +22,4 @@
 | `WP1-P1DIAG-v1.md` (COMPLETED — DIAG_RESULT HARNESS_BUG; dashboard control/wp1-p1diag-v1) | 382b90cc62c8f2fa8e0cc6510ed57a5b70d439c5390f1c67afc0dc412d7882d8 | issued 2026-10-03T18:56:36Z |
 | `WP1-DIAG-v1.md` (CANCELLED, on 4aee2af4) | 35ac237a261e6ac80827729a1bc1b7a9b91f5a9a51b074414c0f2ae6658e4203 | cancelled by owner reconciliation |
 | `WP1-CANDV3-v1.md` (active WP-1 package; dashboard control/wp1-candv3-v1) | bdf36190ad539b2db39af4dbbff94620377b388d544753c3cbb7304e7dc9db3f | issued 2026-10-03T19:39:39Z |
+| `WP1-CANDV3-v1-A1.md` (C4 amendment; dashboard control/wp1-candv3-v1-a1) | 89c2d4c2a0196d55b05580ea465cdc2d8a9b7a71b02a571976fd47a0f3adf1f6 | issued 2026-10-03T20:13:13Z |
