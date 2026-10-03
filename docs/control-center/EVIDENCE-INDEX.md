@@ -24,3 +24,8 @@
 | `WP1-CANDV3-v1.md` (COMPLETED → a8da1c76; acceptance superseded by WP1-V31-v1; dashboard control/wp1-candv3-v1) | bdf36190ad539b2db39af4dbbff94620377b388d544753c3cbb7304e7dc9db3f | issued 2026-10-03T19:39:39Z |
 | `WP1-CANDV3-v1-A1.md` (C4 amendment; dashboard control/wp1-candv3-v1-a1) | 89c2d4c2a0196d55b05580ea465cdc2d8a9b7a71b02a571976fd47a0f3adf1f6 | issued 2026-10-03T20:13:13Z |
 | `WP1-V31-v1.md` (active WP-1 package; dashboard control/wp1-v31-v1) | 189137cc7ce4be737f581637153b4914745edbf068d3e1cb4631215ed9e7e960 | issued 2026-10-03T21:40:36Z |
+| war-room package (dashboard control/war-room-common-v1) | 6bbce8d6888b8901f9668d4d7f04bbaaf74a2d1c1f9ba04390b92fe0c8b0a810 | issued 2026-10-03T22:22:36Z |
+| war-room package (dashboard control/lane-b-phase4-prep-v1) | b9720f6a7659846d8a06765c180d2886eaa9e07db64b750767386cacce0bc6dd | issued 2026-10-03T22:22:36Z |
+| war-room package (dashboard control/lane-c-core-closure-v1) | 8611f1aec05fa38cd7b53a62b82442044ee75e4410f51d56adcb7154f4edd7f1 | issued 2026-10-03T22:22:36Z |
+| war-room package (dashboard control/lane-d-theme-final-v1) | 3f6f7a7230ed67605d7f164d4e6023dd850e563aaca1347c42f394de7fe87f71 | issued 2026-10-03T22:22:36Z |
+| war-room package (dashboard control/lane-e-review-v1) | 435d794b2ce54302f2f428b18134e0ee3785063de451ab343c99f895dfccd4a7 | issued 2026-10-03T22:22:36Z |

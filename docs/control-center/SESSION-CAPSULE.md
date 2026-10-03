@@ -1,4 +1,4 @@
-# SESSION CAPSULE — Travel OS agent (v6, 2026-10-03T21:40:36Z)
+# SESSION CAPSULE — Travel OS agent (v7, 2026-10-03T22:22:36Z)
 
 MISSION: TRAVEL HUB EGYPT WORDPRESS 1.0 FULL PRODUCTION LIVE (owner GO-LIVE directive). Completion only at PRODUCTION_ACCEPTED.
 ORDER: G1 Step15 Phase 3 → READY (stop for owner approval) → G2 Phase 3 Production → G3 Transfer Booking / Phase 4 →
@@ -16,6 +16,10 @@ DIAGNOSTIC ONLY: clone w-a8da1c76-p3 (never CLONE_PROVEN / ACCEPTANCE / READY; P
 w-8e364c0a-p3 = evidence only.
 ACTIVE PACKAGE: WP1-V31-v1 (sha256 189137cc…). READY only from a clean full rerun (new clone P0–P6 + fresh review).
 READY_FOR_PHASE_3_OWNER_GATE: NO. Phase 3 Production execution NOT AUTHORIZED.
+MODE: GO-LIVE WAR ROOM (target: WordPress 1.0 PRODUCTION ACCEPTED today). Lanes: A BUILDER (critical path) · B Phase 4
+prep · C core closure queue · D Theme final prep · E fresh reviewer standby — packages control/lane-*-v1 +
+control/war-room-common-v1. production_lock (status/current) is controller-only; one Production window at a time.
+B/C/E need one owner relay to start (no reachable peer agents from the controller).
 
 CONTROL CENTER: repo private (PRIVATE_VERIFIED 19:13:14Z); incident CC-SEC-1 CONTAINED (full-history scan clean);
 controlled writes resumed; commit author = owner-approved noreply identity (CC-AUTHOR).
@@ -25,7 +29,7 @@ RETURN TO OWNER ONLY ON: Production authorization · owner policy/business decis
 unexpected Production mutation · unreconciled canonical SHA change · READY_FOR_PHASE_3_OWNER_GATE = YES · rollback/safety
 not provable (+ BUILDER ack-timeout hand-off, owner being the only route to BUILDER).
 
-OWNER DECISIONS: DECISIONS.md — MCC-001, MCC-002, STEP15-PHP, STEP15-O1..O4, WP1-RECON, WP1-V3-GO, WP1-V3-C4, WP1-V31, OWNER-PRIORITY, GO-LIVE, CC-SEC-1,
+OWNER DECISIONS: DECISIONS.md — MCC-001, MCC-002, STEP15-PHP, STEP15-O1..O4, WP1-RECON, WP1-V3-GO, WP1-V3-C4, WP1-V31, WAR-ROOM, OWNER-PRIORITY, GO-LIVE, CC-SEC-1,
 CC-AUTHOR, TOS-R17, TOS-R18.
 DO-NOT-TOUCH: no Production writes (O-4 read-only only); Smart App Control stays ON; one Production gate at a time;
 no work on 4aee2af4 / 418e93c6 beyond read-only reference; UOI-1 HOLD; P14-J frozen at c5a69bd; relayed facts stay

@@ -159,7 +159,7 @@
     "Step15 / WordPress / Theme repositories are not reachable from the controller: their SHAs stay RELAYED_TRANSCRIPT",
     "Earlier dashboard events labelled 'anonymous API' were proxy-authenticated (session proxy injects an app token); only the unauthenticated web check is anonymous"
   ],
-  "updated_at": "2026-10-03T21:40:36Z",
+  "updated_at": "2026-10-03T22:22:36Z",
   "production_baselines": {
     "transfer_runtime": "b1111b55f36a28def5c8cc8d2e3fa43d6ba5df1d",
     "inquiry": "9ccc25a9e41c457b0b525d969015b0675f2924f6",
@@ -212,5 +212,17 @@
     "exposed_metadata": "5 control-center files (state, decisions, roadmap, evidence index, capsule): commit SHAs, workstream status, toolchain note, commit author metadata. GitHub side: 0 forks, 0 stars/watchers, 0 PRs/issues/releases/Actions runs, no Pages",
     "remediation": "repo made private by owner; no history rewrite; no credential rotation (owner instruction)",
     "commit_author": "224915920+workhasseib-dotcom@users.noreply.github.com (owner-approved 2026-10-03)"
+  },
+  "program_mode": {
+    "mode": "GO-LIVE WAR ROOM",
+    "target": "WordPress 1.0 PRODUCTION ACCEPTED (owner target: today)",
+    "lanes": {
+      "A": "BUILDER — WP1-V31-v1",
+      "B": "Phase4 Agent — control/lane-b-phase4-prep-v1",
+      "C": "Core Closure Agent — control/lane-c-core-closure-v1",
+      "D": "Theme Agent — control/lane-d-theme-final-v1",
+      "E": "Independent reviewer — control/lane-e-review-v1"
+    },
+    "production_lock": "controller-only; NO_MUTATION_IN_PROGRESS"
   }
 }
