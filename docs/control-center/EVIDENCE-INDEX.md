@@ -68,3 +68,7 @@
 | `LANE-D-THEME-FINAL-v3-A1.md` (dashboard control/lane-d-theme-final-v3-a1 + theme row inline) | 5618efef5ff414bad5138a1196796e1d6753e8ebdf4fd38d943eade916a19137 | issued 2026-10-04T21:03:58Z |
 | `COMMERCIAL-APPROVAL-PACK-v1.md` directive (dashboard control/commercial-approval-pack-v1; Lane F A–C, Lane C D–E) | 213ae3cac4b0d17d06fedd806c2ed5f77b05f296a73607350576edb342dd58c2 | issued 2026-10-04T21:15:43Z |
 | `LANE-B-COMPOSITION-R1-v1.md` (dashboard control/lane-b-composition-r1-v1; R1 Phase-4-only staging + H1; R2 not chosen) | 2860849ffc87167cb57649627e9c9f444299ac4e1afbe6437f5b40388ad2410a | issued 2026-10-04T21:38:34Z |
+| `PUBLIC-TRANSFER-COMMERCIAL-PACK-v1.md` (one-page owner decision summary; sections A–E on owner machine, Lane F ABC 6f8f65c6…, Lane C DE 334d50aa…) | 2ef2500c0b68897425f29adfd8be2f197a6ec22c12d559e4296675aef79b1b4f | assembled 2026-10-04T22:13:03Z |
+| `REVIEW-REQUEST-WP1-V33-v1.md` (dashboard control/review-request-wp1-v33; V3.3 eaa933fd, rank 1) | debceb876ec0d1eeea52ed79efdef6db76e33385eb7a803a4d5a58043d89cc02 | issued 2026-10-04T22:14:42Z |
+| `COMMERCIAL-PACK-ASSEMBLY-v1.md` (Lane F full-file assembly, documentation only) | 00c7809a57ab7a6b3a061d9d563e516f3b5d047d0709c04085d440b9ceed1119 | issued 2026-10-04T22:14:42Z |
+| `TRIAGE-PAY-RECOVER-1-v1.md` (Lane C read-only triage, payment_recover invalid_schedule 20:00Z) | a1aa643f0a00dbdc5a9e85dc882307babce73589490dcca30b250a6bed72688d | issued 2026-10-04T22:14:42Z |

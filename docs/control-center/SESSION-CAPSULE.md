@@ -75,3 +75,4 @@ control/review-request-wp1-v32 → Lane E GO → READY → owner Phase 3 gate (G
 TOP EVIDENCE: EVIDENCE-INDEX.md.
 BOOT: capsule → status/current → DECISIONS.md → verify accessible repo HEADs → reconcile; mismatch → STOP.
 - 2026-10-04T21:38:34Z LANE-B-COMPOSITION-R1-v1 issued (Phase 4 stages only its own closure; preflight checks Production Phase-3 set == frozen V3.3; re-check at V33_FROZEN). Commercial pack A/B/C/E READY, D (OD-4) pending from Lane C.
+- 2026-10-04T22:14:42Z V33_FROZEN eaa933fd (22:13:00Z) → control/review-request-wp1-v33 issued (rank 1). Commercial pack A–E READY; summary PUBLIC-TRANSFER-COMMERCIAL-PACK-v1 returned to owner; Lane F full-file assembly; TKT-PAY-RECOVER-1 (payment_recover invalid_schedule 20:00Z, link to W-PHASE3-1 UNVERIFIED) → Lane C read-only triage + V3.3 review input.
