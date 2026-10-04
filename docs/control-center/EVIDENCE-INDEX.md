@@ -66,3 +66,4 @@
 | fast-track directives (dashboard control/transfer-fasttrack-v1, lane-b-p4-t1-t2-v1, lane-c-public-transfer-booking-v1, lane-d-theme-final-v2) | 9bd6b188… / ee705320… / 4d6d8079… / c10664f2… | issued 2026-10-04T20:40:52Z |
 | `LANE-D-THEME-FINAL-v3.md` (dashboard control/lane-d-theme-final-v3 + theme row inline) | 5910068afbc6ba31978c4531b01286aaa854ea34f799567d288290371c808d96 | issued 2026-10-04T20:52:52Z |
 | `LANE-D-THEME-FINAL-v3-A1.md` (dashboard control/lane-d-theme-final-v3-a1 + theme row inline) | 5618efef5ff414bad5138a1196796e1d6753e8ebdf4fd38d943eade916a19137 | issued 2026-10-04T21:03:58Z |
+| `COMMERCIAL-APPROVAL-PACK-v1.md` directive (dashboard control/commercial-approval-pack-v1; Lane F A–C, Lane C D–E) | 213ae3cac4b0d17d06fedd806c2ed5f77b05f296a73607350576edb342dd58c2 | issued 2026-10-04T21:15:43Z |
