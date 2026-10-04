@@ -48,3 +48,7 @@
 | Lane E REVIEW-RESULT-WP1-V32.md — REVIEW_GO (CLASS 1 = 0, CLASS 2 = 1, CLASS 3 = 7) | 28c419f0e26307e66cb80fcd98c5fa073552d94b30c9d8150c536a6c8015b1b0 | 2026-10-04T14:12:15Z (owner machine) |
 | `OWNER-PHASE3-PACK-v1.md` (dashboard control/owner-phase3-pack-v1) | 0e0d3e7c1f06af69a5969796a985f419210189bed972cea5374a68510b0261ad | returned to owner 2026-10-04T14:16:57Z |
 | `OWNER-HOLD-OD1-OD2-v1.md` (dashboard control/owner-hold-od1-od2-v1) | aaa150286d3202eb5d05a03981446f0958127476b650424b27dcfc5b3f522873 | issued 2026-10-04T14:21:31Z |
+| Lane C HOLD-OD1-OD2-RESULT.md (owner machine) — OD-1 NOT_FOUND, OD-2 SAME_USER, PG-3 recorded | 71567d02… (SUMS f84a2abf…) | 2026-10-04T15:14:37Z |
+| review-changes (dashboard control/review-changes-r5p1-dr1-v1) | 547cca288fde54ef2a04b74648fcf76dab4c9020f4512ea0c3299e03320f6d02 | issued 2026-10-04T14:51:30Z |
+| review request (dashboard control/review-request-phase4-delta-v1) | 5902656e14d255452b22dac1ba3b5cc6506f866373dd5469892d478de25adde0 | issued 2026-10-04T15:23:14Z |
+| review request (dashboard control/review-request-geo-da1-recheck-v1) | e7bcb9f73d602a0c7b36865461b149e30fd32496e93092e928f77b486c241da5 | issued 2026-10-04T15:23:14Z |
