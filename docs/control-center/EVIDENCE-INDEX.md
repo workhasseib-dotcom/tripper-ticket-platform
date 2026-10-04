@@ -36,3 +36,4 @@
 | war-room package (dashboard control/lane-f-hotel-geo-v1-a2) | 72b264d12df7c60afb35b6af2e94dd22ccf66e2de51c3d034787ffe86cf2af2d | issued 2026-10-04T10:31:10Z |
 | review request (dashboard control/review-request-geo-red-sea-v1) | c3d355c70a4f725d7962e8dea1f0b6d7be3c4480c77634af34b8a637d57807aa | issued 2026-10-04T10:31:10Z |
 | Lane F RED_SEA pack (owner machine) | geo-lane/SHA256SUMS ef5c9848208b267e95e071e496648d6c02c67f2a1c9632268cfeb3553aff286b (pre-A2) | relayed via dashboard |
+| Travel OS fast-track pack (dashboard control/travel-os-fast-track-v1) | 6a744721f734a884d506179c862eea2ee2f7d17101b17d5670225f12c1f4393b | issued 2026-10-04T10:47:44Z |
