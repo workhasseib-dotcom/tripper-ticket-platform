@@ -38,6 +38,9 @@ UNVERIFIED; proposed CLASS 2. Owner decision required (diagnosis / reviewer clas
 OWNER 20:34Z (WP1-V33-CGATE): CLASS 2 accepted, root cause = LiteSpeed early empty 200 on /wp-cron.php; ONE gate-only fix
 candidate V3.3 on 2574c7dc (control/wp1-v33-cgate-v1, 179d5c2c…) → targeted + negatives + regression + PAYLOAD_TREE diff
 (business payload unchanged) → Lane E → short retry GO pack (proven backup + refreshed PG-1). No retry without owner GO.
+FAST TRACK 20:40Z (TRANSFER-FASTTRACK + LANE-D-THEME): A BUILDER step15/v33-cgate · B phase4/p4-t1-t2 · C (core agent
+repurposed) transfer/public-booking-v1 · D theme/final-v1 · E queue V3.3 > P4 delta > Public Booking > Theme · R5P-1 PARKED.
+Branch ownership: control/transfer-fasttrack-v1. Production single writer; target Phase 3 → Phase 4 → Public Booking → ACCEPTED.
 OPEN OWNER ITEMS: Transfers 1.0 scope (Phase 4 = T2 ON only, no public journey); OD-1 S0 key custody (P0); OD-2 host
 exposure (P0); OD-3 order #457 real/test; OD-4..OD-7 (P1).
 

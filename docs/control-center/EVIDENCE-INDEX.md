@@ -63,3 +63,4 @@
 | `PHASE3-GO-v1.md` (dashboard control/phase3-go-v1; production_lock W-PHASE3-1 → BUILDER) | 530742d535396965e8ebacd773e353ba9a0e8f1ba9c6739ff840575e3040fe4f | issued 2026-10-04T19:43:41Z |
 | Phase 3 Production window W-PHASE3-1 — STOPPED_NOTHING_CHANGED (C gate: /wp-cron.php 200 under maintenance) | evidence dir ~/releases/step15-2574c7dc-20261004T195613Z/evidence/phase3-P3-20261004T195806Z-aadfd36e (file list 32fb0148…); PG1-LIVE-MANIFEST d19a79de…; .maintenance 4b9265b9… | 2026-10-04T19:59:59Z |
 | `WP1-V33-CGATE-v1.md` (dashboard control/wp1-v33-cgate-v1) | 179d5c2c9188af9c03bffaf0ede6f2f316689526b8e653a1e88f534451489b15 | issued 2026-10-04T20:34:45Z |
+| fast-track directives (dashboard control/transfer-fasttrack-v1, lane-b-p4-t1-t2-v1, lane-c-public-transfer-booking-v1, lane-d-theme-final-v2) | 9bd6b188… / ee705320… / 4d6d8079… / c10664f2… | issued 2026-10-04T20:40:52Z |
