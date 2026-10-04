@@ -67,3 +67,4 @@
 | `LANE-D-THEME-FINAL-v3.md` (dashboard control/lane-d-theme-final-v3 + theme row inline) | 5910068afbc6ba31978c4531b01286aaa854ea34f799567d288290371c808d96 | issued 2026-10-04T20:52:52Z |
 | `LANE-D-THEME-FINAL-v3-A1.md` (dashboard control/lane-d-theme-final-v3-a1 + theme row inline) | 5618efef5ff414bad5138a1196796e1d6753e8ebdf4fd38d943eade916a19137 | issued 2026-10-04T21:03:58Z |
 | `COMMERCIAL-APPROVAL-PACK-v1.md` directive (dashboard control/commercial-approval-pack-v1; Lane F A–C, Lane C D–E) | 213ae3cac4b0d17d06fedd806c2ed5f77b05f296a73607350576edb342dd58c2 | issued 2026-10-04T21:15:43Z |
+| `LANE-B-COMPOSITION-R1-v1.md` (dashboard control/lane-b-composition-r1-v1; R1 Phase-4-only staging + H1; R2 not chosen) | 2860849ffc87167cb57649627e9c9f444299ac4e1afbe6437f5b40388ad2410a | issued 2026-10-04T21:38:34Z |

@@ -74,3 +74,4 @@ NEXT EXACT ACTION: BUILDER ack WP1-V32-v1 → V32_COMMITTED (parent 3578249c, PA
 control/review-request-wp1-v32 → Lane E GO → READY → owner Phase 3 gate (G1 stop).
 TOP EVIDENCE: EVIDENCE-INDEX.md.
 BOOT: capsule → status/current → DECISIONS.md → verify accessible repo HEADs → reconcile; mismatch → STOP.
+- 2026-10-04T21:38:34Z LANE-B-COMPOSITION-R1-v1 issued (Phase 4 stages only its own closure; preflight checks Production Phase-3 set == frozen V3.3; re-check at V33_FROZEN). Commercial pack A/B/C/E READY, D (OD-4) pending from Lane C.
