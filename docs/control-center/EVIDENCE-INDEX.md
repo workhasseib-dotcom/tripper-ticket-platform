@@ -73,3 +73,4 @@
 | `COMMERCIAL-PACK-ASSEMBLY-v1.md` (Lane F full-file assembly, documentation only) | 00c7809a57ab7a6b3a061d9d563e516f3b5d047d0709c04085d440b9ceed1119 | issued 2026-10-04T22:14:42Z |
 | `TRIAGE-PAY-RECOVER-1-v1.md` (Lane C read-only triage, payment_recover invalid_schedule 20:00Z) | a1aa643f0a00dbdc5a9e85dc882307babce73589490dcca30b250a6bed72688d | issued 2026-10-04T22:14:42Z |
 | `REVIEW-REQUEST-PUBLIC-BOOKING-v1.md` (dashboard control/review-request-public-booking-v1; candidate 8fb22f70, rank 3) | a6f2d83dfa6c312719ae351c6cd4e724dc7a919fd7f320e89e1441443dad9a2a | issued 2026-10-04T22:47:38Z |
+| `OWNER-TRANSFER-PRICING-v1.md` (owner direct override; dashboard control/owner-transfer-pricing-v1) | 66dc9286785ccb3bdc30da7f2ec803fbd5ccba8b940e7f81ad8aef28371c139e | issued 2026-10-04T22:50:14Z |

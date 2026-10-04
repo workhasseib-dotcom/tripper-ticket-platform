@@ -3,6 +3,8 @@
 Assembled by the controller 2026-10-04T22:13:03Z from AGENT_DIRECT section deliveries. Owner decides; nothing below is
 decided on the owner's behalf. Production writes: 0. No price, zone, capacity or rule below was created by the controller.
 
+> **SUPERSEDED IN PART (2026-10-04T22:50:14Z, OWNER-TRANSFER-PRICING-v1):** the owner ruled that the 264-row pack (§1 rows 1, 1b and 3) is NOT the final public pricing source; the candidate source is THE_AllPrices_v2.xlsx (see OWNER-TRANSFER-PRICING-v1.md). Rows 4 (OD-4) and 5 (OD-7) remain open as written. Zone geometry (row 2) is re-checked by Lane F against the new source's zones. The full-file assembly (§4) is CANCELLED.
+
 | Section | Source (owner machine) | sha256 | Delivered |
 |---|---|---|---|
 | A rates (OQ-GEO-16), B zones, C OD-GEO-5 | `D:/travelhub-platform-worktrees/backend-core/lane-f/commercial-pack/COMMERCIAL-PACK-LANE-F-ABC.md` (+ `A-rates-264.csv` ae89e6ae…, `B-zones-11.csv` 4d62a7ba…, `C-od-geo-5-28-routes.csv` c49cb67a…, map with OSM attribution; `SHA256SUMS` 6cb70e11…) | 6f8f65c6b75a6c8d1f14de8b8ed6260ec9b297f01101d52185eecd804f9ed31a | Lane F 21:26:56Z |
