@@ -38,3 +38,9 @@
 | Lane F RED_SEA pack (owner machine) | geo-lane/SHA256SUMS ef5c9848208b267e95e071e496648d6c02c67f2a1c9632268cfeb3553aff286b (pre-A2) | relayed via dashboard |
 | Travel OS fast-track pack (dashboard control/travel-os-fast-track-v1) | 6a744721f734a884d506179c862eea2ee2f7d17101b17d5670225f12c1f4393b | issued 2026-10-04T10:47:44Z |
 | review-changes package (dashboard control/review-changes-v1) | 7ff4450207fd18a92d029fd1463203bc80c676c1aedba122bf8f7e887a4b572a | issued 2026-10-04T10:58:38Z |
+| review request (dashboard control/review-request-geo-red-sea-delta-a2-v1) | d4eb4f779f862877c8bc6566183732e911b7238a0cda7d0fe238b161db18c9e0 | issued 2026-10-04T12:19:51Z |
+| review request (dashboard control/review-request-r5p1-delta-v1) | 8a9a660cbc3ab9a4587bb599b00114d8363d3ef0e850dc21065d8fda20ad7aed | issued 2026-10-04T12:48:00Z |
+| review-changes (dashboard control/review-changes-geo-da1-v1) | 1bf3b8150b6819102aaace39340d67520a22970a3fff39abd62197349d293de7 | issued 2026-10-04T12:48:00Z |
+| Travel OS OS-2 bundle (P2 Transfers, head 064a08f; REVIEW_PASS final) | a711d3cff776254501e82e4b294e8a81951ca19d5900a3c7c0d59fca6812283a; review f9288911faf49b2f1edd4354dd967bf5e4b3295446c61c23443a9f8eaf10dedc | delivered to owner 2026-10-04T13:15Z |
+| Travel OS OS-3 bundle (connector framework + Intui harness, head cca3517; REVIEW_PASS) | e34aeaa694a586995a56be178ed00deaf784bf40ea272a43269266318c3628dc; review 49e47f8beb34685f4f5258072a7199b1afa7237b4572e76ae5b12c4b9c07b2cf | delivered to owner 2026-10-04T12:28Z |
+| Travel OS OS-4 bundle (P4 ops DRAFT contracts, head cba9149; REVIEW_PASS final) | 5a9254406cba2aa030c7595dd79e6e23c3f68326e1f67f1e2124ecc5e2ed79a0; review ab7bf0ac2822f900200b2091266db204a22d45c40ceba33806c0eba586e4686f | delivered to owner 2026-10-04T12:58Z |
