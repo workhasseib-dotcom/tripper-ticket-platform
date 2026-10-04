@@ -33,3 +33,6 @@
 | `REVIEW-REQUEST-PHASE4-R5P1-v1.md` (dashboard control/review-request-phase4-r5p1-v1) | d8f24e5df4fafb07f34e8938e682e6078c4b82f112a4a5bf8d0bff8f3929ed94 | issued 2026-10-03T23:16:21Z |
 | war-room package (dashboard control/lane-f-hotel-geo-v1) | 5011c6964419e42fb81b251752854900f578ab498293d5771deb58cfad3b7d09 | issued 2026-10-04T10:02:13Z |
 | war-room package (dashboard control/lane-f-hotel-geo-v1-a1) | 0b4d676fa94aceac64550414e135e6be07f1596c674f21a895f87d6640fa9ab3 | issued 2026-10-04T10:05:45Z |
+| war-room package (dashboard control/lane-f-hotel-geo-v1-a2) | 72b264d12df7c60afb35b6af2e94dd22ccf66e2de51c3d034787ffe86cf2af2d | issued 2026-10-04T10:31:10Z |
+| review request (dashboard control/review-request-geo-red-sea-v1) | c3d355c70a4f725d7962e8dea1f0b6d7be3c4480c77634af34b8a637d57807aa | issued 2026-10-04T10:31:10Z |
+| Lane F RED_SEA pack (owner machine) | geo-lane/SHA256SUMS ef5c9848208b267e95e071e496648d6c02c67f2a1c9632268cfeb3553aff286b (pre-A2) | relayed via dashboard |

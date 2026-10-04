@@ -23,7 +23,7 @@ exposure (P0); OD-3 order #457 real/test; OD-4..OD-7 (P1).
 
 MODE: GO-LIVE WAR ROOM. Lanes: A BUILDER (critical path) · B Phase 4 prep (PACK_READY, sha256 9b3cb389…) · C core closure
 (QUEUE_READY, sha256 ec312882…) · D Theme final prep (not acked) · E reviewer (acked; Phase 4 / R5P-1 request not picked
-up) · F Hotel geo / zone intelligence (non-blocking, read-only; OD-GEO-1..3 decided, A1; Red Sea first). Packages control/lane-*-v1 + control/war-room-common-v1. production_lock is controller-only; one window at a time.
+up) · F Hotel geo / zone intelligence (non-blocking, read-only; OD-GEO-1..3 decided, A1 + A2; RED_SEA pack in Lane E queue; Sinai prep). Packages control/lane-*-v1 + control/war-room-common-v1. production_lock is controller-only; one window at a time.
 
 CONTROL CENTER: repo private (PRIVATE_VERIFIED); incident CC-SEC-1 CONTAINED; commit author = owner-approved noreply.
 CONTROLLER LOOP: check-in every ~30 min while Lane A runs (120 min when only waiting on the owner): ack, SHA lineage,
@@ -34,7 +34,7 @@ unexpected Production mutation · unreconciled SHA change · READY_FOR_PHASE_3_O
 provable (+ ack-timeout relay, owner being the only route to BUILDER).
 
 OWNER DECISIONS: DECISIONS.md — MCC-001, MCC-002, STEP15-PHP, STEP15-O1..O4, WP1-RECON, WP1-V3-GO, WP1-V3-C4, WP1-V31,
-WP1-V32-CLOSURE, LANE-F-GEO, LANE-F-OD-GEO, WAR-ROOM, OWNER-PRIORITY, GO-LIVE, CC-SEC-1, CC-AUTHOR, TOS-R17, TOS-R18.
+WP1-V32-CLOSURE, LANE-F-GEO, LANE-F-OD-GEO, LANE-F-RED-SEA, WAR-ROOM, OWNER-PRIORITY, GO-LIVE, CC-SEC-1, CC-AUTHOR, TOS-R17, TOS-R18.
 DO-NOT-TOUCH: no Production writes (read-only fingerprints only); Smart App Control stays ON; one Production gate at a
 time; no work on 4aee2af4 / 418e93c6 / 49f9b05f beyond read-only reference; UOI-1 HOLD; P14-J frozen at c5a69bd; relayed
 facts stay RELAYED_TRANSCRIPT; UTC from the runtime clock only; no history rewrite in this repo.
