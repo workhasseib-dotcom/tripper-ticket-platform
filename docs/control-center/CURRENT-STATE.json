@@ -26,14 +26,14 @@
       "PROJECT": "Travel Hub Egypt",
       "SESSION_ID": "session_0167GNHjZmbuWWwYyChej2og",
       "SESSION_CAPSULE_VERSION": 3,
-      "UPDATED_AT": "2026-10-03T21:40:36Z",
+      "UPDATED_AT": "2026-10-04T07:28:46Z",
       "WORKSTREAM": "Transfer Step15 (WP-1 → WP-3)",
-      "CURRENT_GATE": "CANDIDATE_V31_BUILD (WP-1)",
+      "CURRENT_GATE": "CANDIDATE_V32_BUILD (WP-1, FINAL)",
       "STATUS": "RUNNING",
       "BASE_SHA": "8e364c0a2e46907a658f2f9678e6d27f6f50b0c2",
-      "CURRENT_SHA": "a8da1c763de455408ad7f0ce048b290885a7a20f",
-      "LAST_RESULT": "Clone w-a8da1c76-p3 = DIAGNOSTIC_RUN_ONLY (P1/P2/residue/observation/C3 PASS; harness defects F1 db-export false negative, F2 monitor URL accumulation)",
-      "NEXT_ACTION": "BUILDER: Candidate-v3.1 (F1, F2, tests) on a8da1c76 → chain → completely new fresh clone P0–P6 → fresh independent review",
+      "CURRENT_SHA": "3578249c95d34530e2418335e0e670b5cf07d886",
+      "LAST_RESULT": "Candidate-v3.1 3578249c (F1+F2, rehearsal-only): targeted 150/150, tooling 510/510, regression 3 Tour only, freeze PASS; clean rerun P0/P1/P2 PASS, stopped at P3 id-record-loss (delete guard zero-GMT, fail-closed RUNTIME_TOOLING_BUG) → owner: V3.2 final",
+      "NEXT_ACTION": "BUILDER: V3.2 guard fix + PAYLOAD_TREE → one clean cycle with CLASS 1–4 → Lane E GO/NO-GO → READY → owner Phase 3 gate",
       "BLOCKER": null,
       "OWNER_DECISION_REQUIRED": null,
       "PRODUCTION_MUTATION": false,
@@ -46,7 +46,7 @@
         "4aee2af42a776a23cf4861639adb1f167af081d4": "NON_CANONICAL / SUPERSEDED_BY_OWNER_RECONCILIATION (evidence preserved, incl. p3-getent-gate.sh and 22/22 getent matrix)",
         "418e93c68d0f91d371ff855846da05cdea021542": "SUPERSEDED BASE (common parent; evidence preserved)"
       },
-      "ACTIVE_PACKAGE": "WP1-V31-v1 (control/wp1-v31-v1, sha256 189137cc7ce4be737f581637153b4914745edbf068d3e1cb4631215ed9e7e960; issued 2026-10-03T21:40:36Z)",
+      "ACTIVE_PACKAGE": "WP1-V32-v1 (control/wp1-v32-v1, sha256 ad89c258fb55bdfd957e0cc014a0805905a7e4f62f3630c150c98bcc0a5b994b; issued 2026-10-04T07:28:46Z)",
       "CANCELLED_PACKAGES": [
         "WP1-DIAG-v1 (on 4aee2af4)"
       ],
@@ -159,7 +159,7 @@
     "Step15 / WordPress / Theme repositories are not reachable from the controller: their SHAs stay RELAYED_TRANSCRIPT",
     "Earlier dashboard events labelled 'anonymous API' were proxy-authenticated (session proxy injects an app token); only the unauthenticated web check is anonymous"
   ],
-  "updated_at": "2026-10-03T22:22:36Z",
+  "updated_at": "2026-10-04T07:28:46Z",
   "production_baselines": {
     "transfer_runtime": "b1111b55f36a28def5c8cc8d2e3fa43d6ba5df1d",
     "inquiry": "9ccc25a9e41c457b0b525d969015b0675f2924f6",
