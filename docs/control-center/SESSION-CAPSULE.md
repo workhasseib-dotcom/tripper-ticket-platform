@@ -1,40 +1,44 @@
-# SESSION CAPSULE — Travel OS agent (v7, 2026-10-03T22:22:36Z)
+# SESSION CAPSULE — Travel OS agent (v8, 2026-10-04T07:28:46Z)
 
 MISSION: TRAVEL HUB EGYPT WORDPRESS 1.0 FULL PRODUCTION LIVE (owner GO-LIVE directive). Completion only at PRODUCTION_ACCEPTED.
 ORDER: G1 Step15 Phase 3 → READY (stop for owner approval) → G2 Phase 3 Production → G3 Transfer Booking / Phase 4 →
 TRANSFERS PRODUCTION COMPLETE → G4 Travel Hub core (R5P-1 gate) → G5 final Theme → G6 final regression + acceptance.
 HOLD: UOI-1, P14-J, Travel OS expansion, Tripper Ticket, new features, brand exploration, optional integrations, cleanup.
 
-PRODUCTION TRUTH (relayed): WordPress LIVE/HEALTHY; Tours LIVE 144/144 Woo containers; Hotels LIVE; Inquiry LIVE
-(R5H2-F2); Transfer Phase 1+2 PASS; T2 OFF; Transfer Booking OFF; proxy ABSENT. Production mutation since: NONE.
+PRODUCTION TRUTH (relayed + Lane B read-only 22:41Z): WordPress LIVE/HEALTHY; Tours LIVE 144/144 Woo containers; Hotels
+LIVE; Inquiry LIVE (R5H2-F2); Transfer Phase 1+2 PASS; T2 OFF; Transfer Booking OFF; proxy ABSENT; real order #457 +
+1 Booking + 1 Ops job since 12:52Z (never residue). Production mutation since: NONE.
 PRODUCTION BASELINES (per surface, relayed): transfer_runtime b1111b55f36a…; inquiry 9ccc25a9e41c…; theme NOT_FINAL_PRODUCTION.
 
-CURRENT WORKSTREAM: Step15 Phase 3 (WP-1 / G1). CURRENT GATE: CANDIDATE_V31_BUILD. STATUS: RUNNING (BUILDER).
-LINEAGE: 8e364c0a (canonical base) → Candidate-v3 a8da1c76 (C1–C4; targeted 138/138, tooling 498/498, regression 3 Tour
-only, frozen tree 04247036) → Candidate-v3.1 pending (F1 db-export false negative, F2 monitor URL isolation, tests only).
-DIAGNOSTIC ONLY: clone w-a8da1c76-p3 (never CLONE_PROVEN / ACCEPTANCE / READY; P3 cascade INVALID). Stopped clone
-w-8e364c0a-p3 = evidence only.
-ACTIVE PACKAGE: WP1-V31-v1 (sha256 189137cc…). READY only from a clean full rerun (new clone P0–P6 + fresh review).
+CURRENT WORKSTREAM: Step15 Phase 3 (WP-1 / G1). CURRENT GATE: CANDIDATE_V32_BUILD (FINAL). STATUS: RUNNING (BUILDER).
+LINEAGE: 8e364c0a → a8da1c76 (C1–C4) → 3578249c (F1+F2, rehearsal-only; clean rerun P0/P1/P2 PASS, stopped at P3
+id-record-loss: delete guard zero-GMT, fail-closed) → V3.2 pending (bounded delete-guard fix, PAYLOAD).
+49f9b05f NON_CANONICAL. Clones w-8e364c0a-p3 / w-a8da1c76-p3 / w-3578249c-p3 = evidence only.
+ACTIVE PACKAGE: WP1-V32-v1 (sha256 ad89c258…) — FINAL candidate, one clean cycle, CLASS 1–4 findings, GO/NO-GO on
+Production safety. PAYLOAD frozen separately (PAYLOAD_TREE); rehearsal-only changes keep payload lineage. No new
+candidate without CLASS 1 + owner decision.
 READY_FOR_PHASE_3_OWNER_GATE: NO. Phase 3 Production execution NOT AUTHORIZED.
-MODE: GO-LIVE WAR ROOM (target: WordPress 1.0 PRODUCTION ACCEPTED today). Lanes: A BUILDER (critical path) · B Phase 4
-prep · C core closure queue · D Theme final prep · E fresh reviewer standby — packages control/lane-*-v1 +
-control/war-room-common-v1. production_lock (status/current) is controller-only; one Production window at a time.
-B/C/E need one owner relay to start (no reachable peer agents from the controller).
+OPEN OWNER ITEMS: Transfers 1.0 scope (Phase 4 = T2 ON only, no public journey); OD-1 S0 key custody (P0); OD-2 host
+exposure (P0); OD-3 order #457 real/test; OD-4..OD-7 (P1).
 
-CONTROL CENTER: repo private (PRIVATE_VERIFIED 19:13:14Z); incident CC-SEC-1 CONTAINED (full-history scan clean);
-controlled writes resumed; commit author = owner-approved noreply identity (CC-AUTHOR).
-CONTROLLER LOOP: check-in every ~30 min on the dashboard transfer row (ack of the active package, SHA lineage, commit scope,
-READY, Production). ≥60 min without ack → CONTROL_PLANE_BLOCK / BUILDER_ACK_TIMEOUT + compact wakeup handoff to owner.
-RETURN TO OWNER ONLY ON: Production authorization · owner policy/business decision · review BLOCK needing owner action ·
-unexpected Production mutation · unreconciled canonical SHA change · READY_FOR_PHASE_3_OWNER_GATE = YES · rollback/safety
-not provable (+ BUILDER ack-timeout hand-off, owner being the only route to BUILDER).
+MODE: GO-LIVE WAR ROOM. Lanes: A BUILDER (critical path) · B Phase 4 prep (PACK_READY, sha256 9b3cb389…) · C core closure
+(QUEUE_READY, sha256 ec312882…) · D Theme final prep (not acked) · E reviewer (acked; Phase 4 / R5P-1 request not picked
+up). Packages control/lane-*-v1 + control/war-room-common-v1. production_lock is controller-only; one window at a time.
 
-OWNER DECISIONS: DECISIONS.md — MCC-001, MCC-002, STEP15-PHP, STEP15-O1..O4, WP1-RECON, WP1-V3-GO, WP1-V3-C4, WP1-V31, WAR-ROOM, OWNER-PRIORITY, GO-LIVE, CC-SEC-1,
-CC-AUTHOR, TOS-R17, TOS-R18.
-DO-NOT-TOUCH: no Production writes (O-4 read-only only); Smart App Control stays ON; one Production gate at a time;
-no work on 4aee2af4 / 418e93c6 beyond read-only reference; UOI-1 HOLD; P14-J frozen at c5a69bd; relayed facts stay
-RELAYED_TRANSCRIPT; UTC from the runtime clock only; no history rewrite in this repo.
-NEXT EXACT ACTION: diagnostic clone completes → BUILDER ack WP1-V31-v1 → V31_COMMITTED (parent a8da1c76, F1/F2 scope)
-→ chain → new fresh clone P0–P6 → review → READY → owner Phase 3 gate (G1 stop).
+CONTROL CENTER: repo private (PRIVATE_VERIFIED); incident CC-SEC-1 CONTAINED; commit author = owner-approved noreply.
+CONTROLLER LOOP: check-in every ~30 min while Lane A runs (120 min when only waiting on the owner): ack, SHA lineage,
+commit scope (PAYLOAD/REHEARSAL), CLASS of findings, READY, Production. Write control/review-request-wp1-v32 when the
+clean cycle closes.
+RETURN TO OWNER ONLY ON: Production authorization · owner policy/business decision · CLASS-1 finding / review NO-GO ·
+unexpected Production mutation · unreconciled SHA change · READY_FOR_PHASE_3_OWNER_GATE = YES · rollback/safety not
+provable (+ ack-timeout relay, owner being the only route to BUILDER).
+
+OWNER DECISIONS: DECISIONS.md — MCC-001, MCC-002, STEP15-PHP, STEP15-O1..O4, WP1-RECON, WP1-V3-GO, WP1-V3-C4, WP1-V31,
+WP1-V32-CLOSURE, WAR-ROOM, OWNER-PRIORITY, GO-LIVE, CC-SEC-1, CC-AUTHOR, TOS-R17, TOS-R18.
+DO-NOT-TOUCH: no Production writes (read-only fingerprints only); Smart App Control stays ON; one Production gate at a
+time; no work on 4aee2af4 / 418e93c6 / 49f9b05f beyond read-only reference; UOI-1 HOLD; P14-J frozen at c5a69bd; relayed
+facts stay RELAYED_TRANSCRIPT; UTC from the runtime clock only; no history rewrite in this repo.
+NEXT EXACT ACTION: BUILDER ack WP1-V32-v1 → V32_COMMITTED (parent 3578249c, PAYLOAD/REHEARSAL map) → one clean cycle →
+control/review-request-wp1-v32 → Lane E GO → READY → owner Phase 3 gate (G1 stop).
 TOP EVIDENCE: EVIDENCE-INDEX.md.
 BOOT: capsule → status/current → DECISIONS.md → verify accessible repo HEADs → reconcile; mismatch → STOP.

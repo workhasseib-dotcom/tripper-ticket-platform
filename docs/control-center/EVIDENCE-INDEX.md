@@ -30,4 +30,4 @@
 | war-room package (dashboard control/lane-d-theme-final-v1) | 3f6f7a7230ed67605d7f164d4e6023dd850e563aaca1347c42f394de7fe87f71 | issued 2026-10-03T22:22:36Z |
 | war-room package (dashboard control/lane-e-review-v1) | 435d794b2ce54302f2f428b18134e0ee3785063de451ab343c99f895dfccd4a7 | issued 2026-10-03T22:22:36Z |
 | `WP1-V32-v1.md` (FINAL Phase-3 candidate package; dashboard control/wp1-v32-v1) | ad89c258fb55bdfd957e0cc014a0805905a7e4f62f3630c150c98bcc0a5b994b | issued 2026-10-04T07:28:46Z |
-| `REVIEW-REQUEST-PHASE4-R5P1-v1.md` (dashboard control/review-request-phase4-r5p1-v1) | d8f24e5df4fafb07d884e8938e682e6078c4b82f112a4a5bf8d0bff8f3929ed94 | issued 2026-10-03T23:16:21Z |
+| `REVIEW-REQUEST-PHASE4-R5P1-v1.md` (dashboard control/review-request-phase4-r5p1-v1) | d8f24e5df4fafb07f34e8938e682e6078c4b82f112a4a5bf8d0bff8f3929ed94 | issued 2026-10-03T23:16:21Z |
