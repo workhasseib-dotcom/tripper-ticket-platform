@@ -23,6 +23,9 @@ control/owner-hold-od1-od2-v1 (Lane C) → then final GO pack. Phase 3 Productio
 HOLD RESULTS 15:14Z (returned to owner 15:23Z): OD-1 NOT_FOUND — backups encrypted to subkey A1C3F0875B0C3D90, private
 key on no machine/server, no off-host copy → no proven restorable backup (P0). OD-2 SAME_USER — Travel Hub + Hajj + QMS +
 ops share one hosting account (read/write across apps); public Hajj source zip HTTP 200 (P0). PG-3 recorded. Owner decides.
+OWNER RESOLVE 15:25Z (PHASE3-HOLD-RESOLVE): OD-1 re-key + fresh backup + streaming restore proof; OD-2 C1 + C2; shared account
+accepted temporarily after C1+C2, C6 mandatory post-go-live. production_lock W-HOLD-1 (Lane C) opened 15:27:08Z.
+BUILDER prepares GO-pack inputs read-only. Phase 3 window only on owner's final GO.
 OPEN OWNER ITEMS: Transfers 1.0 scope (Phase 4 = T2 ON only, no public journey); OD-1 S0 key custody (P0); OD-2 host
 exposure (P0); OD-3 order #457 real/test; OD-4..OD-7 (P1).
 

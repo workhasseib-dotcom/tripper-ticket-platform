@@ -52,3 +52,5 @@
 | review-changes (dashboard control/review-changes-r5p1-dr1-v1) | 547cca288fde54ef2a04b74648fcf76dab4c9020f4512ea0c3299e03320f6d02 | issued 2026-10-04T14:51:30Z |
 | review request (dashboard control/review-request-phase4-delta-v1) | 5902656e14d255452b22dac1ba3b5cc6506f866373dd5469892d478de25adde0 | issued 2026-10-04T15:23:14Z |
 | review request (dashboard control/review-request-geo-da1-recheck-v1) | e7bcb9f73d602a0c7b36865461b149e30fd32496e93092e928f77b486c241da5 | issued 2026-10-04T15:23:14Z |
+| `OWNER-HOLD-RESOLVE-v1.md` (dashboard control/owner-hold-resolve-v1; production_lock W-HOLD-1) | 0a587988f53afe9cb0d20df7111d5ccb8a865025ebfadb43d01b4a8b580bebf1 | issued 2026-10-04T15:27:08Z |
+| `PHASE3-GOPACK-PREP-v1.md` (dashboard control/phase3-gopack-prep-v1) | 54fd30a37979233987209d4cff344ca4bb58dc20dc18813856b189f9a44dc217 | issued 2026-10-04T15:27:08Z |
