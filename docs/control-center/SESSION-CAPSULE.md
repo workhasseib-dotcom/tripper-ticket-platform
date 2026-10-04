@@ -26,6 +26,9 @@ ops share one hosting account (read/write across apps); public Hajj source zip H
 OWNER RESOLVE 15:25Z (PHASE3-HOLD-RESOLVE): OD-1 re-key + fresh backup + streaming restore proof; OD-2 C1 + C2; shared account
 accepted temporarily after C1+C2, C6 mandatory post-go-live. production_lock W-HOLD-1 (Lane C) opened 15:27:08Z.
 BUILDER prepares GO-pack inputs read-only. Phase 3 window only on owner's final GO.
+W-HOLD-1 CLOSED 19:20:06Z (verified). OD-1 CLOSED (first restorable backup 20261004T184648Z-weekly, subkey
+98350B1C4AF531E7); C2 OWNER_ACCEPTED; Hajj = external link only. FINAL-PHASE3-GOPACK-v1 returned 19:20:58Z (5aa9f154…);
+BUILDER to publish W0–W9 to control/phase3-gopack-inputs-v1. Phase 3 only on explicit owner FINAL GO.
 OPEN OWNER ITEMS: Transfers 1.0 scope (Phase 4 = T2 ON only, no public journey); OD-1 S0 key custody (P0); OD-2 host
 exposure (P0); OD-3 order #457 real/test; OD-4..OD-7 (P1).
 

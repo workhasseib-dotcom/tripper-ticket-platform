@@ -54,3 +54,8 @@
 | review request (dashboard control/review-request-geo-da1-recheck-v1) | e7bcb9f73d602a0c7b36865461b149e30fd32496e93092e928f77b486c241da5 | issued 2026-10-04T15:23:14Z |
 | `OWNER-HOLD-RESOLVE-v1.md` (dashboard control/owner-hold-resolve-v1; production_lock W-HOLD-1) | 0a587988f53afe9cb0d20df7111d5ccb8a865025ebfadb43d01b4a8b580bebf1 | issued 2026-10-04T15:27:08Z |
 | `PHASE3-GOPACK-PREP-v1.md` (dashboard control/phase3-gopack-prep-v1) | 54fd30a37979233987209d4cff344ca4bb58dc20dc18813856b189f9a44dc217 | issued 2026-10-04T15:27:08Z |
+| Lane C HOLD-RESOLVE-RESULT.md (owner machine) — W-HOLD-1 complete | a345cfa0… (SUMS 7a1edb31…) | 2026-10-04T19:12:53Z |
+| Fresh backup set 20261004T184648Z-weekly (6 artifacts, subkey 98350B1C4AF531E7) — restore proof PASS | key primary 2D8721387F9721784AB452B0FBD0619C66869377 | 2026-10-04T19:07:53Z |
+| Lane E REVIEW-RESULT-PHASE4-DELTA-v1 (PASS) / REVIEW-RESULT-GEO-DA1-RECHECK-v1 (PASS) | e83438e6… / b59f82e7… | 2026-10-04T19:06Z |
+| BUILDER PHASE3-GOPACK-INPUTS.md (owner machine) | 4f75930e5ddeebd7b1eac149b74f4ff7dd107b804d1852aa80a46541e13194a9 | 2026-10-04T15:45:00Z |
+| `FINAL-PHASE3-GOPACK-v1.md` (dashboard control/final-phase3-gopack-v1) | 5aa9f15458460134969e4a3c28153f36953beb76075cdd2d584281497e01e92c | returned to owner 2026-10-04T19:20:58Z |
