@@ -35,6 +35,9 @@ PHASE 3 PRODUCTION RESULT (window amended to 19:50–21:05Z): STOPPED_NOTHING_CH
 excluded GET /wp-cron.php with credential → 200 under .maintenance (13/13). Reviewed containment removed .maintenance; no data
 write; ~92 s public 503; W0–W3 done (in scope), W4–W9 not executed; site verified safe 20:01Z; lock closed 20:06Z. Cause
 UNVERIFIED; proposed CLASS 2. Owner decision required (diagnosis / reviewer classification / next window).
+OWNER 20:34Z (WP1-V33-CGATE): CLASS 2 accepted, root cause = LiteSpeed early empty 200 on /wp-cron.php; ONE gate-only fix
+candidate V3.3 on 2574c7dc (control/wp1-v33-cgate-v1, 179d5c2c…) → targeted + negatives + regression + PAYLOAD_TREE diff
+(business payload unchanged) → Lane E → short retry GO pack (proven backup + refreshed PG-1). No retry without owner GO.
 OPEN OWNER ITEMS: Transfers 1.0 scope (Phase 4 = T2 ON only, no public journey); OD-1 S0 key custody (P0); OD-2 host
 exposure (P0); OD-3 order #457 real/test; OD-4..OD-7 (P1).
 
