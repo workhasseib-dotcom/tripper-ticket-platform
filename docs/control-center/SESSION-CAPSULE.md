@@ -17,7 +17,9 @@ id-record-loss: delete guard zero-GMT, fail-closed) → V3.2 pending (bounded de
 ACTIVE PACKAGE: WP1-V32-v1 (sha256 ad89c258…) — FINAL candidate, one clean cycle, CLASS 1–4 findings, GO/NO-GO on
 Production safety. PAYLOAD frozen separately (PAYLOAD_TREE); rehearsal-only changes keep payload lineage. No new
 candidate without CLASS 1 + owner decision.
-READY_FOR_PHASE_3_OWNER_GATE: NO. Phase 3 Production execution NOT AUTHORIZED.
+V3.2 2574c7dc: acceptance cycle COMPLETE; Lane E REVIEW_GO 14:12:15Z; OWNER-PHASE3-PACK-v1 returned 14:16:57Z.
+OWNER HOLD (PHASE3-HOLD): resolve OD-1 (restore key) + OD-2 (host exposure, read-only) + PG-3 provenance via
+control/owner-hold-od1-od2-v1 (Lane C) → then final GO pack. Phase 3 Production execution NOT AUTHORIZED.
 OPEN OWNER ITEMS: Transfers 1.0 scope (Phase 4 = T2 ON only, no public journey); OD-1 S0 key custody (P0); OD-2 host
 exposure (P0); OD-3 order #457 real/test; OD-4..OD-7 (P1).
 

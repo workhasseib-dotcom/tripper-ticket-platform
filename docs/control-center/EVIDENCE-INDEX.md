@@ -47,3 +47,4 @@
 | control/review-request-wp1-v32 (BUILDER, on owner instruction) + controller addendum control/review-request-wp1-v32-ctl-addendum-v1 | e0adc6d70941e74e14289c9658e1170c392fe4d968ccda9c2f0f077270ca3ecf; addendum ac63f58e2088cc1c3dd8c7c0c71a54a183f88bc623d35c08c23ec7272e14455c | issued 2026-10-04T13:46:00Z / 13:48:15Z |
 | Lane E REVIEW-RESULT-WP1-V32.md — REVIEW_GO (CLASS 1 = 0, CLASS 2 = 1, CLASS 3 = 7) | 28c419f0e26307e66cb80fcd98c5fa073552d94b30c9d8150c536a6c8015b1b0 | 2026-10-04T14:12:15Z (owner machine) |
 | `OWNER-PHASE3-PACK-v1.md` (dashboard control/owner-phase3-pack-v1) | 0e0d3e7c1f06af69a5969796a985f419210189bed972cea5374a68510b0261ad | returned to owner 2026-10-04T14:16:57Z |
+| `OWNER-HOLD-OD1-OD2-v1.md` (dashboard control/owner-hold-od1-od2-v1) | aaa150286d3202eb5d05a03981446f0958127476b650424b27dcfc5b3f522873 | issued 2026-10-04T14:21:31Z |
