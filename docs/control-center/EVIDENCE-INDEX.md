@@ -59,3 +59,5 @@
 | Lane E REVIEW-RESULT-PHASE4-DELTA-v1 (PASS) / REVIEW-RESULT-GEO-DA1-RECHECK-v1 (PASS) | e83438e6… / b59f82e7… | 2026-10-04T19:06Z |
 | BUILDER PHASE3-GOPACK-INPUTS.md (owner machine) | 4f75930e5ddeebd7b1eac149b74f4ff7dd107b804d1852aa80a46541e13194a9 | 2026-10-04T15:45:00Z |
 | `FINAL-PHASE3-GOPACK-v1.md` (dashboard control/final-phase3-gopack-v1) | 5aa9f15458460134969e4a3c28153f36953beb76075cdd2d584281497e01e92c | returned to owner 2026-10-04T19:20:58Z |
+| control/phase3-gopack-inputs-v1 (BUILDER, verbatim W0–W9 + PG-1 tables) | doc a1a13eb1…; W0–W9 table 398fd2f7efc31658689dcc09315d8152de84206abea87ff302fe692ec643074d; PG-1 table d00a1fab5ea4484c65e50c4d1403cd70b7c2c1567100922e377e877b1bcea2ad (controller recomputed = published) | 2026-10-04T19:31:12Z |
+| `PHASE3-GO-v1.md` (dashboard control/phase3-go-v1; production_lock W-PHASE3-1 → BUILDER) | 530742d535396965e8ebacd773e353ba9a0e8f1ba9c6739ff840575e3040fe4f | issued 2026-10-04T19:43:41Z |

@@ -29,6 +29,8 @@ BUILDER prepares GO-pack inputs read-only. Phase 3 window only on owner's final 
 W-HOLD-1 CLOSED 19:20:06Z (verified). OD-1 CLOSED (first restorable backup 20261004T184648Z-weekly, subkey
 98350B1C4AF531E7); C2 OWNER_ACCEPTED; Hajj = external link only. FINAL-PHASE3-GOPACK-v1 returned 19:20:58Z (5aa9f154…);
 BUILDER to publish W0–W9 to control/phase3-gopack-inputs-v1. Phase 3 only on explicit owner FINAL GO.
+OWNER FINAL GO 19:40Z (PHASE3-FINAL-GO): window W-PHASE3-1 2026-10-04 21:00–22:15Z, lock → BUILDER, PG-1 + W0–W9 only
+(table 398fd2f7…, PG-1 d00a1fab…, source 4f75930e…). Monitor every 15 min in the window; STOP → owner; PASS → release lock + verdict.
 OPEN OWNER ITEMS: Transfers 1.0 scope (Phase 4 = T2 ON only, no public journey); OD-1 S0 key custody (P0); OD-2 host
 exposure (P0); OD-3 order #457 real/test; OD-4..OD-7 (P1).
 
