@@ -32,3 +32,4 @@
 | `WP1-V32-v1.md` (FINAL Phase-3 candidate package; dashboard control/wp1-v32-v1) | ad89c258fb55bdfd957e0cc014a0805905a7e4f62f3630c150c98bcc0a5b994b | issued 2026-10-04T07:28:46Z |
 | `REVIEW-REQUEST-PHASE4-R5P1-v1.md` (dashboard control/review-request-phase4-r5p1-v1) | d8f24e5df4fafb07f34e8938e682e6078c4b82f112a4a5bf8d0bff8f3929ed94 | issued 2026-10-03T23:16:21Z |
 | war-room package (dashboard control/lane-f-hotel-geo-v1) | 5011c6964419e42fb81b251752854900f578ab498293d5771deb58cfad3b7d09 | issued 2026-10-04T10:02:13Z |
+| war-room package (dashboard control/lane-f-hotel-geo-v1-a1) | 0b4d676fa94aceac64550414e135e6be07f1596c674f21a895f87d6640fa9ab3 | issued 2026-10-04T10:05:45Z |
