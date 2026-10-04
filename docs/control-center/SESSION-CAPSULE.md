@@ -38,7 +38,7 @@ unexpected Production mutation · unreconciled SHA change · READY_FOR_PHASE_3_O
 provable (+ ack-timeout relay, owner being the only route to BUILDER).
 
 OWNER DECISIONS: DECISIONS.md — MCC-001, MCC-002, STEP15-PHP, STEP15-O1..O4, WP1-RECON, WP1-V3-GO, WP1-V3-C4, WP1-V31,
-WP1-V32-CLOSURE, LANE-F-GEO, LANE-F-OD-GEO, LANE-F-RED-SEA, FAST-TRACK, WAR-ROOM, OWNER-PRIORITY, GO-LIVE, CC-SEC-1, CC-AUTHOR, TOS-R17, TOS-R18.
+WP1-V32-CLOSURE, LANE-F-GEO, LANE-F-OD-GEO, LANE-F-RED-SEA, FAST-TRACK, REVIEW-CHANGES-1, WAR-ROOM, OWNER-PRIORITY, GO-LIVE, CC-SEC-1, CC-AUTHOR, TOS-R17, TOS-R18.
 DO-NOT-TOUCH: no Production writes (read-only fingerprints only); Smart App Control stays ON; one Production gate at a
 time; no work on 4aee2af4 / 418e93c6 / 49f9b05f beyond read-only reference; UOI-1 HOLD; P14-J frozen at c5a69bd; relayed
 facts stay RELAYED_TRANSCRIPT; UTC from the runtime clock only; no history rewrite in this repo.
