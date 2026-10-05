@@ -1,4 +1,4 @@
-# PB-SCOPE-1.0A-1.0B-v1 — controller dependency / scope record (DRAFT — completed after Lane C's PB-DELTA-REPORT)
+# PB-SCOPE-1.0A-1.0B-v1 — SUPERSEDED by PB-RESCOPE-CROSS-SYSTEM-v1 (owner rejected 1.0A, 2026-10-05T02:20Z) — historical draft
 
 Opened 2026-10-05T02:04Z on the owner's instruction "LANE C BOUNDEDNESS FINDING — STOP BUILD". Production writes 0.
 

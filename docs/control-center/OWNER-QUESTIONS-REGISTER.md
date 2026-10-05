@@ -1,12 +1,17 @@
 # OWNER QUESTIONS REGISTER
 
-Rebuilt 2026-10-05T00:45Z, updated 2026-10-05T01:39Z (contract v3 + T10), under OWNER-OPERATING-CONTRACT-v3 §1 (30c22668…) and OWNER-DECISIONS-CONSOLIDATED-v1. It holds ONLY
+Rebuilt 2026-10-05T00:45Z, updated 2026-10-05T02:25Z (contract v3 + T10 + S1/S4/S5), under OWNER-OPERATING-CONTRACT-v3 §1 (30c22668…) and OWNER-DECISIONS-CONSOLIDATED-v1. It holds ONLY
 questions that genuinely need owner business or operational judgment. Already-answered questions are not carried forward;
 agent-answerable facts are resolved from evidence and not counted. Owner answers are APPROVED · DEFER · DECIDE_FOR_ME.
 
-## OPEN OWNER QUESTIONS — TRANSFER LAUNCH: 0
+## OPEN OWNER QUESTIONS — TRANSFER LAUNCH: 2
 
-T10 closed as OWNER_DECIDED 2026-10-05T01:35Z (OWNER-DECISION-T10-PERMIT-v1).
+Raised 2026-10-05T02:25Z by the cross-system re-scope (PB-RESCOPE-CROSS-SYSTEM-v1 §7).
+
+| # | Question | What was understood | Recommendation | Owner answer |
+|---|---|---|---|---|
+| C1 | Comfort class at launch: the selling base (THE_AllPrices_v2) and the live vehicles have only 4 classes (H/I/J/K → 79/80/81/82; no Comfort / H1 vehicle and no Comfort price). | v3 §14 defines Comfort = SUV / MPV / Hyundai H1 class; the "no invented price" rule forbids pricing it without a source. | Launch with Economy / Minbus / Coaster / Bus online. Comfort = REQUEST_ONLY / OPS_QUOTE until the owner supplies a Comfort selling base (a new workbook column or rows) and a Comfort vehicle product is created in a gated change. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
+| C2 | Passenger identity data for permits: when and where is it collected? | Permit routes (leaving the Red Sea operating zone) need passenger identity data; the public checkout collects none today (Lane C S7). Lead ≥ 4 h makes after-booking collection tight. | Collect at checkout ONLY for permit-required bookings, minimal fields (name as on passport, nationality, passport number per passenger), stored on the Booking (not in Woo order notes or emails), visible to Ops only, with a retention limit (link to OD-13 retention, N5). | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
 
 ## PARKED OWNER QUESTIONS — NON-TRANSFER-CRITICAL: 7
 
@@ -24,9 +29,7 @@ Kept apart from the Transfer go-live counter (owner 2026-10-05T01:01Z). Details 
 
 ## Pending — not yet an owner question
 
-| Item | Becomes an owner question when |
-|---|---|
-| TRANSFER LIVE 1.0A launch scope (owner recommendation 02:04Z: instant AUTO_CONFIRMED only for no-permit / no-security routes; permit/security routes REQUEST_ONLY until the cross-system 1.0B dual-status build) — a temporary launch deviation from v3 §16 | Lane C has returned the completed PB-DELTA-REPORT (LANE-C-PB-SCOPE-REPORT-v1) and the controller has completed PB-SCOPE-1.0A-1.0B-v1. |
+None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — OWNER-DECISIONS-S1-S4-S5-v1.)
 
 ## Agent-answerable — resolve from evidence (not counted)
 
@@ -44,6 +47,10 @@ Kept apart from the Transfer go-live counter (owner 2026-10-05T01:01Z). Details 
 
 | Decision | Source |
 |---|---|
+| S1 REJECTED: permit routes are never downgraded to REQUEST_ONLY for needing a permit; ≥ 4 h valid → AUTO_CONFIRMED + OPS_STATUS PENDING_PERMIT; replace the T1 PERMIT_ROUTE_REQUIRES_SECURE_CHECKOUT rejection via a gated change | OWNER-DECISIONS-S1-S4-S5-v1 |
+| S4 REJECTED: no per-request T2 listener bypass; proper T1/T2/Public Booking path; a new T1/T2 candidate if needed, gated normally | same |
+| S5 Booster: Arrival FREE already correct (preserve; not a gap); non-Arrival EUR 2 per seat in the canonical pricing engine with quote/re-price/book parity; never plugin-only; Arrival never REQUEST_ONLY | same |
+| 1.0A launch scope (permit/security routes excluded from instant booking): REJECTED | same |
 | T10 permit delay / refusal: customer stays AUTO_CONFIRMED; OPS_STATUS PERMIT_AT_RISK → Ops contacts the customer before pickup (reschedule once valid, or free cancellation); PERMIT_REFUSED → vehicle never moves, no charge, rebooking or free cancellation, no automatic cancel without Ops; all changes, contacts and the resolution in the audit trail; no new booking, no price change | OWNER-DECISION-T10-PERMIT-v1 |
 | v3 §16 DUAL STATUS: CUSTOMER_BOOKING_STATUS separate from OPS_STATUS; lead ≥ 4 h + eligible + capacity + price → AUTO_CONFIRMED (also while permit/security is pending internally); lead < 4 h → REQUEST_ONLY / OPS_CONFIRMATION, no automatic rejection; OPS_STATUS PENDING_PERMIT / PENDING_SECURITY_APPROVAL → CONFIRMED_FOR_OPERATION / READY; no second booking, no price change | OWNER-OPERATING-CONTRACT-v3 §16 |
 | T1 INTER_ZONE_REVERSE = EXPLICIT_RULE_ONLY: no inferred symmetry; a reverse without its own approved rule = REQUEST_ONLY / OPS_QUOTE | OWNER-DECISIONS-TRANSFER-LAUNCH-v1 |

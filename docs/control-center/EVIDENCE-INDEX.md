@@ -100,3 +100,8 @@
 | `PHASE4-GATE-ADDENDUM-v1.md` (Phase 4 a6562049 REVIEWED; manual-rollback operator note; evidence-gap note) | 78d5b98e8f05d4a0d6997a56db2fe5b89151fb91bc58a164034cb85aa3a97e98 | 2026-10-05T01:52Z |
 | `PB-SCOPE-1.0A-1.0B-v1.md` (DRAFT scope/dependency record; build stopped) | e1949e3ccb4db042dd5fe5e5c9382b392272f863ce10cb37db038223543855a0 | 2026-10-05T02:04Z |
 | `LANE-C-PB-SCOPE-REPORT-v1.md` (Lane C: complete PB-DELTA-REPORT + items 1–6, then STOP) | 41b30446ce0afc3e7a8e85153197917fbe619c3e13a64a2987f2726521d3fc61 | 2026-10-05T02:04Z |
+| `OWNER-DECISIONS-S1-S4-S5-v1.md` (owner direct) | 70e86dbfb40c299d20cc793a5629b67ebd63b45f6b23f2b64bb14c8b010d806e | 2026-10-05T02:25Z |
+| `PB-RESCOPE-CROSS-SYSTEM-v1.md` (controller re-scope M1–M11, successors, migration, tests, estimate) | d6828e0d8fff8723daaebd72b2bce0f6c2265a33b5c84f990b075c5acb718352 | 2026-10-05T02:25Z |
+| `LANE-C-RESCOPE-v1.md` (Lane C exact file list, no code) | 203f4acd297296fc7c89f097576c4e00cf719a4cce445ec633b5eb74dea0cfa0 | 2026-10-05T02:25Z |
+| `PB-SCOPE-1.0A-1.0B-v1.md` marked SUPERSEDED (1.0A rejected) | 9e69d0d6beecb7e0982531716548aef58f127f868efd82f78707430f42e8c31e | 2026-10-05T02:25Z |
+| `OWNER-QUESTIONS-REGISTER.md` (transfer launch 2 open: C1, C2; parked 7) | 5b27e36a8606e41e497b055bf624c1f69eb5604d6400be7859a748b174ceca9e | 2026-10-05T02:25Z |
