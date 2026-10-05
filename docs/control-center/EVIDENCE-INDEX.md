@@ -94,3 +94,6 @@
 | `PB-DELTA-DUAL-STATUS-v1.md` (requirements-level bounded delta for v3 §16 on 8fb22f70) | aa1b81a77f78a14b8242f95f56b05f6dd7756da8c91e21538cf887d85ddc0532 | 2026-10-05T01:30Z |
 | `LANE-C-DUAL-STATUS-v1.md` (Lane C: report file:line delta first) | 31ae2f7b7634b874952f2a11725281be02d473ec68c2ded2e135779a0213fffd | 2026-10-05T01:30Z |
 | `OWNER-QUESTIONS-REGISTER.md` (transfer launch 1 open: T10; parked N1–N7) | 499999a8ea7ad39bbe46f8659a4df9d1e6eca2dcf261b39cfe4c43cde17130ac | 2026-10-05T01:30Z |
+| `OWNER-DECISION-T10-PERMIT-v1.md` (owner direct; REQUIRED READING with v3) | d9687a265d4157f32cb0b61788f9228d497177e1a3d38d471d83a84a5bbffc0f | 2026-10-05T01:39Z |
+| `PB-DELTA-DUAL-STATUS-v1-A1.md` (addendum D10 to the bounded delta) | 0a300e7059be3ff44eb2c27eaf185bf587e8d97db1deb0788c3b1dc82ba75388 | 2026-10-05T01:39Z |
+| `OWNER-QUESTIONS-REGISTER.md` (transfer launch 0 open; parked N1–N7) | fafce0c7805376c0dd086d0fbf9ecc8fae0943d45337893df16478bb3da14732 | 2026-10-05T01:39Z |

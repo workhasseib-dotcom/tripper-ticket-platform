@@ -1,17 +1,12 @@
 # OWNER QUESTIONS REGISTER
 
-Rebuilt 2026-10-05T00:45Z, updated 2026-10-05T01:30Z (contract v3), under OWNER-OPERATING-CONTRACT-v3 §1 (30c22668…) and OWNER-DECISIONS-CONSOLIDATED-v1. It holds ONLY
+Rebuilt 2026-10-05T00:45Z, updated 2026-10-05T01:39Z (contract v3 + T10), under OWNER-OPERATING-CONTRACT-v3 §1 (30c22668…) and OWNER-DECISIONS-CONSOLIDATED-v1. It holds ONLY
 questions that genuinely need owner business or operational judgment. Already-answered questions are not carried forward;
 agent-answerable facts are resolved from evidence and not counted. Owner answers are APPROVED · DEFER · DECIDE_FOR_ME.
 
-## OPEN OWNER QUESTIONS — TRANSFER LAUNCH: 1
+## OPEN OWNER QUESTIONS — TRANSFER LAUNCH: 0
 
-Raised 2026-10-05T01:30Z by contract v3 §16 (it defines what happens when approval is refused, not when a permit is late).
-It does not block the engineering delta; it is needed before the first permit-requiring booking is operated.
-
-| # | Question | What was understood | Recommendation | Owner answer |
-|---|---|---|---|---|
-| T10 | An AUTO_CONFIRMED booking whose required permit (or security approval) is still not obtained when pickup approaches: what does Ops do? | v3 §16: the customer sees AUTO_CONFIRMED; permit completion is an Ops responsibility before vehicle movement. Security refusal → upgrade workflow (§14). A **late or refused permit** has no rule. | The vehicle never moves without the permit. Ops contacts the customer as soon as the permit is at risk and offers (a) a new pickup time once the permit is valid, or (b) cancellation at no charge (COD: nothing collected). Every case is logged and reported to the owner. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
+T10 closed as OWNER_DECIDED 2026-10-05T01:35Z (OWNER-DECISION-T10-PERMIT-v1).
 
 ## PARKED OWNER QUESTIONS — NON-TRANSFER-CRITICAL: 7
 
@@ -47,6 +42,7 @@ None. (The Phase 3 retry GO moved to P1 at 01:00Z after validation 11/11 and PRE
 
 | Decision | Source |
 |---|---|
+| T10 permit delay / refusal: customer stays AUTO_CONFIRMED; OPS_STATUS PERMIT_AT_RISK → Ops contacts the customer before pickup (reschedule once valid, or free cancellation); PERMIT_REFUSED → vehicle never moves, no charge, rebooking or free cancellation, no automatic cancel without Ops; all changes, contacts and the resolution in the audit trail; no new booking, no price change | OWNER-DECISION-T10-PERMIT-v1 |
 | v3 §16 DUAL STATUS: CUSTOMER_BOOKING_STATUS separate from OPS_STATUS; lead ≥ 4 h + eligible + capacity + price → AUTO_CONFIRMED (also while permit/security is pending internally); lead < 4 h → REQUEST_ONLY / OPS_CONFIRMATION, no automatic rejection; OPS_STATUS PENDING_PERMIT / PENDING_SECURITY_APPROVAL → CONFIRMED_FOR_OPERATION / READY; no second booking, no price change | OWNER-OPERATING-CONTRACT-v3 §16 |
 | T1 INTER_ZONE_REVERSE = EXPLICIT_RULE_ONLY: no inferred symmetry; a reverse without its own approved rule = REQUEST_ONLY / OPS_QUOTE | OWNER-DECISIONS-TRANSFER-LAUNCH-v1 |
 | T2 Jaz Aquaviva: KEEP HOLD; Lane F may correct only the regenerated candidate when the evidence gives one unambiguous zone; no Production release outside the pricing gate | same |
