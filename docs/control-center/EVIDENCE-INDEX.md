@@ -105,3 +105,5 @@
 | `LANE-C-RESCOPE-v1.md` (Lane C exact file list, no code) | 203f4acd297296fc7c89f097576c4e00cf719a4cce445ec633b5eb74dea0cfa0 | 2026-10-05T02:22Z |
 | `PB-SCOPE-1.0A-1.0B-v1.md` marked SUPERSEDED (1.0A rejected) | 9e69d0d6beecb7e0982531716548aef58f127f868efd82f78707430f42e8c31e | 2026-10-05T02:22Z |
 | `OWNER-QUESTIONS-REGISTER.md` (transfer launch 2 open: C1, C2; parked 7) | 72c7b39f9343af0143f16a0ef627c33bae39ddd9e8990b5831278cb99e66425b | 2026-10-05T02:22Z |
+| `W-PHASE3-2-RESULT-v1.md` (STOP before first write; ledger NONE; #457 identical; lock closed) | 505965838a1ca17e688fd1bb6176ae67fa0bb5db076b4fa35930b767d344c55a | 2026-10-05T02:39Z |
+| `OWNER-QUESTIONS-REGISTER.md` (transfer launch 3 open: P2, C1, C2) | 5551e749ec0f37a10357b0d155385e676c2b8674a69bc9661701465e1d59f740 | 2026-10-05T02:39Z |
