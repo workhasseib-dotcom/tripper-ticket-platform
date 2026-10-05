@@ -1,12 +1,12 @@
 # OWNER QUESTIONS REGISTER
 
-Rebuilt 2026-10-05T00:45Z, updated 2026-10-05T02:22Z (contract v3 + T10 + S1/S4/S5), 2026-10-05T06:25Z (overnight evidence: C3 raised; C2 evidence recorded) and 2026-10-05T11:56Z (C1 + C3 OWNER_DECIDED), under OWNER-OPERATING-CONTRACT-v3 §1 (30c22668…) and OWNER-DECISIONS-CONSOLIDATED-v1. It holds ONLY
+Rebuilt 2026-10-05T00:45Z, updated 2026-10-05T02:22Z (contract v3 + T10 + S1/S4/S5), 2026-10-05T06:25Z (overnight evidence: C3 raised; C2 evidence recorded), 2026-10-05T11:56Z (C1 + C3 OWNER_DECIDED) and 2026-10-05T21:54:37Z (P4-ACCEPT raised 21:42:30Z and closed by the owner), under OWNER-OPERATING-CONTRACT-v3 §1 (30c22668…) and OWNER-DECISIONS-CONSOLIDATED-v1. It holds ONLY
 questions that genuinely need owner business or operational judgment. Already-answered questions are not carried forward;
 agent-answerable facts are resolved from evidence and not counted. Owner answers are APPROVED · DEFER · DECIDE_FOR_ME.
 
 ## OPEN OWNER QUESTIONS — TRANSFER LAUNCH: 0
 
-C1 and C3 closed by the owner 2026-10-05T11:55Z (OWNER-DECISIONS-C1-C3-v1). P3 and C2 stay not counted (owner correction 2026-10-05T04:30Z).
+C1 and C3 closed by the owner 2026-10-05T11:55Z (OWNER-DECISIONS-C1-C3-v1). P4-ACCEPT (raised 21:42:30Z) closed by the owner "PHASE 4 FINALIZATION" (received 2026-10-05, before 21:54Z). P3 and C2 stay not counted (owner correction 2026-10-05T04:30Z).
 
 ## NOT COUNTED — scheduling / evidence states (owner correction 2026-10-05T04:30Z)
 
@@ -51,6 +51,7 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 |---|---|
 | C1 Comfort: classes Sedan · Comfort · Minivan · Minibus · Coach; Comfort = SUV / MPV / H1; COMFORT_BASE = approved SEDAN_BASE × 1.15; public = CEIL(SEDAN_BASE × 1.15 × 1.05) once; composite = sum raw Sedan legs → +15% once → +5% once → round up once; no Sedan base → no Comfort price | OWNER-DECISIONS-C1-C3-v1 |
 | C3 Coach / Bus = 17–40 pax, vehicle-based: the existing Coach (workbook column K) price applies to 17–40 pax; no surcharge 36–40; no separate 40-seat price; never REQUEST_ONLY for 36–40 because of the "17-35" label | OWNER-DECISIONS-C1-C3-v1 |
+| P4-ACCEPT: **PHASE 4 = PRODUCTION_ACCEPTED** (W-PHASE4-1 PASS); #457 fingerprint v2 f316451a… = the full baseline, v1 3205078e… = historical continuity only (F-457-FP-1) | W-PHASE4-1-RESULT-v1 |
 | P2 APPROVED: corrected Phase 3 backup condition = newest DAILY 5/5 encrypted artifacts on the current key + checksums PASS + result OK, AND the restore-proven WEEKLY 20261004T184648Z for the code archive (never 6/6 for a daily); W-PHASE3-3 authorized, same scope d8e50086 | OWNER-DECISION-P2-W-PHASE3-3-v1 |
 | S1 REJECTED: permit routes are never downgraded to REQUEST_ONLY for needing a permit; ≥ 4 h valid → AUTO_CONFIRMED + OPS_STATUS PENDING_PERMIT; replace the T1 PERMIT_ROUTE_REQUIRES_SECURE_CHECKOUT rejection via a gated change | OWNER-DECISIONS-S1-S4-S5-v1 |
 | S4 REJECTED: no per-request T2 listener bypass; proper T1/T2/Public Booking path; a new T1/T2 candidate if needed, gated normally | same |

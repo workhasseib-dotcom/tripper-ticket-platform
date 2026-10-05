@@ -1,11 +1,11 @@
-# W-PHASE4-1-RESULT-v1 — PHASE 4 = PRODUCTION_LIVE (window PASS)
+# W-PHASE4-1-RESULT-v1 — PHASE 4 = PRODUCTION_ACCEPTED (window PASS)
 
 | | |
 |---|---|
 | Window | W-PHASE4-1 · granted 20:52:34Z (slot 20:50–22:20Z) · holder BUILDER · operator Mostafa Hasseib |
 | Result | **PHASE4_PASS** (BUILDER w-phase4-1-result-pass-20261005T213932Z) — controller verified against W-PHASE4-1-GRANT-v1 |
 | Closed | handed back 21:39:32Z; controller closed 21:41:46Z (dashboard v457, event ctl-w-phase4-1-close-20261005T214146Z); **lock FREE**; availability hold re-applied |
-| State | **PRODUCTION_LIVE** — PRODUCTION_ACCEPTED on owner confirmation |
+| State | **PRODUCTION_ACCEPTED** — owner "PHASE 4 FINALIZATION", recorded 2026-10-05T21:54:37Z (PRODUCTION_LIVE 21:41:46Z → ACCEPTED) |
 | Candidate | a6562049 · PAYLOAD_TREE 4ceb4e07 · scope `control/phase4-pack-rev3` v1 (text_sha256 01161000…, re-verified at start) |
 
 ## Ledger (pack §16.3 order, all PASS)
@@ -40,3 +40,19 @@ post-Phase-3 code deploy). Both are within the pack.
 ## Next
 Runtime successor (T1 + TransferIntakeValidation, contracts 1.0.7, CREATE-only dual-status table) → step15.php successor → Public Booking
 successor + pricing r3 (G-CFG-1 / G-CFG-2) → acceptance. Each needs its own review, owner gate, named operator and window.
+
+## Owner finalization (recorded 2026-10-05T21:54:37Z)
+Owner "PHASE 4 FINALIZATION": PHASE4_PASS facts confirmed; controller verification matches → **PHASE 4 = PRODUCTION_ACCEPTED**.
+W-PHASE4-1 closed (21:41:46Z), production_lock FREE, OWNER-AVAILABILITY-HOLD-v1 re-applied.
+
+### F-457-FP-1 resolved (BUILDER transfer-f-457-fp-1-20261005T214716Z, read-only 21:47:05–06Z)
+| | |
+|---|---|
+| Cause | v1 Ops-events sub-query `… ORDER BY id`; `travelhub_operations_events` columns event_id, job_key, event_type, actor_type, actor_id, metadata_json, created_at; PRIMARY KEY event_id |
+| v1 (historical continuity only) | 3205078ea4ef0565f1398447c5df59d8427b403b8b5cdec7f6bd182b81cc61c2 — reproduced unchanged, without re-running the failing query |
+| **v2 (full #457 baseline from now on)** | **f316451a1df8ab924f4f2d5e5ed4423c66619e850f35e5cdc74428e110078ccb** — same components, Ops events ORDER BY event_id (1 row for #457; values not printed) |
+| Script | fp457-v2.php sha256 2e570b334384e070a221007a3c74e65341a6fb67c12dab0dfbc5db756928f751 (wrapper run-v2-ro.sh cab6fe6c…, output run-v2-ro.out ddbef388…) |
+| Side effects | none — SELECT / SHOW COLUMNS only; error_log and php-error.log 0 new lines |
+
+Rules: every future gate / window checks **v2**; v1 is kept only as the historical reference; v1 and v2 are different schemas and are
+never compared as equal or unequal.
