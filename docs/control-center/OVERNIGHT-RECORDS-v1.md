@@ -81,3 +81,18 @@ agent-answerable items never go to the owner).
   Bus sellable capacity 40 (EVIDENCE_REQUIRED, sent to Lane E); CG-2 no Comfort column (= C1).
 - Controller checks for Lane E: zones_red_sea = 10 vs the earlier 11-zone PS-RS set; Jaz Aquaviva handling; per-leg rounding.
 - Lane E started early on a new scheduled run_once (trig_01WkMhM7pvrgG496NKUf8i6S, 06:18Z); the 06:45Z trigger is disabled.
+
+## R6. Pricing — Lane E review of r2 (event 06:23:08Z; REVIEW-RESULT-PRICING-V2-R2.md 50f2c2df…)
+
+- Wake verified: trig_01WkMhM7pvrgG496NKUf8i6S delivered 06:19:21Z into session_016skgqpxU2srHD5fJL5MDru (its own session,
+  not a new cloud session).
+- **REVIEW_GO** on data 273d6b4c…: CLASS 1 = 0, CLASS 2 = 0, CLASS 3 = 3. All 1,148 priced rows independently re-derived
+  from THE_AllPrices_v2 9360e9ff…: 0 provenance / value / label / arithmetic errors; no per-leg rounding; no inferred reverse;
+  no invented price; Comfort 0; anchors REQUEST_ONLY; Jaz Aquaviva HOLD.
+- CLASS 3: (a) Kalawy GEO leaf missing — its hotel endpoints are correctly REQUEST_ONLY; (b) OWNER-TRANSFER-PRICING-v1 wording
+  not re-read (arithmetic and provenance of all 36 operating-rule rows verified); (c) CG-1.
+- **CG-1:** column K → BUS is evidenced by vehicle type; its capacity 17–35 vs the contract's Bus 40 = COMMERCIAL_DATA_GAP.
+  The controller raises it as owner question **C3** (register b0dbd7f1…): it is a genuine commercial choice (does the
+  column-K price cover 36–40 pax?), and "no invented price" forbids assuming it. Recommendation: Bus instant-bookable up to
+  35 pax at the column-K price; 36–40 = REQUEST_ONLY / OPS_QUOTE until the owner decides.
+- OPEN OWNER QUESTIONS — TRANSFER LAUNCH: **2** (C1 Comfort, C3 Bus 36–40).

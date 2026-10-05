@@ -1,23 +1,24 @@
 # OWNER QUESTIONS REGISTER
 
-Rebuilt 2026-10-05T00:45Z, updated 2026-10-05T02:22Z (contract v3 + T10 + S1/S4/S5), under OWNER-OPERATING-CONTRACT-v3 §1 (30c22668…) and OWNER-DECISIONS-CONSOLIDATED-v1. It holds ONLY
+Rebuilt 2026-10-05T00:45Z, updated 2026-10-05T02:22Z (contract v3 + T10 + S1/S4/S5) and 2026-10-05T06:30Z (overnight evidence: C3 raised; C2 evidence recorded), under OWNER-OPERATING-CONTRACT-v3 §1 (30c22668…) and OWNER-DECISIONS-CONSOLIDATED-v1. It holds ONLY
 questions that genuinely need owner business or operational judgment. Already-answered questions are not carried forward;
 agent-answerable facts are resolved from evidence and not counted. Owner answers are APPROVED · DEFER · DECIDE_FOR_ME.
 
-## OPEN OWNER QUESTIONS — TRANSFER LAUNCH: 1
+## OPEN OWNER QUESTIONS — TRANSFER LAUNCH: 2
 
-C1/C2 raised 2026-10-05T02:22Z by the cross-system re-scope (PB-RESCOPE-CROSS-SYSTEM-v1 §7). Owner register correction 2026-10-05T04:30Z: P3 = WAITING_OWNER_AVAILABILITY and C2 = EVIDENCE_REQUIRED are not counted as owner decisions.
+C1/C2 raised 2026-10-05T02:22Z by the cross-system re-scope (PB-RESCOPE-CROSS-SYSTEM-v1 §7). Owner register correction 2026-10-05T04:30Z: P3 = WAITING_OWNER_AVAILABILITY and C2 = EVIDENCE_REQUIRED are not counted as owner decisions. C3 raised 2026-10-05T06:30Z from new overnight evidence (Lane E pricing review, CG-1).
 
 | # | Question | What was understood | Recommendation | Owner answer |
 |---|---|---|---|---|
 | C1 | Comfort class at launch: the selling base (THE_AllPrices_v2) and the live vehicles have only 4 classes (H/I/J/K → 79/80/81/82; no Comfort / H1 vehicle and no Comfort price). | v3 §14 defines Comfort = SUV / MPV / Hyundai H1 class; the "no invented price" rule forbids pricing it without a source. | Launch with Economy / Minbus / Coaster / Bus online. Comfort = REQUEST_ONLY / OPS_QUOTE until the owner supplies a Comfort selling base (a new workbook column or rows) and a Comfort vehicle product is created in a gated change. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
+| C3 | Bus price coverage: the only selling-base price for the Bus class is workbook column K "Coach (17-35)" (live vehicle 82 "Coach (17-35 pax)"), but the owner-approved Bus sellable capacity is 40. | Lane E (REVIEW_GO 06:23Z, report 50f2c2df…) maps column K to BUS by vehicle type; the price source covers 17–35 pax, not 36–40. Pricing 36–40 pax from column K would assume the same price covers a larger vehicle / more seats — the "no invented price" rule forbids assuming it. | Launch Bus with the column-K price for groups up to 35 pax; groups of 36–40 = REQUEST_ONLY / OPS_QUOTE until the owner confirms column K also covers 36–40 pax or supplies a 40-pax selling base. No other price changes. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
 
 ## NOT COUNTED — scheduling / evidence states (owner correction 2026-10-05T04:30Z)
 
 | # | State | Meaning |
 |---|---|---|
 | P3 | **WAITING_OWNER_AVAILABILITY** | Next Phase 3 window (W-PHASE3-4) is an availability / scheduling hold (OWNER-AVAILABILITY-HOLD-v1), not a business or technical question. When the owner returns: owner slot + named operator for the full window. |
-| C2 | **EVIDENCE_REQUIRED** | Permit / passport data: Lane C establishes PERMIT_DATA_REQUIRED and COLLECTION_POINT_RECOMMENDATION from existing operational evidence (OVERNIGHT-PLAN-v1 §4). It becomes an owner question only if a genuine business choice remains. |
+| C2 | **EVIDENCE_REQUIRED** | Permit / passport data. Lane C evidence 04:42:58Z (C2-PERMIT-EVIDENCE cafc1afb…): PERMIT_DATA_REQUIRED = lead-traveller passport number (encrypted DocumentVault) + traveller given / family names on permit routes (+ nationality optional); COLLECTION_POINT_RECOMMENDATION = secure post-booking Ops flow; no new checkout PII fields. Missing input is evidence, not a choice: the permit authority's actual field list, from Ops. Becomes an owner question only if that list forces a business choice. |
 
 ## PARKED OWNER QUESTIONS — NON-TRANSFER-CRITICAL: 7
 
@@ -41,10 +42,10 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 
 | Item | Owner | Basis / status |
 |---|---|---|
-| Red Sea operating zone membership of every zone (formerly T3) | Lane F | The GEO structure already separates the 11 Red Sea zones (PS-RS) from the Sinai set (owner OD-GEO-3); Lane F maps each workbook zone. Only a zone the evidence cannot place becomes an owner question. |
+| Red Sea operating zone membership of every zone (formerly T3) | Lane F | Pricing r2 (273d6b4c…): 39 zones, 10 classified Red Sea; Lane E noted a Kalawy GEO leaf missing (endpoints REQUEST_ONLY). Reconcile 10 vs the earlier 11-zone PS-RS set from evidence; only a zone the evidence cannot place becomes an owner question. |
 | Live ids 79/80/81/82 → Economy / Comfort / Minbus / Coaster / Bus | Lane C | Owner class definitions are now fixed; mapping from product evidence. |
 | 25 workbook zones → GEO-MEMBERSHIP-v1 mapping | Lane F | In pricing-v2 r2. |
-| Lane F pricing-v2 Q3–Q7 | Lane F | Publish VERBATIM; check each against v2 + the consolidated decisions. |
+| Lane F pricing-v2 Q3–Q7 | Lane F | RESOLVED: all OWNER_DECIDED (Lane F ACK 05:32:21Z; README-R2 §6); stale questions reopened 0. |
 | OD-4 COD detail fields D-1..D-3 | Lane C | Publish VERBATIM; COD_ONLY is decided. |
 | SUPPLIER COST source for the required margin display before an Ops upgrade approval | Lane C (+ Travel OS evidence) | If no supplier-cost source exists, report it as a data gap; it becomes an owner question only then. |
 | Live configuration facts vs v2 (capacities, statuses, vehicle meta) | Lane C | Conformance gaps; no change. |
