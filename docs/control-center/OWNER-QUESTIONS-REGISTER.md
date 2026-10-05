@@ -4,15 +4,20 @@ Rebuilt 2026-10-05T00:45Z, updated 2026-10-05T02:22Z (contract v3 + T10 + S1/S4/
 questions that genuinely need owner business or operational judgment. Already-answered questions are not carried forward;
 agent-answerable facts are resolved from evidence and not counted. Owner answers are APPROVED · DEFER · DECIDE_FOR_ME.
 
-## OPEN OWNER QUESTIONS — TRANSFER LAUNCH: 3
+## OPEN OWNER QUESTIONS — TRANSFER LAUNCH: 1
 
-C1/C2 raised 2026-10-05T02:22Z by the cross-system re-scope (PB-RESCOPE-CROSS-SYSTEM-v1 §7). P3 raised 2026-10-05T04:02Z by the W-PHASE3-3 stop (W-PHASE3-3-RESULT-v1).
+C1/C2 raised 2026-10-05T02:22Z by the cross-system re-scope (PB-RESCOPE-CROSS-SYSTEM-v1 §7). Owner register correction 2026-10-05T04:31Z: P3 = WAITING_OWNER_AVAILABILITY and C2 = EVIDENCE_REQUIRED are not counted as owner decisions.
 
 | # | Question | What was understood | Recommendation | Owner answer |
 |---|---|---|---|---|
-| P3 | New Phase 3 window (W-PHASE3-4) — **ON HOLD: owner away (OWNER-AVAILABILITY-HOLD-v1, 04:23Z)** | No window while the owner is away unless another human operator is explicitly confirmed for the full window; no slot approved yet. Prep allowed: read-only weekly re-checksum, daily re-verify, time-bounded R0, evidence. | When available: APPROVE a slot, name the operator for the full window (owner or an alternate the owner names directly), and confirm owner reachability for the 10-minute rule. Recommended slot: the earliest after your return, outside the 01:40Z backup run. | ☐ APPROVED (slot: ____, operator: ____ ) ☐ DEFER ☐ DECIDE_FOR_ME |
 | C1 | Comfort class at launch: the selling base (THE_AllPrices_v2) and the live vehicles have only 4 classes (H/I/J/K → 79/80/81/82; no Comfort / H1 vehicle and no Comfort price). | v3 §14 defines Comfort = SUV / MPV / Hyundai H1 class; the "no invented price" rule forbids pricing it without a source. | Launch with Economy / Minbus / Coaster / Bus online. Comfort = REQUEST_ONLY / OPS_QUOTE until the owner supplies a Comfort selling base (a new workbook column or rows) and a Comfort vehicle product is created in a gated change. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
-| C2 | Passenger identity data for permits: when and where is it collected? | Permit routes (leaving the Red Sea operating zone) need passenger identity data; the public checkout collects none today (Lane C S7). Lead ≥ 4 h makes after-booking collection tight. | Collect at checkout ONLY for permit-required bookings, minimal fields (name as on passport, nationality, passport number per passenger), stored on the Booking (not in Woo order notes or emails), visible to Ops only, with a retention limit (link to OD-13 retention, N5). | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
+
+## NOT COUNTED — scheduling / evidence states (owner correction 2026-10-05T04:31Z)
+
+| # | State | Meaning |
+|---|---|---|
+| P3 | **WAITING_OWNER_AVAILABILITY** | Next Phase 3 window (W-PHASE3-4) is an availability / scheduling hold (OWNER-AVAILABILITY-HOLD-v1), not a business or technical question. When the owner returns: owner slot + named operator for the full window. |
+| C2 | **EVIDENCE_REQUIRED** | Permit / passport data: Lane C establishes PERMIT_DATA_REQUIRED and COLLECTION_POINT_RECOMMENDATION from existing operational evidence (OVERNIGHT-PLAN-v1 §4). It becomes an owner question only if a genuine business choice remains. |
 
 ## PARKED OWNER QUESTIONS — NON-TRANSFER-CRITICAL: 7
 
