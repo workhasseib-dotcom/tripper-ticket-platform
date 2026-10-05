@@ -6,13 +6,13 @@ agent-answerable facts are resolved from evidence and not counted. Owner answers
 
 ## OPEN OWNER QUESTIONS — TRANSFER LAUNCH: 1
 
-C1/C2 raised 2026-10-05T02:22Z by the cross-system re-scope (PB-RESCOPE-CROSS-SYSTEM-v1 §7). Owner register correction 2026-10-05T04:31Z: P3 = WAITING_OWNER_AVAILABILITY and C2 = EVIDENCE_REQUIRED are not counted as owner decisions.
+C1/C2 raised 2026-10-05T02:22Z by the cross-system re-scope (PB-RESCOPE-CROSS-SYSTEM-v1 §7). Owner register correction 2026-10-05T04:30Z: P3 = WAITING_OWNER_AVAILABILITY and C2 = EVIDENCE_REQUIRED are not counted as owner decisions.
 
 | # | Question | What was understood | Recommendation | Owner answer |
 |---|---|---|---|---|
 | C1 | Comfort class at launch: the selling base (THE_AllPrices_v2) and the live vehicles have only 4 classes (H/I/J/K → 79/80/81/82; no Comfort / H1 vehicle and no Comfort price). | v3 §14 defines Comfort = SUV / MPV / Hyundai H1 class; the "no invented price" rule forbids pricing it without a source. | Launch with Economy / Minbus / Coaster / Bus online. Comfort = REQUEST_ONLY / OPS_QUOTE until the owner supplies a Comfort selling base (a new workbook column or rows) and a Comfort vehicle product is created in a gated change. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
 
-## NOT COUNTED — scheduling / evidence states (owner correction 2026-10-05T04:31Z)
+## NOT COUNTED — scheduling / evidence states (owner correction 2026-10-05T04:30Z)
 
 | # | State | Meaning |
 |---|---|---|
