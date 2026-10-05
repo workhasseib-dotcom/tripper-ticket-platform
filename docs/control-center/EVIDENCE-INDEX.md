@@ -98,3 +98,5 @@
 | `PB-DELTA-DUAL-STATUS-v1-A1.md` (addendum D10 to the bounded delta) | 0a300e7059be3ff44eb2c27eaf185bf587e8d97db1deb0788c3b1dc82ba75388 | 2026-10-05T01:39Z |
 | `OWNER-QUESTIONS-REGISTER.md` (transfer launch 0 open; parked N1–N7) | fafce0c7805376c0dd086d0fbf9ecc8fae0943d45337893df16478bb3da14732 | 2026-10-05T01:39Z |
 | `PHASE4-GATE-ADDENDUM-v1.md` (Phase 4 a6562049 REVIEWED; manual-rollback operator note; evidence-gap note) | 78d5b98e8f05d4a0d6997a56db2fe5b89151fb91bc58a164034cb85aa3a97e98 | 2026-10-05T01:52Z |
+| `PB-SCOPE-1.0A-1.0B-v1.md` (DRAFT scope/dependency record; build stopped) | e1949e3ccb4db042dd5fe5e5c9382b392272f863ce10cb37db038223543855a0 | 2026-10-05T02:04Z |
+| `LANE-C-PB-SCOPE-REPORT-v1.md` (Lane C: complete PB-DELTA-REPORT + items 1–6, then STOP) | 41b30446ce0afc3e7a8e85153197917fbe619c3e13a64a2987f2726521d3fc61 | 2026-10-05T02:04Z |

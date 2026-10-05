@@ -24,7 +24,9 @@ Kept apart from the Transfer go-live counter (owner 2026-10-05T01:01Z). Details 
 
 ## Pending — not yet an owner question
 
-None. (The Phase 3 retry GO moved to P1 at 01:00Z after validation 11/11 and PRECHECK=PASS.)
+| Item | Becomes an owner question when |
+|---|---|
+| TRANSFER LIVE 1.0A launch scope (owner recommendation 02:04Z: instant AUTO_CONFIRMED only for no-permit / no-security routes; permit/security routes REQUEST_ONLY until the cross-system 1.0B dual-status build) — a temporary launch deviation from v3 §16 | Lane C has returned the completed PB-DELTA-REPORT (LANE-C-PB-SCOPE-REPORT-v1) and the controller has completed PB-SCOPE-1.0A-1.0B-v1. |
 
 ## Agent-answerable — resolve from evidence (not counted)
 
