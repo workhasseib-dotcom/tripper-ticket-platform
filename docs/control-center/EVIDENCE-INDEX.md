@@ -110,3 +110,5 @@
 | `PB-RESCOPE-CROSS-SYSTEM-v1-A1.md` (Lane C exact-file findings 3b4803c6; corrections; SEQ) | 04a8222dff7eaf20cc669e1588b9ba9a18f1660df51e6132337f4e8e7c38febc | 2026-10-05T02:40Z |
 | `OWNER-DECISION-P2-W-PHASE3-3-v1.md` (owner direct; corrected backup condition; W-PHASE3-3 grant) | 0473ba4b0a0d421d8a2203022acd23beba8f021ee9a017e5cfc97959e5118b7a | 2026-10-05T02:53Z |
 | `OWNER-QUESTIONS-REGISTER.md` (transfer launch 2 open: C1, C2) | 8a30acdc4514344ce28672f966fada56d66a94f42ed504016ef1b0181065ed1d | 2026-10-05T02:53Z |
+| `W-PHASE3-3-RESULT-v1.md` (STOP before first write; R0 time-out on extra weekly re-checksum; ledger NONE; lock closed) | 6b6904b169f6dc355b921f00ec41fdc82eaa70a15136d42f80cb6d91d39304e1 | 2026-10-05T04:02Z |
+| `OWNER-QUESTIONS-REGISTER.md` (transfer launch 3 open: P3, C1, C2) | ae5beb67f164e3cd0579d19625653cbe710590dbff405905a329323f100f4830 | 2026-10-05T04:02Z |

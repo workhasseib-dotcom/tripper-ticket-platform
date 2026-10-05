@@ -4,12 +4,13 @@ Rebuilt 2026-10-05T00:45Z, updated 2026-10-05T02:22Z (contract v3 + T10 + S1/S4/
 questions that genuinely need owner business or operational judgment. Already-answered questions are not carried forward;
 agent-answerable facts are resolved from evidence and not counted. Owner answers are APPROVED · DEFER · DECIDE_FOR_ME.
 
-## OPEN OWNER QUESTIONS — TRANSFER LAUNCH: 2
+## OPEN OWNER QUESTIONS — TRANSFER LAUNCH: 3
 
-C1/C2 raised 2026-10-05T02:22Z by the cross-system re-scope (PB-RESCOPE-CROSS-SYSTEM-v1 §7). P2 raised 2026-10-05T02:39Z by the W-PHASE3-2 stop (W-PHASE3-2-RESULT-v1).
+C1/C2 raised 2026-10-05T02:22Z by the cross-system re-scope (PB-RESCOPE-CROSS-SYSTEM-v1 §7). P3 raised 2026-10-05T04:02Z by the W-PHASE3-3 stop (W-PHASE3-3-RESULT-v1).
 
 | # | Question | What was understood | Recommendation | Owner answer |
 |---|---|---|---|---|
+| P3 | New Phase 3 window (W-PHASE3-4) after the W-PHASE3-3 stop (R0 ran out of time on an extra weekly re-checksum; 0 writes) | All corrected conditions were already met at R0 except the unfinished extra re-checksum. Same candidate, scope and conditions. | APPROVE: BUILDER first runs the weekly re-checksum READ-ONLY before the window (≈ 40 min; allowed while no mutation is in progress). R0 then only cites its result plus presence, key, code archive and the recorded restore proof, every R0 step time-bounded. Slot **05:00–06:15 UTC** (after the pre-check), or your choice; operator re-confirmed for the full window. | ☐ APPROVED (slot: ____ ) ☐ DEFER ☐ DECIDE_FOR_ME |
 | C1 | Comfort class at launch: the selling base (THE_AllPrices_v2) and the live vehicles have only 4 classes (H/I/J/K → 79/80/81/82; no Comfort / H1 vehicle and no Comfort price). | v3 §14 defines Comfort = SUV / MPV / Hyundai H1 class; the "no invented price" rule forbids pricing it without a source. | Launch with Economy / Minbus / Coaster / Bus online. Comfort = REQUEST_ONLY / OPS_QUOTE until the owner supplies a Comfort selling base (a new workbook column or rows) and a Comfort vehicle product is created in a gated change. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
 | C2 | Passenger identity data for permits: when and where is it collected? | Permit routes (leaving the Red Sea operating zone) need passenger identity data; the public checkout collects none today (Lane C S7). Lead ≥ 4 h makes after-booking collection tight. | Collect at checkout ONLY for permit-required bookings, minimal fields (name as on passport, nationality, passport number per passenger), stored on the Booking (not in Woo order notes or emails), visible to Ops only, with a retention limit (link to OD-13 retention, N5). | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
 
