@@ -107,3 +107,4 @@
 | `OWNER-QUESTIONS-REGISTER.md` (transfer launch 2 open: C1, C2; parked 7) | 72c7b39f9343af0143f16a0ef627c33bae39ddd9e8990b5831278cb99e66425b | 2026-10-05T02:22Z |
 | `W-PHASE3-2-RESULT-v1.md` (STOP before first write; ledger NONE; #457 identical; lock closed) | 505965838a1ca17e688fd1bb6176ae67fa0bb5db076b4fa35930b767d344c55a | 2026-10-05T02:39Z |
 | `OWNER-QUESTIONS-REGISTER.md` (transfer launch 3 open: P2, C1, C2) | 5551e749ec0f37a10357b0d155385e676c2b8674a69bc9661701465e1d59f740 | 2026-10-05T02:39Z |
+| `PB-RESCOPE-CROSS-SYSTEM-v1-A1.md` (Lane C exact-file findings 3b4803c6; corrections; SEQ) | 5cc7bb4fb7a57b2356a2374ab1cd92bb5dc7b965ec446928eb096c4c45cd5d7d | 2026-10-05T02:42Z |
