@@ -4,9 +4,16 @@ Rebuilt 2026-10-05T00:45Z under OWNER-OPERATING-CONTRACT-v2 §1 (f71cddd7…) an
 questions that genuinely need owner business or operational judgment. Already-answered questions are not carried forward;
 agent-answerable facts are resolved from evidence and not counted. Owner answers are APPROVED · DEFER · DECIDE_FOR_ME.
 
-## OPEN OWNER QUESTIONS: 12
+## OPEN OWNER QUESTIONS: 13
 
-5 are on the Transfer launch path (T1, T2, T6, T7, T8). 7 are grouped items that are not on the Transfer critical path (N1–N7).
+P1 is the Production gate. 5 are on the Transfer launch path (T1, T2, T6, T7, T8). 7 are grouped items that are not on the
+Transfer critical path (N1–N7). Updated 2026-10-05T01:00Z.
+
+### Production gate
+
+| # | Question | What was understood | Recommendation | Owner answer |
+|---|---|---|---|---|
+| P1 | GO for the Phase 3 retry, V3.3 eaa933fd (PHASE3-RETRY-SHORT-GOPACK-v1) | Lane E REVIEW_GO; inputs d8e50086 validated 11/11; PRECHECK=PASS (no new drift); BUILDER ACKed v2; writes W0 + W2–W9 only; PG-1 verify only. | APPROVE: slot 02:30–03:45 UTC (after the 01:40Z backup), alternative 04:00–05:15 UTC. | ☐ APPROVED (slot: ____ ) ☐ DEFER ☐ DECIDE_FOR_ME |
 
 ### Transfer launch
 
@@ -32,9 +39,7 @@ agent-answerable facts are resolved from evidence and not counted. Owner answers
 
 ## Pending — not yet an owner question
 
-| Item | Becomes an owner question when |
-|---|---|
-| Phase 3 RETRY GO (V3.3 eaa933fd) | Inputs validated 00:45Z (PHASE3-RETRY-VALIDATION-v1: checks 1–9 PASS). Still waiting for BUILDER's v2 ACK and the read-only no-new-drift pre-check (BUILDER-RETRY-PRECHECK-v1). Then the short GO pack goes to the owner. |
+None. (The Phase 3 retry GO moved to P1 at 01:00Z after validation 11/11 and PRECHECK=PASS.)
 
 ## Agent-answerable — resolve from evidence (not counted)
 

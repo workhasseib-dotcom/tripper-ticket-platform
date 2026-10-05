@@ -15,7 +15,9 @@ the dashboard copy: d8e5008658a58299a2c129062d449dba4ae5edffcf999459acd9ab8deeef
 | 7 | Backup: newest set (expected the 01:40Z daily) checked 6/6 on 98350B1C4AF531E7 in R0, else recovery point 20261004T184648Z-weekly | PASS | R0 row |
 | 8 | Window vs cron: the th-backup 01:40Z run is the only WordPress-touching cron; window + containment end before its next run | PASS (the slot must start after the 01:40Z run completes) | W2 env S15P3_CRON_REVIEWED |
 | 9 | File counts (stage 8 files / STAGE.sha256 36 / PAYLOAD_TREE 30) | PASS — same structure as the reviewed and executed W-PHASE3-1 stage (payload_files 8, 36/36, 30) | prior evidence |
-| 10 | BUILDER read and ACKed OWNER-OPERATING-CONTRACT-v2 with the v2 hash | **OPEN** — the inputs state `contract_read: OWNER-OPERATING-CONTRACT-v1 e22a3075…` | owner §8 requires v2 f71cddd7… |
-| 11 | No new Production drift since the V3.3 freeze | **OPEN** — the inputs prove drift only inside the window (R0 / V1 / A). Owner §8 requires confirmation BEFORE the GO pack. | read-only pre-check requested (BUILDER-RETRY-PRECHECK-v1) |
+| 10 | BUILDER read and ACKed OWNER-OPERATING-CONTRACT-v2 with the v2 hash | **PASS** (00:50:30Z) — transfer row `contract_read: OWNER-OPERATING-CONTRACT-v2 f71cddd72981…e0`; Phase 3 conformance gap NONE; inputs d8e50086 unchanged | owner §8 |
+| 11 | No new Production drift since the V3.3 freeze | **PASS** (00:47:46Z–00:48:09Z, read-only, stdout only, no server file) — maintenance ABSENT; T2 OFF; TB OFF; OLDPOST e43d609d; ACCEPTED d19a79de; PG1-verify 579a29f9; live = ACCEPTED (changed 0 / added 0 / removed 0); PG-1 re-verify 5/5, undeclared 0; WPCRON_FACTS 47/47; hook 2a3abfcb; drop-in d6dfd9e3; 0 ungated cron lines; proxy option ABSENT; control meta 0; newest backup 20261004T184648Z-weekly 6/6 on 98350B1C4AF531E7 (01:40Z daily not yet run) | event transfer-retry-precheck-20261005T004809Z |
 
-VERDICT: INPUTS VALID (1–9 PASS). GO pack NOT yet issued to the owner: waiting for #10 and #11. Production writes 0.
+VERDICT (updated 2026-10-05T01:00Z): ALL 11 PASS → short GO pack issued to the owner (PHASE3-RETRY-SHORT-GOPACK-v1). Note: BUILDER's
+cron check used an in-memory variant of s15p3_cron_gate (read-only, diff in evidence); in the window the frozen eaa933fd tool
+is authoritative. Production writes 0.
