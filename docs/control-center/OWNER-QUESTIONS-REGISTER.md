@@ -1,26 +1,22 @@
 # OWNER QUESTIONS REGISTER
 
-Living register under OWNER-OPERATING-CONTRACT-v2 §1. It holds ONLY questions that genuinely need owner business or
-operational judgment. Owner answers are APPROVED · DEFER · DECIDE_FOR_ME. Agent-answerable items are resolved from evidence
-first and are listed separately, not counted. Reclassified for contract v2 on 2026-10-05T00:34Z.
+Rebuilt 2026-10-05T00:45Z under OWNER-OPERATING-CONTRACT-v2 §1 (f71cddd7…) and OWNER-DECISIONS-CONSOLIDATED-v1. It holds ONLY
+questions that genuinely need owner business or operational judgment. Already-answered questions are not carried forward;
+agent-answerable facts are resolved from evidence and not counted. Owner answers are APPROVED · DEFER · DECIDE_FOR_ME.
 
-## OPEN OWNER QUESTIONS: 15
+## OPEN OWNER QUESTIONS: 12
 
-8 are on the Transfer launch path (T1–T3, T5–T9). 7 are grouped items that are not on the Transfer critical path (N1–N7).
-T4 is closed by v2. T3, T5 and T8 were narrowed by v2.
+5 are on the Transfer launch path (T1, T2, T6, T7, T8). 7 are grouped items that are not on the Transfer critical path (N1–N7).
 
 ### Transfer launch
 
 | # | Question | What was understood | Recommendation | Owner answer |
 |---|---|---|---|---|
 | T1 | Do the owner INTER_ZONE rules also apply in reverse (Sahl Hasheesh → El Gouna; Cairo → Sahl Hasheesh)? | The rules were given one-way. The reverse routes (36) are REQUEST_ONLY until decided. Base↔Zone is already symmetric. | APPROVE reverse: same private vehicle and road; consistent with the Base↔Zone symmetry. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
-| T2 | Release the Jaz Aquaviva pricing hold now that v2 is the selling base? | The hold (OQ-GEO-01) is MAKADI_BAY, PENDING_COMMERCIAL_APPROVAL "until a Makadi rate row is approved". v2 has a Makadi row; the workbook also lists Jaz in a second zone. | APPROVE release after the Lane E pricing-data review, priced from the v2 MAKADI_BAY row (owner zone decision OQ-GEO-01 stands); the second workbook zone entry is ignored. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
-| T3 | Boundary of the **Red Sea operating zone** (v2 §7: the H1 restriction and the permit statuses apply when a movement leaves it) | No document defines the boundary. Sharm El Sheikh / South Sinai is on the Red Sea coast but in another governorate. | Red Sea operating zone = the Red Sea Governorate coast (El Gouna, Hurghada, Sahl Hasheesh, Makadi, Soma Bay, Safaga, El Quseir, Marsa Alam; airports HRG and RMF). Luxor, Aswan, Cairo, North Coast and Sinai are outside it. South Sinai (SSH) is treated as its own operating zone with the same leave-the-zone rule. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
-| T5 | Discount selection policy within the authorized 5–15% for an upgrade after a security refusal (v2 §7: "separate commercial rule") | The range is decided; how a specific % is picked is not. | For launch: a fixed 10% default, set by Ops; going below 5% or above 15% is impossible; any other % within the range needs owner approval per case. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
-| T6 | Child seats: free or fee; customer declaration | The fee meta is absent on all live vehicles (seats free today). Age never changes the vehicle price. | Free for 1.0. The customer declares the number of seats; Ops confirms availability. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
-| T7 | A party larger than the largest allowed vehicle: automatic multi-vehicle offer? | No split rule exists. | Not automatic for 1.0: REQUEST_ONLY / WhatsApp quote. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
-| T8 | Which public bookings may auto-CONFIRM, and who moves PENDING_PERMIT → CONFIRMED? | v2 §8: statuses PENDING_PERMIT / PENDING_SECURITY_APPROVAL / CONFIRMED; never auto-confirm a movement that still needs approval. | Auto-CONFIRMED only for priced routes inside the Red Sea operating zone within capacity. Every movement leaving the zone starts PENDING_PERMIT (plus PENDING_SECURITY_APPROVAL for H1 2A + 2C); Ops sets CONFIRMED once the permit/approval is in hand. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
-| T9 | Physical vehicle mapping of the commercial class **Comfort** (v2 §11) | Commercial classes: Economy · Comfort · Minbus · Coaster · Bus. Live has 4 vehicles (79–82, pax 3/8/16/35); their physical identity is being resolved by Lane C from evidence. | Economy = sedan; **Comfort = Hyundai H1 / similar minivan** (≤ 6 in-zone); Minbus = Hiace / similar (8); Coaster (16); Bus = large coach (40). If Lane C's evidence contradicts this, the recommendation is restated. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
+| T2 | Release the Jaz Aquaviva pricing hold, priced from the v2 MAKADI_BAY row? | The hold (OQ-GEO-01) is PENDING_COMMERCIAL_APPROVAL "until a Makadi rate row is approved". v2 = SELLING BASE has a Makadi row; the workbook also lists Jaz in a second zone. | APPROVE release after the Lane E pricing-data review, from the MAKADI_BAY row (OQ-GEO-01 zone stands); the second workbook entry is ignored. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
+| T6 | Child seats: free or fee; customer declaration | The fee meta is absent on all live vehicles (free today). Age never changes the vehicle price. | Free for 1.0. The customer declares the number of seats; Ops confirms availability. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
+| T7 | A party larger than the largest allowed vehicle: automatic multi-vehicle offer? | No split rule exists; v1 has no automatic upgrade engine. | Not automatic for 1.0: REQUEST_ONLY / WhatsApp quote. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
+| T8 | May a priced booking inside the Red Sea operating zone, within capacity, auto-CONFIRM? | v2 §8: never auto-confirm a movement that still needs approval. Movements leaving the zone need a permit (PENDING_PERMIT). In-zone movements need none. | APPROVE: in-zone priced bookings within capacity → CONFIRMED automatically. Every movement leaving the zone starts PENDING_PERMIT (plus PENDING_SECURITY_APPROVAL for H1 2A + 2C); Ops confirms. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
 
 ### Not on the Transfer critical path (grouped; details and recommendations in the referenced packs)
 
@@ -38,37 +34,43 @@ T4 is closed by v2. T3, T5 and T8 were narrowed by v2.
 
 | Item | Becomes an owner question when |
 |---|---|
-| Phase 3 RETRY GO (V3.3 eaa933fd; PHASE3-RETRY-GOPACK-v1) | BUILDER has published control/phase3-retry-inputs-v1 AND the controller has validated the exact retry write/read list. |
+| Phase 3 RETRY GO (V3.3 eaa933fd) | Inputs validated 00:45Z (PHASE3-RETRY-VALIDATION-v1: checks 1–9 PASS). Still waiting for BUILDER's v2 ACK and the read-only no-new-drift pre-check (BUILDER-RETRY-PRECHECK-v1). Then the short GO pack goes to the owner. |
 
 ## Agent-answerable — resolve from evidence (not counted)
 
-| Item | Owner | Status |
+| Item | Owner | Basis / status |
 |---|---|---|
-| Live ids 79/80/81/82 → physical vehicle / commercial class | Lane C (read-only evidence) | ISSUED 00:20Z; feeds T9. |
-| 25 workbook zones → GEO-MEMBERSHIP-v1 mapping | Lane F | ISSUED; only genuinely ambiguous mappings become owner questions. |
-| Lane F pricing-v2 Q3–Q7 | Lane F | Publish VERBATIM first; each is checked against v2. |
-| OD-4 COD detail fields D-1..D-3 | Lane C | Publish VERBATIM; COD ONLY is decided. |
-| Live configuration facts (capacities, vehicle meta, statuses) vs contract v2 | Lane C | Report as conformance gaps; no change. |
+| Red Sea operating zone membership of every zone (formerly T3) | Lane F | The GEO structure already separates the 11 Red Sea zones (PS-RS) from the Sinai set (owner OD-GEO-3); Lane F maps each workbook zone. Only a zone the evidence cannot place becomes an owner question. |
+| Live ids 79/80/81/82 → Economy / Comfort / Minbus / Coaster / Bus | Lane C | Owner class definitions are now fixed; mapping from product evidence. |
+| 25 workbook zones → GEO-MEMBERSHIP-v1 mapping | Lane F | In pricing-v2 r2. |
+| Lane F pricing-v2 Q3–Q7 | Lane F | Publish VERBATIM; check each against v2 + the consolidated decisions. |
+| OD-4 COD detail fields D-1..D-3 | Lane C | Publish VERBATIM; COD_ONLY is decided. |
+| SUPPLIER COST source for the required margin display before an Ops upgrade approval | Lane C (+ Travel OS evidence) | If no supplier-cost source exists, report it as a data gap; it becomes an owner question only then. |
+| Live configuration facts vs v2 (capacities, statuses, vehicle meta) | Lane C | Conformance gaps; no change. |
 
-## Closed — OWNER-DECIDED (do not re-ask unless new contradictory evidence materially changes the decision)
+## Closed — OWNER_DECIDED (do not reopen unless materially contradictory evidence appears)
 
 | Decision | Source |
 |---|---|
-| THE_AllPrices_v2 = SELLING BASE, **not supplier net cost** (intentional even where it differs from live) | v2 §3 |
-| FINAL = SELLING BASE + 5%, EUR, ROUND_UP_TO_WHOLE_EUR | v2 §3 |
-| Composite Zone-to-Zone: sum the raw components → +5% once → round up once; never per leg | v2 §3 (now an owner rule, not a controller derivation) |
-| Workbook vs operating rule → OPERATING_RULE_WINS; the workbook value stays source evidence only; no silent resolution | v2 §4 |
-| Unknown or unapproved inter-zone routing → REQUEST_ONLY / WhatsApp | v2 §4 |
-| Future anchors APPROVED (Aswan → Kom Ombo, Edfu, Abu Simbel; El Alamein → Marsa Matrouh, Alexandria); no invented prices | v2 §5 |
-| Infant 0–4, Child 5–11, Adult 12+; **infant = 1 passenger for capacity** (was T4) | v2 §6 |
-| Age never changes the Private Transfer price | v2 §2, §6 |
-| H1 restriction trigger = **leaving the Red Sea operating zone** (not "outside city"); inside the zone ≤ 6 pax; leaving: 2A + 1C; 2A + 2C → PENDING_SECURITY_APPROVAL | v2 §7 |
-| Security refusal → upgrade offer with a 5–15% owner-authorized discount; no silent cancel; no free upgrade (was T5 core) | v2 §7 |
-| Hiace 8 · Coaster 16 · large bus/coach 40 · factory seats never sellable capacity | v2 §7 |
-| Public Transfer v1 vs same-day tourism round trips (Tripper Ticket / Hotel Taxi Deck) are separate; statuses PENDING_PERMIT / PENDING_SECURITY_APPROVAL / CONFIRMED; never auto-confirm a movement needing approval | v2 §8 |
-| Commercial classes Economy · Comfort · Minbus · Coaster · Bus | v2 §11 |
-| Launch v1 = COD ONLY | owner 2026-10-05 |
-| Phase 4 H1 = BACKLOG; Phase 4 only with evidence of Phase 3 PASS + maintenance released + no mutation, else STOP | v2 §12 |
-| 264-row Red Sea pack is not the pricing source; OD-GEO-5 moot | OWNER-TRANSFER-PRICING-v1; OWNER-DECISIONS-PRICING-v1 |
-| Routes without a verified v2 selling-base price (incl. 33 zones without a same-zone price) = REQUEST_ONLY | v2 §4–§5 |
-| TKT-PAY-RECOVER-1: not linked to Phase 3 (P2 backlog) | Lane C triage + Lane E |
+| Selling base source = THE_AllPrices_v2.xlsx (not supplier net cost) | v2 §3; consolidated §1 |
+| +5% markup | v2 §3 |
+| Whole-EUR round-up | v2 §3 |
+| Composite pricing formula: sum the raw approved legs → +5% once → round once | v2 §3 |
+| Operating-rule conflict authority: OPERATING_RULE_WINS (workbook = evidence only) | v2 §4 |
+| Future anchors: Aswan → Kom Ombo / Edfu / Abu Simbel; El Alamein → Marsa Matrouh / Alexandria; missing price = REQUEST_ONLY | v2 §5 |
+| Payment = COD_ONLY | consolidated |
+| Infant 0–4 · Child 5–11 · Adult 12+ | v2 §6 |
+| Infant counts as 1 passenger for occupancy | v2 §6 |
+| Commercial vehicle classes: Economy · Comfort · Minbus · Coaster · Bus | v2 §11; consolidated §2 |
+| Comfort definition = SUV / MPV / Hyundai H1 class (was T9) | consolidated §2 |
+| H1 Red Sea rule: inside the zone up to approved local capacity; leaving it 2A + 1C; 2A + 2C = PENDING_SECURITY_APPROVAL | v2 §7; consolidated §3 |
+| Hiace / Minbus capacity 8 | v2 §7 |
+| Coaster capacity 16 | v2 §7 |
+| Bus capacity 40 | v2 §7 |
+| Manual Comfort upgrade handling: no automatic upgrade engine in v1; Ops decides by availability | consolidated §2 |
+| Upgrade discount ownership: OPS_SELECT {5%, 10%, 15%}; margin shown before approval; AI never chooses it (was T5) | consolidated §2–§3 |
+| Security refusal: upgrade offer, no silent cancellation, no free automatic upgrade | v2 §7; consolidated §3 |
+| Public Transfer v1 vs Tripper Ticket / Hotel Taxi Deck separation; statuses PENDING_PERMIT / PENDING_SECURITY_APPROVAL / CONFIRMED | v2 §8 |
+| Phase 4 H1 = BACKLOG (Phase 4 only with evidence of Phase 3 PASS + maintenance released + no mutation, else STOP) | v2 §12 |
+| Payment recovery (TKT-PAY-RECOVER-1) = NON_BLOCKER / P2 post-launch | consolidated §10 |
+| The 264-row pack is not the pricing source; OD-GEO-5 moot | OWNER-TRANSFER-PRICING-v1 |
