@@ -1,6 +1,6 @@
 # MORNING-HANDOFF-v1 — Transfer go-live, overnight result (2026-10-05)
 
-Prepared 2026-10-05T06:30Z by the controller under OVERNIGHT-PLAN-v1 §8 (67b995a3…). OWNER-AVAILABILITY-HOLD-v1 is still in
+Prepared 2026-10-05T06:25Z by the controller under OVERNIGHT-PLAN-v1 §8 (67b995a3…). OWNER-AVAILABILITY-HOLD-v1 is still in
 force. **Production writes overnight: 0. Production lock: NO_MUTATION_IN_PROGRESS throughout. No window opens on your return**
 — it needs your explicit slot + a named operator. Details and hashes: OVERNIGHT-RECORDS-v1.md.
 

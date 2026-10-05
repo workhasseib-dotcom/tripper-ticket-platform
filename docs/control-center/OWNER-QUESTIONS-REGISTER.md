@@ -1,12 +1,12 @@
 # OWNER QUESTIONS REGISTER
 
-Rebuilt 2026-10-05T00:45Z, updated 2026-10-05T02:22Z (contract v3 + T10 + S1/S4/S5) and 2026-10-05T06:30Z (overnight evidence: C3 raised; C2 evidence recorded), under OWNER-OPERATING-CONTRACT-v3 §1 (30c22668…) and OWNER-DECISIONS-CONSOLIDATED-v1. It holds ONLY
+Rebuilt 2026-10-05T00:45Z, updated 2026-10-05T02:22Z (contract v3 + T10 + S1/S4/S5) and 2026-10-05T06:25Z (overnight evidence: C3 raised; C2 evidence recorded), under OWNER-OPERATING-CONTRACT-v3 §1 (30c22668…) and OWNER-DECISIONS-CONSOLIDATED-v1. It holds ONLY
 questions that genuinely need owner business or operational judgment. Already-answered questions are not carried forward;
 agent-answerable facts are resolved from evidence and not counted. Owner answers are APPROVED · DEFER · DECIDE_FOR_ME.
 
 ## OPEN OWNER QUESTIONS — TRANSFER LAUNCH: 2
 
-C1/C2 raised 2026-10-05T02:22Z by the cross-system re-scope (PB-RESCOPE-CROSS-SYSTEM-v1 §7). Owner register correction 2026-10-05T04:30Z: P3 = WAITING_OWNER_AVAILABILITY and C2 = EVIDENCE_REQUIRED are not counted as owner decisions. C3 raised 2026-10-05T06:30Z from new overnight evidence (Lane E pricing review, CG-1).
+C1/C2 raised 2026-10-05T02:22Z by the cross-system re-scope (PB-RESCOPE-CROSS-SYSTEM-v1 §7). Owner register correction 2026-10-05T04:30Z: P3 = WAITING_OWNER_AVAILABILITY and C2 = EVIDENCE_REQUIRED are not counted as owner decisions. C3 raised 2026-10-05T06:25Z from new overnight evidence (Lane E pricing review, CG-1).
 
 | # | Question | What was understood | Recommendation | Owner answer |
 |---|---|---|---|---|
