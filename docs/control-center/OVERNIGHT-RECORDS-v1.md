@@ -92,7 +92,7 @@ agent-answerable items never go to the owner).
 - CLASS 3: (a) Kalawy GEO leaf missing — its hotel endpoints are correctly REQUEST_ONLY; (b) OWNER-TRANSFER-PRICING-v1 wording
   not re-read (arithmetic and provenance of all 36 operating-rule rows verified); (c) CG-1.
 - **CG-1:** column K → BUS is evidenced by vehicle type; its capacity 17–35 vs the contract's Bus 40 = COMMERCIAL_DATA_GAP.
-  The controller raises it as owner question **C3** (register b0dbd7f1…): it is a genuine commercial choice (does the
+  The controller raises it as owner question **C3** (register db488ed0…): it is a genuine commercial choice (does the
   column-K price cover 36–40 pax?), and "no invented price" forbids assuming it. Recommendation: Bus instant-bookable up to
   35 pax at the column-K price; 36–40 = REQUEST_ONLY / OPS_QUOTE until the owner decides.
 - OPEN OWNER QUESTIONS — TRANSFER LAUNCH: **2** (C1 Comfort, C3 Bus 36–40).
