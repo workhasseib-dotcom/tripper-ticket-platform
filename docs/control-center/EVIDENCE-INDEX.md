@@ -74,3 +74,6 @@
 | `TRIAGE-PAY-RECOVER-1-v1.md` (Lane C read-only triage, payment_recover invalid_schedule 20:00Z) | a1aa643f0a00dbdc5a9e85dc882307babce73589490dcca30b250a6bed72688d | issued 2026-10-04T22:14:42Z |
 | `REVIEW-REQUEST-PUBLIC-BOOKING-v1.md` (dashboard control/review-request-public-booking-v1; candidate 8fb22f70, rank 3) | a6f2d83dfa6c312719ae351c6cd4e724dc7a919fd7f320e89e1441443dad9a2a | issued 2026-10-04T22:47:38Z |
 | `OWNER-TRANSFER-PRICING-v1.md` (owner direct override; dashboard control/owner-transfer-pricing-v1) | 66dc9286785ccb3bdc30da7f2ec803fbd5ccba8b940e7f81ad8aef28371c139e | issued 2026-10-04T22:50:14Z |
+| `OWNER-OPERATING-CONTRACT-v1.md` (AUTHORITATIVE, REQUIRED READING; dashboard control/owner-operating-contract-v1 + status.required_reading) | e22a307568926a22a7e231c671b86ab09b9426bb2b9a473328f02cd69e835f9d | published 2026-10-05T00:07:52Z |
+| `OWNER-QUESTIONS-REGISTER.md` (living; dashboard control/owner-questions-register + status.open_owner_questions = 27) | ab88b5d3cfe98ee2e7fc5af4e34a806252c8204ac1fb8a09317b08740b48eb43 | 2026-10-05T00:07:52Z |
+| `PHASE3-RETRY-GOPACK-v1.md` (V3.3 eaa933fd retry, after Lane E REVIEW_GO 23:59:48Z 8a4d5788…; dashboard control/phase3-retry-gopack-v1) | 1ef573b39ca69f710842633c739d55dfb62831f67c39376b01c90c7a47fe0476 | returned 2026-10-05T00:07:52Z |
