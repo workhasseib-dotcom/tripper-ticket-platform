@@ -79,3 +79,5 @@
 | `PHASE3-RETRY-GOPACK-v1.md` (V3.3 eaa933fd retry, after Lane E REVIEW_GO 23:59:48Z 8a4d5788…; dashboard control/phase3-retry-gopack-v1) | 1ef573b39ca69f710842633c739d55dfb62831f67c39376b01c90c7a47fe0476 | returned 2026-10-05T00:07:52Z |
 | `OWNER-DECISIONS-PRICING-v1.md` (owner direct; dashboard control/owner-decisions-pricing-v1) | fd67df5841cbb4d80fbb24d76ce0d04037f4d69cdf86e1f6316b5282e4ab8cc8 | issued 2026-10-05T00:20:00Z |
 | `OWNER-QUESTIONS-REGISTER.md` reclassified (15 open: T1–T8, N1–N7) | 66e1353434eb7c7d0c52db880bf222c52ebcb02917c888b67cd5adaeb33e41b5 | 2026-10-05T00:20:00Z |
+| `OWNER-OPERATING-CONTRACT-v2.md` (AUTHORITATIVE, REQUIRED READING; supersedes v1 e22a3075… which stays unchanged) | f71cddd72981d362cbefa89f7eb6ce3cbeee8bff8f07d66e6fcfb0266e7192e0 | published 2026-10-05T00:34Z |
+| `OWNER-QUESTIONS-REGISTER.md` reclassified for v2 (15 open: T1–T3, T5–T9, N1–N7) | 72163efbb6a094d291ab141cc19b07b9b2de247f7924f44b686a78c9266ce6ae | 2026-10-05T00:34Z |
