@@ -15,6 +15,16 @@ C1 and C3 closed by the owner 2026-10-05T11:55Z (OWNER-DECISIONS-C1-C3-v1). P4-A
 | P3 | **WAITING_OWNER_AVAILABILITY** | Next Phase 3 window (W-PHASE3-4) is an availability / scheduling hold (OWNER-AVAILABILITY-HOLD-v1), not a business or technical question. When the owner returns: owner slot + named operator for the full window. |
 | C2 | **EVIDENCE_REQUIRED** | Permit / passport data. Lane C evidence 04:42:58Z (C2-PERMIT-EVIDENCE cafc1afb…): PERMIT_DATA_REQUIRED = lead-traveller passport number (encrypted DocumentVault) + traveller given / family names on permit routes (+ nationality optional); COLLECTION_POINT_RECOMMENDATION = secure post-booking Ops flow; no new checkout PII fields. Missing input is evidence, not a choice: the permit authority's actual field list, from Ops. Becomes an owner question only if that list forces a business choice. |
 
+## OPEN THEME OWNER QUESTIONS (Theme Production gate): 2
+
+Raised 2026-10-05T23:57:14Z from the Theme final review (THEME-REVIEW-STATE-v1); asked at the Theme Production gate; not counted in the Transfer
+launch counter; never inferred.
+
+| # | Question | Answer |
+|---|---|---|
+| TH-1 | Publish the real Hiace fleet photo (c917d080…) as is — including the visible number plates and decal treatment? | APPROVED · DEFER · DECIDE_FOR_ME (at the gate) |
+| TH-2 | Final Hajj & Umrah scope = remove Hajj/Umrah from the home search tabs AND keep the legacy Hajj page as a 302 to the dedicated external Hajj/Umrah site? | APPROVED · DEFER · DECIDE_FOR_ME (at the gate) |
+
 ## PARKED OWNER QUESTIONS — NON-TRANSFER-CRITICAL: 7
 
 Kept apart from the Transfer go-live counter (owner 2026-10-05T01:01Z). Details and recommendations are in the referenced packs.
