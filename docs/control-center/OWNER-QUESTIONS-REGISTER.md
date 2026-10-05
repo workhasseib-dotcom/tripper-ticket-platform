@@ -1,31 +1,18 @@
 # OWNER QUESTIONS REGISTER
 
-Rebuilt 2026-10-05T00:45Z under OWNER-OPERATING-CONTRACT-v2 §1 (f71cddd7…) and OWNER-DECISIONS-CONSOLIDATED-v1. It holds ONLY
+Rebuilt 2026-10-05T00:45Z, updated 2026-10-05T01:05Z, under OWNER-OPERATING-CONTRACT-v2 §1 (f71cddd7…) and OWNER-DECISIONS-CONSOLIDATED-v1. It holds ONLY
 questions that genuinely need owner business or operational judgment. Already-answered questions are not carried forward;
 agent-answerable facts are resolved from evidence and not counted. Owner answers are APPROVED · DEFER · DECIDE_FOR_ME.
 
-## OPEN OWNER QUESTIONS: 13
+## OPEN OWNER QUESTIONS — TRANSFER LAUNCH: 0
 
-P1 is the Production gate. 5 are on the Transfer launch path (T1, T2, T6, T7, T8). 7 are grouped items that are not on the
-Transfer critical path (N1–N7). Updated 2026-10-05T01:00Z.
+All transfer-launch questions are closed as OWNER_DECIDED (OWNER-DECISIONS-TRANSFER-LAUNCH-v1, 2026-10-05T01:01Z). P1 (Phase 3
+retry GO) was answered as GO — CONDITIONAL; it now runs under the controller lock and needs no further owner answer unless a
+condition fails.
 
-### Production gate
+## PARKED OWNER QUESTIONS — NON-TRANSFER-CRITICAL: 7
 
-| # | Question | What was understood | Recommendation | Owner answer |
-|---|---|---|---|---|
-| P1 | GO for the Phase 3 retry, V3.3 eaa933fd (PHASE3-RETRY-SHORT-GOPACK-v1) | Lane E REVIEW_GO; inputs d8e50086 validated 11/11; PRECHECK=PASS (no new drift); BUILDER ACKed v2; writes W0 + W2–W9 only; PG-1 verify only. | APPROVE: slot 02:30–03:45 UTC (after the 01:40Z backup), alternative 04:00–05:15 UTC. | ☐ APPROVED (slot: ____ ) ☐ DEFER ☐ DECIDE_FOR_ME |
-
-### Transfer launch
-
-| # | Question | What was understood | Recommendation | Owner answer |
-|---|---|---|---|---|
-| T1 | Do the owner INTER_ZONE rules also apply in reverse (Sahl Hasheesh → El Gouna; Cairo → Sahl Hasheesh)? | The rules were given one-way. The reverse routes (36) are REQUEST_ONLY until decided. Base↔Zone is already symmetric. | APPROVE reverse: same private vehicle and road; consistent with the Base↔Zone symmetry. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
-| T2 | Release the Jaz Aquaviva pricing hold, priced from the v2 MAKADI_BAY row? | The hold (OQ-GEO-01) is PENDING_COMMERCIAL_APPROVAL "until a Makadi rate row is approved". v2 = SELLING BASE has a Makadi row; the workbook also lists Jaz in a second zone. | APPROVE release after the Lane E pricing-data review, from the MAKADI_BAY row (OQ-GEO-01 zone stands); the second workbook entry is ignored. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
-| T6 | Child seats: free or fee; customer declaration | The fee meta is absent on all live vehicles (free today). Age never changes the vehicle price. | Free for 1.0. The customer declares the number of seats; Ops confirms availability. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
-| T7 | A party larger than the largest allowed vehicle: automatic multi-vehicle offer? | No split rule exists; v1 has no automatic upgrade engine. | Not automatic for 1.0: REQUEST_ONLY / WhatsApp quote. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
-| T8 | May a priced booking inside the Red Sea operating zone, within capacity, auto-CONFIRM? | v2 §8: never auto-confirm a movement that still needs approval. Movements leaving the zone need a permit (PENDING_PERMIT). In-zone movements need none. | APPROVE: in-zone priced bookings within capacity → CONFIRMED automatically. Every movement leaving the zone starts PENDING_PERMIT (plus PENDING_SECURITY_APPROVAL for H1 2A + 2C); Ops confirms. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
-
-### Not on the Transfer critical path (grouped; details and recommendations in the referenced packs)
+Kept apart from the Transfer go-live counter (owner 2026-10-05T01:01Z). Details and recommendations are in the referenced packs.
 
 | # | Item | Reference |
 |---|---|---|
@@ -57,6 +44,12 @@ None. (The Phase 3 retry GO moved to P1 at 01:00Z after validation 11/11 and PRE
 
 | Decision | Source |
 |---|---|
+| T1 INTER_ZONE_REVERSE = EXPLICIT_RULE_ONLY: no inferred symmetry; a reverse without its own approved rule = REQUEST_ONLY / OPS_QUOTE | OWNER-DECISIONS-TRANSFER-LAUNCH-v1 |
+| T2 Jaz Aquaviva: KEEP HOLD; Lane F may correct only the regenerated candidate when the evidence gives one unambiguous zone; no Production release outside the pricing gate | same |
+| T6 BOOSTER SEAT: arrival transfers FREE; all other transfers EUR 2 per booster; booster only | same |
+| T7 Group above the selected vehicle capacity: no instant booking → REQUEST_ONLY / OPS_QUOTE; no automatic multi-vehicle price in v1 | same |
+| T8 States: priced + in-zone + capacity OK → AUTO_CONFIRMED; leaving without a recorded permit → PENDING_PERMIT; permit recorded → CONFIRMED; H1 2A + 2C → PENDING_SECURITY_APPROVAL → CONFIRMED on approval; never a false auto-confirmation | same |
+| P1 Phase 3 retry: GO — CONDITIONAL (lock → backup valid → R0 → V1 read-only → no drift → #457 untouched; any failure → STOP, return to owner) | same |
 | Selling base source = THE_AllPrices_v2.xlsx (not supplier net cost) | v2 §3; consolidated §1 |
 | +5% markup | v2 §3 |
 | Whole-EUR round-up | v2 §3 |
