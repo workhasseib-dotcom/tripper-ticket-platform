@@ -1,17 +1,12 @@
 # OWNER QUESTIONS REGISTER
 
-Rebuilt 2026-10-05T00:45Z, updated 2026-10-05T02:22Z (contract v3 + T10 + S1/S4/S5) and 2026-10-05T06:25Z (overnight evidence: C3 raised; C2 evidence recorded), under OWNER-OPERATING-CONTRACT-v3 §1 (30c22668…) and OWNER-DECISIONS-CONSOLIDATED-v1. It holds ONLY
+Rebuilt 2026-10-05T00:45Z, updated 2026-10-05T02:22Z (contract v3 + T10 + S1/S4/S5), 2026-10-05T06:25Z (overnight evidence: C3 raised; C2 evidence recorded) and 2026-10-05T11:56Z (C1 + C3 OWNER_DECIDED), under OWNER-OPERATING-CONTRACT-v3 §1 (30c22668…) and OWNER-DECISIONS-CONSOLIDATED-v1. It holds ONLY
 questions that genuinely need owner business or operational judgment. Already-answered questions are not carried forward;
 agent-answerable facts are resolved from evidence and not counted. Owner answers are APPROVED · DEFER · DECIDE_FOR_ME.
 
-## OPEN OWNER QUESTIONS — TRANSFER LAUNCH: 2
+## OPEN OWNER QUESTIONS — TRANSFER LAUNCH: 0
 
-C1/C2 raised 2026-10-05T02:22Z by the cross-system re-scope (PB-RESCOPE-CROSS-SYSTEM-v1 §7). Owner register correction 2026-10-05T04:30Z: P3 = WAITING_OWNER_AVAILABILITY and C2 = EVIDENCE_REQUIRED are not counted as owner decisions. C3 raised 2026-10-05T06:25Z from new overnight evidence (Lane E pricing review, CG-1).
-
-| # | Question | What was understood | Recommendation | Owner answer |
-|---|---|---|---|---|
-| C1 | Comfort class at launch: the selling base (THE_AllPrices_v2) and the live vehicles have only 4 classes (H/I/J/K → 79/80/81/82; no Comfort / H1 vehicle and no Comfort price). | v3 §14 defines Comfort = SUV / MPV / Hyundai H1 class; the "no invented price" rule forbids pricing it without a source. | Launch with Economy / Minbus / Coaster / Bus online. Comfort = REQUEST_ONLY / OPS_QUOTE until the owner supplies a Comfort selling base (a new workbook column or rows) and a Comfort vehicle product is created in a gated change. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
-| C3 | Bus price coverage: the only selling-base price for the Bus class is workbook column K "Coach (17-35)" (live vehicle 82 "Coach (17-35 pax)"), but the owner-approved Bus sellable capacity is 40. | Lane E (REVIEW_GO 06:23Z, report 50f2c2df…) maps column K to BUS by vehicle type; the price source covers 17–35 pax, not 36–40. Pricing 36–40 pax from column K would assume the same price covers a larger vehicle / more seats — the "no invented price" rule forbids assuming it. | Launch Bus with the column-K price for groups up to 35 pax; groups of 36–40 = REQUEST_ONLY / OPS_QUOTE until the owner confirms column K also covers 36–40 pax or supplies a 40-pax selling base. No other price changes. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
+C1 and C3 closed by the owner 2026-10-05T11:55Z (OWNER-DECISIONS-C1-C3-v1). P3 and C2 stay not counted (owner correction 2026-10-05T04:30Z).
 
 ## NOT COUNTED — scheduling / evidence states (owner correction 2026-10-05T04:30Z)
 
@@ -54,6 +49,8 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 
 | Decision | Source |
 |---|---|
+| C1 Comfort: classes Sedan · Comfort · Minivan · Minibus · Coach; Comfort = SUV / MPV / H1; COMFORT_BASE = approved SEDAN_BASE × 1.15; public = CEIL(SEDAN_BASE × 1.15 × 1.05) once; composite = sum raw Sedan legs → +15% once → +5% once → round up once; no Sedan base → no Comfort price | OWNER-DECISIONS-C1-C3-v1 |
+| C3 Coach / Bus = 17–40 pax, vehicle-based: the existing Coach (workbook column K) price applies to 17–40 pax; no surcharge 36–40; no separate 40-seat price; never REQUEST_ONLY for 36–40 because of the "17-35" label | OWNER-DECISIONS-C1-C3-v1 |
 | P2 APPROVED: corrected Phase 3 backup condition = newest DAILY 5/5 encrypted artifacts on the current key + checksums PASS + result OK, AND the restore-proven WEEKLY 20261004T184648Z for the code archive (never 6/6 for a daily); W-PHASE3-3 authorized, same scope d8e50086 | OWNER-DECISION-P2-W-PHASE3-3-v1 |
 | S1 REJECTED: permit routes are never downgraded to REQUEST_ONLY for needing a permit; ≥ 4 h valid → AUTO_CONFIRMED + OPS_STATUS PENDING_PERMIT; replace the T1 PERMIT_ROUTE_REQUIRES_SECURE_CHECKOUT rejection via a gated change | OWNER-DECISIONS-S1-S4-S5-v1 |
 | S4 REJECTED: no per-request T2 listener bypass; proper T1/T2/Public Booking path; a new T1/T2 candidate if needed, gated normally | same |
@@ -76,7 +73,7 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 | Payment = COD_ONLY | consolidated |
 | Infant 0–4 · Child 5–11 · Adult 12+ | v2 §6 |
 | Infant counts as 1 passenger for occupancy | v2 §6 |
-| Commercial vehicle classes: Economy · Comfort · Minbus · Coaster · Bus | v2 §11; consolidated §2 |
+| Commercial vehicle classes: Economy · Comfort · Minbus · Coaster · Bus — RENAMED by C1 to Sedan · Comfort · Minivan · Minibus · Coach | v2 §11; consolidated §2; OWNER-DECISIONS-C1-C3-v1 |
 | Comfort definition = SUV / MPV / Hyundai H1 class (was T9) | consolidated §2 |
 | H1 Red Sea rule: inside the zone up to approved local capacity; leaving it 2A + 1C; 2A + 2C = PENDING_SECURITY_APPROVAL | v2 §7; consolidated §3 |
 | Hiace / Minbus capacity 8 | v2 §7 |
