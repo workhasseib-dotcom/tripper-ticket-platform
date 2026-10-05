@@ -66,3 +66,18 @@ agent-answerable items never go to the owner).
   Archiving it was refused by the permission layer; it is left idle for the owner to archive.
 - Lane F's real wake is the scheduled run at 05:30Z (scheduled runs deliver into the persistent session, as verified for
   BUILDER and Lane C at 04:38Z). Lesson: **never `fire_trigger` a persistent-session routine; use a scheduled run_once.**
+
+## R5. Pricing — Lane F r2 candidate (events 05:32:21Z ACK + 05:37:13Z done)
+
+- Wake verified: trig_01YGMkuGYbF6bhJ1JRFSSYAF delivered 05:30:44Z into session_015jUpTKCKTXsyGv6X3am8JJ. **ACK = PASS**:
+  contract_read v2 f71cddd7 + v3 30c22668 + overnight plan 67b995a3; 9/9 rules LOADED; the old 23:45Z items all OWNER_DECIDED
+  with sources; **stale owner questions reopened = 0**.
+- Candidate `lane-f/pricing-v2-r2/`: data sha256 273d6b4c…, SHA256SUMS 1fa1252f…; workbook THE_AllPrices_v2 9360e9ff… read-only.
+  1828 routes = **1148 priced** (608 base↔zone · 500 inter-zone from the selling base · 4 same-zone · 36 OPERATING_RULE_WINS
+  overrides) + **680 REQUEST_ONLY** (492 explicit-reverse · 36 rule-reverse · 132 same-zone without a price · 20 anchors).
+  39 zones (10 Red Sea), 9 nodes. **Comfort priced = 0** (COMMERCIAL_DATA_GAP). 1148/1148 priced cells re-read from the
+  workbook, 0 mismatches; two runs byte-identical. Owner questions from Lane F: 0.
+- Conformance gaps recorded, not reopened: CG-1 workbook column K "Coach (17-35)" / live post 82 "Coach (17-35 pax)" vs contract
+  Bus sellable capacity 40 (EVIDENCE_REQUIRED, sent to Lane E); CG-2 no Comfort column (= C1).
+- Controller checks for Lane E: zones_red_sea = 10 vs the earlier 11-zone PS-RS set; Jaz Aquaviva handling; per-leg rounding.
+- Lane E started early on a new scheduled run_once (trig_01WkMhM7pvrgG496NKUf8i6S, 06:18Z); the 06:45Z trigger is disabled.
