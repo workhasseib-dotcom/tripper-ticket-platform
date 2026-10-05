@@ -114,3 +114,5 @@
 | `OWNER-QUESTIONS-REGISTER.md` (transfer launch 3 open: P3, C1, C2) | ae5beb67f164e3cd0579d19625653cbe710590dbff405905a329323f100f4830 | 2026-10-05T04:02Z |
 | `OWNER-AVAILABILITY-HOLD-v1.md` (owner direct; no Production mutation while away; prep only) | f5a682cdbcc242c8d2e3b15b1f1b516dcc199c264a57fa86d7c81878a243a997 | 2026-10-05T04:24Z |
 | `OWNER-QUESTIONS-REGISTER.md` (P3 on hold; C1, C2 open) | ca87bc7da272f88bdc918cbd357dd963bd6b40c7aa4b908f3cbf5811b0ee2704 | 2026-10-05T04:24Z |
+| `OVERNIGHT-PLAN-v1.md` (owner direct; overnight safe-progress plan) | 67b995a3678d25ea59fd3794d06725bc5a21aea3fad73de378be5261e030a2f2 | 2026-10-05T04:28Z |
+| `PHASE4-SEQUENCING-v1.md` (deployment order record) | f8236d7a61988e5a4f4924ca89d0c811237d9b3f6de14938fd05b85f39bc4bbf | 2026-10-05T04:28Z |
