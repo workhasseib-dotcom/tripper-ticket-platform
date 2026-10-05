@@ -4,13 +4,12 @@ Rebuilt 2026-10-05T00:45Z, updated 2026-10-05T02:22Z (contract v3 + T10 + S1/S4/
 questions that genuinely need owner business or operational judgment. Already-answered questions are not carried forward;
 agent-answerable facts are resolved from evidence and not counted. Owner answers are APPROVED · DEFER · DECIDE_FOR_ME.
 
-## OPEN OWNER QUESTIONS — TRANSFER LAUNCH: 3
+## OPEN OWNER QUESTIONS — TRANSFER LAUNCH: 2
 
 C1/C2 raised 2026-10-05T02:22Z by the cross-system re-scope (PB-RESCOPE-CROSS-SYSTEM-v1 §7). P2 raised 2026-10-05T02:39Z by the W-PHASE3-2 stop (W-PHASE3-2-RESULT-v1).
 
 | # | Question | What was understood | Recommendation | Owner answer |
 |---|---|---|---|---|
-| P2 | Phase 3 retry backup condition (W-PHASE3-2 stopped at R0, 0 writes): accept the corrected condition and re-grant? | The grant demanded "6/6" for the 01:40Z daily set; by design a daily set has 5 encrypted artifacts (no code archive, weekly-only). Daily 20261005T014002Z-daily: 5/5 on 98350B1C4AF531E7, SHA256SUMS 6/6 OK, result OK. The code component is covered by the restore-proven weekly 20261004T184648Z (same key). Controller error in the condition, not a backup failure. | APPROVE: backup condition = newest daily 5/5 encrypted artifacts on 98350B1C4AF531E7 + SHA256SUMS OK, plus the restore-proven weekly 20261004T184648Z for the code component. Re-grant as W-PHASE3-3, same scope (d8e50086) and conditions, slot of your choice (e.g. 03:00–04:15 or 04:00–05:15 UTC), operator presence re-confirmed. | ☐ APPROVED (slot: ____ ) ☐ DEFER ☐ DECIDE_FOR_ME |
 | C1 | Comfort class at launch: the selling base (THE_AllPrices_v2) and the live vehicles have only 4 classes (H/I/J/K → 79/80/81/82; no Comfort / H1 vehicle and no Comfort price). | v3 §14 defines Comfort = SUV / MPV / Hyundai H1 class; the "no invented price" rule forbids pricing it without a source. | Launch with Economy / Minbus / Coaster / Bus online. Comfort = REQUEST_ONLY / OPS_QUOTE until the owner supplies a Comfort selling base (a new workbook column or rows) and a Comfort vehicle product is created in a gated change. | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
 | C2 | Passenger identity data for permits: when and where is it collected? | Permit routes (leaving the Red Sea operating zone) need passenger identity data; the public checkout collects none today (Lane C S7). Lead ≥ 4 h makes after-booking collection tight. | Collect at checkout ONLY for permit-required bookings, minimal fields (name as on passport, nationality, passport number per passenger), stored on the Booking (not in Woo order notes or emails), visible to Ops only, with a retention limit (link to OD-13 retention, N5). | ☐ APPROVED ☐ DEFER ☐ DECIDE_FOR_ME |
 
@@ -48,6 +47,7 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 
 | Decision | Source |
 |---|---|
+| P2 APPROVED: corrected Phase 3 backup condition = newest DAILY 5/5 encrypted artifacts on the current key + checksums PASS + result OK, AND the restore-proven WEEKLY 20261004T184648Z for the code archive (never 6/6 for a daily); W-PHASE3-3 authorized, same scope d8e50086 | OWNER-DECISION-P2-W-PHASE3-3-v1 |
 | S1 REJECTED: permit routes are never downgraded to REQUEST_ONLY for needing a permit; ≥ 4 h valid → AUTO_CONFIRMED + OPS_STATUS PENDING_PERMIT; replace the T1 PERMIT_ROUTE_REQUIRES_SECURE_CHECKOUT rejection via a gated change | OWNER-DECISIONS-S1-S4-S5-v1 |
 | S4 REJECTED: no per-request T2 listener bypass; proper T1/T2/Public Booking path; a new T1/T2 candidate if needed, gated normally | same |
 | S5 Booster: Arrival FREE already correct (preserve; not a gap); non-Arrival EUR 2 per seat in the canonical pricing engine with quote/re-price/book parity; never plugin-only; Arrival never REQUEST_ONLY | same |
