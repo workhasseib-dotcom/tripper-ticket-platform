@@ -112,3 +112,5 @@
 | `OWNER-QUESTIONS-REGISTER.md` (transfer launch 2 open: C1, C2) | 8a30acdc4514344ce28672f966fada56d66a94f42ed504016ef1b0181065ed1d | 2026-10-05T02:53Z |
 | `W-PHASE3-3-RESULT-v1.md` (STOP before first write; R0 time-out on extra weekly re-checksum; ledger NONE; lock closed) | 6b6904b169f6dc355b921f00ec41fdc82eaa70a15136d42f80cb6d91d39304e1 | 2026-10-05T04:02Z |
 | `OWNER-QUESTIONS-REGISTER.md` (transfer launch 3 open: P3, C1, C2) | ae5beb67f164e3cd0579d19625653cbe710590dbff405905a329323f100f4830 | 2026-10-05T04:02Z |
+| `OWNER-AVAILABILITY-HOLD-v1.md` (owner direct; no Production mutation while away; prep only) | f5a682cdbcc242c8d2e3b15b1f1b516dcc199c264a57fa86d7c81878a243a997 | 2026-10-05T04:24Z |
+| `OWNER-QUESTIONS-REGISTER.md` (P3 on hold; C1, C2 open) | ca87bc7da272f88bdc918cbd357dd963bd6b40c7aa4b908f3cbf5811b0ee2704 | 2026-10-05T04:24Z |
