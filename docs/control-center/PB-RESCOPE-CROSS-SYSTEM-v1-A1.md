@@ -2,7 +2,7 @@
 
 Source: Lane C PB-RESCOPE-FILES sha256 3b4803c66fccbc97b5cccbcaa9c72c0d0820a57bc6d1193973f1f7ebad91975c (AGENT_DIRECT, event
 booking-pb-rescope-files-20261005T023823Z), summarized from the dashboard. The full file:line list is in Lane C's file on the
-owner machine. No code; 8fb22f70 unchanged; Production writes 0. Recorded 2026-10-05T02:42Z.
+owner machine. No code; 8fb22f70 unchanged; Production writes 0. Recorded 2026-10-05T02:40Z.
 
 ## Corrections to PB-RESCOPE-CROSS-SYSTEM-v1
 | Topic | Re-scope v1 said | Lane C evidence |
