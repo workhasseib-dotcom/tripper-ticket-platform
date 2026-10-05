@@ -1,6 +1,6 @@
 # PB-RESCOPE-CROSS-SYSTEM-v1 — minimum correct cross-system delta (controller re-scope; NO CODE)
 
-Prepared 2026-10-05T02:25Z under OWNER-DECISIONS-S1-S4-S5-v1 (70e86dbf…). It supersedes the draft PB-SCOPE-1.0A-1.0B-v1:
+Prepared 2026-10-05T02:22Z under OWNER-DECISIONS-S1-S4-S5-v1 (70e86dbf…). It supersedes the draft PB-SCOPE-1.0A-1.0B-v1:
 **1.0A is REJECTED** (owner). Inputs: Lane C PB-DELTA-REPORT (e452f7f0…, 02:07:24Z: D1–D10, stop items S1–S7) and contract v3
 §14–§16 + T10. Production writes 0. W-PHASE3-2 is not affected.
 

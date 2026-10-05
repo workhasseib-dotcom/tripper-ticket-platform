@@ -1,12 +1,12 @@
 # OWNER QUESTIONS REGISTER
 
-Rebuilt 2026-10-05T00:45Z, updated 2026-10-05T02:25Z (contract v3 + T10 + S1/S4/S5), under OWNER-OPERATING-CONTRACT-v3 §1 (30c22668…) and OWNER-DECISIONS-CONSOLIDATED-v1. It holds ONLY
+Rebuilt 2026-10-05T00:45Z, updated 2026-10-05T02:22Z (contract v3 + T10 + S1/S4/S5), under OWNER-OPERATING-CONTRACT-v3 §1 (30c22668…) and OWNER-DECISIONS-CONSOLIDATED-v1. It holds ONLY
 questions that genuinely need owner business or operational judgment. Already-answered questions are not carried forward;
 agent-answerable facts are resolved from evidence and not counted. Owner answers are APPROVED · DEFER · DECIDE_FOR_ME.
 
 ## OPEN OWNER QUESTIONS — TRANSFER LAUNCH: 2
 
-Raised 2026-10-05T02:25Z by the cross-system re-scope (PB-RESCOPE-CROSS-SYSTEM-v1 §7).
+Raised 2026-10-05T02:22Z by the cross-system re-scope (PB-RESCOPE-CROSS-SYSTEM-v1 §7).
 
 | # | Question | What was understood | Recommendation | Owner answer |
 |---|---|---|---|---|
