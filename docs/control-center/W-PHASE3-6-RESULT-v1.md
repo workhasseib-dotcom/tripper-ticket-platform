@@ -5,7 +5,7 @@
 | Window | W-PHASE3-6 · granted 19:26:50Z (slot 19:05–20:35Z) · holder BUILDER · operator Mostafa Hasseib |
 | Result | **WINDOW_RESULT = STOPPED_AFTER_W0** (BUILDER event w-phase3-6-result-stop-20261005T193400Z) — Phase 3 NOT applied |
 | Stop cause | W0 verification ssh session lost ~19:32:00–19:32:20Z (`ssh_dispatch_run_fatal … Connection timed out`) → grant stop rule "SSH / server connectivity lost → STOP" |
-| Closed | handed back 19:34Z; controller closed 19:38Z (dashboard v443); **lock FREE**; availability hold re-applied |
+| Closed | handed back 19:34Z; controller closed 19:37:40Z (dashboard v443–444); **lock FREE**; availability hold re-applied |
 
 ## Ledger
 - L0 (local) PASS 19:31:17–19:31:25Z: fresh stage-runtime.sh eaa933fd, files 8, PAYLOAD_TREE a0e02f86, tar 18ddcb15….
