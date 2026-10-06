@@ -82,7 +82,7 @@ OWNER DIRECT — LANE C, G4 AMENDMENT. Applies on top of my G4 release and repla
 Everything else in my G4 release stays as written.
 ```
 
-## Addendum 22:13Z — events received while recording
+## Addendum 22:12Z — events received while recording
 - **Lane B** froze docs delta **9dac58bf93af6af898b314f8eac128f84c1c0914** on c9fd8930 at 22:02Z (event laneb-g2-docs-9dac58bf-20261006T220213Z):
   docs/release/step15 13 (M1, M2, G1-M2), 14 (runbook line, G1-M3), 15 owner adoption copy (unsigned), 16 G5 procedure; 4 docs
   files only; payload / G1 / T1 untouched. Its doc 16 leaves exactly the items this input closes as OWNER INPUT → §B-amend
