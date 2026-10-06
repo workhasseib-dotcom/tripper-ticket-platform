@@ -15,9 +15,15 @@ C1 and C3 closed by the owner 2026-10-05T11:55Z (OWNER-DECISIONS-C1-C3-v1). P4-A
 | P3 | **WAITING_OWNER_AVAILABILITY** | Next Phase 3 window (W-PHASE3-4) is an availability / scheduling hold (OWNER-AVAILABILITY-HOLD-v1), not a business or technical question. When the owner returns: owner slot + named operator for the full window. |
 | C2 | **EVIDENCE_REQUIRED** | Permit / passport data. Lane C evidence 04:42:58Z (C2-PERMIT-EVIDENCE cafc1afb…): PERMIT_DATA_REQUIRED = lead-traveller passport number (encrypted DocumentVault) + traveller given / family names on permit routes (+ nationality optional); COLLECTION_POINT_RECOMMENDATION = secure post-booking Ops flow; no new checkout PII fields. Missing input is evidence, not a choice: the permit authority's actual field list, from Ops. Becomes an owner question only if that list forces a business choice. |
 
-## OPEN THEME OWNER QUESTIONS (Theme Production gate): 0
+## OPEN THEME OWNER QUESTIONS (Theme Production gate): 3
 
-TH-1 and TH-2 closed by the owner 2026-10-06 (OWNER-DECISIONS-TH1-TH2-v1); see Closed.
+TH-1 and TH-2 closed (OWNER-DECISIONS-TH1-TH2-v1). Recommended decisions from THEME-G1 E2 (THEME-G1-E2-v1), pending owner confirmation:
+
+| # | Question (recommendation) | Answer |
+|---|---|---|
+| TH-3 | No historical Hajj source URL exists (NO_SOURCE_URL_FOUND): confirm **no 302** — Hajj/Umrah stays external-only via the theme links to https://hajj.umrah.travelhubegypt.com/ | APPROVED · DEFER · DECIDE_FOR_ME |
+| TH-4 | Keep the hidden rollback theme folder (HTTP 403, not public) **untouched** during the Theme window | APPROVED · DEFER · DECIDE_FOR_ME |
+| TH-5 | Create **no redirect** for the historical service-hajj.jpg image path (image, not a page) | APPROVED · DEFER · DECIDE_FOR_ME |
 
 ## PARKED OWNER QUESTIONS — NON-TRANSFER-CRITICAL: 7
 
