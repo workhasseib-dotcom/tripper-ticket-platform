@@ -19,6 +19,21 @@ C1 and C3 closed by the owner 2026-10-05T11:55Z (OWNER-DECISIONS-C1-C3-v1). P4-A
 
 TH-1, TH-2 closed (OWNER-DECISIONS-TH1-TH2-v1); TH-3, TH-4, TH-5 closed (OWNER-DECISIONS-TH3-TH5-v1). See Closed.
 
+## OPEN CONTENT OS OWNER QUESTIONS (workstream content_os, not launch-critical): 8
+
+Raised 2026-10-06T11:45:24Z with CONTENT-OS-ARCHITECTURE-v1 §18. Not counted in the Transfer launch or Theme counters.
+
+| # | Decision | Recommendation |
+|---|---|---|
+| CO-1 | Who may approve / publish; may Claude approve on a chat instruction? | Human approval in WP admin only; Claude never approves or publishes in v1 |
+| CO-2 | Named real authors / reviewers with roles and bios | Owner supplies; no pseudonymous AI authors |
+| CO-3 | AR / RU translation policy | Native-speaker review required before publish |
+| CO-4 | Blog URL base, category structure, language URL pattern | Decide after discovery D2 / D5 |
+| CO-5 | Meta / schema ownership if an SEO plugin exists | Single owner; Content Studio writes into it |
+| CO-6 | Rights policy for imported articles | Only owned / licensed content may publish |
+| CO-7 | Production timing | After Transfer launch acceptance; build + pilot on a clone now |
+| CO-8 | Create Lane G (new isolated session / worktree) | Yes |
+
 ## PARKED OWNER QUESTIONS — NON-TRANSFER-CRITICAL: 7
 
 Kept apart from the Transfer go-live counter (owner 2026-10-05T01:01Z). Details and recommendations are in the referenced packs.
