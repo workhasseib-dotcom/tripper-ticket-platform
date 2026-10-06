@@ -32,7 +32,7 @@ deletion is not decided. Lane B leaves it as an OWNER INPUT placeholder.
 ## 4. Impact on lane orders
 | Lane | Amend? | Change |
 |---|---|---|
-| Lane B (G5 docs) | **YES — small amendment before Lane E review** (text §B-amend) | checkpoint / export sheet / inbound channels; replace "DocumentVault" with "secure passport-document storage" + dependency; Q-T5 placeholder |
+| Lane B (G5 docs) | **YES — small successor commit on top of frozen 9dac58bf before Lane E review** (text §B-amend) | checkpoint / export sheet / inbound channels; replace "DocumentVault" with "secure passport-document storage" + dependency; Q-T5 placeholder |
 | Lane C (G4) | **YES** (text §C-amend) | no passport image capture / upload / display in G4; permit-booking customer states point to Ops contact via WhatsApp / Email; no new name / nationality storage; read-only report on existing per-passenger data + Ops permit export; recommend integration point for secure storage |
 | Read-only baseline (E2) | no | — |
 | Lane F (G3) | no | — |
@@ -47,7 +47,8 @@ not exist, an Ops-only export becomes a separate, reviewed change outside G1 / T
 
 ## §B-amend — Lane B
 ```
-OWNER DIRECT — LANE B, G5 AMENDMENT. Applies on top of my Lane B release and replaces any conflicting G5 line. DOCS ONLY.
+OWNER DIRECT — LANE B, G5 AMENDMENT. Your docs delta 9dac58bf stays frozen as is. Make ONE successor docs commit on top of
+9dac58bf (doc 16 + any line in 13 / 14 / 15 that conflicts) that closes the OWNER INPUT items in doc 16. DOCS ONLY.
 1. Checkpoint: OPS MANUAL SELECTION, recorded by Ops as part of the permit workflow. No automatic derivation, no customer
    selection. A permit-required booking stays PENDING_PERMIT until the required permit information is operationally complete.
 2. Permit submission: OPS DATA → PERMIT EXPORT SHEET → Ops sends / submits the permit package to the authority.
@@ -62,7 +63,8 @@ OWNER DIRECT — LANE B, G5 AMENDMENT. Applies on top of my Lane B release and r
    storage" and carry the explicit technical dependency SECURE_PASSPORT_IMAGE_STORAGE_REQUIRED (not yet available;
    independently reviewed before Public Booking ON). Do not describe a storage mechanism that does not exist.
 5. What happens to the inbound WhatsApp / Email copy after secure storage: leave as an OWNER INPUT placeholder until I decide.
-Remove the earlier UNKNOWN items. Then continue as ordered: freeze → one event → STOP for the Lane E targeted review.
+Remove the earlier UNKNOWN / OWNER INPUT items 1–4. Freeze the successor; `git diff --stat c9fd8930..<successor>` = docs paths
+only; one event; then STOP. Lane E reviews c9fd8930..<successor> as one docs delta (not 9dac58bf alone).
 ```
 
 ## §C-amend — Lane C (G4)
@@ -79,3 +81,17 @@ OWNER DIRECT — LANE C, G4 AMENDMENT. Applies on top of my G4 release and repla
   report, name the clean integration point you recommend for it — do not build it.
 Everything else in my G4 release stays as written.
 ```
+
+## Addendum 22:13Z — events received while recording
+- **Lane B** froze docs delta **9dac58bf93af6af898b314f8eac128f84c1c0914** on c9fd8930 at 22:02Z (event laneb-g2-docs-9dac58bf-20261006T220213Z):
+  docs/release/step15 13 (M1, M2, G1-M2), 14 (runbook line, G1-M3), 15 owner adoption copy (unsigned), 16 G5 procedure; 4 docs
+  files only; payload / G1 / T1 untouched. Its doc 16 leaves exactly the items this input closes as OWNER INPUT → §B-amend
+  produces one successor commit; Lane E reviews c9fd8930..successor. Lane B also posted the late G2 freeze event
+  laneb-g2-frozen-c9fd8930-20261006T220213Z.
+- **Read-only baseline** w-runtime-prep-baseline-20261006T220848Z (read-only SSH, production_mutation false, writes 0):
+  manifest 1,701 files = pinned d19a79de (0 drift) · 8 / 8 payload PRE files MATCH 8fb22f70 blobs · regions 62–74 13 / 13 MATCH
+  (frozen source has no name field; live permit field absent — G1 data not yet deployed, expected) · T2 ON · public Transfer
+  Booking OFF · proxy 458 MATCH · maintenance NO · **G1-M1 PASS** (travelhub-quotation not installed; channels constant undefined).
+  **#457 v2 NOT RUN** — the approved fp457-v2.php method needs `wp eval-file`, which text E2 forbade (owner question Q-T6).
+  Informational: live locations 75–78 (Sharm El Sheikh, Cairo, Luxor, Aswan hotel zones) are outside the frozen 62–74 source →
+  at runtime they take the owner-decided D-A fallback (AUTO_CONFIRMED + PENDING_PERMIT, UNRESOLVED_REGION_PERMIT_FALLBACK).
