@@ -12,15 +12,15 @@ photo live on homepage" therefore did not refer to Production (Lane D asked to s
 ## Owner checks
 | # | Question | Result | Consequence for the gate |
 |---|---|---|---|
-| 1 | Does the Step15 manifest cover the active theme? | **No.** Active theme =  (206 files). Manifest d19a79de covers 0 theme files (scope = plugins/travel* + mu-plugins). A theme change is not seen as drift by manifest.sh / manifest-delta.php. | A theme deploy will not trip the Transfer windows' drift checks — but the theme lane has **no drift detection**. W-THEME needs its own theme manifest (before / after, 206 files) and a declared delta = the reviewed file list. |
+| 1 | Does the Step15 manifest cover the active theme? | **No.** Active theme = `theme-travelhub` (206 files). Manifest d19a79de covers 0 theme files (scope = plugins/travel* + mu-plugins). A theme change is not seen as drift by manifest.sh / manifest-delta.php. | A theme deploy will not trip the Transfer windows' drift checks — but the theme lane has **no drift detection**. W-THEME needs its own theme manifest (before / after, 206 files) and a declared delta = the reviewed file list. |
 | 2 | Does the Hajj 302 exist? | **No — and no legacy Hajj page exists on the main site.** No post/page of any type/status with hajj/umrah (EN/AR) in slug or title; 9 likely paths (/hajj/, /umrah/, /hajj-umrah/, /ar/…) all 404, no redirect; .htaccess, mu-plugins and plugins contain no Hajj redirect. | TH-2's "retain the legacy Hajj page only as a 302" has **no source URL today**. EVIDENCE_REQUIRED: the legacy URL(s) (old sitemap / repo history / search-console evidence). If evidence finds none, it becomes one owner question (no redirect needed vs. name the path). Creating any redirect is a non-theme Production change and must be named in the gate. |
-| 3 | Header/footer Hajj links: theme or menu? | **Theme files.** Hard-coded in  and ; menu 16 (primary + footer, 7 items) has 0 Hajj items. The external link is already live (homepage ×3; target 200). | No menu / database step needed for the link. |
-| 4 | Old inactive  theme with stale transfer images? | **Absent.** Themes on disk: theme-travelhub (active, 0.7.0-redesign-phase1), twentytwentyfive (inactive). | Nothing stale to remove or expose. |
+| 3 | Header/footer Hajj links: theme or menu? | **Theme files.** Hard-coded in `template-parts/header-markup.php:31` and `template-parts/footer-markup.php:92`; menu 16 (primary + footer, 7 items) has 0 Hajj items. The external link is already live (homepage ×3; target 200). | No menu / database step needed for the link. |
+| 4 | Old inactive `travelhub-egypt` theme with stale transfer images? | **Absent.** Themes on disk: theme-travelhub (active, 0.7.0-redesign-phase1), twentytwentyfive (inactive). | Nothing stale to remove or expose. |
 
 Also: #457 v1 3205078e… and **v2 f316451a… unchanged** (aggregate identical; no component compare needed).
 
 ## Observations (not gate items)
--  ("Search - Hajj & Umrah" hub, sha256 f79b09f7…) exists in the live theme but no page uses it
+- `page-search-hajj-umrah.php` ("Search - Hajj & Umrah" hub, sha256 f79b09f7…) exists in the live theme but no page uses it
   (unreachable). TH-2 forbids recreating Hajj booking in the main site; removing the file is a code change, so it is not part of the
   asset-only successor. Backlog: remove in a later reviewed theme change; meanwhile it must not be assigned to any page.
 - error_log grew 21958 → 22301 (+343 lines) between 21:47Z and 00:08Z, after Phase 4 set T2 ON (21:05Z); not caused by these
