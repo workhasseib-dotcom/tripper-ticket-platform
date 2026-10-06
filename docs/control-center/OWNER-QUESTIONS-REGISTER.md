@@ -19,15 +19,11 @@ C1 and C3 closed by the owner 2026-10-05T11:55Z (OWNER-DECISIONS-C1-C3-v1). P4-A
 
 TH-1, TH-2 closed (OWNER-DECISIONS-TH1-TH2-v1); TH-3, TH-4, TH-5 closed (OWNER-DECISIONS-TH3-TH5-v1). See Closed.
 
-## OPEN CONTENT OS OWNER QUESTIONS (workstream content_os, not launch-critical): 2 (recommendations ready)
+## OPEN CONTENT OS OWNER QUESTIONS (workstream content_os, not launch-critical): 0
 
-Owner decided 2026-10-06 (OWNER-DECISIONS-CO-v1): CO-1, CO-3, CO-6, CO-7, CO-8 APPROVED; CO-2 APPROVED IN PRINCIPLE.
-Discovery complete (2026-10-06T12:33:18Z, CONTENT-OS-DISCOVERY-v1); recommendations in CONTENT-OS-ARCHITECTURE-v2 §2–§3:
-
-| # | Recommendation | Answer |
-|---|---|---|
-| CO-4 | R1: keep `/%postname%/` (no global permalink change — it would re-prefix CPTs / archives); EN hub page as posts page (default "Travel Guide", `/travel-guide/`, name owner-chosen); languages via existing `/ar/` `/ru/` prefixes with separate native posts per language | APPROVED · DEFER · DECIDE_FOR_ME |
-| CO-5 | Content Studio = single owner of title / meta / canonical / robots / OG / JSON-LD / hreflang for **posts and the hub only**; core keeps the sitemap; pages / tours / hotels / transfers / Woo unchanged; no Rank Math / Yoast | APPROVED · DEFER · DECIDE_FOR_ME |
+All CO-1 … CO-8 decided (OWNER-DECISIONS-CO-v1, OWNER-DECISIONS-CO4-CO5-v1). CO-4 APPROVED (no permalink migration; hub
+"Egypt Travel Guide" / nav "Travel Guide" at https://www.travelhubegypt.com/travel-guide/; EN root, /ar/, /ru/); CO-5 APPROVED
+(Content Studio = single SEO owner for Content Studio posts + the hub only; no Rank Math / Yoast; one emitter per field).
 
 ## PARKED OWNER QUESTIONS — NON-TRANSFER-CRITICAL: 7
 
