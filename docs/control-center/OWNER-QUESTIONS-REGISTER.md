@@ -19,15 +19,15 @@ C1 and C3 closed by the owner 2026-10-05T11:55Z (OWNER-DECISIONS-C1-C3-v1). P4-A
 
 TH-1, TH-2 closed (OWNER-DECISIONS-TH1-TH2-v1); TH-3, TH-4, TH-5 closed (OWNER-DECISIONS-TH3-TH5-v1). See Closed.
 
-## OPEN CONTENT OS OWNER QUESTIONS (workstream content_os, not launch-critical): 2 (deferred to discovery)
+## OPEN CONTENT OS OWNER QUESTIONS (workstream content_os, not launch-critical): 2 (recommendations ready)
 
-Owner decided 2026-10-06 (OWNER-DECISIONS-CO-v1): CO-1, CO-3, CO-6, CO-7, CO-8 APPROVED; CO-2 APPROVED IN PRINCIPLE (people TBD by the
-pilot). Still open, DEFERRED until CONTENT_OS_DISCOVERY_V1:
+Owner decided 2026-10-06 (OWNER-DECISIONS-CO-v1): CO-1, CO-3, CO-6, CO-7, CO-8 APPROVED; CO-2 APPROVED IN PRINCIPLE.
+Discovery complete (2026-10-06T12:33:18Z, CONTENT-OS-DISCOVERY-v1); recommendations in CONTENT-OS-ARCHITECTURE-v2 §2–§3:
 
-| # | Decision | Status |
+| # | Recommendation | Answer |
 |---|---|---|
-| CO-4 | Blog URL base and language URL pattern | DEFER — resolve in Architecture v2 from discovery D2 / D5 |
-| CO-5 | SEO meta / schema / sitemap ownership (exactly one owner per field) | DEFER — resolve in Architecture v2 from discovery D3 / D4 |
+| CO-4 | R1: keep `/%postname%/` (no global permalink change — it would re-prefix CPTs / archives); EN hub page as posts page (default "Travel Guide", `/travel-guide/`, name owner-chosen); languages via existing `/ar/` `/ru/` prefixes with separate native posts per language | APPROVED · DEFER · DECIDE_FOR_ME |
+| CO-5 | Content Studio = single owner of title / meta / canonical / robots / OG / JSON-LD / hreflang for **posts and the hub only**; core keeps the sitemap; pages / tours / hotels / transfers / Woo unchanged; no Rank Math / Yoast | APPROVED · DEFER · DECIDE_FOR_ME |
 
 ## PARKED OWNER QUESTIONS — NON-TRANSFER-CRITICAL: 7
 
