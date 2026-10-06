@@ -37,3 +37,23 @@ the go-ahead (trig_01XdSANg1CQD6BrWPzzQCHRK, 00:34Z). Not frozen yet.
 3. TH-2 302 source URL evidence (or owner question if none).
 4. W-THEME after the Transfer/Core gates (LANE-D-THEME-FINAL-v3), own owner gate, named operator, fresh backup, controller lock,
    #457 v2 before/after.
+
+## Follow-up (2026-10-06T01:00:45Z)
+**error_log growth — NO T2 / transfer failure** (BUILDER transfer-post-p4-errorlog-ro-20261006T003800Z, read-only; evidence
+errlog-sig2-ro.out 0b0179bb…). The growth is the unchanged background rate (~147 lines/h, identical before and after T2 ON at
+21:05Z); 0 signatures mention T2 / transfer / step15. New lines since 21958 = 418 (to 00:35:04Z):
+| Signature | Lines | Class | Seen before 21:05Z |
+|---|---|---|---|
+| debug `consumers.already_subscribed` (11 travelhub event-bus consumers × 34) | 374 | travelhub plugins, debug level, not an error | yes (1,303–1,407 each since 2026-09-30) |
+| cron reschedule `mnx_versions_cron_event` invalid_schedule | 34 | third-party | yes (1,736) |
+| cron reschedule `travelhub_payment_recover` invalid_schedule | 9 | known P2 defect TRIAGE-PAY-RECOVER-1 | yes (356) |
+| cron `action_scheduler_run_queue` could_not_set (cron option save) | 1 | WooCommerce Action Scheduler / WP cron | same error 4× before (sporadic save race) |
+php-error.log unchanged (last write 2026-10-05T20:01:12Z). No PII in the evidence.
+
+**TH-1 successor — BLOCKED on a direct owner confirmation to Lane D.** The go-ahead (trig_01XdSANg1CQD6BrWPzzQCHRK) was delivered
+00:34:43Z into Lane D's own session. Lane D did not act: it treats an approval relayed by an automated routine as unverifiable and
+asks for the owner to confirm in its chat (e.g. "TH-1 go: obscure the plates"). The Lane D session is now **ARCHIVED and
+disconnected** (00:54:45Z). Nothing was built; 768ee365 unchanged; Production writes 0. The controller does not unarchive it.
+Owner action: confirm TH-1 directly to Lane D (unarchive / reconnect Lane D, or open a fresh Lane D session on the theme worktree
+from 768ee365). No Lane E delta request until the successor is frozen.
+
