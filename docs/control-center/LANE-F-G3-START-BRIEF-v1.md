@@ -1,5 +1,7 @@
 # LANE-F G3 start brief — Pricing R3 runtime + Comfort + Coach 17–40 + non-arrival booster — v1
 
+> **SUPERSEDED 2026-10-06T21:25Z by LANE-F-G3-START-BRIEF-v2** — the parent c9fd8930 stated here is wrong (G2 is a separate tooling history). Do not send this version. See TRANSFER-RECONCILIATION-v1.
+
 Prepared: 2026-10-06T21:14Z (UTC) · Controller · Authority: owner "OWNER DECISIONS — TRANSFER / PUBLIC BOOKING" (Q-T2 = OPTION 1; Lane F new session for G3).
 The owner starts a **new** Remote Control session on the owner machine (title "LANE F — G3"). The old Lane F session
 session_015jUpTKCKTXsyGv6X3am8JJ (disconnected, 82 % context) is not reused. Paste §A into the new session as its first message.
