@@ -32,3 +32,12 @@ Then: `git -C <canonical> worktree add -b content-os/lane-g-v1 D:/travelhub-plat
 - **No deployment permissions**: no release, staging, window or production_lock actions; no access to `D:/travelhub-production-gates/**`.
 - **No Production write capability**: local / clone environment only. Production facts come only from the authorized read-only lane.
 - No access to other lanes' worktrees for writing (backend-core lanes, theme repo); no Theme / Public Booking / Transfer / Step15 files.
+
+## Bootstrap result (owner-relayed, recorded 2026-10-06T12:08:11Z)
+**CONTENT_OS_LANE_G = BOOTSTRAP_READY — HOLD.** Lane G returned LANE_G_BOOTSTRAP_READY: worktree
+`D:/travelhub-platform-worktrees/content-os-lane-g`, branch `content-os/lane-g-v1`, HEAD `2574c7dcccdbf0ea58073ea28e7997bcdeb409f9`,
+state CLEAN, no existing travelhub-content-studio implementation, Production access required NO. Local read-only verification only —
+no SSH, no Production, no wp-admin, no credentials, no files changed.
+Coding is NOT dispatched. It may start only after CONTENT_OS_DISCOVERY_V1 and CONTENT_OS_ARCHITECTURE_V2 exist and V2 defines the exact
+Stage-1 build package and write scope.
+
