@@ -109,3 +109,5 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 |---|---|---|
 | Q-T1 | SEC-1 read-only review before Public Booking ON? | **APPROVED** — read-only; non-blocking unless a genuine launch-blocking security issue is found; any fix separately gated |
 | Q-T2 | Meaning of W-RUNTIME blockers 7–8 (Comfort config / Pricing R3 runtime "ready") | **APPROVED OPTION 1** — reviewed + frozen; install only in W-RATES; one change set per window |
+| Q-T3 | Permit fields 1–3 scope | **CLOSED — APPROVED: every passenger in the vehicle** (DocumentVault only) |
+| Q-T4 | Direction neither toward Luxor nor Cairo | **CLOSED — owner G5 rule:** CHECKPOINT_UNRESOLVED → PENDING_PERMIT → Ops manual; no automatic selection |
