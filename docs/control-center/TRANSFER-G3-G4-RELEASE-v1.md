@@ -1,5 +1,7 @@
 # TRANSFER-G3-G4-RELEASE-v1 — topology PASS · G1 review record · G3 / G4 released · G5 checkpoint resolver · Q-T3 / Q-T4 closed
 
+> **CORRECTED 2026-10-06T21:46Z by TRANSFER-CORRECTION-G1-QT4-v1:** Q-T4 is NOT closed (reopened); the G1 conditions are G1-M1 / G1-M2 / G1-M3 (not "not listed"); texts §A2 and §G are superseded by the corrected texts there. Do not send §A2 / §G from this file.
+
 Recorded: 2026-10-06T21:39Z (UTC) · Controller · Authority: owner "TOPOLOGY PROOF ACCEPTED — RELEASE G3/G4" + "OWNER DECISION — Q-T3"
 No Production write. production_lock FREE. Theme + Content OS HOLD.
 

@@ -14,7 +14,7 @@ session_015jUpTKCKTXsyGv6X3am8JJ (disconnected, 82 % context) is not reused. Pas
 ## §A — paste-ready brief
 
 ```
-LANE F — G3 (Transfer / Public Booking go-live). Controller brief LANE-F-G3-START-BRIEF-v1
+LANE F — G3 (Transfer / Public Booking go-live). Controller brief LANE-F-G3-START-BRIEF-v2
 (Control Center branch claude/nice-hawking-0er2ht). Owner authorized G3; G3 = reviewed + frozen; installed later in W-RATES only.
 
 NO PRODUCTION. No wp-admin, DB, SSH, backup keys or application passwords in this session. No tag. No real PII or secrets in Git.
