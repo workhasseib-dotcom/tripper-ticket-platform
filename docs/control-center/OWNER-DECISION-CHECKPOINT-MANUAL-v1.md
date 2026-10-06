@@ -1,5 +1,7 @@
 # OWNER-DECISION-CHECKPOINT-MANUAL-v1 — permit checkpoint selected manually by Operations (Q-T4 CLOSED)
 
+> **AMENDED 2026-10-06T22:11Z by OWNER-INPUT-G5-OPERATING-FLOW-v1:** "DocumentVault-only" is wrong — DocumentVault does not provide the storage; dependency SECURE_PASSPORT_IMAGE_STORAGE_REQUIRED. A2-final / C2-final must be followed by the §B-amend / §C-amend texts there.
+
 Recorded: 2026-10-06T21:53Z (UTC) · Controller · Authority: owner "OWNER DECISION — PERMIT CHECKPOINT SELECTION"
 **Supersedes** the automatic checkpoint routing in TRANSFER-RECONCILIATION-v1 §1 (direction → SAFAGA / EL GOUNA), the G5 checkpoint
 resolver in TRANSFER-G3-G4-RELEASE-v1 §5 / §G, and texts §A3 / §C3 of TRANSFER-CORRECTION-G1-QT4-v1. No Production write.

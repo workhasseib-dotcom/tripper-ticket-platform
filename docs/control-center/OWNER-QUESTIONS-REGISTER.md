@@ -113,3 +113,4 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 | Q-T4 | Direction neither toward Luxor nor Cairo | **CLOSED — owner G5 rule:** CHECKPOINT_UNRESOLVED → PENDING_PERMIT → Ops manual; no automatic selection |
 | Q-T4 (correction 21:46Z) | Permit journey neither provably toward Luxor nor toward Cairo → CHECKPOINT_UNRESOLVED → PENDING_PERMIT → no automatic selection → Ops manual? | **REOPENED — OPEN** (earlier "CLOSED by owner G5 rule" row is wrong); recommended APPROVED |
 | Q-T4 (21:53Z) | Unresolved-direction checkpoint handling | **CLOSED — superseded by owner decision: checkpoint always selected manually by Ops; no automatic routing** (OWNER-DECISION-CHECKPOINT-MANUAL-v1) |
+| Q-T5 (22:11Z) | After Ops moves a passport image into secure storage, what happens to the inbound WhatsApp / Email copy? | **OPEN** — recommended: Ops deletes the inbound copy once the secure reference is recorded (data minimisation) |
