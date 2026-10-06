@@ -1,5 +1,7 @@
 # TRANSFER-CORRECTION-G1-QT4-v1 — actual G1 review conditions · Q-T4 reopened · corrected owner-direct texts
 
+> **SUPERSEDED IN PART 2026-10-06T21:53Z by OWNER-DECISION-CHECKPOINT-MANUAL-v1:** the permit checkpoint is selected manually by Ops; no automatic checkpoint routing, no G5 resolver. Texts here that mention automatic checkpoint routing or the resolver must not be sent.
+
 Recorded: 2026-10-06T21:46Z (UTC) · Controller · Authority: owner "CONTROLLER CORRECTION — G1 CONDITIONS + Q-T4"
 Corrects TRANSFER-G3-G4-RELEASE-v1 §2 (G1 conditions "not listed"), §6 (Q-T4 wrongly marked CLOSED) and its appendix texts §A2 / §G.
 No Production write. Theme + Content OS HOLD.

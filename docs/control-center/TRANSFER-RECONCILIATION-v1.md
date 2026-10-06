@@ -1,5 +1,7 @@
 # TRANSFER-RECONCILIATION-v1 — G5 permit input · G2/G3/G4 repository topology · direct-release texts
 
+> **SUPERSEDED IN PART 2026-10-06T21:53Z by OWNER-DECISION-CHECKPOINT-MANUAL-v1:** the permit checkpoint is selected manually by Ops; no automatic checkpoint routing, no G5 resolver. Texts here that mention automatic checkpoint routing or the resolver must not be sent.
+
 Recorded: 2026-10-06T21:25Z (UTC) · Controller · Authority: owner "OWNER INPUT + CONTROLLER RECONCILIATION — TRANSFER / PUBLIC BOOKING"
 No Production write. production_lock FREE. Theme + Content OS HOLD.
 
