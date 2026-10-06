@@ -19,20 +19,15 @@ C1 and C3 closed by the owner 2026-10-05T11:55Z (OWNER-DECISIONS-C1-C3-v1). P4-A
 
 TH-1, TH-2 closed (OWNER-DECISIONS-TH1-TH2-v1); TH-3, TH-4, TH-5 closed (OWNER-DECISIONS-TH3-TH5-v1). See Closed.
 
-## OPEN CONTENT OS OWNER QUESTIONS (workstream content_os, not launch-critical): 8
+## OPEN CONTENT OS OWNER QUESTIONS (workstream content_os, not launch-critical): 2 (deferred to discovery)
 
-Raised 2026-10-06T11:45:24Z with CONTENT-OS-ARCHITECTURE-v1 §18. Not counted in the Transfer launch or Theme counters.
+Owner decided 2026-10-06 (OWNER-DECISIONS-CO-v1): CO-1, CO-3, CO-6, CO-7, CO-8 APPROVED; CO-2 APPROVED IN PRINCIPLE (people TBD by the
+pilot). Still open, DEFERRED until CONTENT_OS_DISCOVERY_V1:
 
-| # | Decision | Recommendation |
+| # | Decision | Status |
 |---|---|---|
-| CO-1 | Who may approve / publish; may Claude approve on a chat instruction? | Human approval in WP admin only; Claude never approves or publishes in v1 |
-| CO-2 | Named real authors / reviewers with roles and bios | Owner supplies; no pseudonymous AI authors |
-| CO-3 | AR / RU translation policy | Native-speaker review required before publish |
-| CO-4 | Blog URL base, category structure, language URL pattern | Decide after discovery D2 / D5 |
-| CO-5 | Meta / schema ownership if an SEO plugin exists | Single owner; Content Studio writes into it |
-| CO-6 | Rights policy for imported articles | Only owned / licensed content may publish |
-| CO-7 | Production timing | After Transfer launch acceptance; build + pilot on a clone now |
-| CO-8 | Create Lane G (new isolated session / worktree) | Yes |
+| CO-4 | Blog URL base and language URL pattern | DEFER — resolve in Architecture v2 from discovery D2 / D5 |
+| CO-5 | SEO meta / schema / sitemap ownership (exactly one owner per field) | DEFER — resolve in Architecture v2 from discovery D3 / D4 |
 
 ## PARKED OWNER QUESTIONS — NON-TRANSFER-CRITICAL: 7
 
