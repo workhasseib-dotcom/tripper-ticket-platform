@@ -103,3 +103,9 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 | Phase 4 H1 = BACKLOG (Phase 4 only with evidence of Phase 3 PASS + maintenance released + no mutation, else STOP) | v2 §12 |
 | Payment recovery (TKT-PAY-RECOVER-1) = NON_BLOCKER / P2 post-launch | consolidated §10 |
 | The 264-row pack is not the pricing source; OD-GEO-5 moot | OWNER-TRANSFER-PRICING-v1 |
+
+## Transfer / Public Booking — 2026-10-06 (decided)
+| ID | Question | Decision |
+|---|---|---|
+| Q-T1 | SEC-1 read-only review before Public Booking ON? | **APPROVED** — read-only; non-blocking unless a genuine launch-blocking security issue is found; any fix separately gated |
+| Q-T2 | Meaning of W-RUNTIME blockers 7–8 (Comfort config / Pricing R3 runtime "ready") | **APPROVED OPTION 1** — reviewed + frozen; install only in W-RATES; one change set per window |
