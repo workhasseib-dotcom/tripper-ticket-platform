@@ -15,15 +15,9 @@ C1 and C3 closed by the owner 2026-10-05T11:55Z (OWNER-DECISIONS-C1-C3-v1). P4-A
 | P3 | **WAITING_OWNER_AVAILABILITY** | Next Phase 3 window (W-PHASE3-4) is an availability / scheduling hold (OWNER-AVAILABILITY-HOLD-v1), not a business or technical question. When the owner returns: owner slot + named operator for the full window. |
 | C2 | **EVIDENCE_REQUIRED** | Permit / passport data. Lane C evidence 04:42:58Z (C2-PERMIT-EVIDENCE cafc1afb…): PERMIT_DATA_REQUIRED = lead-traveller passport number (encrypted DocumentVault) + traveller given / family names on permit routes (+ nationality optional); COLLECTION_POINT_RECOMMENDATION = secure post-booking Ops flow; no new checkout PII fields. Missing input is evidence, not a choice: the permit authority's actual field list, from Ops. Becomes an owner question only if that list forces a business choice. |
 
-## OPEN THEME OWNER QUESTIONS (Theme Production gate): 2
+## OPEN THEME OWNER QUESTIONS (Theme Production gate): 0
 
-Raised 2026-10-05T23:57:14Z from the Theme final review (THEME-REVIEW-STATE-v1); asked at the Theme Production gate; not counted in the Transfer
-launch counter; never inferred.
-
-| # | Question | Answer |
-|---|---|---|
-| TH-1 | Publish the real Hiace fleet photo (c917d080…) as is — including the visible number plates and decal treatment? | APPROVED · DEFER · DECIDE_FOR_ME (at the gate) |
-| TH-2 | Final Hajj & Umrah scope = remove Hajj/Umrah from the home search tabs AND keep the legacy Hajj page as a 302 to the dedicated external Hajj/Umrah site? | APPROVED · DEFER · DECIDE_FOR_ME (at the gate) |
+TH-1 and TH-2 closed by the owner 2026-10-06 (OWNER-DECISIONS-TH1-TH2-v1); see Closed.
 
 ## PARKED OWNER QUESTIONS — NON-TRANSFER-CRITICAL: 7
 
@@ -63,6 +57,8 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 | C3 Coach / Bus = 17–40 pax, vehicle-based: the existing Coach (workbook column K) price applies to 17–40 pax; no surcharge 36–40; no separate 40-seat price; never REQUEST_ONLY for 36–40 because of the "17-35" label | OWNER-DECISIONS-C1-C3-v1 |
 | P4-ACCEPT: **PHASE 4 = PRODUCTION_ACCEPTED** (W-PHASE4-1 PASS); #457 fingerprint v2 f316451a… = the full baseline, v1 3205078e… = historical continuity only (F-457-FP-1) | W-PHASE4-1-RESULT-v1 |
 | D-A unresolved region (live-priced, ≥4 h, capacity-valid, valid contact) → AUTO_CONFIRMED + PENDING_PERMIT, reason UNRESOLVED_REGION_PERMIT_FALLBACK; not REQUEST_ONLY | OWNER-DECISION-D-A-v1 |
+| TH-1 APPROVED WITH PLATE PRIVACY: publish the real Hiace fleet photo + authentic decal; anonymize plates only; decal / logo / all other content unchanged | OWNER-DECISIONS-TH1-TH2-v1 |
+| TH-2 APPROVED HAJJ EXTERNAL-ONLY: remove Hajj & Umrah from home search tabs; legacy Hajj page only as 302 → https://hajj.umrah.travelhubegypt.com/; no Hajj booking inside the main site | OWNER-DECISIONS-TH1-TH2-v1 |
 | P2 APPROVED: corrected Phase 3 backup condition = newest DAILY 5/5 encrypted artifacts on the current key + checksums PASS + result OK, AND the restore-proven WEEKLY 20261004T184648Z for the code archive (never 6/6 for a daily); W-PHASE3-3 authorized, same scope d8e50086 | OWNER-DECISION-P2-W-PHASE3-3-v1 |
 | S1 REJECTED: permit routes are never downgraded to REQUEST_ONLY for needing a permit; ≥ 4 h valid → AUTO_CONFIRMED + OPS_STATUS PENDING_PERMIT; replace the T1 PERMIT_ROUTE_REQUIRES_SECURE_CHECKOUT rejection via a gated change | OWNER-DECISIONS-S1-S4-S5-v1 |
 | S4 REJECTED: no per-request T2 listener bypass; proper T1/T2/Public Booking path; a new T1/T2 candidate if needed, gated normally | same |
