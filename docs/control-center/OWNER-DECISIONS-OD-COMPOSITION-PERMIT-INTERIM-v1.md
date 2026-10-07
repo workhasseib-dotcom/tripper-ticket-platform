@@ -51,6 +51,9 @@ REQUEST_ONLY is not permission to bypass the security / data-handling requiremen
 
 ### 3.1 Runtime conflict found — new W-RUNTIME blocker PI (permit-interim gate)
 
+> **CORRECTED 15:06Z (ORCHESTRATION-v3 §2.1):** PI uses the existing REQUEST_ONLY semantics (Inquiry record, no booking, ops_status null) —
+> the "ops PENDING_PERMIT, same booking id" wording below is withdrawn (Lane C C1: it would be a new status architecture).
+
 The reviewed runtime lineage (G1 5048bc0f) implements owner contract v3 §16 / PB-DELTA-DUAL-STATUS D5 and D-A:
 a permit-route booking (leaving the Red Sea operating zone, or D-A unresolved-region fallback) is customer **AUTO_CONFIRMED** +
 ops **PENDING_PERMIT**. The read-only baseline (06 Oct 22:08Z) also showed live locations 75–78 (Sharm El Sheikh, Cairo, Luxor,

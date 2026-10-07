@@ -141,3 +141,5 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 | OD-INFANT-COUNT (14:36Z) | Do infants count toward the child maximum and the total? | **CLOSED 15:04Z — SUPERSEDED** by owner weighted capacity model (adult 1.00 / child 0.50 / infant 0.25; Sedan 2.50, Comfort outside 2.50, inside 3.50; headcount ≤ seat limit) — OWNER-CORRECTION-CAPACITY-WEIGHTED-v1 |
 | OD-CHILD-CAP (15:04Z) | Does OD-COMPOSITION "children ≤ 1" still apply on top of the weighted model? Rec. A (no) | **OPEN** — blocks A2 freeze only |
 | OD-SEAT-LIMIT (15:04Z) | Source of the per-category physical / legal seat limit for the safety guard. Rec. B (fleet records read-only + owner confirms) | **OPEN** — blocks A2 freeze only |
+| OD-INTERIM-TEXT (15:06Z) | Canonical OD-PERMIT-INTERIM text: full six-point Travel OS text vs Lane B chat text. Rec. A (six-point → S3) | **OPEN** — blocks G5 adoption only |
+| OD-LUGGAGE-ABSENT (15:06Z) | Bookings without declared luggage: required field (A) vs REQUEST_ONLY (B). Rec. A | **OPEN** — blocks A3 freeze only |
