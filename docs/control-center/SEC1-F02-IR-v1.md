@@ -49,3 +49,34 @@ Status: OPENED — NO WORK DISPATCHED. Scope requires owner authorization (SEC1-
   or connection details.
 - NOT authorized: unblock / whitelist any IP; disable cPHulk or Imunify360; firewall rule changes; SSH configuration changes; any
   Production write window. Any security-control change requires a separate owner decision. The 17 files stay blocked and untouched.
+
+## Result — sec1-f02-ir-assessment-20261007T220714Z (COMPLETE_WITH_UNKNOWNS)
+
+Read-only; production_writes 0; no image opened; hashes in place; archives member-name listing only; private report sha256 9ee79d82…,
+SHA256SUMS-SEC1-F02-IR fd40dab4….
+- Origin (VERIFIED metadata): original + 16 generated-size variants; file mtime 2024-10-17 inside a batch of media activity; arrived on
+  this server with the 2026-08-26 bulk uploads migration; current WP DB created ~2026-09-08 with 0 attachments from 2024. INFERENCE:
+  consistent with a WordPress media upload on the previous site. UNKNOWN: uploader account / role, previous-host metadata.
+- F01 linkage: NOT SUPPORTED (the F01 grant lives in the current DB, created ~23 months after the file; previous-site role config
+  UNKNOWN; no causation asserted).
+- Exposure: in this server's web root since 2026-08-26T10:50Z; main-domain log coverage 2026-08-31T12:14Z → now: 25 requests, all our
+  own probes, 0 external; evidenced public 200 until containment 20:59:55Z. Uncovered: 2024-10-17 → 2026-08-26 (previous host);
+  2026-08-26T10:50Z → 2026-08-31T12:14Z (this server, no log); external caches.
+- Other copies: B-01 server full-site backup archive (≥ 3 stem matches, 4 passport-named members; hashes UNKNOWN, no extraction);
+  B-02..B-04 code backups with 1 passport-named member each, 0 stem matches (not the F02 set; member type UNKNOWN); LOCAL-01 / LOCAL-02
+  full sets of 17 on the operator machine (hash-identical; git-ignored, not tracked); caches 0; extra derivatives 0; old host UNKNOWN;
+  git history 0 images.
+- Similar files: server S-01..S-18 = 18 visa-named PNGs (17 UPLOADS, 1 WEBROOT_OTHER); 0 other passport / ID names; DB attachment keyword
+  hits 0. Operator machine: 125 visa-named (within the server set), 6 passport-named 70-byte test placeholders (size-based inference).
+- UNKNOWNs U1–U10 recorded in the event (incl. U10: error_log +11 and 2 home top-level ctime changes during the run — the script had no
+  write commands; most likely ambient activity, NOT VERIFIED).
+- Process note: the single read-only retry ran at 21:53:13Z (≈ 10 min after the refused attempts, under an owner GO re-sent in the lane
+  chat), earlier than the 20–30 min wait in the owner connectivity decision; the controller's 22:12Z retry message arrived after the
+  investigation had finished — the lane is asked to confirm that no SSH attempt was made after 21:58:55Z.
+
+## Owner follow-up (~22:16Z) — OWNER-DECISION-SEC1-F02-IR-FOLLOWUP-v1.md
+
+Status label: POTENTIAL PRIVACY INCIDENT — CONTAINED — CLASSIFICATION PENDING (not a confirmed breach). B-01 matching entries =
+POTENTIAL_SENSITIVE_COPY — RETAIN / RESTRICT / DO NOT EXTRACT. Local snapshot kept; home-working dependency check (read-only). Visa-named
+files: separate metadata-only SEC1-VISA-TRIAGE. Next F02 content classification = HUMAN / PRIVATE only (one representative original;
+result label only). Order: SEC1-F02-IR-FOLLOWUP-ORDER-v1.md.

@@ -404,3 +404,12 @@ OPEN OWNER QUESTIONS: none.
 - Routed: G4 T1Handoff sends no luggage → public submissions REQUEST_ONLY until a reviewed G4 successor; TB gate L1 before TB ON; live
   luggage meta Minibus 81 = 12 / Coach 82 = 35 vs owner 16 / 40 → Track B2 vehicle config (T1 enforces owner values).
 - SEC-1 lane on HOLD; one read-only SSH retry at 22:12Z.
+
+## 29. SEC1-F02-IR result + owner follow-up (22:17Z); A3 provisional review
+
+- sec1-f02-ir-assessment-20261007T220714Z recorded (SEC1-F02-IR-v1.md Result). F01 linkage NOT SUPPORTED. Retry-timing deviation noted.
+- Owner follow-up recorded; order SEC1-F02-IR-FOLLOWUP-ORDER-v1.md (T1 local dependency check, T2 SEC1-VISA-TRIAGE) dispatched to the
+  SEC-1 lane after provenance mirroring.
+- vehicle-e-review-a3-20261007T220226Z: PROVISIONAL REVIEW_GO_CONDITIONAL (code review; reproduction pending). A3-L1..L3 Lane V choices
+  judged consistent; A3-C1 G4 passes no luggage → public submissions REQUEST_ONLY until a reviewed G4 successor (gate before G4 SHADOW);
+  A3-C2 live luggage meta 12 / 35 vs owner 16 / 40 → Track B2. Seats wait for the final verdict.
