@@ -178,13 +178,13 @@
    "baseline_status": "شغال ومختبر، لكن A1 + PI + A2 تعديلات أساسية قبل W-RUNTIME.",
    "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
    "progress_pct": 80,
-   "state": "REVIEW",
-   "status_summary": "A1 REVIEW_GO; PI 0312f455 FROZEN (permit-interim gate, reason PERMIT_INTERIM_REQUEST_ONLY) — Lane E review dispatched",
+   "state": "BUILDING",
+   "status_summary": "A1 REVIEW_GO; PI 0312f455 REVIEW_GO_CONDITIONAL (17:38Z); REGION-S1 building on PI",
    "critical_path": true,
    "order": 5,
    "delta_vs_baseline": 0,
    "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
-   "updated_at": "2026-10-07T17:10:00Z",
+   "updated_at": "2026-10-07T17:41:25Z",
    "source_refs": [
     "ctl-owner-feature-baseline-v1-20261007T1603Z"
    ],
@@ -641,12 +641,12 @@
    "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
    "progress_pct": 70,
    "state": "REVIEW",
-   "status_summary": "G5 docs S3 REVIEW_GO; PI 0312f455 FROZEN incl. non-sensitive procedure section (4 owner inputs pending) — Lane E review; secure capabilities not built",
+   "status_summary": "PI 0312f455 REVIEW_GO_CONDITIONAL (17:38Z); PI-NSP adequate as G5 pt 5 reference; owner inputs PI-INTERIM-OPS pending (NSP-7); secure capabilities not built",
    "critical_path": true,
    "order": 16,
    "delta_vs_baseline": 2,
    "last_change_reason": "G5 docs S3 independent review passed over the complete range (REVIEW_GO 0/0/1); PI gate building; secure capabilities not built",
-   "updated_at": "2026-10-07T17:10:00Z",
+   "updated_at": "2026-10-07T17:41:25Z",
    "source_refs": [
     "ctl-owner-feature-baseline-v1-20261007T1603Z",
     "booking-e-review-g5-s3-20261007T161419Z"

@@ -208,3 +208,23 @@ OPEN OWNER QUESTIONS: OD-FEATURE-PCT-METHOD, OD-MARSA-74.
 - Dashboard v545: NEEDS YOUR DECISION (1) DUX-PREVIEW (verified with the Phase 2 page, headless).
 
 OPEN OWNER QUESTIONS: DUX-PREVIEW.
+
+## 12. Round 17:40Z — PI REVIEW_GO_CONDITIONAL → REGION-S1 dispatched
+
+- **PI 0312f455 REVIEW_GO_CONDITIONAL** (booking-e-review-pi-20261007T173804Z, Lane E): 0 blocking / 1 medium / 3 low. One runtime file
+  + CONTRACTS #100; protected set untouched; exhaustive test 54/54 with mutants caught; G4 preview == T1 seal (3,600 inputs); #457 v2
+  constant; all suites reproduced. "REGION-S1 may build on 0312f455: YES". "PI-NSP adequate for G5 point 5: YES (reference; not
+  operable until NSP-7 is decided)". Report sha256 580c4939….
+  - PI-M1 (medium, owner decision before W-RUNTIME execution; PI code unchanged): during the interim no in-system path can execute a
+    permit-route transfer (T1 re-submission REQUEST_ONLY again; quote conversion off; a manual Woo order is unsealed and the G1 guard
+    denies it). From W-RUNTIME every permit-route request (outside zone, D-A incl. live locations 75–78, new Marsa posts until
+    REGION-S1) can only be handled off-system or declined.
+  - PI-L1 pins (t1-handoff, g4.php) → Phase D / G4 successor. PI-L2: NSP-7 #1 partly answered (OD-PERMIT-INTERIM pt 5 names Ops as the
+    actor; evidence to keep undecided); #2, #3, #4 genuinely undecided. PI-L3: PENDING_PERMIT unreachable for new submissions (intended).
+- **REGION-S1 dispatched** to Lane C (trig_01SeQRfErJTbQCvFpSdx9CaK, fires 17:42Z) on 0312f455, branch transfer/region-s1, O1 scope;
+  explicit tests: post 74 → null → REQUEST_ONLY; sole-published-carrier rule. Freeze → Lane E.
+- Lane E continues with G3 S3 (+ D-AGREE reintroduction-path check). Lane E context ~0.93 M / 1 M at 17:38Z.
+- Owner decision block PI-INTERIM-OPS raised (PI-M1 + NSP-7 #1–#4), see DUX-CONTROL / owner report. G5 adoption still waits on it.
+- Features: no % change (a review verdict on a safety gate is not evidence of capability added); summaries / states updated.
+
+OPEN OWNER QUESTIONS: PI-INTERIM-OPS, DUX-PREVIEW.
