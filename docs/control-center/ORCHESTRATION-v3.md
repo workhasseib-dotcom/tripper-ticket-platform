@@ -271,3 +271,19 @@ OPEN OWNER QUESTIONS: none.
   decide PI-M1") was stale after the owner decided both (G5-ADOPTION A; PI-INTERIM-OPS Q4). Controller cleared it with a resolution
   note (v561); re-render: O4 green, R74-HARDENING in the path, next gate A2. Writer rule extended: closing an owner decision also
   clears any workstream owner_decision_required entry it answers.
+
+## 16. Round 19:18Z — G3 S4 REVIEW_GO; R74 plan; Lane E compacted
+
+- **G3 S4 4662464c REVIEW_GO** (pricing-e-review-g3-s4-20261007T191313Z; 0 / 0 / 3): check read-only proven (write guard; 0 writes on
+  every path); resolution = post 74 + posts with zone meta '74'; preflight EXPECTED only for listed key AND capture ids 25–28;
+  postflight zero; STOP rule, never alters. Closes the W-RATES-window part of RS1-M1. Lows → **G3 S5** (Lane F,
+  trig_01YT4xgk6CTS3ygafohCMh8c): S4-L1 runbook step 6 STOP wording; S4-L2 restore reopens OD-MARSA-74 → must be reported to the owner;
+  S4-L3 padded zone meta ('074' / ' 74') → numeric compare. G5 S4-L1 byte fidelity CLOSED (owner record verified via control_docs).
+- **R74 plan** (booking-r74-prep-20261007T190604Z): deny-first in LocationRegions::forLocation (before id entries and the code seam);
+  location-regions.json: 74 moved from `locations` to a sha-pinned `no_region` block (single truth source; malformed block fails
+  closed); only T1 submit and G4 preview call the filter — sealed bookings cannot be reclassified. Recorded conditions: PI-lift
+  successor must re-assess post 74 (after PI, D-A = AUTO_CONFIRMED + PENDING_PERMIT); Phase D: booking-status must be the only
+  region-filter answerer; MariaDB 11.4.12 compatibility.
+- Lane E context compacted (0.15 M) — healthy. Queue: A2 (when frozen), G3 S5, R74.
+
+OPEN OWNER QUESTIONS: none.
