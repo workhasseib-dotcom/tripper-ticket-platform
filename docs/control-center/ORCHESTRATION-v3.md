@@ -347,3 +347,13 @@ OPEN OWNER QUESTIONS: none.
   correct the docblock + warn on non-canonical values); run-1 e2e failure was test-only (fixed probe ids). MariaDB 10.4 vs Production
   11.4 gap stays a Phase D item. Not a Production authorization; W-RATES still behind Phase D / W-RUNTIME.
 - R74-HARDENING still building (Lane C). Orchestration tick moved to 20:56Z (10–15 min cadence while the window is open).
+
+## 22. Round 20:47Z — all-lane check
+
+- Lane C: R74-HARDENING FROZEN be70a720 (booking-r74-frozen-20261007T203837Z; base A2 3f6ec913; deny-first no_region block for 74;
+  owner 9 tests + RS1-L1; R74 11/11 e2e, regression 13,967). Lane E review dispatched (range 3f6ec913..be70a720; test 9 = G4 preview
+  re-probe routed to the G4 successor → reviewer decides whether a recorded condition is needed). A3 waits for R74 REVIEW_GO.
+- SEC-1 lane: Phase 2 order received; the lane holds the write until the OWNER types its GO in the lane's own chat. The controller does
+  not type it. Window W-SEC1-F02-CONTAIN-1 open to 21:27:11Z.
+- Lane F standby (S5 REVIEW_GO; S5-L1 later successor). Lane B standby to Phase D (G5 S4 adopted; its stale question answered).
+  Lane V idle (A2 done; next A3).
