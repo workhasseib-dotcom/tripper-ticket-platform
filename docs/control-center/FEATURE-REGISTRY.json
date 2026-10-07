@@ -360,13 +360,13 @@
    "baseline_status": "المصدر معتمد؛ G3 successor في مسار freeze/review.",
    "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
    "progress_pct": 85,
-   "state": "REVIEW",
-   "status_summary": "S2 REVIEW_GO_CONDITIONAL; S3 0a5deb49 FROZEN (condition) — Lane E review",
+   "state": "READY",
+   "status_summary": "G3 S1/S2/S3 reviewed (S3 REVIEW_GO 17:49Z; S2 condition satisfied) — rates successor ready for W-RATES sequencing (not deployed)",
    "critical_path": true,
    "order": 9,
    "delta_vs_baseline": 0,
    "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
-   "updated_at": "2026-10-07T17:10:00Z",
+   "updated_at": "2026-10-07T17:56:57Z",
    "source_refs": [
     "ctl-owner-feature-baseline-v1-20261007T1603Z"
    ],
@@ -400,13 +400,13 @@
    "baseline_status": "الأسعار محسومة؛ location/region/mapping integration هو الجزء المتبقي.",
    "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
    "progress_pct": 90,
-   "state": "REVIEW",
-   "status_summary": "G3 S3 0a5deb49 FROZEN: canonical Marsa Alam North / South, post 74 fail closed (separate list) — Lane E review",
+   "state": "READY",
+   "status_summary": "G3 S3 0a5deb49 REVIEW_GO (17:49Z): canonical Marsa Alam North / South only; post 74 fail closed; no post-74 reintroduction path in G3 — ready for W-RATES sequencing (not deployed)",
    "critical_path": true,
    "order": 10,
    "delta_vs_baseline": 0,
    "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
-   "updated_at": "2026-10-07T17:10:00Z",
+   "updated_at": "2026-10-07T17:56:57Z",
    "source_refs": [
     "ctl-owner-feature-baseline-v1-20261007T1603Z"
    ],

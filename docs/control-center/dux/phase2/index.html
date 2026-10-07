@@ -627,7 +627,7 @@ details.sec .body { padding: 0 12px 12px; display: grid; gap: 8px; font-size: .8
       const names = unacc.concat(unrefWs.length ? ['workstream items: ' + [...new Set(unrefWs.map((x) => x.ws))].join(', ') + ' (' + unrefWs.length + ')'] : []);
       return Object.assign(base, { rule: 'O3', word: 'OWNER ITEMS UNRECONCILED', tone: 'warn', sub: names.join(' · '), unacc, unrefWs });
     }
-    return Object.assign(base, { rule: 'O4', word: 'NO OWNER ACTION REQUIRED', tone: 'ok', sub: 'confirmed ' + age(asOf) });
+    return Object.assign(base, { rule: 'O4', word: 'NO OWNER DECISION REQUIRED', tone: 'ok', sub: 'confirmed ' + age(asOf) });
   }
   function decidePath() {
     const o = obj(status && status.orchestration) || {};
@@ -670,7 +670,10 @@ details.sec .body { padding: 0 12px 12px; display: grid; gap: 8px; font-size: .8
       const blank = { word: '—', tone: 'grey', sub: [], rule: 'none', alert: null, inWindow: [], warnings: [] };
       return { prod: blank, book: blank, sync: blank, stale, skew, fresh: decideFresh(stale, skew), owner: Object.assign(decideOwner(), loaded ? {} : { rule: 'none', word: '—', tone: 'grey', sub: '', items: [] }), path: decidePath(), active: decideActive() };
     }
-    return { prod: decideProduction(), book: decideBooking(), sync: decideSync(), stale, skew, fresh: decideFresh(stale, skew), owner: decideOwner(), path: decidePath(), active: decideActive() };
+    const r = { prod: decideProduction(), book: decideBooking(), sync: decideSync(), stale, skew, fresh: decideFresh(stale, skew), owner: decideOwner(), path: decidePath(), active: decideActive() };
+    // Owner visual review fix: an empty owner-decision list is never an all-clear while Production, control sync or data freshness needs attention.
+    if (r.owner.rule === 'O4' && (r.prod.tone !== 'ok' || r.sync.tone !== 'ok' || r.fresh.tone !== 'ok')) Object.assign(r.owner, { tone: 'grey', neutral: true, sub: 'no owner decision open · not an all-clear — see status above' });
+    return r;
   }
 
   // ---------- rendering ----------
@@ -887,7 +890,7 @@ details.sec .body { padding: 0 12px 12px; display: grid; gap: 8px; font-size: .8
       const nm = el('div', 'fname'); nm.append(el('span', null, f.feature_name || f.feature_id));
       if (f.critical_path === true) nm.append(el('span', 'tag acc', 'CRITICAL PATH'));
       for (const [t, c] of chk.tags) nm.append(el('span', 'tag ' + c, t));
-      const line = el('div', 'fline'); line.append(featBar(f, chk), el('span', 'mono fpct', featPctText(f, chk)), stateChip(f.state));
+      const line = el('div', 'fline'); line.append(featBar(f, chk), el('span', 'mono fpct', featPctText(f, chk))); if (f.state != null) line.append(stateChip(f.state));  // null state: shown only in Details
       const dv = f.delta_vs_baseline;
       const sub = el('div', 'small muted'); sub.append(el('span', null, Number.isInteger(f.baseline_pct) ? 'baseline ' + f.baseline_pct + '%' + (Number.isFinite(dv) ? (dv === 0 ? ' · no change' : ' · ' + deltaText(f)) : '') : 'baseline not recorded'));
       s.append(nm, line, sub, textEl('div', 'fstat', f.status_summary));

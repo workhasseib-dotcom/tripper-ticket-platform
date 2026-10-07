@@ -1,6 +1,6 @@
 # DUX Phase 2 — harness results
 
-58 / 58 cases pass · 110 / 110 checks pass
+66 / 66 cases pass · 128 / 128 checks pass
 
 | Case | Fixture | Viewport | Result | Observed |
 |---|---|---|---|---|
@@ -57,6 +57,14 @@
 | privacy (input 4): masked in DOM, repo path + branch kept | privacy | 375×667 | PASS | P6 SAFE · O4 · D6 LIVE |
 | privacy on today's data: last_window.authorized never rendered | live-v534 | 375×667 | PASS | P2 UNCLASSIFIED — CHECK · O0 · D6 LIVE |
 | v2 expected render (preview): NEEDS YOUR DECISION (2) + sync DEGRADED | target-v2 | 375×667 | PASS | P6 SAFE · O1 · D6 LIVE |
+| LIVE v543 after the batch (W1 read-back) | live-v542 | 375×667 | PASS | P6 SAFE · O1 · D6 LIVE |
+| OWNER FIX: unsafe Production → owner line neutral, never green, never "action" | unsafe | 375×667 | PASS | P1 UNSAFE · O4 · D6 LIVE |
+| OWNER FIX: window open with report → owner neutral | window-report | 375×667 | PASS | P1b WINDOW OPEN · O4 · D6 LIVE |
+| OWNER FIX: window open idle → owner neutral | window-open-idle | 375×667 | PASS | P3 WINDOW OPEN · O4 · D6 LIVE |
+| OWNER FIX: sync degraded → owner neutral | sync-degraded | 375×667 | PASS | P6 SAFE · O4 · D6 LIVE |
+| OWNER FIX: database unreachable → owner neutral | unreachable | 375×667 | PASS | P7 SAFE · UNCONFIRMED · O4 · D3 UNREACHABLE |
+| POLISH: null feature state chip hidden in collapsed summary, kept in Details | target | 375×667 | PASS | P6 SAFE · O4 · D6 LIVE |
+| PRE-PUBLISH current data (v548) | live-v548 | 375×667 | PASS | P6 SAFE · O1 · D6 LIVE |
 | v2 after push: sync HEALTHY, owner card unchanged | target-v2-synced | 375×667 | PASS | P6 SAFE · O1 · D6 LIVE |
 | v2 fail-safe: open items omitted from owner_decisions | target-v2-sec-excluded-wrong | 375×667 | PASS | P6 SAFE · O3 · D6 LIVE |
 | v2 today (v538, before the batch) | live-v538 | 375×667 | PASS | P2 UNCLASSIFIED — CHECK · O0 · D6 LIVE |

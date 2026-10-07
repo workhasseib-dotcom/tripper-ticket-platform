@@ -228,3 +228,16 @@ OPEN OWNER QUESTIONS: DUX-PREVIEW.
 - Features: no % change (a review verdict on a safety gate is not evidence of capability added); summaries / states updated.
 
 OPEN OWNER QUESTIONS: PI-INTERIM-OPS, DUX-PREVIEW.
+
+## 13. Round 17:57Z — owner DUX visual review + SEC-1 provenance; G3 S3 REVIEW_GO
+
+- **G3 S3 0a5deb49 REVIEW_GO** (pricing-e-review-g3-s3-20261007T174946Z): 0 / 0 / 3; S2 condition satisfied; post-74 reintroduction
+  path: none in G3 (restore only, exact); outside G3: manual Rate Manager admin edits and the G4 id-map RS-MARSA-N/S → 74 (routing
+  only) — surfaced; G4 item already a G4 successor dependency. Rates successor ready for W-RATES sequencing (after W-RUNTIME +
+  REGION-S1 live; separate owner-gated window). Lows: S3-L1 runbook note, S3-L2 informational, S3-L3 evidence relabel.
+- **SEC-1 provenance** (owner control correction): order v2 gained the owner's verbatim ALLOWED / NOT AUTHORIZED lists (735d7861,
+  sha256 c445edaf…); decision record sha256 7a439b2c…; provenance record SEC-1-PROVENANCE-v1.md (e3ceeaa4). Re-dispatched 17:51Z
+  (trig_012pLLNwNL3u7D1daxb22LmK): separate read-only clone, verify both hashes, else STOP; no files into the release branch.
+- **DUX**: owner Option B — narrow fix applied (OWNER-DUX-VISUAL-REVIEW-v1.md); independent delta review running.
+
+OPEN OWNER QUESTIONS: PI-INTERIM-OPS, DUX-PREVIEW (fix in delta review).
