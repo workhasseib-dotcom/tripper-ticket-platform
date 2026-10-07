@@ -1,0 +1,1174 @@
+<title>مؤشر Travel OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* DUX Phase 2 — Travel OS LIVE CONTROL. Read-only; plain HTML/CSS/JS (OD-DUX-SHADCN = A: shadcn/ui is a structural reference only).
+   Layout: owner 15:51Z §8 order — header/freshness → compact status (PRODUCTION · PUBLIC BOOKING · CONTROL SYNC · DATA FRESHNESS)
+   → owner action → ACTIVE NOW → PATH TO LIVE → SYSTEM FEATURE COMPLETION → collapsibles (Warnings · Stale workstreams ·
+   All workstreams · Evidence · History · Roadmap · Technical details). Spec: DUX-PHASE1-v2 + v2.1 + review carries C1–C3. */
+:root {
+  --background: #f3f5f6; --foreground: #15212b; --card: #ffffff; --muted: #e4eaed; --muted-foreground: #5b6b77;
+  --border: #d9e0e4; --ring: #0e6f78; --accent: #0e6f78; --accent-soft: #d5ecee;
+  --ok: #276b3f; --ok-soft: #dcefe2; --warn: #8a5508; --warn-soft: #f7e9d2;
+  --run: #0a6396; --run-soft: #d9ecf7; --crit: #b3261e; --crit-soft: #f9dedb; --idle: #74828c;
+  --feat-bar: #4f8f95; --roadmap-bar: #0e6f78; --done-bar: #2f7d4a;
+  --radius: .5rem;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --arabic: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: #0f1619; --foreground: #e6eef1; --card: #162126; --muted: #22323a; --muted-foreground: #93a6b0;
+    --border: #26353c; --ring: #4fb7bf; --accent: #4fb7bf; --accent-soft: #173b40;
+    --ok: #63c184; --ok-soft: #183526; --warn: #e2a548; --warn-soft: #3a2c15;
+    --run: #5cc0f0; --run-soft: #12324a; --crit: #f08b81; --crit-soft: #3d1a17; --idle: #8a9ca6;
+    --feat-bar: #6fb3b9; --roadmap-bar: #4fb7bf; --done-bar: #63c184;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --background: #0f1619; --foreground: #e6eef1; --card: #162126; --muted: #22323a; --muted-foreground: #93a6b0;
+  --border: #26353c; --ring: #4fb7bf; --accent: #4fb7bf; --accent-soft: #173b40;
+  --ok: #63c184; --ok-soft: #183526; --warn: #e2a548; --warn-soft: #3a2c15;
+  --run: #5cc0f0; --run-soft: #12324a; --crit: #f08b81; --crit-soft: #3d1a17; --idle: #8a9ca6;
+  --feat-bar: #6fb3b9; --roadmap-bar: #4fb7bf; --done-bar: #63c184;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--background); color: var(--foreground); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 980px; margin: 0 auto; padding-inline: 16px; padding-block: 10px 48px; display: grid; gap: 6px; }
+.wrap > *, .coll > *, details.sec .body > * { min-width: 0; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+button { font: inherit; color: inherit; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.lbl { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); font-weight: 600; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted-foreground); }
+.small { font-size: .8rem; }
+.ar { font-family: var(--arabic); unicode-bidi: isolate; text-align: start; }
+.ltr { unicode-bidi: isolate; text-align: start; }
+
+/* header */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+.top .t { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+h1 { font-size: 1.3rem; font-weight: 600; letter-spacing: -.01em; }
+.badge { font-family: var(--mono); font-size: .75rem; font-weight: 600; letter-spacing: .1em; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--accent); color: var(--accent); }
+.btn { min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--card); cursor: pointer; font-size: .85rem; }
+.btn:hover { border-color: var(--accent); }
+.btn:disabled { opacity: .6; cursor: default; }
+.fresh { display: grid; gap: 0; font-size: .82rem; color: var(--muted-foreground); }
+.fresh b { color: var(--foreground); font-weight: 600; font-family: var(--mono); font-size: .8rem; }
+.fresh > div { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; min-height: 20px; }
+
+/* chips and state words */
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: .75rem; font-weight: 600; letter-spacing: .03em; padding: 2px 8px; border-radius: 4px; background: var(--muted); color: var(--foreground); max-width: 100%; overflow-wrap: anywhere; }
+.chip.t-ok { background: var(--ok-soft); color: var(--ok); }
+.chip.t-warn { background: var(--warn-soft); color: var(--warn); }
+.chip.t-run { background: var(--run-soft); color: var(--run); }
+.chip.t-crit { background: var(--crit-soft); color: var(--crit); }
+.chip.t-none { background: transparent; color: var(--muted-foreground); font-style: italic; padding-inline: 0; }
+.sw { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-weight: 600; font-size: .95rem; letter-spacing: .02em; overflow-wrap: anywhere; }
+.sw::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: transparent; border: 2px solid var(--idle); flex: none; }
+.sw.t-ok { color: var(--ok); } .sw.t-ok::before { background: var(--ok); border-color: var(--ok); }
+.sw.t-warn { color: var(--warn); } .sw.t-warn::before { background: var(--warn); border-color: var(--warn); }
+.sw.t-run { color: var(--run); } .sw.t-run::before { background: var(--run); border-color: var(--run); }
+.sw.t-crit { color: var(--crit); } .sw.t-crit::before { background: var(--crit); border-color: var(--crit); border-radius: 1px; }
+.sw.t-grey { color: var(--muted-foreground); }
+.greyed { opacity: .55; }
+
+/* status block */
+.status { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 720px) { .status { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; display: grid; gap: 1px; min-width: 0; align-content: start; }
+.card .sub { font-size: .78rem; color: var(--muted-foreground); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .sub.amber { color: var(--warn); }
+.alert { border-radius: 10px; padding: 10px 12px; border: 1px solid var(--crit); background: var(--crit-soft); display: grid; gap: 4px; }
+.alert b { font-family: var(--mono); letter-spacing: .04em; color: var(--crit); font-size: .88rem; }
+.alert ul { margin: 0; padding-inline-start: 18px; font-size: .85rem; }
+.errline { margin: 0; font-size: .82rem; color: var(--crit); font-weight: 600; }
+.next { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; overflow: hidden; white-space: nowrap; padding: 6px 12px; min-height: 36px; border-radius: 10px; background: var(--accent-soft); color: var(--foreground); text-decoration: none; font-size: .88rem; }
+.next b { font-family: var(--mono); color: var(--accent); flex: none; }
+.next .lbl { flex: none; }
+.next #nextNote { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.inwin { margin: 0; font-size: .8rem; color: var(--run); }
+
+/* owner */
+.owner-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 32px; margin: 0; font-size: .88rem; }
+.owner-line .sw { font-size: .85rem; }
+.owner-card { background: var(--card); border: 2px solid var(--warn); border-radius: 12px; padding: 0 10px 2px; box-shadow: 0 2px 10px rgb(0 0 0 / .06); }
+.owner-card h2 { font-family: var(--mono); font-size: .9rem; letter-spacing: .05em; color: var(--warn); min-height: 26px; display: flex; align-items: center; }
+.oitem { border-top: 1px solid var(--border); }
+.oitem > button { width: 100%; min-height: 44px; display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; background: none; border: 0; padding: 4px 0; cursor: pointer; text-align: start; }
+.oitem .oid { font-family: var(--mono); font-weight: 600; font-size: .85rem; }
+.oitem .oline { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oitem .odet { flex: none; }
+.oitem .oex { padding: 0 0 8px; font-size: .85rem; display: grid; gap: 4px; }
+.more-line { font-size: .8rem; color: var(--muted-foreground); min-height: 24px; display: flex; align-items: center; }
+
+/* active + path */
+section > h2.lbl { margin: 0 0 2px; font-size: .75rem; }
+.list { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+.arow { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr) auto; gap: 0 8px; align-items: center; min-height: 36px; padding: 1px 10px; line-height: 1.25; border-top: 1px solid var(--border); font-size: .86rem; }
+.arow:first-child { border-top: 0; }
+.arow .code { font-family: var(--mono); font-weight: 600; font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.arow .chip { white-space: nowrap; max-width: 11rem; overflow: hidden; text-overflow: ellipsis; display: inline-block; }
+.arow .lab { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arow .meta { font-size: .72rem; color: var(--muted-foreground); grid-column: 2 / 4; margin-top: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chain { list-style: none; margin: 0; padding: 8px; display: flex; flex-wrap: wrap; gap: 6px 4px; align-items: center; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+.chain li { display: inline-flex; align-items: center; gap: 4px; }
+.chain li + li::before { content: "→"; color: var(--muted-foreground); font-family: var(--mono); }
+.pill { min-height: 44px; padding: 4px 8px; border-radius: 6px; border: 1px solid transparent; cursor: pointer; font-family: var(--mono); font-size: .75rem; font-weight: 600; }
+.pill.t-ok { background: var(--ok-soft); color: var(--ok); }
+.pill.t-ready { background: var(--card); color: var(--ok); border-color: var(--ok); }
+.pill.t-run { background: var(--run-soft); color: var(--run); }
+.pill.t-warn { background: var(--warn-soft); color: var(--warn); }
+.pill.t-none { background: var(--muted); color: var(--foreground); }
+.pill[aria-current="step"] { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pnote { margin: 6px 0 0; font-size: .82rem; color: var(--muted-foreground); }
+.tag { font-family: var(--mono); font-size: .68rem; font-weight: 600; letter-spacing: .05em; padding: 0 5px; border-radius: 3px; border: 1px solid var(--border); color: var(--muted-foreground); white-space: nowrap; }
+.tag.amber { border-color: var(--warn); color: var(--warn); }
+.tag.crit { border-color: var(--crit); color: var(--crit); }
+.tag.acc { border-color: var(--accent); color: var(--accent); }
+
+/* features */
+.feat-head { display: grid; gap: 2px; margin-bottom: 6px; }
+.feat-head h2 { font-size: 1rem; font-weight: 600; font-family: var(--mono); letter-spacing: .04em; }
+.feat-head .ar { font-size: .9rem; color: var(--muted-foreground); }
+.chips-row { overflow-x: auto; display: flex; gap: 6px; padding-bottom: 4px; margin-bottom: 6px; }
+.fchip { flex: none; min-height: 44px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); font-family: var(--mono); font-size: .72rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.fchip[aria-pressed="true"] { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+.fbar { position: relative; height: 6px; background: var(--muted); overflow: hidden; min-width: 60px; }
+.fbar > i { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--feat-bar); }
+.fbar.nb { background: transparent; border: 1px dashed var(--border); height: 6px; }
+.fcards { display: grid; gap: 6px; }
+.fcard { background: var(--card); border: 1px solid var(--border); border-radius: 8px; }
+.fcard > summary { list-style: none; cursor: pointer; padding: 8px 10px; display: grid; gap: 3px; min-height: 44px; }
+.fcard > summary::-webkit-details-marker { display: none; }
+.fcard .fname { font-weight: 600; font-size: .9rem; display: flex; gap: 6px; flex-wrap: wrap; align-items: baseline; }
+.fcard .fline { display: grid; grid-template-columns: minmax(60px, 1fr) auto auto; gap: 8px; align-items: center; font-size: .82rem; }
+.fcard .fstat { font-size: .8rem; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fbody { padding: 0 10px 10px; font-size: .84rem; display: grid; gap: 6px; }
+.kv { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 2px 10px; margin: 0; }
+.kv dt { font-family: var(--mono); font-size: .7rem; letter-spacing: .05em; color: var(--muted-foreground); padding-top: 2px; }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.hist { margin: 0; padding-inline-start: 16px; display: grid; gap: 4px; font-size: .8rem; }
+.ftable-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+table.ftable { border-collapse: collapse; width: 100%; font-size: .84rem; }
+.ftable caption { text-align: start; padding: 8px 10px; font-size: .8rem; color: var(--muted-foreground); }
+.ftable th, .ftable td { text-align: start; padding: 6px 8px; border-top: 1px solid var(--border); vertical-align: top; }
+.ftable th button { background: none; border: 0; cursor: pointer; font-family: var(--mono); font-size: .7rem; font-weight: 600; letter-spacing: .05em; color: var(--muted-foreground); min-height: 32px; padding: 0; text-transform: uppercase; }
+.ftable td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ftable .chip { white-space: nowrap; }
+@media (max-width: 360px) { .arow .chip { max-width: 7.5rem; } }
+.ftable .clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 28rem; }
+.ftable tr.fdetail td { background: var(--background); }
+.ftable .rowbtn { min-width: 32px; min-height: 32px; background: none; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
+.only-desk { display: none; }
+@media (min-width: 900px) { .only-desk { display: block; } .only-mob { display: none; } }
+.ffilter { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+.ffilter input { min-height: 36px; border: 1px solid var(--border); border-radius: 6px; padding: 0 8px; background: var(--card); color: var(--foreground); font: inherit; }
+
+/* collapsibles */
+.coll { display: grid; gap: 6px; }
+details.sec { background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+details.sec > summary { list-style: none; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px; cursor: pointer; font-weight: 600; font-size: .92rem; }
+details.sec > summary::-webkit-details-marker { display: none; }
+details.sec > summary::before { content: "▸"; color: var(--muted-foreground); }
+details.sec[open] > summary::before { content: "▾"; }
+details.sec .body { padding: 0 12px 12px; display: grid; gap: 8px; font-size: .86rem; min-width: 0; }
+.wsrow { border-top: 1px solid var(--border); }
+.wsrow > summary { list-style: none; cursor: pointer; min-height: 44px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; padding: 6px 0; align-items: center; }
+.wsrow > summary::-webkit-details-marker { display: none; }
+.wsrow .step { grid-column: 1 / 3; font-size: .8rem; color: var(--muted-foreground); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.evrow { border-top: 1px dashed var(--border); padding: 4px 0; display: grid; gap: 2px; font-size: .84rem; }
+.evrow .h { display: flex; gap: 6px; flex-wrap: wrap; align-items: baseline; }
+.evrow details summary { font-size: .78rem; color: var(--accent); cursor: pointer; min-height: 28px; display: flex; align-items: center; }
+.evrow details p { margin: 0; overflow-wrap: anywhere; }
+.wlist { margin: 0; padding-inline-start: 18px; display: grid; gap: 4px; }
+.grp { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; color: var(--muted-foreground); margin-top: 6px; }
+
+/* roadmap (RTL; logic as in H1) */
+.roadmap { font-family: var(--arabic); }
+.meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.meter { background: var(--background); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; min-width: 0; }
+.meter .label { color: var(--muted-foreground); font-size: .85rem; }
+.meter .value { font-size: 2rem; font-weight: 600; line-height: 1.1; }
+.meter .value .pct { font-size: 1rem; color: var(--muted-foreground); }
+.meter .sub { font-size: .8rem; color: var(--muted-foreground); }
+.rbar { height: 8px; background: var(--muted); border-radius: 999px; overflow: hidden; }
+.rbar > i { display: block; height: 100%; background: var(--roadmap-bar); border-radius: inherit; width: 0; }
+.code-en { font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; color: var(--muted-foreground); direction: ltr; unicode-bidi: isolate; }
+.num { font-variant-numeric: tabular-nums; font-family: var(--mono); direction: ltr; unicode-bidi: isolate; }
+.track { display: flex; gap: 2px; height: 30px; direction: rtl; }
+.seg { position: relative; background: var(--muted); border-radius: 4px; overflow: hidden; min-width: 0; }
+.seg > i { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--roadmap-bar); }
+.seg.done > i { background: var(--done-bar); }
+.seg span { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--mono); font-size: .68rem; color: var(--foreground); }
+.seg.mvp-end { margin-inline-end: 6px; }
+.prow { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--border); }
+.prow .pc { font-family: var(--mono); color: var(--muted-foreground); }
+.prow .pt { font-weight: 600; }
+.prow .pn { grid-column: 1 / 3; color: var(--muted-foreground); font-size: .84rem; }
+.prow .pr { grid-column: 1 / 3; display: grid; gap: 4px; }
+.prow .pr .top { display: flex; justify-content: space-between; gap: 8px; }
+.rpill { font-size: .75rem; padding: 2px 10px; border-radius: 999px; white-space: nowrap; font-weight: 500; background: var(--muted); }
+.rpill.done { background: var(--ok-soft); color: var(--ok); } .rpill.active { background: var(--accent-soft); color: var(--accent); } .rpill.waiting { background: var(--warn-soft); color: var(--warn); }
+.footnote { color: var(--muted-foreground); font-size: .8rem; margin: 0; max-width: 70ch; }
+.rlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rlist li { display: grid; gap: 2px; }
+.rlist li.wait { padding-inline-start: 10px; border-inline-start: 3px solid var(--warn); }
+.rlist li.wait.done { border-inline-start-color: var(--ok); color: var(--muted-foreground); text-decoration: line-through; }
+@media (prefers-reduced-motion: no-preference) { .sw.t-run::before { animation: pulse 1.6s ease-in-out infinite; } }
+@keyframes pulse { 50% { opacity: .3; } }
+</style>
+
+<div class="wrap" id="app">
+  <header>
+    <div class="top">
+      <div class="t"><h1>Travel OS</h1><span class="badge">LIVE CONTROL</span></div>
+      <button class="btn" id="refreshBtn" type="button">Refresh</button>
+    </div>
+    <div class="fresh">
+      <div><span class="lbl">Last data update</span> <b id="fData">—</b> <span id="fDataSrc" class="small"></span> <span id="fSkew" class="chip t-warn" hidden></span></div>
+      <div><span class="lbl">Last UI refresh</span> <b id="fUi">—</b> <span id="fUiSub" class="small"></span></div>
+      <div id="fSkewText" class="small" hidden></div>
+    </div>
+  </header>
+
+  <section aria-label="Status" id="statusBlock">
+    <div class="status">
+      <div class="card" role="group" aria-labelledby="lProd" id="cProd"><span class="lbl" id="lProd">Production</span><span class="sw t-grey" id="sProd">—</span><span class="sub" id="xProd"></span></div>
+      <div class="card" role="group" aria-labelledby="lBook" id="cBook"><span class="lbl" id="lBook">Public booking</span><span class="sw t-grey" id="sBook">—</span><span class="sub" id="xBook"></span></div>
+      <div class="card" role="group" aria-labelledby="lSync" id="cSync"><span class="lbl" id="lSync">Control sync</span><span class="sw t-grey" id="sSync">—</span><span class="sub" id="xSync"></span></div>
+      <div class="card" role="group" aria-labelledby="lFresh" id="cFresh"><span class="lbl" id="lFresh">Data freshness</span><span class="sw t-grey" id="sFresh">—</span><span class="sub" id="xFresh"></span></div>
+    </div>
+    <div id="prodAlert" class="alert" role="alert" hidden><b id="prodAlertTitle"></b><ul id="prodAlertList"></ul></div>
+    <ul id="inWindow" class="inwin" hidden></ul>
+    <p id="errLine" class="errline" hidden></p>
+    <a class="next" id="nextGate" href="#path"><span class="lbl">Next gate to live</span> <b id="nextCode">—</b> <span id="nextNote" class="small"></span></a>
+  </section>
+
+  <section id="owner" aria-labelledby="ownerH"><h2 class="sr-only" id="ownerH">Owner action</h2><div id="ownerBody"><p class="owner-line"><span class="sw t-grey">—</span></p></div></section>
+
+  <section id="active" aria-labelledby="activeH"><h2 class="lbl" id="activeH">Active now</h2><ul class="list" id="activeList"><li class="arow"><span class="muted small">Loads with status/current.</span></li></ul></section>
+
+  <section id="path" aria-labelledby="pathH"><h2 class="lbl" id="pathH">Path to live</h2><ol class="chain" id="chain"></ol><p class="pnote" id="pathNote"></p></section>
+
+  <section id="features" aria-labelledby="featH">
+    <div class="feat-head">
+      <h2 id="featH">SYSTEM FEATURE COMPLETION</h2>
+      <div class="ar" dir="rtl" lang="ar">نسبة اكتمال مكونات النظام</div>
+      <div class="small muted" id="featMeta"></div>
+      <div class="small muted">Owner-approved module estimates, changed only on evidence. Not the roadmap estimate.</div>
+    </div>
+    <div class="chips-row" role="group" aria-label="Feature group" id="featChips"></div>
+    <div class="only-mob"><div class="fcards" id="featCards"></div></div>
+    <div class="only-desk">
+      <div class="ffilter"><label for="featFilter" class="lbl">Filter</label><input id="featFilter" type="search" autocomplete="off"></div>
+      <div class="ftable-wrap"><table class="ftable" id="featTable"><caption id="featCaption">SYSTEM FEATURE COMPLETION</caption><thead><tr id="featThead"></tr></thead><tbody id="featTbody"></tbody></table></div>
+    </div>
+    <p><button class="btn" id="featAll" type="button" aria-expanded="false" aria-controls="features">Show all features</button></p>
+  </section>
+
+  <div class="coll" id="coll">
+    <details class="sec" data-key="warnings" id="dWarn"><summary id="sumWarn">Warnings</summary><div class="body" id="bWarn"></div></details>
+    <details class="sec" data-key="stale" id="dStale"><summary id="sumStale">Stale workstreams</summary><div class="body" id="bStale"></div></details>
+    <details class="sec" data-key="allws" id="dAll"><summary id="sumAll">All workstreams</summary><div class="body" id="bAll"></div></details>
+    <details class="sec" data-key="evidence" id="dEvid"><summary>Evidence</summary><div class="body" id="bEvid"></div></details>
+    <details class="sec" data-key="history" id="dHist"><summary id="sumHist">History</summary><div class="body" id="bHist"></div></details>
+    <details class="sec roadmap" data-key="roadmap" id="dRoad"><summary id="sumRoad" dir="ltr" lang="en">Roadmap</summary>
+      <div class="body" dir="rtl" lang="ar">
+        <h3>خارطة المراحل P0 ← P15 <span class="code-en">ROADMAP COMPLETION ESTIMATE</span></h3>
+        <div class="meters">
+          <div class="meter"><div class="label">تقدير إنجاز خارطة المراحل (P0 ← P15) <span class="code-en">ROADMAP COMPLETION ESTIMATE</span></div><div class="value"><span class="num" id="mAll">—</span><span class="pct">%</span></div><div class="rbar"><i id="bAllR"></i></div><div class="sub" id="sAllR">من إجمالي الشغل المقدَّر</div></div>
+          <div class="meter"><div class="label">تقدير خارطة المراحل — جزء الـ MVP <span class="code-en">ESTIMATE</span></div><div class="value"><span class="num" id="mMvp">—</span><span class="pct">%</span></div><div class="rbar"><i id="bMvp"></i></div><div class="sub">P0 ← P6 + استقبال الحجوزات بالـ AI من P7</div><div class="sub">تقدير بس — مش جاهزية الترانسفير <span class="code-en">NOT TRANSFER READINESS</span></div></div>
+          <div class="meter"><div class="label" id="lCur">المرحلة الحالية</div><div class="value"><span class="num" id="mCur">—</span><span class="pct">%</span></div><div class="rbar"><i id="bCur"></i></div><div class="sub" id="sCur">—</div></div>
+        </div>
+        <p class="footnote">تقدير مرجَّح بأسابيع الشغل المخطَّطة — مش نسبة اكتمال النظام، ولا جاهزية الترانسفير أو الإنتاج أو الحجز العام. <span class="code-en">ESTIMATE WEIGHTED BY PLANNED WEEKS · NOT SYSTEM COMPLETION, TRANSFER, PRODUCTION OR PUBLIC BOOKING READINESS</span></p>
+        <div><div class="track" id="track"><div class="seg" style="flex:1"></div></div><div class="small muted"><span>عرض كل جزء = حجم شغل المرحلة المقدَّر</span> · <span id="legendWeeks"></span></div></div>
+        <div id="phaseRows"></div>
+        <h3>مستني منك</h3><ul class="rlist" id="waitingList"><li class="muted">مفيش حاجة مستنياك دلوقتي.</li></ul>
+        <h3>آخر التحديثات</h3><ul class="rlist" id="logList"><li class="muted">مفيش تحديثات لسه.</li></ul>
+        <p class="footnote">النسب محسوبة بحجم الشغل المقدَّر لكل مرحلة من خطة المراحل (docs/21-ROADMAP.md، تقدير فريق من 3–4 مهندسين)، مش بعدد الشاشات. الأوزان تقدير وهتتظبط بعد قياس السرعة الفعلية في P1.</p>
+      </div>
+    </details>
+    <details class="sec" data-key="tech" id="dTech"><summary>Technical details</summary><div class="body" id="bTech"></div></details>
+  </div>
+  <div id="announcer" class="sr-only" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  // ---------- constants (v2 §3, v2.1, review C1–C3, Phase 2 inputs 1–6) ----------
+  const LIVE_MS = 10000, SLOW_MS = 60000;
+  const SKEW_MS = 60 * 1000;           // future-dated tolerance (owner §9)
+  const WM_TOL_MS = 120 * 1000;        // classified_at watermark tolerance (input 1)
+  const D = { expect_write: 360, safety_confirm: 360, owner_confirm: 120, path_confirm: 360, sync_confirm: 120, classify_after_window: 15, stale: 360 };
+  const AT_REST = ['HOLD', 'PASS', 'REVIEW_PASS', 'BASELINED', 'SUPERSEDED', 'WAITING_OWNER'];
+  const PATH_CODES = ['DONE', 'RUNNING', 'READY', 'WAITING', 'BLOCKED'];
+  const FEAT_STATES = ['PLANNED', 'BUILDING', 'FROZEN', 'REVIEW', 'READY', 'BLOCKED', 'DEPLOYED', 'ACCEPTED'];
+  const FEAT_FOCUS = ['BUILDING', 'FROZEN', 'REVIEW'];
+  const REG_SKIP = ['closed_latest', 'not_counted', 'parked_non_transfer_critical', 'count', 'transfer_launch', 'path', 'repo_path', 'sha256', 'updated_at', 'open_ids'];
+  const ARABIC = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/;
+
+  // ---------- helpers ----------
+  const $ = (id) => document.getElementById(id);
+  const MASKS = [
+    [/session_[A-Za-z0-9]{4,}/g, 'session_•••'],
+    [/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g, '•••@•••'],
+    [/(?:https?:\/\/)?(?:www\.)?github\.com\/[A-Za-z0-9-]+(?![A-Za-z0-9\-\/])/g, 'github.com/•••'],
+    [/(^|[\s(\[,;:"'])@[A-Za-z0-9_](?:[A-Za-z0-9_.-]*[A-Za-z0-9_])?/g, '$1@•••'],
+    [/(?:\+|\b00)\d[\d\s-]{7,14}\d\b/g, '•••phone•••'],
+    [/\b01[0125]\d{8}\b/g, '•••phone•••'],
+  ];
+  const mask = (s) => { let t = String(s); for (const [r, v] of MASKS) t = t.replace(r, v); return t; };
+  const known = (v) => v != null && String(v).trim() !== '';
+  function el(tag, cls, text, attrs) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = mask(text);
+    if (attrs) for (const k of Object.keys(attrs)) { if (attrs[k] != null) e.setAttribute(k, attrs[k]); }
+    return e;
+  }
+  // direction by script (v2.1 N5): any Arabic-script character → RTL + lang ar, else LTR
+  function textEl(tag, cls, text) {
+    const s = known(text) ? String(text) : '';
+    const isAr = ARABIC.test(s);
+    const e = el(tag, (cls ? cls + ' ' : '') + (isAr ? 'ar' : 'ltr'), s, isAr ? { dir: 'rtl', lang: 'ar' } : { dir: 'ltr' });
+    return e;
+  }
+  const nowMs = () => Date.now();
+  const ts = (iso) => { if (typeof iso !== 'string' || !iso) return null; const t = Date.parse(iso); return Number.isFinite(t) ? t : null; };
+  const isFut = (t) => t != null && t > nowMs() + SKEW_MS;
+  const okT = (iso) => { const t = ts(iso); return t != null && !isFut(t) ? t : null; };
+  const winMs = (v, d) => { const m = Number(v); return (Number.isFinite(m) && m > 0 ? m : d) * 60000; };
+  function age(t) {
+    if (t == null) return 'no time';
+    const ms = nowMs() - t;
+    if (ms < -SKEW_MS) return 'in the future (+' + Math.round(-ms / 1000) + 's)';
+    if (ms < 0) return 'just now';
+    const s = Math.floor(ms / 1000); if (s < 60) return s + 's ago';
+    const m = Math.floor(s / 60); if (m < 60) return m + 'm ago';
+    const h = Math.floor(m / 60); if (h < 48) return h + 'h ' + (m % 60) + 'm ago';
+    return Math.floor(h / 24) + 'd ago';
+  }
+  const fmt = (t, o) => { try { return new Intl.DateTimeFormat('en-GB', Object.assign({ timeZone: 'Africa/Cairo', hour12: false }, o)).format(new Date(t)); } catch (e) { return new Date(t).toISOString(); } };
+  const hhmm = (t) => fmt(t, { hour: '2-digit', minute: '2-digit' });
+  const hhmmss = (t) => fmt(t, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const isoZ = (t) => new Date(t).toISOString().slice(0, 19) + 'Z';
+  const arr = (v) => Array.isArray(v) ? v : [];
+  const obj = (v) => v && typeof v === 'object' && !Array.isArray(v) ? v : null;
+  const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* convenience only */ } };
+
+  // ---------- state ----------
+  let db = null, dbChecked = false, revoked = false, stopped = false;
+  let status = null, events = [], pmEvents = [], pmOk = false;
+  let phases = [], summary = null, waiting = [], log = [], features = [];
+  let lastOk = null, lastErr = null, failStreak = 0, loaded = false, slowLoaded = false, busy = false;
+  let nextLive = 0, nextSlow = 0, lastSig = '';
+  let featGroup = lsGet('dux.featGroup') || 'ALL', featShowAll = false, featSort = { key: 'default', dir: 1 }, featText = '';
+  const openKeys = new Set();
+  const lastWords = {}; let lastAnnounce = 0;
+
+  // ---------- decisions ----------
+  function reportList() {
+    // input 2: reports come from the dedicated production_mutation query plus the latest window, deduplicated by id
+    const out = [], seen = new Set();
+    for (const e of pmEvents.concat(events)) {
+      if (!e || e.production_mutation !== true) continue;
+      const key = e.__id || (e.at + '|' + e.workstream + '|' + e.step);
+      if (seen.has(key)) continue; seen.add(key);
+      const ecl = ts(e.classified_at);
+      out.push({ kind: 'event', src: 'event ' + (e.workstream || '') + ' ' + (e.step || ''), ws: e.workstream || null, t: ts(e.at), window_id: e.window_id || null,
+        eventClassified: ecl != null && !isFut(ecl) });
+    }
+    const ws = obj(status && status.workstreams) || {};
+    for (const k of Object.keys(ws)) {
+      const w = ws[k] || {};
+      if (w.production_mutation !== true) continue;
+      out.push({ kind: 'workstream', src: (w.name || k), ws: k, t: ts(w.production_mutation_at), window_id: w.window_id || null, eventClassified: false });
+    }
+    return out;
+  }
+  function windowBounds(w) {
+    if (!obj(w)) return null;
+    const from = ts(w.from), to = ts(w.to);
+    if (from == null || to == null) return null;
+    const closed = ts(w.closed_at);
+    return { id: w.id || null, from, to, end: closed != null ? closed : to, workstream: w.workstream || null };
+  }
+  function decideProduction() {
+    const p = obj(status && status.production) || {};
+    const lock = obj(status && status.production_lock);
+    const r = { word: '—', tone: 'grey', sub: [], subAmber: [], rule: 'P0', alert: null, inWindow: [], warnings: [] };
+    const u = p.current_unsafe_mutation;
+    const live = obj(p.live) || {};
+    const t2 = known(live.t2) ? 'T2 ' + live.t2 : null;
+    // P1
+    if ((u != null) || p.safety_state === 'UNSAFE') {
+      const lines = obj(u) ? [u.what, u.detected_at, u.source, u.required_action].filter(known).map(String) : (u != null ? [String(u)] : []);
+      Object.assign(r, { word: 'UNSAFE', tone: 'crit', rule: 'P1', alert: { title: 'CURRENT UNSAFE PRODUCTION MUTATION', lines: lines.length ? [lines.join(' · ')] : ['UNSAFE recorded · details not recorded'] } });
+      return r;
+    }
+    const cls = okT(p.classified_at);  // future-dated classified_at counts as missing (review L2)
+    const reports = reportList();
+    const classified = (rep) => rep.eventClassified || (cls != null && rep.t != null && !isFut(rep.t) && rep.t <= cls - WM_TOL_MS);
+    const uncl = reports.filter((x) => !classified(x));
+    const aw = lock ? lock.authorized_window : null;
+    const adopted = !!(lock && lock.window_id_rule_adopted === true);
+    const matches = (rep, win) => {
+      if (!win || rep.t == null || rep.t < win.from || rep.t > win.to) return false;
+      if (rep.window_id) return win.id != null && rep.window_id === win.id;
+      if (adopted) return false;                               // C2: after adoption a missing window_id is not a match
+      return !!win.workstream && rep.ws === win.workstream;     // C2: before adoption match the window's workstream
+    };
+    if (uncl.length) {
+      const awb = windowBounds(aw);
+      const now = nowMs();
+      if (awb && now <= awb.to && uncl.every((x) => matches(x, awb))) {
+        Object.assign(r, { word: 'WINDOW OPEN', tone: 'run', rule: 'P1b' });
+        r.sub.push((awb.id || 'window') + ' · ' + uncl.length + ' in-window report' + (uncl.length > 1 ? 's' : ''));
+        r.inWindow = uncl.map((x) => 'in-window · awaiting classification: ' + x.src + (x.t ? ' ' + hhmm(x.t) : '') + (x.window_id ? '' : ' · window id not recorded'));
+        return r;
+      }
+      // C3: bounds of a closed window come only from structured fields (expired authorized_window or last_window.{id,from,to,closed_at})
+      const closedWin = (awb && now > awb.to) ? awb : (!aw ? windowBounds(lock && lock.last_window) : null);
+      const grace = winMs(status && status.freshness && status.freshness.classify_after_window_minutes, D.classify_after_window);
+      if (closedWin && now <= closedWin.end + grace && uncl.every((x) => matches(x, closedWin))) {
+        Object.assign(r, { word: 'WINDOW CLOSED · CLASSIFYING', tone: 'warn', rule: 'P1c' });
+        r.sub.push(uncl.length + ' in-window report' + (uncl.length > 1 ? 's' : '') + ' awaiting classification');
+        return r;
+      }
+      Object.assign(r, { word: 'UNCLASSIFIED — CHECK', tone: 'crit', rule: 'P2',
+        alert: { title: 'UNCLASSIFIED PRODUCTION REPORT — CHECK', lines: uncl.map((x) => x.src + ' · ' + (x.t ? isoZ(x.t) : 'no report time')) } });
+      if (cls == null) r.sub.push('classified_at not recorded');
+      return r;
+    }
+    if (!pmOk) { Object.assign(r, { word: 'REPORTS UNVERIFIED', tone: 'warn', rule: 'P1d' }); r.sub.push('production-report query failed'); return r; }
+    // P3 / P4 / P5
+    if (aw != null) {
+      const awb = windowBounds(aw);
+      Object.assign(r, { word: 'WINDOW OPEN', tone: 'run', rule: 'P3' });
+      r.sub.push(awb ? (awb.id || 'window') + ' · ' + hhmm(awb.from) + '–' + hhmm(awb.to) : 'window recorded');
+      return r;
+    }
+    if (p.safety_state === 'WINDOW_OPEN') { Object.assign(r, { word: 'CONFLICT', tone: 'warn', rule: 'P4' }); r.warnings.push('Production: safety_state says WINDOW_OPEN but the lock has no window'); return r; }
+    if (!lock || lock.state !== 'NO_MUTATION_IN_PROGRESS') {
+      Object.assign(r, { word: lock && known(lock.state) ? 'LOCK ' + lock.state : 'LOCK NOT RECORDED', tone: 'warn', rule: 'P5' });
+      return r;
+    }
+    const sAsOf = okT(p.safety_as_of);
+    const fresh = sAsOf != null && nowMs() - sAsOf <= winMs(status.freshness && status.freshness.safety_confirm_within_minutes, D.safety_confirm);
+    const lv = ts(live.verified_at);
+    if (lv != null && nowMs() - lv > winMs(live.verify_stale_after_minutes, 1440)) r.subAmber.push('live state verified ' + age(lv));
+    if (p.safety_state === 'SAFE') {
+      if (('current_unsafe_mutation' in p) && p.current_unsafe_mutation === null && fresh && cls != null && failStreak === 0) {
+        Object.assign(r, { word: 'SAFE', tone: 'ok', rule: 'P6' });
+        r.sub.push([t2, 'confirmed ' + age(sAsOf)].filter(Boolean).join(' · '));
+      } else {
+        Object.assign(r, { word: 'SAFE · UNCONFIRMED', tone: 'grey', rule: 'P7' });
+        r.subAmber.push(cls == null ? 'classified_at not recorded' : (sAsOf == null ? 'safety_as_of not recorded' : 'confirmed ' + age(sAsOf)));
+        if (t2) r.sub.push(t2);
+      }
+      return r;
+    }
+    Object.assign(r, { word: known(p.state) ? String(p.state) : 'NOT RECORDED', tone: 'grey', rule: 'P8' });
+    r.sub.push(['lock idle', t2].filter(Boolean).join(' · '));
+    return r;
+  }
+  function decideBooking() {
+    const live = obj(status && status.production && status.production.live) || {};
+    const auth = status && status.pb107_plan && status.pb107_plan.public_booking_on && status.pb107_plan.public_booking_on.state;
+    const v = live.public_booking;
+    const lv = ts(live.verified_at);
+    const sub = lv != null ? 'verified ' + age(lv) : null;
+    if (v === 'ON' && auth === 'AUTHORIZED') return { word: 'ON', tone: 'ok', sub: [sub], rule: 'B1' };
+    if (v === 'ON') return { word: 'ON · NOT AUTHORIZED', tone: 'crit', sub: [known(auth) ? String(auth) : 'authorization not recorded', sub], rule: 'B2' };
+    if (v === 'OFF') return { word: 'OFF', tone: 'grey', sub: [known(auth) ? String(auth) : null, sub], rule: 'B3' };
+    return { word: 'NOT RECORDED', tone: 'grey', sub: [], rule: 'B4' };
+  }
+  function decideSync() {
+    const c = obj(status && status.control_sync);
+    if (!c) return { word: 'NOT RECORDED', tone: 'grey', sub: [], rule: 'C4' };
+    const loc = c.local_only_commits;
+    const up = okT(c.updated_at);
+    if ((Array.isArray(loc) && loc.length) || c.state === 'DEGRADED') {
+      const open = arr(c.history).find((h) => h && h.state === 'DEGRADED' && !known(h.to));
+      return { word: 'DEGRADED', tone: 'warn', rule: 'C1', sub: [(Array.isArray(loc) ? loc.length : 0) + ' local-only' + (open && ts(open.from) ? ' · since ' + age(ts(open.from)) : '')] };
+    }
+    if (c.state === 'HEALTHY' && Array.isArray(loc)) {
+      const fresh = up != null && nowMs() - up <= winMs(c.confirm_within_minutes, D.sync_confirm);
+      if (fresh) return { word: 'HEALTHY', tone: 'ok', rule: 'C2', sub: ['head ' + (c.remote_head || '—') + ' · ' + age(up)] };
+      return { word: 'HEALTHY · as of', tone: 'grey', rule: 'C3', sub: [], subAmber: [up != null ? age(up) : 'time not recorded'] };
+    }
+    return { word: known(c.state) ? String(c.state) : 'NOT RECORDED', tone: 'grey', rule: 'C4', sub: [] };
+  }
+  function wsList() {
+    const m = obj(status && status.workstreams) || {};
+    return Object.keys(m).map((k) => Object.assign({ key: k }, m[k] || {}));
+  }
+  const lastTouch = (w) => { const a = okT(w.updated_at), b = okT(w.heartbeat_at); return a == null && b == null ? null : Math.max(a || 0, b || 0); };
+  function decideStale() {
+    const out = { counted: [], critical: [], atRest: [], archived: [] };
+    const runLim = winMs(status && status.running_stale_after_minutes, 2);
+    for (const w of wsList()) {
+      const run = String(w.status || '').toUpperCase() === 'RUNNING';
+      const lim = run ? runLim : winMs(w.stale_after_minutes, D.stale);
+      const t = lastTouch(w);
+      if (!(t == null || nowMs() - t > lim)) continue;
+      const item = { w, t, lim };
+      if (w.tier === 'critical') { out.counted.push(item); out.critical.push(item); continue; }
+      if (w.tier === 'archived') { out.archived.push(item); continue; }
+      const rest = (w.at_rest === true) || (w.at_rest === undefined && AT_REST.includes(String(w.status || '').toUpperCase()));
+      if (rest) out.atRest.push(item); else out.counted.push(item);
+    }
+    return out;
+  }
+  function decideSkew() {
+    const list = [];
+    const add = (src, iso) => { const t = ts(iso); if (t != null && isFut(t)) list.push({ src, iso, t }); };
+    if (status) {
+      add('status/current', status.updated_at);
+      add('production', status.production && status.production.updated_at);
+      add('production.classified_at', status.production && status.production.classified_at);
+      add('production.safety_as_of', status.production && status.production.safety_as_of);
+      add('control_sync', status.control_sync && status.control_sync.updated_at);
+      const o = status.orchestration || {};
+      add('orchestration', o.updated_at); add('owner_decisions_as_of', o.owner_decisions_as_of); add('path_to_live_updated_at', o.path_to_live_updated_at); add('active_now_updated_at', o.active_now_updated_at);
+      add('feature_registry', status.feature_registry && status.feature_registry.reconciled_at);
+      for (const w of wsList()) { add(w.name || w.key, w.updated_at); add((w.name || w.key) + ' heartbeat', w.heartbeat_at); }
+    }
+    const seen = new Set();
+    for (const e of events.concat(pmEvents)) { const k = e.__id || e.at; if (seen.has(k)) continue; seen.add(k); add('event ' + (e.__id || ((e.workstream || '') + ' ' + (e.step || ''))), e.at); }
+    list.sort((a, b) => b.t - a.t);
+    return list;
+  }
+  function newestWrite() {
+    let best = null;
+    if (!status) return null;
+    const c = [['status/current', status.updated_at], ['production', status.production && status.production.updated_at], ['control_sync', status.control_sync && status.control_sync.updated_at], ['orchestration', status.orchestration && status.orchestration.updated_at]];
+    for (const w of wsList()) { c.push([w.name || w.key, w.updated_at]); c.push([(w.name || w.key) + ' heartbeat', w.heartbeat_at]); }
+    for (const [src, iso] of c) { const t = okT(iso); if (t == null) continue; if (!best || t > best.t) best = { t, src }; }
+    return best;
+  }
+  function decideFresh(stale, skew) {
+    const sub = [];
+    const nw = newestWrite();
+    if (dbChecked && !db) return { word: 'NOT AVAILABLE', tone: 'grey', sub: ['sign in to read live status'], rule: 'D1' };
+    if (revoked) return { word: 'NOT AVAILABLE · access revoked', tone: 'grey', sub: [], rule: 'D2' };
+    if (failStreak >= 3) return { word: 'UNREACHABLE', tone: 'crit', sub: [lastOk ? 'last good read ' + hhmmss(lastOk) : 'no good read'], rule: 'D3' };
+    if (failStreak > 0) return { word: 'RETRYING', tone: 'warn', sub: [failStreak + ' failed read' + (failStreak > 1 ? 's' : '')], rule: 'D4' };
+    if (!loaded) return { word: '—', tone: 'grey', sub: [], rule: 'D0' };
+    if (nw) sub.push('last write ' + age(nw.t));
+    if (skew.length) sub.push(skew.length + ' future-dated');
+    if (stale.critical.length) sub.push(stale.critical.length + ' critical stale ▸');
+    const lim = winMs(status && status.freshness && status.freshness.expect_write_within_minutes, D.expect_write);
+    if (!nw || nowMs() - nw.t > lim) return { word: 'AGING', tone: 'warn', sub, rule: 'D5' };
+    return { word: 'LIVE', tone: 'ok', sub, rule: 'D6' };
+  }
+  // Owner action (v2.1 §3.4 + C1 + input 3)
+  function registerOpenIds() {
+    const q = obj(status && status.open_owner_questions);
+    const ids = new Set();
+    if (!q) return { ids, q: null };
+    const addAll = (xs) => { for (const x of arr(xs)) { if (typeof x === 'string' && x) ids.add(x); else if (obj(x) && known(x.id)) ids.add(String(x.id)); } };
+    addAll(q.open_ids);
+    for (const k of Object.keys(q)) {
+      if (REG_SKIP.includes(k)) continue;
+      const v = q[k];
+      if (k === 'transfer_open' || k === 'conditional') { if (obj(v)) Object.keys(v).forEach((x) => ids.add(x)); continue; }
+      if (k === 'transfer_launch_ids' || k === 'pending_not_yet_asked') { addAll(v); continue; }
+      if (Array.isArray(v)) { addAll(v); continue; }
+      if (obj(v)) {
+        if (Array.isArray(v.ids)) { addAll(v.ids); continue; }
+        const keys = Object.keys(v); if (keys.length) keys.forEach((x) => ids.add(x)); else continue;   // unknown section: its keys count as open
+      }
+    }
+    return { ids, q };
+  }
+  function decideOwner() {
+    const o = obj(status && status.orchestration) || {};
+    const list = o.owner_decisions;
+    const parkedN = (status && status.open_owner_questions && status.open_owner_questions.parked_non_transfer_critical && arr(status.open_owner_questions.parked_non_transfer_critical.ids).length) || 0;
+    const longN = waiting.filter((w) => w && w.done !== true).length;
+    const base = { parkedN, longN, items: [], issues: [], warnings: [] };
+    if (!Array.isArray(list)) return Object.assign(base, { rule: 'O0', word: 'OWNER ACTIONS NOT RECORDED', tone: 'grey' });  // C1: non-array = absent
+    const isClosed = (it) => it && (it.state === 'CLOSED' || it.state === 'PARKED');
+    const open = list.filter((it) => obj(it) && !isClosed(it));                    // C1: unknown state counts as open
+    const reg = registerOpenIds();
+    const X = new Set(arr(o.owner_decisions_excluded).filter(obj).map((x) => String(x.id)));
+    const parkedInList = new Set(list.filter((it) => obj(it) && it.state === 'PARKED').map((it) => String(it.id)));
+    // input 3: every workstream owner_decision_required entry must be accounted for by exact text in ws_refs
+    const refs = new Set();
+    for (const it of list.concat(arr(o.owner_decisions_excluded))) for (const r of arr(it && it.ws_refs)) if (obj(r)) refs.add(r.workstream + '\u0000' + String(r.text).trim());
+    const unrefWs = [];
+    for (const w of wsList()) {
+      const v = w.owner_decision_required;
+      const entries = Array.isArray(v) ? v : (known(v) ? [v] : []);
+      for (const t of entries) { if (typeof t !== 'string' || !t.trim()) continue; if (!refs.has(w.key + '\u0000' + t.trim())) unrefWs.push({ ws: w.key, text: t }); }
+    }
+    if (open.length) {
+      for (const it of open) if (!reg.ids.has(String(it.id))) base.warnings.push('Owner decision not in register: ' + it.id);
+      const sorted = open.slice().sort((a, b) => (b.blocking === true) - (a.blocking === true) || (b.scope === 'TRANSFER_LAUNCH') - (a.scope === 'TRANSFER_LAUNCH') || (ts(a.raised_at) || 0) - (ts(b.raised_at) || 0));
+      return Object.assign(base, { rule: 'O1', word: 'NEEDS YOUR DECISION (' + open.length + ')', tone: 'warn', items: sorted });
+    }
+    const asOf = okT(o.owner_decisions_as_of);
+    const regT = reg.q ? ts(reg.q.updated_at) : null;
+    const fresh = asOf != null && nowMs() - asOf <= winMs(status.freshness && status.freshness.owner_confirm_within_minutes, D.owner_confirm) && (regT == null || asOf >= regT);
+    if (!fresh) return Object.assign(base, { rule: 'O2', word: 'OWNER ACTIONS NOT CONFIRMED', tone: 'warn', sub: 'as of ' + (asOf != null ? age(asOf) : 'not recorded') });
+    const unacc = [...reg.ids].filter((id) => !X.has(id) && !parkedInList.has(id));
+    if (unacc.length || unrefWs.length) {
+      const names = unacc.concat(unrefWs.length ? ['workstream items: ' + [...new Set(unrefWs.map((x) => x.ws))].join(', ') + ' (' + unrefWs.length + ')'] : []);
+      return Object.assign(base, { rule: 'O3', word: 'OWNER ITEMS UNRECONCILED', tone: 'warn', sub: names.join(' · '), unacc, unrefWs });
+    }
+    return Object.assign(base, { rule: 'O4', word: 'NO OWNER ACTION REQUIRED', tone: 'ok', sub: 'confirmed ' + age(asOf) });
+  }
+  function decidePath() {
+    const o = obj(status && status.orchestration) || {};
+    const p = o.path_to_live;
+    if (!Array.isArray(p) || !p.length) return { stages: [], structured: false, next: null, rule: 'none' };
+    const stages = p.filter(obj).map((s) => ({ stage: String(s.stage || '?'), code: PATH_CODES.includes(s.code) ? s.code : null, state: s.state, updated_at: s.updated_at }));
+    const structured = stages.every((s) => s.code);
+    const next = structured ? (stages.find((s) => s.code !== 'DONE') || null) : null;
+    const up = ts(o.path_to_live_updated_at);
+    const stale = up == null || isFut(up) || nowMs() - up > winMs(status.freshness && status.freshness.path_confirm_within_minutes, D.path_confirm);
+    return { stages, structured, next, stale, up, rule: structured ? 'coded' : 'unstructured' };
+  }
+  function decideActive() {
+    const o = obj(status && status.orchestration) || {};
+    if (Array.isArray(o.active_now)) return { structured: true, items: o.active_now.filter(obj), up: ts(o.active_now_updated_at) };
+    return { structured: false, items: arr(o.parallel_now).map((x) => ({ label: String(x) })) };
+  }
+  // features (v2 §3.10 + v2.1 + registry v2 + input 6)
+  function featChecks(f) {
+    const tags = [];
+    const pct = f.progress_pct;
+    const valid = pct === null || (Number.isInteger(pct) && pct >= 0 && pct <= 100);
+    if (!valid) tags.push(['VALUE INVALID', 'amber']);
+    if (f.current_pct !== undefined && f.current_pct !== pct) tags.push(['CURRENT MISMATCH', 'amber']);
+    if (Number.isInteger(pct) && Number.isInteger(f.baseline_pct) && Number.isFinite(f.delta_vs_baseline) && pct - f.baseline_pct !== f.delta_vs_baseline) tags.push(['DELTA MISMATCH', 'amber']);
+    const pctHist = arr(f.history).filter((h) => obj(h) && (h.field === undefined || h.field === 'progress_pct'));
+    const lastH = pctHist.slice().sort((a, b) => (ts(b.at) || 0) - (ts(a.at) || 0))[0];
+    if (pct !== null && valid && (!lastH || lastH.to !== pct)) tags.push(['UNTRACED CHANGE', 'amber']);
+    if (f.state != null && !FEAT_STATES.includes(f.state)) tags.push(['STATE UNKNOWN', 'amber']);
+    return { valid, tags };
+  }
+  function featSorted(list) {
+    return list.slice().sort((a, b) => (b.current === true) - (a.current === true) || (b.critical_path === true) - (a.critical_path === true) || (Number(a.order) || 0) - (Number(b.order) || 0));
+  }
+  const featFocus = (f) => f.current === true || f.critical_path === true || FEAT_FOCUS.includes(f.state);
+
+  function decideAll() {
+    const stale = decideStale(), skew = decideSkew();
+    if (!loaded) {   // nothing read yet (first load, signed out, revoked): no coloured chips
+      const blank = { word: '—', tone: 'grey', sub: [], rule: 'none', alert: null, inWindow: [], warnings: [] };
+      return { prod: blank, book: blank, sync: blank, stale, skew, fresh: decideFresh(stale, skew), owner: Object.assign(decideOwner(), loaded ? {} : { rule: 'none', word: '—', tone: 'grey', sub: '', items: [] }), path: decidePath(), active: decideActive() };
+    }
+    return { prod: decideProduction(), book: decideBooking(), sync: decideSync(), stale, skew, fresh: decideFresh(stale, skew), owner: decideOwner(), path: decidePath(), active: decideActive() };
+  }
+
+  // ---------- rendering ----------
+  function setCard(id, d, greyed) {
+    const s = $('s' + id), x = $('x' + id);
+    s.className = 'sw t-' + (d.tone || 'grey'); s.textContent = mask(d.word); s.setAttribute('data-rule', d.rule || '');
+    x.replaceChildren();
+    const parts = arr(d.sub).filter(known);
+    if (parts.length) x.append(el('span', null, parts.join(' · ')));
+    x.title = mask(parts.concat(arr(d.subAmber)).join(' · '));
+    for (const a of arr(d.subAmber)) { x.append(document.createTextNode(parts.length ? ' · ' : '')); x.append(el('span', 'amber', a, { style: 'color:var(--warn)' })); }
+    if (greyed && lastOk) x.append(el('span', null, ' · LAST KNOWN ' + hhmm(lastOk.getTime())));
+    $('c' + id).classList.toggle('greyed', !!greyed);
+  }
+  function announce(d) {
+    const words = { Production: d.prod.word, 'Public booking': d.book.word, 'Control sync': d.sync.word, 'Data freshness': d.fresh.word, Owner: d.owner.word };
+    const changed = Object.keys(words).filter((k) => lastWords[k] !== undefined && lastWords[k] !== words[k]);
+    Object.assign(lastWords, words);
+    if (!changed.length || nowMs() - lastAnnounce < 10000) return;
+    lastAnnounce = nowMs();
+    $('announcer').textContent = changed.map((k) => k + ': ' + words[k]).join('. ');
+  }
+  function renderHeader(d) {
+    const nw = newestWrite();
+    $('fData').textContent = nw ? hhmmss(nw.t) + ' · ' + age(nw.t) : (loaded ? 'UNKNOWN' : (dbChecked && !db ? 'NOT AVAILABLE IN THIS VIEW' : '—'));
+    $('fDataSrc').textContent = '';
+    $('fData').title = nw ? mask('source: ' + nw.src) : '';
+    const sk = d.skew;
+    $('fSkew').hidden = !sk.length;
+    $('fSkew').textContent = sk.length ? 'CLOCK SKEW +' + Math.round((sk[0].t - nowMs()) / 1000) + 's' : '';
+    $('fSkewText').hidden = !sk.length;
+    $('fSkewText').textContent = sk.length ? mask(sk.length + ' future-dated (tolerance 60 s); newest: ' + sk[0].src + ' ' + sk[0].iso + ' vs this device ' + isoZ(nowMs())) : '';
+    $('fUi').textContent = lastOk ? hhmmss(lastOk.getTime()) + ' · ' + age(lastOk.getTime()) : '—';
+    $('fUiSub').textContent = busy ? 'reading…' : (stopped ? 'stopped' : 'every ' + LIVE_MS / 1000 + 's');
+  }
+  function renderStatus(d) {
+    const grey = failStreak >= 3 || revoked;
+    setCard('Prod', d.prod, grey); setCard('Book', d.book, grey); setCard('Sync', d.sync, grey); setCard('Fresh', d.fresh, false);
+    const a = d.prod.alert;
+    $('prodAlert').hidden = !a;
+    if (a) { $('prodAlertTitle').textContent = a.title; $('prodAlertList').replaceChildren(...a.lines.map((l) => el('li', null, l))); }
+    $('inWindow').hidden = !d.prod.inWindow.length;
+    $('inWindow').replaceChildren(...d.prod.inWindow.map((l) => el('li', null, l)));
+    $('errLine').hidden = !(failStreak >= 3);
+    if (failStreak >= 3) $('errLine').textContent = 'Showing last successful read' + (lastOk ? ' at ' + hhmmss(lastOk.getTime()) : '') + ' · ' + failStreak + ' failed reads';
+    const nx = d.path.next;
+    $('nextCode').textContent = nx ? mask(nx.stage) : (d.path.stages.length ? 'NOT STRUCTURED' : '—');
+    $('nextNote').textContent = nx ? mask(known(nx.state) ? nx.state : nx.code) : (d.path.stages.length ? 'Next gate not structured' : 'Path to live not recorded');
+  }
+  function renderOwner(d) {
+    const o = d.owner, box = $('ownerBody');
+    box.replaceChildren();
+    if (o.rule === 'O1') {
+      const card = el('div', 'owner-card', null, { 'data-rule': 'O1' });
+      card.append(el('h2', null, o.word));
+      o.items.slice(0, 2).forEach((it, i) => {
+        const w = el('div', 'oitem');
+        const id = 'oi' + i;
+        const b = el('button', null, null, { type: 'button', 'aria-expanded': 'false', 'aria-controls': id });
+        const left = el('span', 'oline'); left.append(el('span', 'oid', it.id), document.createTextNode(' '), el('span', 'small muted', [it.blocking === true ? 'BLOCKING' : 'non-blocking', it.scope, arr(it.blocks).join(', ')].filter(known).join(' · ')));
+        if (it.state !== 'OPEN') left.append(document.createTextNode(' '), el('span', 'tag amber', 'STATE ' + (known(it.state) ? it.state : 'NOT RECORDED')));
+        b.append(left, el('span', 'small muted odet', 'Details'));
+        const ex = el('div', 'oex', null, { id }); ex.hidden = true;
+        if (known(it.title)) ex.append(textEl('div', null, it.title));
+        if (known(it.question)) ex.append(textEl('div', null, it.question));
+        if (arr(it.options).length) ex.append(textEl('div', 'small', 'Options: ' + arr(it.options).join(' · ')));
+        if (known(it.recommendation)) ex.append(el('div', 'small', 'Recommended: ' + it.recommendation));
+        if (known(it.doc)) ex.append(el('div', 'small muted', it.doc));
+        b.addEventListener('click', () => { const on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(on)); ex.hidden = !on; });
+        w.append(b, ex); card.append(w);
+      });
+      if (o.items.length > 2) card.append(el('div', 'more-line', '+' + (o.items.length - 2) + ' more (see Warnings)'));
+      box.append(card);
+      return;
+    }
+    const p = el('p', 'owner-line', null, { 'data-rule': o.rule });
+    p.append(el('span', 'sw t-' + o.tone, o.word));
+    if (known(o.sub)) p.append(el('span', 'small muted', o.sub));
+    box.append(p);
+  }
+  const codeTone = (c) => ({ DONE: 'ok', RUNNING: 'run', READY: 'ready', WAITING: 'none', BLOCKED: 'warn' }[c] || 'none');
+  function renderActive(d) {
+    const a = d.active, ul = $('activeList');
+    ul.replaceChildren();
+    $('activeH').textContent = 'Active now' + (a.items.length ? ' (' + a.items.length + ')' : '') + (a.structured ? '' : ' · NOT STRUCTURED');
+    if (!a.items.length) {
+      const li = el('li', 'arow', null, { 'data-rule': 'empty' });
+      li.append(el('span', 'muted small', 'Nothing running · next gate: ' + (d.path.next ? d.path.next.stage : 'not structured')));
+      ul.append(li);
+      return;
+    }
+    a.items.slice(0, 6).forEach((it) => {
+      const li = el('li', 'arow');
+      if (a.structured) {
+        const tone = { DONE: 'ok', RUNNING: 'run', READY: 'ok', WAITING: 'plain', BLOCKED: 'warn' }[it.state];
+        li.append(el('span', 'code', it.id || ''), el('span', 'lab', it.label || ''), el('span', 'chip t-' + (tone || 'none'), known(it.state_label) ? it.state_label : (known(it.state) ? it.state : 'NOT RECORDED')));
+        const since = ts(it.since);
+        const meta = el('span', 'meta', [it.lane, since ? age(since) : null, it.note].filter(known).join(' · '));
+        if (since) meta.setAttribute('data-since', String(since));
+        li.append(meta);
+      } else {
+        li.append(el('span', 'code', '·'), el('span', 'lab', it.label), el('span', 'chip t-none', 'NOT STRUCTURED'));
+      }
+      ul.append(li);
+    });
+    if (a.items.length > 6) { const li = el('li', 'arow'); li.append(el('a', 'small', '+' + (a.items.length - 6) + ' more ▸ All workstreams', { href: '#dAll' })); ul.append(li); }
+  }
+  function renderPath(d) {
+    const p = d.path, ol = $('chain');
+    ol.replaceChildren();
+    $('pathH').textContent = 'Path to live' + (p.stages.length && !p.structured ? ' · NOT STRUCTURED' : '') + (p.stages.length && p.stale ? ' · as of ' + age(p.up) : '');
+    if (!p.stages.length) { $('pathNote').textContent = 'Path to live not recorded'; return; }
+    p.stages.forEach((s, i) => {
+      const li = el('li');
+      const tone = s.code ? codeTone(s.code) : 'none';
+      const b = el('button', 'pill t-' + tone, s.stage + ' ' + (s.code || 'NOT STRUCTURED'), { type: 'button', 'aria-expanded': 'false', 'aria-controls': 'pathNote', 'data-code': s.code || '' });
+      if (p.next && p.next === s) b.setAttribute('aria-current', 'step');
+      b.addEventListener('click', () => {
+        ol.querySelectorAll('button[aria-expanded="true"]').forEach((x) => { if (x !== b) x.setAttribute('aria-expanded', 'false'); });
+        const on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(on));
+        $('pathNote').textContent = on ? mask(s.stage + ': ' + (known(s.state) ? s.state : '—') + (ts(s.updated_at) ? ' · ' + age(ts(s.updated_at)) : '')) : '';
+      });
+      li.append(b); ol.append(li);
+    });
+    $('pathNote').textContent = p.next ? mask('Next gate ' + p.next.stage + ': ' + (known(p.next.state) ? p.next.state : p.next.code)) : 'Next gate not structured';
+  }
+  // ---------- features ----------
+  function featPctText(f, chk) { if (f.progress_pct === null) return 'NOT BASELINED'; if (!chk.valid) return 'VALUE INVALID'; return f.progress_pct + '%'; }
+  function featBar(f, chk) {
+    const b = el('div', 'fbar' + (f.progress_pct === null ? ' nb' : ''), null, { role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': f.feature_name || f.feature_id });
+    if (f.progress_pct === null) b.setAttribute('aria-valuetext', 'not baselined');
+    else if (chk.valid) { b.setAttribute('aria-valuenow', String(f.progress_pct)); const i = el('i'); i.style.width = f.progress_pct + '%'; b.append(i); }
+    else b.setAttribute('aria-valuetext', 'value invalid');
+    return b;
+  }
+  const stateChip = (s) => s == null ? el('span', 'chip t-none', 'NOT RECORDED') : el('span', 'chip', s);
+  function deltaText(f) { const d = f.delta_vs_baseline; if (!Number.isFinite(d)) return ''; return d > 0 ? '▲ +' + d + ' vs baseline' : d < 0 ? '▼ ' + d + ' vs baseline' : '= baseline'; }
+  function featDetail(f, chk) {
+    const box = el('div', 'fbody');
+    const kv = el('dl', 'kv');
+    const add = (k, node) => { kv.append(el('dt', null, k)); const dd = el('dd'); if (node instanceof Node) dd.append(node); else dd.append(document.createTextNode(mask(known(node) ? node : '—'))); kv.append(dd); };
+    add('CURRENT', featPctText(f, chk) + (f.current_pct !== undefined ? ' (current_pct ' + f.current_pct + ')' : ''));
+    add('BASELINE', Number.isInteger(f.baseline_pct) ? f.baseline_pct + '%' : 'NOT BASELINED');
+    add('DELTA (stored)', deltaText(f) || '—');
+    add('STATE', stateChip(f.state));
+    add('GROUP', (f.group || 'UNGROUPED') + (/PROPOSED/i.test(String(f.group_assignment || '')) ? ' (proposed)' : ''));
+    add('CRITICAL PATH', f.critical_path === true ? 'yes' : 'no');
+    add('STATUS', textEl('span', null, f.status_summary));
+    add('BASELINE STATUS', textEl('span', null, f.baseline_status));
+    add('REASON', textEl('span', null, f.last_change_reason || f.reason));
+    add('EVIDENCE', f.evidence_state);
+    add('UPDATED', ts(f.updated_at) ? f.updated_at + ' · ' + age(ts(f.updated_at)) : '—');
+    add('SOURCES', arr(f.source_refs).join(' · '));
+    const rc = obj(f.reconciliation); if (rc) add('RECONCILIATION', [rc.at, rc.proposed_change, rc.proposed_current_pct != null ? rc.proposed_current_pct + '%' : null, rc.basis].filter(known).join(' · '));
+    box.append(kv);
+    box.append(el('div', 'grp', 'HISTORY (newest first)'));
+    const ol = el('ol', 'hist');
+    arr(f.history).filter(obj).slice().sort((a, b) => (ts(b.at) || 0) - (ts(a.at) || 0)).forEach((h) => {
+      const isPct = h.field === undefined || h.field === 'progress_pct';
+      const parts = [h.at, isPct ? (h.from == null ? '—' : h.from) + ' → ' + h.to + (Number.isFinite(h.delta) ? ' (' + (h.delta > 0 ? '+' : '') + h.delta + ')' : '') : (h.field + ' changed'), h.evidence_type, h.reason, h.ref];
+      ol.append(textEl('li', null, parts.filter((x) => known(x)).join(' · ')));
+    });
+    box.append(ol);
+    if (known(f.registry_ref)) box.append(el('div', 'small muted', 'Source: ' + f.registry_ref));
+    return box;
+  }
+  function featVisible() {
+    let list = features.slice();
+    if (featGroup !== 'ALL') list = list.filter((f) => f.group === featGroup);
+    else if (!featShowAll) list = list.filter(featFocus);
+    return featSorted(list);
+  }
+  function renderFeatures() {
+    const ae = document.activeElement;
+    const refocus = ae && ae.getAttribute ? (ae.getAttribute('data-group') ? '[data-group="' + ae.getAttribute('data-group') + '"]' : (ae.getAttribute('data-sort') ? '[data-sort="' + ae.getAttribute('data-sort') + '"]' : null)) : null;
+    renderFeaturesInner();
+    if (refocus) { const n = document.querySelector(refocus); if (n) n.focus(); }
+  }
+  function renderFeaturesInner() {
+    const reg = obj(status && status.feature_registry);
+    const groups = reg ? arr(reg.groups) : [];
+    const meta = $('featMeta');
+    meta.replaceChildren();
+    if (!reg && !features.length) { meta.textContent = 'Feature registry not yet mirrored'; $('featChips').replaceChildren(); $('featCards').replaceChildren(); $('featTbody').replaceChildren(); return; }
+    const parts = [];
+    if (reg && ts(reg.reconciled_at)) parts.push('reconciled ' + age(ts(reg.reconciled_at)));
+    meta.append(el('span', null, parts.join(' · ')));
+    if (reg && Number.isFinite(reg.count) && reg.count !== features.length) meta.append(document.createTextNode(' '), el('span', 'tag amber', 'MIRROR INCOMPLETE ' + features.length + ' / ' + reg.count));
+    const ungrouped = features.filter((f) => !groups.includes(f.group));
+    if (ungrouped.length) meta.append(document.createTextNode(' '), el('span', 'tag amber', 'UNGROUPED ' + ungrouped.length));
+    // chips
+    const chips = $('featChips'); chips.replaceChildren();
+    const all = ['ALL'].concat(groups);
+    if (!all.includes(featGroup)) featGroup = 'ALL';
+    for (const g of all) {
+      const n = g === 'ALL' ? features.length : features.filter((f) => f.group === g).length;
+      const b = el('button', 'fchip', g + ' ' + n, { type: 'button', 'aria-pressed': String(g === featGroup), 'data-group': g });
+      b.addEventListener('click', () => { featGroup = g; lsSet('dux.featGroup', g); renderFeatures(); });
+      chips.append(b);
+    }
+    const vis = featVisible();
+    const total = featGroup === 'ALL' ? features.length : vis.length;
+    const fa = $('featAll');
+    fa.hidden = featGroup !== 'ALL';
+    fa.textContent = featShowAll ? 'Show critical & current only' : 'Show all features (' + total + ')';
+    fa.setAttribute('aria-expanded', String(featShowAll));
+    // mobile cards
+    const cards = $('featCards'); cards.replaceChildren();
+    for (const f of vis) {
+      const chk = featChecks(f);
+      const d = el('details', 'fcard', null, { 'data-key': 'f:' + f.feature_id, 'data-feature': f.feature_id });
+      if (openKeys.has('f:' + f.feature_id)) d.open = true;
+      const s = el('summary');
+      const nm = el('div', 'fname'); nm.append(el('span', null, f.feature_name || f.feature_id));
+      if (f.critical_path === true) nm.append(el('span', 'tag acc', 'CRITICAL PATH'));
+      for (const [t, c] of chk.tags) nm.append(el('span', 'tag ' + c, t));
+      const line = el('div', 'fline'); line.append(featBar(f, chk), el('span', 'mono fpct', featPctText(f, chk)), stateChip(f.state));
+      const dv = f.delta_vs_baseline;
+      const sub = el('div', 'small muted'); sub.append(el('span', null, Number.isInteger(f.baseline_pct) ? 'baseline ' + f.baseline_pct + '%' + (Number.isFinite(dv) ? (dv === 0 ? ' · no change' : ' · ' + deltaText(f)) : '') : 'baseline not recorded'));
+      s.append(nm, line, sub, textEl('div', 'fstat', f.status_summary));
+      d.append(s, featDetail(f, chk));
+      d.addEventListener('toggle', () => { if (d.open) openKeys.add('f:' + f.feature_id); else openKeys.delete('f:' + f.feature_id); });
+      cards.append(d);
+    }
+    // desktop table
+    const cols = [['feature_name', 'Module'], ['group', 'Group'], ['progress_pct', 'Current'], ['baseline_pct', 'Base'], ['delta_vs_baseline', 'Δ'], ['state', 'State'], ['status_summary', 'Status'], ['updated_at', 'Updated']];
+    const th = $('featThead'); th.replaceChildren(el('th', null, null, { scope: 'col' }));
+    for (const [k, label] of cols) {
+      const sorted = featSort.key === k;
+      const h = el('th', null, null, { scope: 'col', 'aria-sort': sorted ? (featSort.dir > 0 ? 'ascending' : 'descending') : 'none' });
+      const b = el('button', null, label + (sorted ? (featSort.dir > 0 ? ' ▲' : ' ▼') : ''), { type: 'button', 'data-sort': k });
+      b.addEventListener('click', () => { featSort = { key: k, dir: featSort.key === k ? -featSort.dir : 1 }; renderFeatures(); });
+      h.append(b); th.append(h);
+    }
+    let rows = vis;
+    const q = featText.trim().toLowerCase();
+    if (q) rows = rows.filter((f) => (String(f.feature_name || '') + ' ' + f.feature_id).toLowerCase().includes(q));
+    if (featSort.key !== 'default') {
+      const k = featSort.key;
+      rows = rows.slice().sort((a, b) => { const x = a[k], y = b[k]; if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (x > y ? 1 : x < y ? -1 : 0) * featSort.dir; });
+    }
+    const tb = $('featTbody'); tb.replaceChildren();
+    for (const f of rows) {
+      const chk = featChecks(f);
+      const tr = el('tr', null, null, { 'data-feature': f.feature_id });
+      const tdB = el('td'); const rb = el('button', 'rowbtn', '▸', { type: 'button', 'aria-expanded': String(openKeys.has('t:' + f.feature_id)), 'aria-label': 'Details ' + (f.feature_name || f.feature_id) }); tdB.append(rb);
+      const tdN = el('td'); tdN.append(el('span', null, f.feature_name || f.feature_id)); if (f.critical_path === true) tdN.append(document.createTextNode(' '), el('span', 'tag acc', 'CRIT')); for (const [t, c] of chk.tags) tdN.append(document.createTextNode(' '), el('span', 'tag ' + c, t));
+      const tdG = el('td', 'small', (f.group || 'UNGROUPED') + (/PROPOSED/i.test(String(f.group_assignment || '')) ? ' (proposed)' : ''));
+      const tdC = el('td', 'num'); tdC.append(featBar(f, chk), el('span', null, featPctText(f, chk)));
+      const tdBs = el('td', 'num', Number.isInteger(f.baseline_pct) ? f.baseline_pct + '%' : '—');
+      const tdD = el('td', 'num', Number.isFinite(f.delta_vs_baseline) ? (f.delta_vs_baseline > 0 ? '+' : '') + f.delta_vs_baseline : '—');
+      const tdS = el('td'); tdS.append(stateChip(f.state));
+      const tdT = el('td'); tdT.append(textEl('div', 'clamp', f.status_summary));
+      const tdU = el('td', 'num small', ts(f.updated_at) ? hhmm(ts(f.updated_at)) : '—');
+      tr.append(tdB, tdN, tdG, tdC, tdBs, tdD, tdS, tdT, tdU);
+      tb.append(tr);
+      const dr = el('tr', 'fdetail'); const dtd = el('td', null, null, { colspan: '9' }); dtd.append(featDetail(f, chk)); dr.append(dtd);
+      dr.hidden = !openKeys.has('t:' + f.feature_id);
+      rb.addEventListener('click', () => { const on = dr.hidden; dr.hidden = !on; rb.setAttribute('aria-expanded', String(on)); if (on) openKeys.add('t:' + f.feature_id); else openKeys.delete('t:' + f.feature_id); });
+      tb.append(dr);
+    }
+    $('featCaption').textContent = 'SYSTEM FEATURE COMPLETION — ' + rows.length + ' of ' + features.length + ' modules shown';
+  }
+  // ---------- collapsibles ----------
+  function factsKV(w) {
+    const kv = el('dl', 'kv');
+    const add = (k, v) => { kv.append(el('dt', null, k)); kv.append(textEl('dd', null, known(v) ? v : '—')); };
+    add('STATUS', w.status); add('CURRENT STEP', w.current_step); add('LAST RESULT', w.last_result); add('NEXT STEP', w.next_step);
+    add('BLOCKER', w.blocker); add('BLOCKER DETAIL', w.blocker_detail); add('SHA', w.sha); add('SHA LABEL', w.sha_label);
+    add('EVIDENCE', w.evidence_state); add('SOURCE MODE', w.source_mode);
+    add('PRODUCTION MUTATION', w.production_mutation === true ? 'YES (known · ' + (w.production_mutation_at || 'time not recorded') + ')' : w.production_mutation === false ? 'NO' : 'NOT RECORDED');
+    add('UPDATED', w.updated_at);
+    return kv;
+  }
+  function wsRow(item, stalePart) {
+    const w = item.w || item;
+    const d = el('details', 'wsrow', null, { 'data-key': 'w:' + w.key });
+    if (openKeys.has('w:' + w.key)) d.open = true;
+    d.addEventListener('toggle', () => { if (d.open) openKeys.add('w:' + w.key); else openKeys.delete('w:' + w.key); });
+    const s = el('summary');
+    const name = el('span'); name.append(el('b', null, w.name || w.key), document.createTextNode(' '), el('span', 'chip', known(w.status) ? w.status : 'NOT RECORDED'));
+    if (w.tier) name.append(document.createTextNode(' '), el('span', 'tag', w.tier));
+    const t = lastTouch(w);
+    const rawT = Math.max(ts(w.updated_at) || 0, ts(w.heartbeat_at) || 0) || null;
+    const ag = (rawT != null && isFut(rawT)) ? el('span', 'mono small', age(rawT) + ' · CLOCK SKEW', { style: 'color:var(--warn)' }) : el('span', 'mono small muted', t ? age(t) : 'no time');
+    if (t && !(rawT != null && isFut(rawT))) ag.setAttribute('data-since', String(t));
+    s.append(name, ag);
+    if (stalePart) s.append(el('span', 'step', 'limit ' + Math.round(item.lim / 60000) + 'm'));
+    s.append(textEl('span', 'step', w.current_step));
+    d.append(s, factsKV(w));
+    return d;
+  }
+  function renderCollapsibles(d) {
+    // warnings
+    const warns = [];
+    for (const it of d.stale.critical) warns.push(['CRITICAL STALE', (it.w.name || it.w.key) + ' · ' + age(it.t) + ' · limit ' + Math.round(it.lim / 60000) + 'm']);
+    for (const s of d.skew) warns.push(['FUTURE-DATED · CLOCK SKEW', s.src + ' ' + s.iso + ' vs this device ' + isoZ(nowMs())]);
+    for (const w of d.owner.warnings) warns.push(['OWNER', w]);
+    if (d.owner.rule === 'O3') { for (const id of arr(d.owner.unacc)) warns.push(['OWNER UNRECONCILED', id]); for (const x of arr(d.owner.unrefWs)) warns.push(['OWNER UNRECONCILED', 'workstream ' + x.ws + ': ' + x.text]); }
+    if (d.owner.rule === 'O1' && d.owner.items.length > 2) for (const it of d.owner.items.slice(2)) warns.push(['OWNER DECISION', it.id + (known(it.title) ? ' · ' + it.title : '')]);
+    for (const w of d.prod.warnings) warns.push(['PRODUCTION', w]);
+    if (!pmOk && loaded) warns.push(['PRODUCTION', 'dedicated production-report query failed; reports beyond the latest 60 events are unverified']);
+    if (d.path.stages.length && !d.path.structured) warns.push(['PATH', 'path_to_live has no enumerated code on every stage; next gate not derived']);
+    for (const f of features) for (const [t] of featChecks(f).tags) warns.push(['FEATURE ' + t, f.feature_name || f.feature_id]);
+    $('sumWarn').textContent = 'Warnings (' + warns.length + ')';
+    const bw = $('bWarn'); bw.replaceChildren();
+    if (!warns.length) bw.append(el('p', 'muted', 'No warnings.'));
+    else { const ul = el('ul', 'wlist'); for (const [k, t] of warns) { const li = el('li'); li.append(el('span', 'tag amber', k), document.createTextNode(' '), textEl('span', null, t)); ul.append(li); } bw.append(ul); }
+    // stale
+    const st = d.stale;
+    $('sumStale').textContent = 'Stale workstreams (' + st.counted.length + ')';
+    const bs = $('bStale'); bs.replaceChildren();
+    const anyTier = wsList().some((w) => w.tier !== undefined || w.at_rest !== undefined);
+    if (!anyTier) bs.append(el('p', 'small muted', 'At-rest rule: UI rule until tier / at_rest are written (HOLD, PASS, REVIEW_PASS, BASELINED, SUPERSEDED, WAITING_OWNER).'));
+    if (st.critical.length) { bs.append(el('div', 'grp', 'CRITICAL PATH')); st.critical.forEach((i) => bs.append(wsRow(i, true))); }
+    const sup = st.counted.filter((i) => !st.critical.includes(i));
+    if (sup.length) { bs.append(el('div', 'grp', 'SUPPORTING')); sup.forEach((i) => bs.append(wsRow(i, true))); }
+    if (st.atRest.length) { bs.append(el('div', 'grp', 'AT REST · NOT COUNTED (' + st.atRest.length + ')')); st.atRest.forEach((i) => bs.append(wsRow(i, true))); }
+    if (st.archived.length) { bs.append(el('div', 'grp', 'ARCHIVED · NOT COUNTED (' + st.archived.length + ')')); st.archived.forEach((i) => bs.append(wsRow(i, true))); }
+    if (!st.counted.length && !st.atRest.length && !st.archived.length) bs.append(el('p', 'muted', 'No stale workstreams.'));
+    // all workstreams
+    const all = wsList().sort((a, b) => (lastTouch(b) || 0) - (lastTouch(a) || 0));
+    $('sumAll').textContent = 'All workstreams (' + all.length + ')';
+    const ba = $('bAll'); ba.replaceChildren(...all.map((w) => wsRow({ w }, false)));
+    // evidence
+    const be = $('bEvid'); be.replaceChildren();
+    be.append(el('div', 'grp', 'PRODUCTION HISTORY (KNOWN / COMPLETED)'));
+    const ph = el('ul', 'wlist');
+    const p = obj(status && status.production) || {};
+    for (const h of arr(p.history).filter(obj)) ph.append(el('li', null, [h.id, h.at, h.kind, h.result, h.summary, h.record].filter(known).join(' · ')));
+    for (const w of wsList()) if (w.production_mutation === true) ph.append(el('li', null, (w.name || w.key) + ' · reported mutation ' + (w.production_mutation_at || 'time not recorded')));
+    const lw = obj(status && status.production_lock && status.production_lock.last_window);
+    if (lw) ph.append(el('li', null, ['last window', lw.id, lw.closed_at && 'closed ' + lw.closed_at, lw.customer_visible_outage, lw.record].filter(known).join(' · ')));  // never .authorized / .holder
+    if (!ph.children.length) ph.append(el('li', 'muted', 'none recorded'));
+    be.append(ph);
+    const live = obj(p.live);
+    if (live) be.append(el('div', 'small', 'Approved current state: ' + ['T2 ' + (live.t2 || '—'), 'proxy ' + (live.proxy || '—'), 'maintenance ' + (live.maintenance || '—'), 'public booking ' + (live.public_booking || '—'), 'verified ' + (live.verified_at || '—')].join(' · ')));
+    const T = obj(status && status.transfer);
+    if (T) {
+      be.append(el('div', 'grp', 'TRANSFER STEP15 GATES'));
+      const kv = el('dl', 'kv');
+      for (const [k, v] of Object.entries(obj(T.gates) || {})) { kv.append(el('dt', null, k.toUpperCase())); kv.append(textEl('dd', null, [obj(v) && v.value, obj(v) && v.note].filter(known).join(' · '))); }
+      for (const [k, v] of Object.entries(obj(T.evidence) || {})) { kv.append(el('dt', null, k.toUpperCase())); kv.append(textEl('dd', null, [obj(v) && v.value, obj(v) && v.note].filter(known).join(' · '))); }
+      be.append(kv);
+    }
+    // history
+    const bh = $('bHist'); bh.replaceChildren();
+    $('sumHist').textContent = 'History (' + events.length + ')';
+    const cs = obj(status && status.control_sync);
+    if (cs && arr(cs.history).length) { bh.append(el('div', 'grp', 'CONTROL CENTER SYNC')); const ul = el('ul', 'wlist'); for (const h of arr(cs.history).filter(obj)) ul.append(el('li', null, [h.state, (h.from || '?') + '–' + (h.to || 'open'), h.what].filter(known).join(' · '))); bh.append(ul); }
+    bh.append(el('div', 'grp', 'EVENTS (newest first, Cairo time)'));
+    events.forEach((e) => {
+      const r = el('div', 'evrow');
+      const t = ts(e.at);
+      const h = el('div', 'h');
+      h.append(el('span', 'mono small', t ? hhmm(t) : '--:--'), el('span', 'mono small muted', e.workstream || ''), textEl('span', null, e.step || ''));
+      if (known(e.status)) h.append(el('span', 'chip', e.status));
+      if (e.production_mutation === true) h.append(el('span', 'tag crit', 'PRODUCTION MUTATION REPORT'));
+      if (t != null && isFut(t)) h.append(el('span', 'tag amber', 'FUTURE-DATED +' + Math.round((t - nowMs()) / 1000) + 's · CLOCK SKEW'));
+      r.append(h);
+      if (known(e.result)) { const dd = el('details'); dd.append(el('summary', null, 'Result')); dd.append(textEl('p', null, e.result)); r.append(dd); }
+      bh.append(r);
+    });
+    // roadmap summary counts
+    const rs = $('sumRoad'); rs.replaceChildren();
+    const wrapS = el('span', null, 'Roadmap · ROADMAP COMPLETION ESTIMATE · ');
+    wrapS.append(el('bdi', 'ar', 'مستني منك (' + d.owner.longN + ')', { dir: 'rtl', lang: 'ar' }), document.createTextNode(' · parked owner items (' + d.owner.parkedN + ')'));
+    rs.append(wrapS);
+    // technical
+    const bt = $('bTech'); bt.replaceChildren();
+    const kv = el('dl', 'kv');
+    const add = (k, v) => { kv.append(el('dt', null, k)); kv.append(textEl('dd', null, known(v) ? v : '—')); };
+    const nwT = newestWrite();
+    add('LAST DATA UPDATE SOURCE', nwT ? nwT.src + ' · ' + isoZ(nwT.t) : null);
+    add('SCHEMA', status && status.schema); add('UPDATED BY', status && status.updated_by); add('STATUS UPDATED', status && status.updated_at);
+    add('POLLING', 'status/current + events every 10 s; roadmap and features every 60 s; production-report query every 10 s');
+    add('TOLERANCES', 'future-dated > 60 s; classification watermark 120 s; window grace ' + D.classify_after_window + ' min');
+    add('FEATURE REGISTRY', status && status.feature_registry && status.feature_registry.source_of_truth);
+    add('SOURCE MODES', status && status.source_modes ? Object.keys(status.source_modes).join(', ') : null);
+    add('PRODUCTION RULE', d.prod.rule); add('OWNER RULE', d.owner.rule);
+    bt.append(kv);
+  }
+  // ---------- roadmap (H1 logic, unchanged) ----------
+  const RSTATUS = { done: 'خلصت', active: 'شغالين فيها', waiting: 'مستنية قرار', pending: 'لسه' };
+  const clamp = (n) => Math.max(0, Math.min(100, Number(n) || 0));
+  const fmtDateAr = (iso) => { try { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Cairo' }).format(new Date(iso)); } catch (e) { return iso || ''; } };
+  function renderRoadmap() {
+    if (phases.length) {
+      let all = 0, allW = 0, mvp = 0, mvpW = 0;
+      for (const p of phases) { const w = Number(p.weeks) || 0, mw = Number(p.mvp_weeks) || 0, pr = clamp(p.progress); all += w * pr; allW += w; mvp += mw * pr; mvpW += mw; }
+      const a = allW ? all / allW : 0, m = mvpW ? mvp / mvpW : 0;
+      $('mAll').textContent = Math.round(a); $('bAllR').style.width = a + '%';
+      $('mMvp').textContent = Math.round(m); $('bMvp').style.width = m + '%';
+      $('sAllR').textContent = 'من إجمالي حوالي ' + allW + ' أسبوع شغل مقدَّر';
+      $('legendWeeks').textContent = 'المشروع ≈ ' + allW + ' أسبوع · الـ MVP ≈ ' + mvpW + ' أسبوع';
+      const cur = phases.find((p) => p.status === 'active') || phases.find((p) => p.status !== 'done') || phases[phases.length - 1];
+      if (cur) { $('lCur').textContent = 'المرحلة الحالية: ' + cur.code; $('mCur').textContent = Math.round(clamp(cur.progress)); $('bCur').style.width = clamp(cur.progress) + '%'; $('sCur').textContent = mask(cur.name || ''); }
+      const track = $('track'); track.replaceChildren();
+      const lastMvp = [...phases].reverse().find((p) => Number(p.mvp_weeks) > 0);
+      for (const p of phases) {
+        const s = el('div', 'seg' + (p.status === 'done' ? ' done' : '') + (lastMvp && p.code === lastMvp.code ? ' mvp-end' : ''));
+        s.style.flex = String(Number(p.weeks) || 1); s.title = mask(p.code + ' — ' + p.name + ' — ' + Math.round(clamp(p.progress)) + '%');
+        const fill = el('i'); fill.style.width = clamp(p.progress) + '%'; s.append(fill, el('span', null, p.code)); track.append(s);
+      }
+      const rows = $('phaseRows'); rows.replaceChildren();
+      for (const p of phases) {
+        const r = el('div', 'prow');
+        const title = el('div'); title.append(el('span', 'pt', p.name || ''));
+        if (Number(p.mvp_weeks) > 0) title.append(el('span', 'small', ' · ضمن الـ MVP'));
+        if (p.provisional) title.append(el('span', 'small', ' · مؤقت'));
+        const right = el('div', 'pr'); const top = el('div', 'top');
+        top.append(el('span', 'rpill ' + (p.status || 'pending'), RSTATUS[p.status] || RSTATUS.pending), el('span', 'num', Math.round(clamp(p.progress)) + '%'));
+        const bar = el('div', 'rbar'); const f = el('i'); f.style.width = clamp(p.progress) + '%'; bar.append(f); right.append(top, bar);
+        r.append(el('div', 'pc', p.code), title, right);
+        if (p.delivers) r.append(el('div', 'pn', p.delivers));
+        if (p.note) r.append(el('div', 'pn', p.note));
+        rows.append(r);
+      }
+    }
+    const w = $('waitingList'); w.replaceChildren();
+    if (!waiting.length) w.append(el('li', 'muted', 'مفيش حاجة مستنياك دلوقتي.'));
+    for (const item of waiting) { const li = el('li', 'wait' + (item.done ? ' done' : '')); li.append(el('span', null, item.text || '')); if (item.needed_before) li.append(el('span', 'small muted', 'مطلوب قبل: ' + item.needed_before)); w.append(li); }
+    const l = $('logList'); l.replaceChildren();
+    if (!log.length) l.append(el('li', 'muted', 'مفيش تحديثات لسه.'));
+    for (const e of log) { const li = el('li'); li.append(el('span', 'small muted', fmtDateAr(e.at)), el('span', null, e.text || '')); l.append(li); }
+  }
+
+  // ---------- orchestration ----------
+  function renderAll() {
+    const d = decideAll();
+    lastSig = signature(d);
+    renderHeader(d); renderStatus(d); renderOwner(d); renderActive(d); renderPath(d); renderFeatures(); renderCollapsibles(d);
+    announce(d);
+  }
+  function signature(d) { return JSON.stringify([d.prod.rule, d.prod.word, d.book.word, d.sync.word, d.fresh.word, d.fresh.sub, d.owner.rule, d.owner.word, d.stale.counted.length, d.stale.critical.length, d.skew.length, d.path.next && d.path.next.stage, d.path.stale, failStreak, busy, stopped]); }
+  function tick() {
+    const d = decideAll();
+    if (signature(d) !== lastSig) { renderAll(); return; }
+    renderHeader(d);
+    document.querySelectorAll('[data-since]').forEach((n) => { const t = Number(n.getAttribute('data-since')); if (!t) return; if (n.classList.contains('meta')) return; n.textContent = age(t); });
+  }
+  const docs = (snap) => snap.docs.map((x) => { const v = x.data(); if (v && typeof v === 'object' && x.id) Object.defineProperty(v, '__id', { value: x.id, enumerable: false }); return v; });
+  async function readLive() {
+    const cur = db.doc('status/current');
+    const [st, ev] = await Promise.all([cur.get(), cur.collection('events').orderBy('at', 'desc').limit(60).get()]);
+    status = st.exists ? st.data() : null;
+    events = docs(ev);
+    try {   // input 2: dedicated query so an unclassified report never rolls off the latest-60 window (also catches events without `at`)
+      const pm = await cur.collection('events').where('production_mutation', '==', true).limit(500).get();
+      pmEvents = docs(pm); pmOk = true;
+    } catch (e) {
+      if (e && ['revoked', 'not_granted', 'capability_disabled', 'capability_removed'].includes(e.code)) throw e;
+      pmOk = false;
+    }
+  }
+  async function readSlow() {
+    const [ph, sm, wt, lg, ft] = await Promise.all([
+      db.collection('phases').orderBy('order').get(),
+      db.doc('board/summary').get(),
+      db.collection('waiting').orderBy('order').get(),
+      db.collection('log').orderBy('at', 'desc').limit(12).get(),
+      db.collection('features').orderBy('order').get(),
+    ]);
+    phases = docs(ph); summary = sm.exists ? sm.data() : null; waiting = docs(wt); log = docs(lg); features = docs(ft);
+  }
+  async function poll(force) {
+    if (!db || busy || stopped) return;
+    busy = true; $('refreshBtn').disabled = true; renderHeader(decideAll());
+    const doSlow = force || nowMs() >= nextSlow;
+    try {
+      await Promise.all([readLive(), doSlow ? readSlow() : null]);
+      lastOk = new Date(); failStreak = 0; lastErr = null; loaded = true;
+      if (doSlow) { nextSlow = nowMs() + SLOW_MS; slowLoaded = true; }
+    } catch (e) {
+      failStreak += 1; lastErr = new Date();
+      if (e && ['revoked', 'not_granted', 'capability_disabled', 'capability_removed'].includes(e.code)) { revoked = true; stopped = true; }
+    } finally {
+      busy = false; $('refreshBtn').disabled = stopped;
+      nextLive = nowMs() + LIVE_MS;
+      if (slowLoaded) renderRoadmap();
+      renderAll();
+    }
+  }
+  $('refreshBtn').addEventListener('click', () => poll(true));
+  $('featAll').addEventListener('click', () => { featShowAll = !featShowAll; renderFeatures(); });
+  $('featFilter').addEventListener('input', (e) => { featText = e.target.value || ''; renderFeatures(); });
+  document.querySelectorAll('details.sec').forEach((d) => d.addEventListener('toggle', () => { const k = d.getAttribute('data-key'); if (d.open) openKeys.add(k); else openKeys.delete(k); }));
+  $('nextGate').addEventListener('click', () => { /* anchor only */ });
+  renderAll();
+  setInterval(() => {
+    if (db && !stopped && !busy && !document.hidden && nowMs() >= nextLive) poll(false);
+    else tick();
+  }, 1000);
+  (async () => {
+    try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
+    dbChecked = true;
+    if (!db) { $('refreshBtn').hidden = true; renderAll(); return; }
+    await poll(true);
+  })();
+})();
+</script>
