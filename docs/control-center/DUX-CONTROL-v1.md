@@ -84,3 +84,13 @@ Completion section meets the owner spec; mirror == registry field by field. Lane
 - Reviewer note: published H1 == reviewed file except one trailing blank line (harmless); content hash recorded in DUX-CONTROL-v1 §5.
 - Owner gate sequence continues: Phase 2 implementation (Lane U, Claude Code builder) → independent implementation review → owner visual
   preview → dashboard replacement. Writer never self-approves; isolated from the Transfer runtime path.
+
+## 8. Parallel dashboard session (information)
+
+A separate dashboard session (session_01J3MkzYH9ySzQrvJEkBNQdD, not started by Travel OS) reported at 16:23Z that it stopped its own
+Lane U writing and did not publish its parallel H1, to keep one canonical track (this one). Its documents sit on draft PR
+workhasseib-dotcom/travelhub#1 (branch claude/peaceful-rubin-krcvxk), labelled as a superseded parallel draft — not part of this track.
+Its six review findings were checked against the live data and v2.1 and forwarded to the Phase 2 builder as review input:
+watermark tolerance; event roll-off (separate production_mutation read or controller list); reconcile workstreams.*.owner_decision_required
+(8 workstreams, several stale) into the structured owner list; render-time masking of session ids / handles / e-mails / phones + DOM
+privacy scan; strict event-level classified_at; feature default view by recorded state.
