@@ -377,3 +377,9 @@ OPEN OWNER QUESTIONS: none.
     because G3's marsa step never tags 74). INFO: MariaDB 11.4.12 vs 11.4.13 citation → reconcile in Phase D.
 - A3 (luggage, backend) dispatched to Lane V on be70a720 (trig_01GEwfe3Hmdd7SyuV7tZpet8): owner capacities Sedan 3 / Comfort 4 /
   Minivan 8 / Minibus 16 / Coach 40; hard; OD-LUGGAGE-ABSENT A; never priced; A3-M1..M3 + L1..L3; G4 parts = dependencies only.
+
+## 25. Owner SEC1-F02-CLASSIFY (21:22Z)
+
+- C — unsure → precautionary treat-as-real; keep blocked; private IR successor. Recorded: OWNER-DECISION-SEC1-F02-CLASSIFY-v1.md.
+- SEC1-F02-IR opened (SEC1-F02-IR-v1.md) with no work dispatched; scope question SEC1-F02-IR-1 to the owner (recommendation: read-only,
+  metadata-only assessment; no image content; no writes). PUBLIC ON gate now reads "SEC1-F02 incident-response successor".

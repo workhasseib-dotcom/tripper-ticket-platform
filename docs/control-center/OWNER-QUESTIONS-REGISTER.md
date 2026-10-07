@@ -180,3 +180,5 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 | SEC1-F02 PHASE 2 (20:42Z) | Containment write | **P4 PASS (sec1-f02-rule-review-20261007T203108Z, 0 blocking / 3 low) → lock W-SEC1-F02-CONTAIN-1 granted 20:42:11Z–21:27:11Z → Phase 2 dispatched**; result pending |
 | SEC1-F02 PHASE 2 (21:10Z) | Containment write | **DONE — PASS** (one .htaccess 20:59:55Z; 17/17 blocked; no rollback; lock closed) |
 | SEC1-F02-CLASSIFY (21:10Z) | Private classification of the contained image | **OPEN** — real → incident-response successor; stock → keep blocked; unsure → treat as real. Blocks PUBLIC ON |
+| SEC1-F02-CLASSIFY (21:22Z) | Private classification | **CLOSED — C: unsure → precautionary treat-as-real** (content not inspected; no assertion either way); keep 17 blocked; IR successor opened (OWNER-DECISION-SEC1-F02-CLASSIFY-v1.md) |
+| SEC1-F02-IR-1 (21:24Z) | IR successor scope | **OPEN** — A: read-only metadata-only assessment by the SEC-1 lane (no image content) · B: human private classification first. Recommendation A (SEC1-F02-IR-v1.md) |
