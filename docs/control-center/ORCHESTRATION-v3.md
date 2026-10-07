@@ -76,3 +76,46 @@ OPEN OWNER QUESTIONS: OD-CHILD-CAP, OD-SEAT-LIMIT, OD-INTERIM-TEXT, OD-LUGGAGE-A
   already covered by impact_c_g4.
 - Lane E A1 review dispatched (trig_01Kef1ij5h8NYBzBxDmDsmPf, 15:12Z, range 5048bc0f..71a0d414), priority over G3 S1; output includes
   "PI may build on 71a0d414: yes / no".
+
+## 6. Round 15:41Z
+
+- **G5 docs S3 FROZEN ac35a25c** (laneb-g5-docs-s3-frozen-20261007T153731Z): 16 §0 = canonical six-point text verbatim (byte-compared) +
+  source citation; 15 §3 consistency lines; 15 §5 canonical-source adoption row (S2-L1). vs c9fd8930: docs 13–16 only, tools / tests
+  identical. Lane E already queued for the complete range c9fd8930..ac35a25c (15:35Z instruction).
+- **Lane C ack** (booking-lanec-ack-20261007T153612Z): REGION-S1 O1, lineage, A3 rules recorded; REGION-S1 test matrix R1–R15 prepared
+  read-only (ids 62–74 unchanged; sole published carrier → RED_SEA; duplicates / drafts / unknown codes / sha mismatch → null → fail closed;
+  Marsa→Sinai still PI REQUEST_ONLY; G4 preview == T1 seal; #457 v2 unchanged).
+- **Lane V seat-limit evidence** (vehicle-a2-seat-evidence-20261007T154400Z — note: event stamped 15:44:00Z, ahead of real time ~15:40Z;
+  data-quality flag, content accepted). Repository-held read-only Production capture prodstate3-20261003T224656Z (f5e725a7); no new
+  Production read.
+  | Category | Evidenced seat limit | Consistent with owner model | Proposed safety limit |
+  |---|---|---|---|
+  | Sedan (79) | 3 (meta, title "1-3 pax", class map, id-map, legacy) | **NO** — owner example 2A+2I needs 4 | owner decision OD-SEAT-SEDAN; fail-closed default 3 |
+  | Comfort | none (no live vehicle; "up to 6" is a zone rule, not a seat count) | unverified | REQUEST_ONLY; owner decision OD-SEAT-COMFORT |
+  | Minivan (80) | 8 | yes | 8 |
+  | Minibus (81) | 16 | yes | 16 |
+  | Coach (82) | 35 live / 40 owner-approved | yes (pending G-CFG-2 in W-RATES) | min(40, live) → 35 now; 36–40 REQUEST_ONLY until G-CFG-2 applied and re-verified |
+- **A2 scope determinations (no new rule):** (1) A2 may change TransferIntakeValidation.php — the capacity check lives there (line 40,
+  adults + children ≤ _thte_pax_capacity); reviewed necessity = owner weighted model. (2) T1 has no infants input (party.infants hard-coded
+  0, zz-t1:141) → A2 adds the infants count to T1 intake (required by the owner weighted model and the Infant Seat add-on). (3) Seat limits
+  come from the A2 provider (sha-pinned, reviewed), not raw meta; any live vehicle-record change only in a gated, reviewed window.
+- **G4 dependency:** G4 22f4e846 refuses infants online (INFANTS_NOT_CARRIED_ONLINE) — no owner rule found; conflicts with the owner
+  weighted model and the Infant Seat add-on → G4 successor must carry infants.
+
+### OWNER DECISION REQUIRED — OD-SEAT-SEDAN
+- Context: every record says the live Sedan (79) carries 1–3 passengers (seat limit 3). Your example "2A + 2I = 2.50 valid" needs 4.
+- Decision: what is the Sedan's physical / legal passenger seat limit?
+- Option A: 3 (records as they are) — 2A+1C, 1A+2I valid; 2A+2I becomes REQUEST_ONLY.
+- Option B: you confirm the live Sedan legally carries 4 passengers → A2 uses 4 (2A+2I valid); the live vehicle record is aligned only
+  in a gated, reviewed window.
+- Recommendation: B only if the vehicle is licensed for 4 passengers; otherwise A. Only you can attest the legal count.
+- Impact if deferred: A2 uses 3 (fail closed); 2A+2I on Sedan → REQUEST_ONLY.
+
+### OWNER DECISION REQUIRED — OD-SEAT-COMFORT
+- Context: no live Comfort vehicle exists; "up to 6" is a recorded zone rule, not a seat count; H1 and Xpander have different seat counts.
+- Option A: 6 (the recorded contract figure).
+- Option B: the seat count of the actual Comfort vehicle created in Track B2, which you state when it is created.
+- Recommendation: B — a physical / legal limit must come from the real vehicle.
+- Impact if deferred: none now — Comfort stays REQUEST_ONLY until a verified vehicle exists.
+
+OPEN OWNER QUESTIONS: OD-SEAT-SEDAN, OD-SEAT-COMFORT.
