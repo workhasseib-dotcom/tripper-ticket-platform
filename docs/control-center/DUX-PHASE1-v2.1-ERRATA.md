@@ -150,3 +150,25 @@ H1 r2 (the live-page hotfix, under separate delta review) already applies E-N2's
 ## Gate
 
 Phase 1 passes when an independent delta check confirms that E-N1 and E-N2 close N1 and N2. E-N7 and E-N8 must hold before any live publish of the successor. Phase 2 data writes (Travel OS) follow only after that confirmation.
+
+---
+
+## Addendum after delta check (R1–R7)
+
+Delta check result (independent reviewer, 2026-10-07): **PHASE 1: PASS.** E-N1 closes N1 and E-N2 closes N2, both checked against v531. Travel OS may start the §3.2 data writes (Phase 2 step 1). The items below amend the errata. R1 and R2 must be closed **before the Phase 2 build**, and R3 before the live publish.
+
+| Id | Sev | Change |
+|---|---|---|
+| R1 | MEDIUM | **Every watermark gets the tolerance.** E-N2 watermark = (first valid of `production.classified_at` → `production.safety_as_of` → `production.updated_at`) **− 120 s**.<br>New Travel OS writer rule: never move `classified_at` or `safety_as_of` past the `at` of a `production_mutation: true` event that has no event-level `classified_at`. Classify that event first, by writing its `classified_at`.<br>Fixture `#race`: the event's `at` is 30 s before `classified_at` and the event is unclassified → amber. |
+| R2 | MEDIUM | **No roll-off.** Rule 4 runs a separate read of events where `production_mutation == true`. That read is not limited by `at` order or by the 60-event window, so events with a missing `at` are included.<br>If the platform query cannot filter this way, Travel OS mirrors every unclassified report in `production.unclassified_reports[]` (`{event_id, at, workstream}`) and removes an entry only when it classifies it. The card goes amber while that list is non-empty.<br>Fixture `#rolled-off`: an unclassified report older than the 60 newest events → still amber. |
+| R3 | MEDIUM | **Privacy patterns narrowed (supersedes E-N8's list).** Only these are masked: `session_[A-Za-z0-9]+`, `github.com/<x>` URLs, `@handle`, e-mail, `+`-prefixed phone numbers, and an explicit list of known personal handles kept **outside** the page source (supplied to the scan, not to the page).<br>Repository paths, branch names and doc paths stay visible as evidence (owner LU §11). The DOM scan uses exactly these patterns and must find 0 matches. |
+| R4 | LOW | **Legacy register id** = the string up to the first space or `(` (`"OD-MARSA-74 (non-blocking, before W-RATES)"` → `OD-MARSA-74`). With that rule, v531 gives `+2 unreconciled` (D-MAP, SEC-1). The rule falls away once E-N1 makes the register structured. |
+| R5 | LOW | The first-viewport budget is not asserted. The §8.3 preview at 375 × 640 is checked against the v531 owner-card state: 2 items, `+2 unreconciled` and `8 workstreams still list decisions`. The result is shown to the owner for §14 acceptance. |
+| R6 | LOW | **E-N6 placement corrected.** NEXT GATE is not in the header. It renders as the footer line of ACTIVE NOW (`NEXT GATE <stage> · <code> ▸`), directly above PATH TO LIVE, so the owner's §1 order is kept. |
+| R7 | LOW | `active_now` gets one `orchestration.active_now_as_of`, which is used for staleness; `since` stays display-only. `freshness.path_confirm_within_minutes` (default 360) is added to the §3.2 field list. |
+
+Live-publish conditions for the successor:
+1. E-N7: matrix reconciled, or an owner exception is recorded.
+2. R3 privacy scan finds 0 matches.
+3. R1 and R2 fixtures pass.
+4. R5 viewport check, then owner visual acceptance (§14).
