@@ -123,3 +123,8 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 | Q-T8 (02:30Z) | Passport number on the PERMIT EXPORT SHEET, and same-day deletion of the sheet / any Ops record holding it? | **OPEN** — recommended: yes to both |
 | Q-T8 (02:36Z) | Passport number on export sheet + deletion | **CLOSED — APPROVED:** only when the authority requires it; export sheet + passport-number working copies deleted same day after permit issuance; metadata-only evidence |
 | Q-T9 (02:36Z, conditional) | Non-arrival booster online: A REQUEST_ONLY for booster bookings · B disable online booster selection · C reviewed Engine/T1 correction | **PENDING FACTS** — asked only if Lane C confirms a booster can be selected online |
+| Q-T9 (11:57Z) | Booster pricing | **RESOLVED — owner: EUR 2.00 per booster, all journeys / directions; implementation NOT authorized** |
+| DEP-CLASS-1 (11:57Z) | Live 80/81/82 `_thte_class=comfort` + G1 H1 rule → REQUEST_ONLY / PENDING_SECURITY_APPROVAL on non-H1 vehicles leaving the Red Sea zone | **OPEN — W-RUNTIME blocker** (Lane F pack) |
+| G3-PACK (11:57Z) | D-MAP · D-MARSA · D-AGREE · D-LEGACY · D-PRICE-CHECK (R3 ≈ halves live HRG airport prices) | **OPEN — before W-RATES** |
+| SEC-1-ORDER (11:57Z) | Approve / send SEC-1 read-only order (draft f4cd814 never sent) | **OPEN** |
+| CHILD-SEATS (11:57Z) | Online pricing of non-Booster child-seat types (currently EUR 0) | **OPEN — before Public Booking ON**, after Lane C architecture finding |
