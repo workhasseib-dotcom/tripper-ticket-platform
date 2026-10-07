@@ -241,3 +241,19 @@ OPEN OWNER QUESTIONS: PI-INTERIM-OPS, DUX-PREVIEW.
 - **DUX**: owner Option B — narrow fix applied (OWNER-DUX-VISUAL-REVIEW-v1.md); independent delta review running.
 
 OPEN OWNER QUESTIONS: PI-INTERIM-OPS, DUX-PREVIEW (fix in delta review).
+
+## 14. Round 18:46Z — REGION-S1 reviewed → A2; G5 S4 reviewed; G3 S4 frozen; SEC-1 read path
+
+- **REGION-S1 e1a11cec REVIEW_GO_CONDITIONAL** (booking-e-review-region-s1-20261007T184110Z; 0 / 1 / 2): seam never resolves or re-routes
+  74; ids 62–74 answers byte-identical; fail closed on every ambiguity; evidence verified; all suites reproduced; reviewer probe: new
+  booking on 74 → REQUEST_ONLY NO_LIVE_RATE. RS1-M1 → owner OD-REGION-74. RS1-L1 behavioural fake-reader test next successor. RS1-L2
+  routed. Flag: MariaDB 10.4 local vs 11.4.12 Production = compatibility gap → W-RUNTIME preflight / Phase D item.
+- **A2 dispatched** to Lane V on e1a11cec (trig_01742T1LAV3ciMDUcGGQ9kLF, 18:51Z).
+- **G5 docs S4 44018ffc REVIEW_GO** (booking-e-review-g5-s4-20261007T182439Z; 0 / 0 / 2; READY_FOR_OWNER_ADOPTION YES; Lane B asked Lane
+  E directly). D / E / F dependencies NOT PRESENT (verified). → owner G5-ADOPTION.
+- **G3 S4 4662464c FROZEN** (read-only post-74 pre/postflight check) → Lane E review (trig_015CKbeYf6z3ASxefhKbvVTZ, 18:50Z).
+- **SEC-1**: lane could not clone the private Control Center repo (no credential on the host; correct stop). Controller-approved durable
+  read path: dashboard database collection `control_docs` (exact content + commit + blob sha256; read back and verified 18:47Z).
+  Re-dispatched 18:50Z (trig_01GmCZYh4HJdhqihHgM7gheJ). Same mirror closes Lane E S4-L1 byte fidelity.
+
+OPEN OWNER QUESTIONS: G5-ADOPTION, OD-REGION-74.
