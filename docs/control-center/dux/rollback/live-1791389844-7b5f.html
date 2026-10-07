@@ -1,0 +1,742 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>مؤشر Travel OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: LIVE CONTROL first (LTR, English operational codes): alerts, LIVE NOW card, Production strip, workstream strip, 10-event timeline,
+   collapsed details. The Arabic roadmap (P0–P15, unchanged logic) sits below as the secondary view.
+   Read-only: every value comes from the artifact database (status/current, its events subcollection, phases, board, waiting, log). */
+:root {
+  --bg: #f3f5f6;
+  --surface: #ffffff;
+  --ink: #15212b;
+  --muted: #5b6b77;
+  --line: #d9e0e4;
+  --track: #e4eaed;
+  --accent: #0e6f78;
+  --accent-soft: #d5ecee;
+  --done: #2f7d4a;
+  --done-soft: #dcefe2;
+  --wait: #a2650c;
+  --wait-soft: #f7e9d2;
+  --prog: #0b6fa8;
+  --prog-soft: #d9ecf7;
+  --bad: #b3261e;
+  --bad-soft: #f9dedb;
+  --pending: #8a98a2;
+  --font: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --latin: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1619; --surface: #162126; --ink: #e6eef1; --muted: #93a6b0; --line: #26353c; --track: #22323a;
+    --accent: #4fb7bf; --accent-soft: #173b40; --done: #63c184; --done-soft: #183526; --wait: #e2a548; --wait-soft: #3a2c15;
+    --prog: #5cc0f0; --prog-soft: #12324a; --bad: #f08b81; --bad-soft: #3d1a17; --pending: #6f818b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1619; --surface: #162126; --ink: #e6eef1; --muted: #93a6b0; --line: #26353c; --track: #22323a;
+  --accent: #4fb7bf; --accent-soft: #173b40; --done: #63c184; --done-soft: #183526; --wait: #e2a548; --wait-soft: #3a2c15;
+  --prog: #5cc0f0; --prog-soft: #12324a; --bad: #f08b81; --bad-soft: #3d1a17; --pending: #6f818b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.6; }
+.wrap { max-width: 980px; margin: 0 auto; padding-inline: 16px; padding-block: 20px 48px; display: grid; gap: 22px; }
+.num { font-variant-numeric: tabular-nums; font-family: var(--mono); direction: ltr; unicode-bidi: isolate; }
+.code-en { font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; color: var(--muted); direction: ltr; unicode-bidi: isolate; }
+h1 { font-size: 1.3rem; margin: 0; font-weight: 700; text-wrap: balance; }
+h2 { font-size: 1.05rem; margin: 0 0 12px; font-weight: 600; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+h3 { font-size: .95rem; margin: 0; font-weight: 600; }
+button { font: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > summary { cursor: pointer; }
+
+/* ---------- live control (LTR) ---------- */
+.live { direction: ltr; font-family: var(--latin); display: grid; gap: 14px; }
+.lbl { font-family: var(--mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
+.topbar .t { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.livebadge { font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; padding: 2px 8px; border-radius: 4px; background: var(--prog-soft); color: var(--prog); font-weight: 600; }
+.fresh { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; font-size: .82rem; color: var(--muted); }
+.fresh b { color: var(--ink); font-weight: 600; font-family: var(--mono); font-size: .8rem; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--pending); margin-inline-end: 6px; vertical-align: middle; }
+.dot.on { background: var(--done); } .dot.err { background: var(--bad); }
+.refresh { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 2px 10px; cursor: pointer; font-size: .8rem; }
+.refresh:hover { border-color: var(--accent); } .refresh:disabled { opacity: .6; cursor: default; }
+
+.alert { border-radius: 8px; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; border: 1px solid; }
+.alert b { font-family: var(--mono); letter-spacing: .05em; font-size: .85rem; }
+.alert.bad { background: var(--bad-soft); border-color: var(--bad); } .alert.bad b { color: var(--bad); }
+.alert.wait { background: var(--wait-soft); border-color: var(--wait); } .alert.wait b { color: var(--wait); }
+.alert span { font-size: .85rem; }
+
+/* status chip: color + always the word */
+.st { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: .76rem; font-weight: 600; letter-spacing: .04em; padding: 2px 8px; border-radius: 4px; background: var(--track); color: var(--ink); max-width: 100%; overflow-wrap: anywhere; }
+.st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--pending); flex: none; }
+.st.s-done { background: var(--done-soft); color: var(--done); } .st.s-done::before { background: var(--done); }
+.st.s-prog { background: var(--prog-soft); color: var(--prog); } .st.s-prog::before { background: var(--prog); }
+.st.s-wait { background: var(--wait-soft); color: var(--wait); } .st.s-wait::before { background: var(--wait); }
+.st.s-bad { background: var(--bad-soft); color: var(--bad); } .st.s-bad::before { background: var(--bad); }
+.srcb { display: inline-block; font-family: var(--mono); font-size: .64rem; font-weight: 600; letter-spacing: .08em; padding: 0 5px; border-radius: 3px; border: 1px solid var(--line); color: var(--muted); line-height: 1.5; white-space: nowrap; }
+.srcb.srcb-direct { border-color: var(--accent); color: var(--accent); }
+.srcb.srcb-relayed { border-style: dashed; }
+.srcb.srcb-unk { font-style: italic; }
+.st.s-unk { background: transparent; color: var(--muted); font-style: italic; padding-inline: 0; } .st.s-unk::before { display: none; }
+@media (prefers-reduced-motion: no-preference) { .st.s-prog::before { animation: pulse 1.6s ease-in-out infinite; } }
+@keyframes pulse { 50% { opacity: .25; } }
+
+.now { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; }
+.now.running { border-color: var(--prog); }
+.now .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.now .head .lbl { color: var(--prog); font-weight: 600; }
+.nowgrid { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 5px 14px; align-items: baseline; margin: 0; }
+.nowgrid dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .07em; color: var(--muted); }
+.nowgrid dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+.nowgrid dd.big { font-size: 1.15rem; font-weight: 600; }
+.nowgrid dd .mono { font-family: var(--mono); font-size: .88rem; }
+.more { font-size: .8rem; color: var(--muted); }
+.why { font-size: .82rem; color: var(--muted); }
+.why summary { color: var(--accent); font-size: .8rem; }
+.why p { margin: 6px 0 0; }
+
+.prod { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; }
+.prod .kv { display: inline-flex; gap: 8px; align-items: center; }
+
+.strip { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.strip details { border-top: 1px solid var(--line); }
+.strip details:first-of-type { border-top: 0; }
+.strip summary { list-style: none; display: grid; grid-template-columns: 9rem 12rem minmax(0, 1fr) 5.5rem; gap: 4px 12px; align-items: center; padding: 9px 16px; }
+.strip summary::-webkit-details-marker { display: none; }
+.strip summary:hover { background: var(--bg); }
+.strip .name { font-weight: 600; }
+.strip .stat { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.strip .step { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.strip .age { font-family: var(--mono); font-size: .8rem; color: var(--muted); text-align: end; }
+.strip .age.stale { color: var(--wait); font-weight: 600; }
+.strip .body { padding: 4px 16px 14px; display: grid; gap: 8px; }
+.facts { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 4px 12px; font-size: .84rem; margin: 0; }
+.facts dt { font-family: var(--mono); font-size: .7rem; letter-spacing: .06em; color: var(--muted); padding-top: 2px; overflow-wrap: anywhere; }
+.facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.facts dd .n { display: block; color: var(--muted); font-size: .78rem; }
+
+.events { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 16px; }
+.events ol { list-style: none; margin: 0; padding: 0; }
+.events li { display: grid; grid-template-columns: 3.4rem 7.5rem minmax(0, 1fr); gap: 2px 12px; padding: 5px 0; border-top: 1px dashed var(--line); align-items: baseline; font-size: .86rem; }
+.events li:first-child { border-top: 0; }
+.events .tm { font-family: var(--mono); font-size: .8rem; color: var(--muted); }
+.events .ws { font-family: var(--mono); font-size: .74rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.events .what { min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.events details summary { font-size: .8rem; color: var(--accent); padding: 6px 0; }
+.empty { color: var(--muted); font-size: .88rem; }
+.secdet { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; }
+.secdet > summary { font-weight: 600; }
+.secdet[open] > summary { margin-bottom: 10px; }
+
+/* transfer details (reused card styles) */
+.verdicts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.verdict { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 2px; background: var(--bg); min-width: 0; }
+.verdict .vk { font-family: var(--mono); font-size: .72rem; letter-spacing: .05em; color: var(--muted); }
+.verdict .vv { font-family: var(--mono); font-size: 1.2rem; font-weight: 600; }
+.verdict .vn { font-size: .8rem; color: var(--muted); overflow-wrap: anywhere; }
+.tgroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-top: 12px; }
+.tgroup h3 { padding-bottom: 4px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.src { font-size: .76rem; color: var(--muted); overflow-wrap: anywhere; margin: 10px 0 0; }
+
+/* ---------- roadmap (RTL, unchanged look) ---------- */
+.meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.meter { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 6px; min-width: 0; }
+.meter .label { color: var(--muted); font-size: .85rem; letter-spacing: .01em; }
+.meter .value { font-size: 2.4rem; font-weight: 600; line-height: 1.1; }
+.meter .value .pct { font-size: 1.2rem; color: var(--muted); }
+.meter .sub { font-size: .82rem; color: var(--muted); }
+.bar { height: 8px; background: var(--track); border-radius: 999px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: inherit; width: 0; transition: width .6s ease; }
+.trackbox { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 10px; }
+.track { display: flex; gap: 2px; height: 34px; direction: rtl; }
+.seg { position: relative; background: var(--track); border-radius: 4px; overflow: hidden; min-width: 0; }
+.seg > i { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--accent); }
+.seg.done > i { background: var(--done); }
+.seg span { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--mono); font-size: .7rem; color: var(--ink); }
+.seg.mvp-end { margin-inline-end: 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .82rem; color: var(--muted); }
+.phases { display: grid; gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.row { display: grid; grid-template-columns: 52px minmax(0, 1fr) 170px; gap: 6px 16px; align-items: center; padding: 14px 18px; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.row .code { font-family: var(--mono); font-weight: 500; color: var(--muted); }
+.row .title { font-weight: 600; }
+.row .note { grid-column: 2 / 4; color: var(--muted); font-size: .86rem; }
+.row .right { display: grid; gap: 6px; justify-items: stretch; }
+.row .right .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.pill { font-size: .75rem; padding: 2px 10px; border-radius: 999px; white-space: nowrap; font-weight: 500; }
+.pill.done { background: var(--done-soft); color: var(--done); }
+.pill.active { background: var(--accent-soft); color: var(--accent); }
+.pill.waiting { background: var(--wait-soft); color: var(--wait); }
+.pill.pending { background: var(--track); color: var(--muted); }
+.row.active { box-shadow: inset -3px 0 0 var(--accent); }
+.row.done .bar > i { background: var(--done); }
+.prov { font-size: .72rem; margin-inline-start: 8px; padding: 1px 8px; border-radius: 999px; background: var(--wait-soft); color: var(--wait); font-weight: 500; }
+.measures { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 4px 16px; margin-top: 6px; font-size: .8rem; color: var(--muted); }
+.measures div { display: flex; justify-content: space-between; gap: 8px; border-top: 1px dashed var(--line); padding-top: 3px; }
+.mvpflag { font-size: .72rem; color: var(--accent); margin-inline-start: 8px; font-weight: 500; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; min-width: 0; }
+.panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.panel li { display: grid; gap: 2px; }
+.panel li .when { color: var(--muted); font-size: .8rem; }
+.panel li.waiting-item { padding-inline-start: 12px; border-inline-start: 3px solid var(--wait); }
+.panel li.waiting-item.done { border-inline-start-color: var(--done); color: var(--muted); text-decoration: line-through; }
+.footnote { color: var(--muted); font-size: .8rem; max-width: 70ch; margin: 0; }
+.divider { border: 0; border-top: 1px solid var(--line); margin: 6px 0 0; }
+@media (max-width: 620px) {
+  .row { grid-template-columns: 44px minmax(0, 1fr); }
+  .row .right, .row .note { grid-column: 1 / 3; }
+  .seg span { display: none; }
+  .nowgrid { grid-template-columns: 7.2rem minmax(0, 1fr); }
+  .strip summary { grid-template-columns: minmax(0, 1fr) auto; }
+  .strip .step { grid-column: 1 / 2; white-space: normal; }
+  .strip .age { grid-column: 2 / 3; }
+  .facts { grid-template-columns: 1fr; }
+  .events li { grid-template-columns: 3.2rem minmax(0, 1fr); }
+  .events .what { grid-column: 1 / 3; }
+}
+@media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
+</style>
+
+<div class="wrap">
+  <section class="live" aria-label="Live control">
+    <div class="topbar">
+      <div class="t"><h1 lang="ar" dir="rtl">مؤشر Travel OS</h1><span class="livebadge">LIVE CONTROL</span></div>
+      <div class="fresh">
+        <span><span class="lbl">Last data update</span> <b id="fData">—</b> <span id="fDataSrc"></span> <span class="st s-wait" id="fSkew" hidden></span> <span class="more" id="fSkewText"></span></span>
+        <span><span class="lbl">Last UI refresh</span> <span class="dot" id="live"></span><b id="fUi">—</b> <span id="fUiSub"></span></span>
+        <button class="refresh" id="refreshBtn" type="button">Refresh</button>
+      </div>
+    </div>
+
+    <div class="alert bad" id="prodAlert" hidden><b id="prodAlertTitle">CURRENT UNSAFE PRODUCTION MUTATION</b><span id="prodAlertText"></span></div>
+    <div class="alert bad" id="errBanner" hidden><b>STATUS SOURCE UNREACHABLE</b><span id="errText"></span></div>
+    <div class="alert wait" id="liveStale" hidden><b>LIVE STATUS STALE — CHECK AGENT</b><span id="liveStaleText"></span></div>
+    <div class="alert wait" id="staleBanner" hidden><b>STATUS MAY BE STALE</b><span id="staleText"></span></div>
+
+    <article class="now" id="now" aria-label="Live now">
+      <div class="head"><span class="lbl">Live now</span><span class="more" id="nowMore"></span></div>
+      <dl class="nowgrid">
+        <dt>WORKSTREAM</dt><dd class="big" id="nWs">—</dd>
+        <dt>CURRENT STEP</dt><dd id="nStep">—</dd>
+        <dt>STATUS</dt><dd id="nStatus"><span class="st s-unk">UNKNOWN</span></dd>
+        <dt>SOURCE</dt><dd id="nSrc"><span class="srcb srcb-unk">UNKNOWN</span></dd>
+        <dt>LAST RESULT</dt><dd id="nLast">—</dd>
+        <dt>NEXT STEP</dt><dd id="nNext">—</dd>
+        <dt>BLOCKER</dt><dd id="nBlock">—</dd>
+        <dt>PRODUCTION STATE</dt><dd id="nProd">—</dd>
+        <dt>CURRENT SHA</dt><dd id="nSha">—</dd>
+        <dt>UPDATED</dt><dd id="nUpd">—</dd>
+      </dl>
+      <details class="why" id="nWhy" hidden><summary>Blocker details</summary><p id="nWhyText"></p></details>
+    </article>
+
+    <div class="prod" id="prod" aria-label="Production">
+      <span class="kv"><span class="lbl">Production</span><span class="st s-unk" id="pState">UNKNOWN</span></span>
+      <span class="kv"><span class="lbl">T2</span><span class="st s-unk" id="pT2">UNKNOWN</span></span>
+      <span class="kv"><span class="lbl">Transfer booking</span><span class="st s-unk" id="pTb">UNKNOWN</span></span>
+      <span class="kv"><span class="lbl">Proxy</span><span class="st s-unk" id="pProxy">UNKNOWN</span></span>
+    </div>
+
+    <div>
+      <h2 style="font-size:.95rem"><span class="lbl">Workstreams</span></h2>
+      <div class="strip" id="strip"><p class="empty" style="padding:10px 16px;margin:0">Workstreams appear here once status/current loads.</p></div>
+    </div>
+
+    <div>
+      <h2 style="font-size:.95rem"><span class="lbl">Latest events</span> <span class="code-en">Cairo time</span></h2>
+      <div class="events"><ol id="events"><li class="empty">No step events recorded yet.</li></ol>
+        <details id="olderBox" hidden><summary id="olderSum">Older events</summary><ol id="older"></ol></details>
+      </div>
+    </div>
+
+    <details class="secdet" id="tDetails"><summary>Transfer Step15 — release details</summary><div id="liveTransferCard"><p class="empty">Loads with status/current.</p></div></details>
+  </section>
+
+  <hr class="divider">
+  <div dir="rtl" lang="ar" style="display:grid;gap:22px">
+  <section aria-label="خارطة المراحل" style="display:grid;gap:28px">
+    <div>
+      <h2>خارطة المراحل P0 ← P15 <span class="code-en">ROADMAP COMPLETION ESTIMATE</span></h2>
+      <div class="meters">
+        <div class="meter primary">
+          <div class="label">تقدير إنجاز خارطة المراحل (P0 ← P15) <span class="code-en">ROADMAP COMPLETION ESTIMATE</span></div>
+          <div class="value"><span class="num" id="mAll">—</span><span class="pct">%</span></div>
+          <div class="bar"><i id="bAll"></i></div>
+          <div class="sub" id="sAll">من إجمالي الشغل المقدَّر</div>
+        </div>
+        <div class="meter">
+          <div class="label">تقدير خارطة المراحل — جزء الـ MVP <span class="code-en">ESTIMATE</span></div>
+          <div class="value"><span class="num" id="mMvp">—</span><span class="pct">%</span></div>
+          <div class="bar"><i id="bMvp"></i></div>
+          <div class="sub">P0 ← P6 + استقبال الحجوزات بالـ AI من P7</div>
+          <div class="sub">تقدير بس — مش جاهزية الترانسفير <span class="code-en">NOT TRANSFER READINESS</span></div>
+        </div>
+        <div class="meter">
+          <div class="label" id="lCur">المرحلة الحالية</div>
+          <div class="value"><span class="num" id="mCur">—</span><span class="pct">%</span></div>
+          <div class="bar"><i id="bCur"></i></div>
+          <div class="sub" id="sCur">—</div>
+        </div>
+      </div>
+      <p class="footnote">تقدير مرجَّح بأسابيع الشغل المخطَّطة — مش نسبة اكتمال النظام، ولا جاهزية الترانسفير أو الإنتاج أو الحجز العام. <span class="code-en">ESTIMATE WEIGHTED BY PLANNED WEEKS · NOT SYSTEM COMPLETION, TRANSFER, PRODUCTION OR PUBLIC BOOKING READINESS</span></p>
+    </div>
+
+    <div class="trackbox" aria-label="المشروع كله بحجم الشغل">
+      <h2 style="margin:0">المشروع كله على شريط واحد</h2>
+      <div class="track" id="track"><div class="seg" style="flex:1"></div></div>
+      <div class="legend">
+        <span>عرض كل جزء = حجم شغل المرحلة المقدَّر</span>
+        <span id="legendWeeks"></span>
+      </div>
+    </div>
+
+    <div>
+      <h2>المراحل</h2>
+      <div class="phases" id="phases"><div class="row"><div></div><div class="empty">المراحل هتظهر هنا أول ما البيانات توصل.</div></div></div>
+    </div>
+  </section>
+
+  <section class="cols">
+    <div class="panel" aria-label="مستني منك">
+      <h2>مستني منك</h2>
+      <ul id="waiting"><li class="empty">مفيش حاجة مستنياك دلوقتي.</li></ul>
+    </div>
+    <div class="panel" aria-label="آخر التحديثات">
+      <h2>آخر التحديثات</h2>
+      <ul id="log"><li class="empty">مفيش تحديثات لسه.</li></ul>
+    </div>
+  </section>
+
+  <p class="footnote">النسب محسوبة بحجم الشغل المقدَّر لكل مرحلة من خطة المراحل (docs/21-ROADMAP.md، تقدير فريق من 3–4 مهندسين)، مش بعدد الشاشات. الأوزان تقدير وهتتظبط بعد قياس السرعة الفعلية في P1.</p>
+  <p class="footnote">الصفحة دي للعرض بس: بتقرا status/current (والـ events تحته) كل 10 ثواني، والمراحل كل دقيقة، وما بتكتبش حاجة. الـ agents بيكتبوا مع كل انتقال حقيقي في الخطوات، مش مع كل أمر.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  const LIVE_MS = 10000;               // status/current + events: every 10 s
+  const ROADMAP_MS = 60000;            // phases, board, waiting, log: every 60 s
+  const DEFAULT_STALE_MIN = 360;       // inactive section without its own window
+  const DEFAULT_RUNNING_MIN = 2;       // RUNNING work: stale after 2 min without a write or heartbeat
+  const FUTURE_SKEW_MS = 60 * 1000;     // H1: a timestamp more than 60 s ahead of this device is future-dated (clock skew)
+  const WS_ORDER = ['transfer', 'uoi1', 'p14j', 'theme'];
+  // roadmap helpers (unchanged from the status view)
+  const STATUS = { done: 'خلصت', active: 'شغالين فيها', waiting: 'مستنية قرار', pending: 'لسه' };
+  const clamp = (n) => Math.max(0, Math.min(100, Number(n) || 0));
+  const pct = (n) => Math.round(n);
+  const fmtDate = (iso) => { try { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Cairo' }).format(new Date(iso)); } catch (e) { return iso || ''; } };
+
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const ts = (iso) => { const t = Date.parse(iso); return Number.isFinite(t) ? t : null; };
+  const minsOr = (v, d) => { const m = Number(v); return Number.isFinite(m) && m > 0 ? m : d; };
+  const ago = (ms) => {
+    if (ms < -FUTURE_SKEW_MS) return 'in the future (+' + Math.round(-ms / 1000) + 's)';
+    const s = Math.max(0, Math.floor(ms / 1000));
+    if (s < 60) return s + 's ago';
+    const m = Math.floor(s / 60); if (m < 60) return m + 'm ago';
+    const h = Math.floor(m / 60); if (h < 48) return h + 'h ' + (m % 60) + 'm ago';
+    return Math.floor(h / 24) + 'd ago';
+  };
+  const short = (ms) => ago(ms).replace(' ago', '');
+  const cairo = (t, opts) => { try { return new Intl.DateTimeFormat('en-GB', Object.assign({ timeZone: 'Africa/Cairo', hour12: false }, opts)).format(new Date(t)); } catch (e) { return new Date(t).toISOString(); } };
+  const hhmm = (t) => cairo(t, { hour: '2-digit', minute: '2-digit' });
+  const hhmmss = (t) => cairo(t, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const known = (v) => v != null && String(v).trim() !== '';
+  const show = (v) => known(v) ? String(v) : 'UNKNOWN';
+
+  // Color class for a status word. The word is always printed too.
+  function cls(v, kind) {
+    if (!known(v)) return 's-unk';
+    const s = String(v).toUpperCase().trim();
+    if (kind === 'prodinfo') return '';   // H1: T2 / proxy are approved current state: neutral, word printed
+    if (kind === 'prod') {
+      if (/^(UNCHANGED|OFF|ABSENT)$/.test(s)) return '';
+      return 's-bad';
+    }
+    if (/^ENVIRONMENT/.test(s)) return 's-wait';
+    if (/^(BLOCK|BLOCKED|FAIL)/.test(s)) return 's-bad';
+    if (/^(PASS|READY)/.test(s)) return 's-done';
+    if (/^(RUNNING|STARTED)/.test(s)) return 's-prog';
+    if (/^WAITING/.test(s)) return 's-wait';
+    return '';
+  }
+  const chip = (v, kind) => el('span', 'st ' + cls(v, kind), show(v));
+  // Provenance: DIRECT only when the record says AGENT_DIRECT; anything else is never shown as DIRECT.
+  const srcBadge = (mode) => {
+    const m = String(mode || '').toUpperCase();
+    if (m === 'AGENT_DIRECT') return el('span', 'srcb srcb-direct', 'DIRECT');
+    if (m === 'RELAYED_TRANSCRIPT') return el('span', 'srcb srcb-relayed', 'RELAYED');
+    return el('span', 'srcb srcb-unk', 'UNKNOWN');
+  };
+
+  let phases = [], summary = null, waiting = [], log = [], status = null, events = [];
+  let lastOk = null, lastErr = null, failStreak = 0, loaded = false, busy = false, stopped = false;
+  let nextLive = 0, nextRoad = 0;
+
+  const wsList = () => {
+    const m = (status && status.workstreams) || {};
+    const keys = Object.keys(m);
+    keys.sort((a, b) => {
+      const ia = WS_ORDER.indexOf(a), ib = WS_ORDER.indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || (Number(m[a].order) || 0) - (Number(m[b].order) || 0);
+    });
+    return keys.map((k) => Object.assign({ key: k }, m[k]));
+  };
+  const lastTouch = (w) => Math.max(ts(w.updated_at) || 0, ts(w.heartbeat_at) || 0) || null;
+  const isRunning = (w) => String(w.status || '').toUpperCase() === 'RUNNING';
+  const limitMs = (w) => isRunning(w)
+    ? minsOr(status && status.running_stale_after_minutes, DEFAULT_RUNNING_MIN) * 60000
+    : minsOr(w.stale_after_minutes, DEFAULT_STALE_MIN) * 60000;
+  const isStale = (w, now) => { const t = lastTouch(w); return t == null || now - t > limitMs(w); };
+
+  // H1: the red alert fires only for (a) production.current_unsafe_mutation set by the controller, or (b) a lane report of a
+  // Production mutation (event or workstream, production_mutation === true) newer than the controller's last classification of
+  // Production (production.updated_at). Approved current state (T2 ON, proxy present, state UNCHANGED) and older history never fire it.
+  // Fail-safe: a missing production.updated_at or a report without a usable time counts as unclassified.
+  function prodMutation() {
+    const p = (status && status.production) || {};
+    const out = { unsafe: [], unclassified: [] };
+    const u = p.current_unsafe_mutation;
+    if (u != null) out.unsafe.push(typeof u === 'object' ? ([u.what, u.detected_at, u.source, u.required_action].filter(known).join(' · ') || 'recorded by controller') : String(u));
+    const classifiedAt = ts(p.updated_at);
+    const newer = (t) => classifiedAt == null || t == null || t > classifiedAt;
+    for (const w of wsList()) {
+      if (w.production_mutation !== true) continue;
+      const t = ts(w.production_mutation_at) || ts(w.updated_at);   // optional production_mutation_at pins the report time
+      if (newer(t)) out.unclassified.push((w.name || w.key) + ' reports a Production mutation' + (t ? ' (' + hhmm(t) + ')' : ''));
+    }
+    for (const e of events) {
+      if (e.production_mutation !== true) continue;
+      const t = ts(e.at);
+      if (newer(t)) out.unclassified.push('event ' + (t ? hhmm(t) : '--:--') + ' ' + (e.workstream || '') + ' ' + (e.step || ''));
+    }
+    return out;
+  }
+
+  function renderNow() {
+    const now = Date.now();
+    const list = wsList();
+    if (!list.length) return;
+    const running = list.filter(isRunning).sort((a, b) => (lastTouch(b) || 0) - (lastTouch(a) || 0));
+    const pick = running[0] || [...list].sort((a, b) => (lastTouch(b) || 0) - (lastTouch(a) || 0))[0];
+    $('now').classList.toggle('running', isRunning(pick));
+    $('nWs').textContent = show(pick.name || pick.key);
+    $('nStep').textContent = show(pick.current_step);
+    $('nStatus').replaceChildren(chip(pick.status));
+    $('nSrc').replaceChildren(srcBadge(pick.source_mode));
+    $('nLast').textContent = show(pick.last_result);
+    $('nNext').textContent = show(pick.next_step);
+    $('nBlock').replaceChildren(known(pick.blocker) && String(pick.blocker).toUpperCase() !== 'NONE' ? chip(pick.blocker, 'block') : el('span', null, show(pick.blocker).toUpperCase()));
+    if (known(pick.blocker) && String(pick.blocker).toUpperCase() !== 'NONE') $('nBlock').firstChild.className = 'st s-bad';
+    const p = (status && status.production) || {};
+    $('nProd').replaceChildren(chip(p.state, 'prod'));
+    const sha = el('span', 'mono', known(pick.sha) ? String(pick.sha).slice(0, 12) + (String(pick.sha).length > 12 ? '…' : '') : 'UNKNOWN');
+    if (known(pick.sha)) sha.title = pick.sha;
+    $('nSha').replaceChildren(sha);
+    if (known(pick.sha_label)) $('nSha').append(el('span', 'more', '  ' + pick.sha_label));
+    const t = lastTouch(pick);
+    $('nUpd').replaceChildren(el('span', null, t ? ago(now - t) : 'UNKNOWN'));
+    if (t) $('nUpd').append(el('span', 'more', '  ' + hhmmss(t) + ' Cairo'));
+    if (isStale(pick, now)) $('nUpd').append(el('span', 'st s-wait', isRunning(pick) ? 'STALE — CHECK AGENT' : 'STALE'));
+    $('nWhy').hidden = !known(pick.blocker_detail);
+    $('nWhyText').textContent = pick.blocker_detail || '';
+    const others = running.filter((w) => w !== pick).map((w) => w.name || w.key);
+    $('nowMore').textContent = others.length ? '+' + others.length + ' more RUNNING: ' + others.join(', ') : '';
+  }
+
+  function renderProd() {
+    const p = (status && status.production) || {};
+    [['pState', p.state, 'prod'], ['pT2', p.t2, 'prodinfo'], ['pTb', p.transfer_booking, 'prod'], ['pProxy', p.proxy, 'prodinfo']].forEach(([id, v, kind]) => {
+      const n = $(id); n.className = 'st ' + cls(v, kind); n.textContent = show(v);
+    });
+    const r = prodMutation();
+    $('prodAlert').hidden = !(r.unsafe.length || r.unclassified.length);
+    $('prodAlertTitle').textContent = r.unsafe.length ? 'CURRENT UNSAFE PRODUCTION MUTATION' : 'UNCLASSIFIED PRODUCTION REPORT — CHECK';
+    $('prodAlertText').textContent = r.unsafe.concat(r.unclassified).join(' · ');
+  }
+
+  function factsList(w) {
+    const dl = el('dl', 'facts');
+    const add = (k, v, note, asChip) => {
+      dl.append(el('dt', null, k));
+      const dd = el('dd');
+      if (asChip) dd.append(chip(v)); else dd.append(el('span', null, show(v)));
+      if (note) dd.append(el('span', 'n', note));
+      dl.append(dd);
+    };
+    add('LAST RESULT', w.last_result);
+    add('NEXT STEP', w.next_step);
+    add('BLOCKER', w.blocker, w.blocker_detail);
+    add('SHA', w.sha, w.sha_label);
+    if (known(w.fingerprint)) add('FINGERPRINT', w.fingerprint);
+    add('PRODUCTION MUTATION', w.production_mutation === true ? 'YES' : w.production_mutation === false ? 'NO' : null);
+    add('EVIDENCE', w.evidence_state);
+    for (const f of (w.details && w.details.facts) || []) add(f.label, f.value, f.note, true);
+    if (w.details && w.details.source) add('SOURCE', w.details.source);
+    return dl;
+  }
+
+  function renderStrip() {
+    const list = wsList();
+    if (!list.length) return;
+    const now = Date.now();
+    const box = $('strip');
+    const open = new Set([...box.querySelectorAll('details[open]')].map((d) => d.dataset.key));
+    box.replaceChildren();
+    for (const w of list) {
+      const d = el('details'); d.dataset.key = w.key; if (open.has(w.key)) d.open = true;
+      const s = el('summary');
+      const t = lastTouch(w); const stale = isStale(w, now);
+      const age = el('span', 'age' + (stale ? ' stale' : ''), t ? short(now - t) : '—');
+      age.setAttribute('data-age-key', w.key);
+      s.append(el('span', 'name', w.name || w.key), el('span', 'stat'), el('span', 'step', show(w.current_step)), age);
+      s.children[1].append(chip(w.status), srcBadge(w.source_mode));
+      d.append(s);
+      const b = el('div', 'body'); b.append(factsList(w)); d.append(b);
+      box.append(d);
+    }
+  }
+
+  function renderEvents() {
+    const ol = $('events'), older = $('older');
+    ol.replaceChildren(); older.replaceChildren();
+    if (!events.length) { ol.append(el('li', 'empty', 'No step events recorded yet.')); $('olderBox').hidden = true; return; }
+    events.forEach((e, i) => {
+      const li = el('li');
+      const t = ts(e.at);
+      li.append(el('span', 'tm', t ? hhmm(t) : '--:--'), el('span', 'ws', e.workstream || ''));
+      const w = el('span', 'what');
+      w.append(el('span', null, e.step || ''));
+      if (known(e.status)) w.append(chip(e.status));
+      w.append(srcBadge(e.source_mode));
+      if (known(e.result)) w.append(el('span', 'more', e.result));
+      if (e.production_mutation === true) w.append(el('span', 'st s-bad', 'PRODUCTION MUTATION'));
+      if (t != null && t > Date.now() + FUTURE_SKEW_MS) w.append(el('span', 'st s-wait', 'FUTURE-DATED +' + Math.round((t - Date.now()) / 1000) + 's · CLOCK SKEW'));
+      li.append(w);
+      (i < 10 ? ol : older).append(li);
+    });
+    $('olderBox').hidden = events.length <= 10;
+    $('olderSum').textContent = 'Older events (' + (events.length - 10) + ')';
+  }
+
+  function renderFreshness() {
+    const now = Date.now();
+    // LAST DATA UPDATE: newest recorded write/heartbeat in the live source (never the poll time)
+    let best = null;
+    const cand = [['status/current', status && status.updated_at], ['production', status && status.production && status.production.updated_at]];
+    for (const w of wsList()) { cand.push([w.name || w.key, w.updated_at]); cand.push([(w.name || w.key) + ' heartbeat', w.heartbeat_at]); }
+    const skewed = [];   // H1: future-dated records never count as the latest update; they are listed as clock skew instead
+    for (const [src, iso] of cand) { const t = ts(iso); if (t == null) continue; if (t > now + FUTURE_SKEW_MS) { skewed.push({ t, src, iso }); continue; } if (!best || t > best.t) best = { t, src }; }
+    for (const e of events) { const t = ts(e.at); if (t != null && t > now + FUTURE_SKEW_MS) skewed.push({ t, src: 'event ' + (e.workstream || '') + ' ' + (e.step || ''), iso: e.at }); }
+    $('fData').textContent = best ? hhmmss(best.t) + ' · ' + ago(now - best.t) : (loaded ? 'UNKNOWN' : '—');
+    $('fDataSrc').textContent = best ? '(' + best.src + ')' : '';
+    skewed.sort((a, b) => b.t - a.t);
+    $('fSkew').hidden = !skewed.length;
+    $('fSkew').textContent = skewed.length ? 'clock skew +' + Math.round((skewed[0].t - now) / 1000) + 's' : '';
+    $('fSkewText').textContent = skewed.length ? '(' + skewed.length + ' future-dated, newest: ' + skewed[0].src + ' ' + skewed[0].iso + ' vs this device ' + new Date(now).toISOString().slice(0, 19) + 'Z)' : '';
+    $('fUi').textContent = lastOk ? hhmmss(lastOk.getTime()) + ' · ' + ago(now - lastOk.getTime()) : '—';
+    $('fUiSub').textContent = busy ? 'reading…' : 'every ' + LIVE_MS / 1000 + 's';
+    $('live').className = 'dot' + (failStreak > 0 ? ' err' : (lastOk ? ' on' : ''));
+    $('errBanner').hidden = !(failStreak > 0);
+    if (failStreak > 0) $('errText').textContent = failStreak + ' failed read(s), last at ' + hhmmss(lastErr.getTime()) + '. Showing the last successful read' + (lastOk ? ' (' + hhmmss(lastOk.getTime()) + ')' : '') + '.';
+
+    const runStale = [], idleStale = [];
+    for (const w of wsList()) {
+      if (!isStale(w, now)) continue;
+      const t = lastTouch(w);
+      const txt = (w.name || w.key) + ' (' + (t ? short(now - t) : 'no time') + ', limit ' + Math.round(limitMs(w) / 60000) + 'm)';
+      (isRunning(w) ? runStale : idleStale).push(txt);
+    }
+    if (loaded && summary) {
+      const t = ts(summary.updated_at); const lim = minsOr(status && status.roadmap_stale_after_minutes, DEFAULT_STALE_MIN) * 60000;
+      if (t == null || now - t > lim) idleStale.push('Roadmap & owner items (' + (t ? short(now - t) : 'no time') + ', limit ' + Math.round(lim / 60000) + 'm)');
+    }
+    $('liveStale').hidden = !(loaded && runStale.length);
+    $('liveStaleText').textContent = runStale.join(' · ');
+    $('staleBanner').hidden = !(loaded && idleStale.length);
+    $('staleText').textContent = idleStale.join(' · ');
+
+    // ages tick every second without a re-read
+    document.querySelectorAll('[data-age-key]').forEach((n) => {
+      const w = wsList().find((x) => x.key === n.getAttribute('data-age-key')); if (!w) return;
+      const t = lastTouch(w); n.textContent = t ? short(now - t) : '—';
+      n.classList.toggle('stale', isStale(w, now));
+    });
+    const nu = $('nUpd').firstChild;
+    if (nu && status) {
+      const list = wsList(); const name = $('nWs').textContent;
+      const w = list.find((x) => (x.name || x.key) === name);
+      if (w && lastTouch(w)) nu.textContent = ago(now - lastTouch(w));
+    }
+  }
+
+  // ---------- Transfer release details (collapsed) ----------
+  const T_LIVE = [['runtime', 'RUNTIME'], ['production_phase1_retry', 'PRODUCTION PHASE 1 RETRY']];
+  const T_EVID = [['staged_candidate_sha', 'STAGED_CANDIDATE_SHA'], ['current_worktree_head', 'CURRENT_WORKTREE_HEAD'], ['head_match', 'HEAD MATCH'], ['d0', 'D0'], ['cagefs_probe', 'PRODUCTION-SHELL CAGEFS PROBE'], ['tooling_tests', 'TOOLING TESTS'], ['regression', 'REGRESSION'], ['tour_version_consistency', 'TOUR VERSION-CONSISTENCY'], ['freeze', 'FREEZE'], ['clone_fresh', 'FRESH CLONE'], ['clone_stage', 'CLONE STAGE'], ['clone_guards', 'CLONE PHASE-1 / K2B GUARDS'], ['independent_review', 'INDEPENDENT REVIEW']];
+  const T_GATES = [['ready_for_phase_1_2', 'READY_FOR_PHASE_1_2'], ['phase3', 'PHASE 3']];
+  function renderTransfer() {
+    const T = status && status.transfer; if (!T) return;
+    const card = $('liveTransferCard'); card.replaceChildren();
+    const g = T.gates || {};
+    const vs = el('div', 'verdicts');
+    for (const [k, label] of T_GATES) {
+      const f = g[k] || {};
+      const v = el('div', 'verdict'); v.append(el('span', 'vk', label));
+      const vv = el('span', 'vv'); vv.append(chip(f.value)); v.append(vv);
+      if (f.note) v.append(el('span', 'vn', f.note));
+      vs.append(v);
+    }
+    card.append(vs);
+    const groups = el('div', 'tgroups');
+    const build = (title, defs, obj) => {
+      const box = el('div', 'tgroup'); box.append(el('h3', 'lbl', title));
+      const dl = el('dl', 'facts'); const seen = new Set();
+      const add = (label, f) => { dl.append(el('dt', null, label)); const dd = el('dd'); dd.append(chip(f && f.value)); if (f && f.note) dd.append(el('span', 'n', f.note)); dl.append(dd); };
+      for (const [k, label] of defs) { seen.add(k); add(label, (obj || {})[k]); }
+      for (const k of Object.keys(obj || {})) if (!seen.has(k) && k !== 'candidate_sha') add(k.toUpperCase(), obj[k]);
+      box.append(dl); return box;
+    };
+    groups.append(build('Live state (see Production strip for Production / T2 / booking / proxy)', T_LIVE, T.live));
+    groups.append(build('Candidate evidence', T_EVID, T.evidence));
+    card.append(groups);
+    if (T.source) card.append(el('p', 'src', 'Source: ' + T.source));
+  }
+
+  function renderLive() { renderNow(); renderProd(); renderStrip(); renderEvents(); renderTransfer(); renderFreshness(); }
+
+  let db = null;
+  async function readLive() {
+    const [st, ev] = await Promise.all([
+      db.doc('status/current').get(),
+      db.doc('status/current').collection('events').orderBy('at', 'desc').limit(60).get(),
+    ]);
+    status = st.exists ? st.data() : null;
+    events = ev.docs.map((d) => d.data());
+  }
+  async function readRoadmap() {
+    const [ph, sm, wt, lg] = await Promise.all([
+      db.collection('phases').orderBy('order').get(),
+      db.doc('board/summary').get(),
+      db.collection('waiting').orderBy('order').get(),
+      db.collection('log').orderBy('at', 'desc').limit(12).get(),
+    ]);
+    phases = ph.docs.map((d) => d.data());
+    summary = sm.exists ? sm.data() : null;
+    waiting = wt.docs.map((d) => d.data());
+    log = lg.docs.map((d) => d.data());
+  }
+  async function poll(force) {
+    if (!db || busy || stopped) return;
+    busy = true; $('refreshBtn').disabled = true; renderFreshness();
+    const now = Date.now();
+    const doRoad = force || now >= nextRoad;
+    try {
+      await Promise.all([readLive(), doRoad ? readRoadmap() : null]);
+      lastOk = new Date(); failStreak = 0; lastErr = null; loaded = true;
+      if (doRoad) nextRoad = Date.now() + ROADMAP_MS;
+    } catch (e) {
+      failStreak += 1; lastErr = new Date();
+      if (e && (e.code === 'revoked' || e.code === 'not_granted')) stopped = true;
+    } finally {
+      busy = false; $('refreshBtn').disabled = false;
+      nextLive = Date.now() + LIVE_MS;
+      renderLive(); if (doRoad) { renderRoadmap(); renderPanels(); }
+    }
+  }
+
+  function renderRoadmap() {
+    if (!phases.length) return;
+    let all = 0, allW = 0, mvp = 0, mvpW = 0;
+    for (const p of phases) {
+      const w = Number(p.weeks) || 0, mw = Number(p.mvp_weeks) || 0, pr = clamp(p.progress);
+      all += w * pr; allW += w; mvp += mw * pr; mvpW += mw;
+    }
+    const a = allW ? all / allW : 0, m = mvpW ? mvp / mvpW : 0;
+    $('mAll').textContent = pct(a); $('bAll').style.width = a + '%';
+    $('mMvp').textContent = pct(m); $('bMvp').style.width = m + '%';
+    $('sAll').textContent = 'من إجمالي حوالي ' + allW + ' أسبوع شغل مقدَّر';
+    $('legendWeeks').textContent = 'المشروع ≈ ' + allW + ' أسبوع · الـ MVP ≈ ' + mvpW + ' أسبوع';
+    const cur = phases.find((p) => p.status === 'active') || phases.find((p) => p.status !== 'done') || phases[phases.length - 1];
+    if (cur) {
+      $('lCur').textContent = 'المرحلة الحالية: ' + cur.code;
+      $('mCur').textContent = pct(clamp(cur.progress)); $('bCur').style.width = clamp(cur.progress) + '%';
+      $('sCur').textContent = cur.name;
+    }
+    const track = $('track'); track.replaceChildren();
+    const lastMvp = [...phases].reverse().find((p) => Number(p.mvp_weeks) > 0);
+    for (const p of phases) {
+      const s = el('div', 'seg' + (p.status === 'done' ? ' done' : '') + (lastMvp && p.code === lastMvp.code ? ' mvp-end' : ''));
+      s.style.flex = String(Number(p.weeks) || 1);
+      s.title = p.code + ' — ' + p.name + ' — ' + pct(clamp(p.progress)) + '%';
+      const fill = el('i'); fill.style.width = clamp(p.progress) + '%'; s.append(fill, el('span', null, p.code));
+      track.append(s);
+    }
+    const list = $('phases'); list.replaceChildren();
+    for (const p of phases) {
+      const r = el('div', 'row ' + (p.status || 'pending'));
+      const title = el('div');
+      title.append(el('span', 'title', p.name));
+      if (Number(p.mvp_weeks) > 0) title.append(el('span', 'mvpflag', 'ضمن الـ MVP'));
+      if (p.provisional) title.append(el('span', 'prov', 'مؤقت'));
+      if (p.delivers) { const d = el('div', 'note', p.delivers); d.style.gridColumn = 'auto'; title.append(d); }
+      const right = el('div', 'right');
+      const top = el('div', 'top');
+      top.append(el('span', 'pill ' + (p.status || 'pending'), STATUS[p.status] || STATUS.pending), el('span', 'num', pct(clamp(p.progress)) + '%'));
+      const bar = el('div', 'bar'); const f = el('i'); f.style.width = clamp(p.progress) + '%'; bar.append(f);
+      right.append(top, bar);
+      r.append(el('div', 'code', p.code), title, right);
+      if (p.note) r.append(el('div', 'note', p.note));
+      if (Array.isArray(p.measures) && p.measures.length) {
+        const ms = el('div', 'measures note');
+        for (const mm of p.measures) {
+          const d = el('div');
+          d.append(el('span', null, mm.label), el('span', 'num', pct(clamp(mm.pct)) + '%'));
+          ms.append(d);
+        }
+        r.append(ms);
+      }
+      list.append(r);
+    }
+  }
+
+  function renderPanels() {
+    const w = $('waiting'); w.replaceChildren();
+    if (!waiting.length) w.append(el('li', 'empty', 'مفيش حاجة مستنياك دلوقتي.'));
+    for (const item of waiting) {
+      const li = el('li', 'waiting-item' + (item.done ? ' done' : ''));
+      li.append(el('span', null, item.text));
+      if (item.needed_before) li.append(el('span', 'when', 'مطلوب قبل: ' + item.needed_before));
+      w.append(li);
+    }
+    const l = $('log'); l.replaceChildren();
+    if (!log.length) l.append(el('li', 'empty', 'مفيش تحديثات لسه.'));
+    for (const e of log) { const li = el('li'); li.append(el('span', 'when', fmtDate(e.at)), el('span', null, e.text)); l.append(li); }
+  }
+
+  $('refreshBtn').addEventListener('click', () => poll(true));
+  renderLive();
+  setInterval(() => {
+    if (db && !stopped && !busy && !document.hidden && Date.now() >= nextLive) poll(false);
+    else renderFreshness();
+  }, 1000);
+  (async () => {
+    db = window.claude && window.claude.use ? await window.claude.use('db') : null;
+    if (!db) { $('fData').textContent = 'NOT AVAILABLE IN THIS VIEW'; $('fDataSrc').textContent = '(sign in to read live status)'; $('refreshBtn').hidden = true; return; }
+    await poll(true);
+  })();
+})();
+</script>
+
+
+</body></html>

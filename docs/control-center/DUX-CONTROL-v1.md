@@ -158,3 +158,18 @@ OPEN OWNER QUESTIONS: SEC-1-ORDER, D-AGREE.
   page at that time; capabilities carried forward. Changes → new build + review delta. The live page (H1) stays until then.
 
 OPEN OWNER QUESTIONS: SEC-1-ORDER, D-AGREE, DUX-PREVIEW (visual OK for replacement).
+
+## 11. Owner visual review → narrow fix → conditional approval (17:48Z–18:06Z)
+
+- Owner visual review (OWNER-DUX-VISUAL-REVIEW-v1.md): architecture APPROVED; one required fix + one polish. Applied (752131a4…).
+- Independent delta review (DUX-PHASE2-DELTA-REVIEW-v1.md): **PASS**, 0 blocking, 1 medium (M1: owner line stayed green with Public
+  Booking ON · NOT AUTHORIZED), 3 low (L1 stale-critical / skew keep D6 green; L2 desktop table column; L3 O0/O2 wording) — L1–L3 not
+  applied (owner did not ask). M1 applied as a one-line delta (`|| r.book.tone === 'crit'`) → 90d566f1…; harness 67/67, 129/129; sent
+  back to the same reviewer for an addendum before publish.
+- Owner conditional approval (OWNER-DECISIONS-PI-INTERIM-OPS-DUX-v1.md §3): close DUX-PREVIEW as APPROVED only with delta PASS, 0
+  blocking, current-data smoke PASS, owner decisions reconciled, rollback recorded; then publish → verify live data contract →
+  post-publish independent smoke check.
+- Rollback reference (read 18:05Z, immediately before replacement): live version `1791389844-7b5f`, content 47,108 bytes, sha256
+  `6cfa4f5df87c08060d8cdc47c249db5f28fadfb48dd06590631919d7e0d4124d`, copy committed at `dux/rollback/live-1791389844-7b5f.html`.
+  Note: the 17:21Z-era record said 46,557 B / 30585165… for the same version id; today's read through the artifact read action
+  returns 47,108 B. The rollback uses exactly today's read copy.
