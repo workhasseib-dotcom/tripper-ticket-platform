@@ -450,3 +450,9 @@ OPEN OWNER QUESTIONS: none.
 - Routed: engine REST / widget prices generic child_seats at EUR 2 × seats × legs whenever the rule loads (owner awareness); G4 typed fields
   + parity (seats > 0 → ENGINE_PRICE_MISMATCH until G4 successor; gate before G4 SHADOW); Operations projector typed view; Phase D G2 rows.
 - SEC-1 lane: Phase A read-only SSH session from ~22:58Z (≥ 20 min after its previous session).
+
+## 34. Owner typed-seat review directive (~23:04Z)
+
+- Recorded (OWNER-DIRECTIVE-TYPED-SEATS-REVIEW-v1.md). Lane C continues unchanged: BUILD → TEST → FREEZE → STOP. Gate items added:
+  TYPED_DRIVER_SEAT_PROJECTION (hard, before TB ON / PUBLIC ON), G4-TYPED-SEATS and LEGACY-GENERIC-SEAT-NOT-AUTHORITATIVE (before G4
+  SHADOW). The directive's §4 list is the mandatory Lane E checklist for booking-seats-frozen-*.
