@@ -1,8 +1,42 @@
-# SEC-1-READONLY-REVIEW-ORDER-v2 — owner-authorized (SENT)
+# SEC-1-READONLY-REVIEW-ORDER-v2 — owner-authorized
+
+Delivery: first dispatch 17:29Z (routine text only) STOPPED by the lane — no durable provenance. Re-dispatched with repo / commit /
+path / sha256 provenance (see SEC-1-PROVENANCE-v1.md). The lane verifies this file's sha256 before any Production SSH access.
 
 Authority: OWNER-DECISIONS-D-AGREE-SEC1-v1.md §2 (SEC-1-ORDER Option A, 2026-10-07 ~17:25Z). Supersedes v1 (f4cd814, never sent):
 v1 items kept as Part A; owner scope added as Part B. Target: read-only lane (not Lane E). Independent; does not delay
 PI / REGION-S1 / A2 unless a genuine critical safety blocker is found.
+
+## Authorized boundaries (owner, verbatim lists; provenance correction 2026-10-07 ~17:48Z)
+
+ALLOWED:
+- read-only Production inspection over SSH
+- security controls
+- authorization / capability boundaries
+- exposed endpoints
+- secret-handling patterns
+- PII / privacy boundaries
+- logging / audit behavior
+- deployment / runtime security assumptions
+- A1–A5 / B1–B8 checks
+- upload_files subscriber / customer check
+- findings, severity and Public Booking blockers
+- one Control Center / dashboard event after completion
+
+NOT AUTHORIZED:
+- Production writes
+- configuration changes
+- secret rotation
+- permission changes
+- firewall / server changes
+- plugin install / remove
+- destructive testing
+- remediation implementation
+- printing secrets or personal data
+
+Anything that cannot be verified read-only is reported as NOT VERIFIED.
+
+## Order text
 
 ```
 OWNER-AUTHORIZED — SEC-1 READ-ONLY SECURITY REVIEW (v2). EVIDENCE GATHERING AND ASSESSMENT ONLY.
