@@ -95,3 +95,16 @@ A2 freezes only after OD-INFANT-COUNT.
 - Impact if deferred: A2 cannot freeze. A1, PI, B1, C and seats are unaffected.
 
 OPEN OWNER QUESTIONS: OD-INFANT-COUNT.
+
+## 5. Dispatches (delegated-authority envelope on each; PRODUCTION: NO)
+
+| Fires (UTC) | Trigger | Lane | Assignment |
+|---|---|---|---|
+| 14:39 | trig_01QrTx5ZS9tC3XDQjEHL4UdE | Lane B | Track C: fill OD-PERMIT-INTERIM verbatim; apply Lane E lows G5-L1..L3 (event booking-e-review-g5-lows-20261007T143506Z, published 14:35Z); freeze → Lane E c9fd8930..S2 |
+| 14:40 | trig_01WE35KgokMdBWCaVHqMDdDM | Lane E | Independent review of the A3 luggage boundary (event vehicle-a3-boundary-20261007T143454Z, Lane C, read-only) incl. combined A3-backend + seat add-ons successor proposal |
+| 14:40 | trig_01FTLQufNLMz7myUXr6peeyp | Lane C | PI read-only preparation on 5048bc0f (paths, tests, minimal plan); code only on the Lane E-accepted A1 SHA |
+
+Lane C A3 boundary (14:34Z, read-only, for Lane E): A3 backend = T1 + TransferIntakeValidation successor reading the A2 provider,
+fail closed on over-capacity or undeclared luggage; G4 DEPENDENCY = fail-closed validator + priced smallest-larger upgrade +
+T1Handoff luggage. Noted risks routed: T1-form bypass (A3), live capacity meta unverified (A2 read-only verify), "Comfort up to 6" /
+COACH_17_35 labels (A2 / G4), T1 Comfort 2A+2C security path (A2, superseded by "capacity wins").
