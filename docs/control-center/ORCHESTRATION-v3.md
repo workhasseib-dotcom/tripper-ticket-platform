@@ -363,3 +363,17 @@ OPEN OWNER QUESTIONS: none.
 - sec1-f02-contain-result-20261007T210118Z PASS (details: OWNER-AUTHORIZATION-SEC1-F02-PHASE2-v1.md, Result). Lock closed; Production
   state = ONE AUTHORIZED WRITE (SEC1-F02) since W-PHASE4-1; transfer runtime unchanged.
 - New owner item SEC1-F02-CLASSIFY (private classification). Lane E R74 review still running (since ~20:51Z).
+
+## 24. Round 21:19Z — R74 REVIEW_GO_CONDITIONAL → A3 dispatched
+
+- booking-e-review-r74-20261007T211655Z: REVIEW_GO_CONDITIONAL (0 blocking / 2 conditions / 3 low) on be70a720. Owner rule exact
+  (no_region checked first; 74 moved to no_region only; 62–73, codes and contract fields identical; malformed block → whole file
+  untrusted). Owner tests 1–8 re-run PASS; test 9 satisfied for this freeze's scope. Full reproduction green (regression 13,967).
+  - R74-C1 (hard gate on the PI-lift successor): keep no_region ids non-auto (REQUEST_ONLY even if a rate exists).
+  - R74-C2 (G4 successor): id-map RS-MARSA-N/S → canonical posts by code, never 74; runtime re-probe preview vs T1 for 74 + canonical
+    N/S before G4 SHADOW.
+  - Lows: L1 no_region shape strictness; L2 test depth; L3 a Marsa tag on 74 still counts as a second published carrier → canonical
+    North / South become ambiguous → REQUEST_ONLY (safe direction; changing it would be an owner semantics choice — not raised now
+    because G3's marsa step never tags 74). INFO: MariaDB 11.4.12 vs 11.4.13 citation → reconcile in Phase D.
+- A3 (luggage, backend) dispatched to Lane V on be70a720 (trig_01GEwfe3Hmdd7SyuV7tZpet8): owner capacities Sedan 3 / Comfort 4 /
+  Minivan 8 / Minibus 16 / Coach 40; hard; OD-LUGGAGE-ABSENT A; never priced; A3-M1..M3 + L1..L3; G4 parts = dependencies only.
