@@ -6,7 +6,7 @@
  "baseline_provenance": "OWNER DIRECT — \"SYSTEM FEATURE COMPLETION BASELINE v1\" (chat, 2026-10-07), recorded 2026-10-07T16:03:00Z",
  "change_rule": "progress_pct changes only on evidence (implementation freeze, independent review, gate acceptance, verified Production evidence, owner-approved completion, authoritative Control Center records); each change appends history {at, from, to, reason, ref}; insufficient evidence → keep last evidence-supported value; no invented precision",
  "writer": "Travel OS only",
- "updated_at": "2026-10-07T16:23:00Z",
+ "updated_at": "2026-10-07T16:47:00Z",
  "count": 45,
  "features": [
   {
@@ -361,21 +361,21 @@
    "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
    "progress_pct": 85,
    "state": "REVIEW",
-   "status_summary": "S1 REVIEW_GO_CONDITIONAL; S2 d5929855 FROZEN (exactly 16) in Lane E review; S3 needed for OD-MARSA-74 (post 74 rows out of the auto-priced set)",
+   "status_summary": "S2 d5929855 REVIEW_GO_CONDITIONAL (0/1/3): exactly 16 deactivations verified; owner Marsa prices exact; condition = reviewed S3 (OD-MARSA-74) before W-RATES — S3 being finished by Lane F",
    "critical_path": true,
    "order": 9,
    "delta_vs_baseline": 0,
    "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
-   "updated_at": "2026-10-07T16:23:00Z",
+   "updated_at": "2026-10-07T16:47:00Z",
    "source_refs": [
     "ctl-owner-feature-baseline-v1-20261007T1603Z"
    ],
    "reconciliation": {
-    "at": "2026-10-07T16:23:00Z",
+    "at": "2026-10-07T16:47:00Z",
     "proposed_current_pct": 85,
     "proposed_change": "none",
-    "basis": "no sufficient new evidence",
-    "method": "OD-FEATURE-PCT-METHOD (evidence-based, whole %)"
+    "basis": "conditional review — S3 must land before the scope is complete; no % change until S3 REVIEW_GO",
+    "method": "OD-FEATURE-PCT-METHOD"
    },
    "history": [
     {
