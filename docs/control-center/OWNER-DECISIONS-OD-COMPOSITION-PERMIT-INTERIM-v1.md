@@ -1,0 +1,97 @@
+# Owner decisions — OD-COMPOSITION + OD-PERMIT-INTERIM (v1)
+
+Recorded: 2026-10-07T14:36Z (UTC) · Controller (Travel OS) · Authority: owner message "OWNER DECISIONS — OD-COMPOSITION +
+OD-PERMIT-INTERIM" (chat, 2026-10-07). Both decisions are authoritative owner decisions and are CLOSED. Production: NO.
+Dashboard event: ctl-owner-od-composition-permit-interim-20261007T1436Z.
+
+## 1. OD-COMPOSITION — CLOSED (approved with clarification)
+
+Independent maximums. "2A+1C" is a maximum boundary, never a required exact composition.
+
+| Category | adults max | children max | total max |
+|---|---|---|---|
+| Sedan (inside and outside the Red Sea) | 2 | 1 | 3 |
+| Comfort — inside the Red Sea | 3 | 1 | 4 |
+| Comfort — outside the Red Sea | 2 | 1 | 3 |
+| Minivan | — | — | 8 (approved total) |
+| Minibus | — | — | 16 (approved total) |
+| Coach | — | — | 40 (approved total) |
+
+Owner examples (acceptance tests for A2, verbatim intent):
+- 1A + 1C valid · 2A valid · 2A + 1C valid on Sedan / outside-Red-Sea Comfort
+- 3A NOT valid on Sedan / outside-Red-Sea Comfort
+- 1A + 2C NOT valid where the child maximum is 1 (a child does NOT take an adult place)
+- Security approval never overrides these limits.
+
+Minivan / Minibus / Coach: approved total capacity only. No adult / child composition rule exists; none may be invented.
+
+Controller note: the 14:12Z recommendation text ("a child may take an adult place") is superseded by the owner's clarification
+above — children are capped independently.
+
+Open remainder: the owner answer does not state how **infants** count (the 14:12Z question asked it). Raised as
+**OD-INFANT-COUNT** (§4). It blocks only the A2 freeze.
+
+## 2. OD-PERMIT-INTERIM — CLOSED (approved: REQUEST_ONLY with safe-handling guard)
+
+Until secure temporary passport handling AND the secure permit-export workflow are implemented and independently reviewed:
+
+1. Permit-route bookings are not instant-confirmed.
+2. They remain REQUEST_ONLY / manual Ops handling.
+3. No unapproved workaround may collect or store passport numbers or passport images.
+4. If the responsible authority requires passport number / image before issuing the permit: the booking stays pending; it does
+   not become dispatchable / executable; Ops never puts the sensitive data in booking notes, CRM free text, WordPress Media,
+   logs, public URLs or any other unapproved store.
+5. If a permit can legitimately be completed without passport data, Ops may continue the manual permit process using the
+   approved non-sensitive procedure.
+6. After both capabilities pass independent review, the normal G5 permit workflow takes over.
+
+REQUEST_ONLY is not permission to bypass the security / data-handling requirements manually.
+
+## 3. Controller consequences (no new rule; implementation of the two decisions)
+
+### 3.1 Runtime conflict found — new W-RUNTIME blocker PI (permit-interim gate)
+
+The reviewed runtime lineage (G1 5048bc0f) implements owner contract v3 §16 / PB-DELTA-DUAL-STATUS D5 and D-A:
+a permit-route booking (leaving the Red Sea operating zone, or D-A unresolved-region fallback) is customer **AUTO_CONFIRMED** +
+ops **PENDING_PERMIT**. The read-only baseline (06 Oct 22:08Z) also showed live locations 75–78 (Sharm El Sheikh, Cairo, Luxor,
+Aswan hotel zones) falling to the D-A fallback. Deployed as-is at W-RUNTIME, those bookings would be instant-confirmed, which
+OD-PERMIT-INTERIM now forbids.
+
+Determination: **PI — permit-interim runtime gate** is added as a W-RUNTIME blocker.
+
+- When the permit requirement is derived (D5 leaving zone, or D-A fallback) → customer status **REQUEST_ONLY / OPS_CONFIRMATION**
+  (existing value, existing customer messaging; no new UX), ops status PENDING_PERMIT, not dispatchable (G1 guard unchanged).
+- Fail-closed: the gate is ON in code; no admin toggle. Removing it is a separate reviewed successor after the secure passport
+  handling and secure permit export pass independent review (owner point 6).
+- Security-only cases (no permit requirement) and capacity rules are untouched.
+- Contract v3 §16 permit case, D-A ("never REQUEST_ONLY for that reason alone") and T10 customer AUTO_CONFIRMED are suspended
+  for NEW permit-route bookings while the gate is ON — by the owner's later explicit rule ("Permit-route bookings must not be
+  instant-confirmed"). Controller reading: a D-A fallback booking is a permit-route booking (it carries PENDING_PERMIT). Recorded
+  openly; the owner may object, it does not block.
+- Writer: Lane C (author of the G1 lineage, D-A and T10). Sequencing: one successor on top of the **Lane E-accepted A1** candidate
+  (A1 changes booking-status ownership and the T1 call sites — same area, so serial, never parallel). Reviewer: Lane E.
+- Exposure now: the 06 Oct baseline shows **public Transfer Booking OFF**. Re-verified at the W-RUNTIME pre-flight. If found ON
+  before PI is deployed → STOP and owner (no instant confirmation of permit routes).
+
+### 3.2 Track C (G5 docs successor, Lane B)
+
+The OD-PERMIT-INTERIM text fills the OWNER INPUT placeholder verbatim; the Ops runbook procedure in docs 14–16 states points 3–5
+(no unapproved store; pending + not dispatchable when the authority requires passport data; non-sensitive procedure allowed).
+Freeze condition: interim text in + the 3 Lane E lows applied (event booking-e-review-g5-lows-<UTC>) → freeze → Lane E
+(range c9fd8930..successor). Phase D runbook carries the same text.
+
+### 3.3 Track A2 (capacity / composition)
+
+Rule fully specified by §1 except infants. A2 starts after A1 is accepted (serial queue on T1: A1 → PI → A2 → seat add-ons).
+A2 freezes only after OD-INFANT-COUNT.
+
+## 4. OWNER DECISION REQUIRED — OD-INFANT-COUNT
+
+- Context: OD-COMPOSITION fixes adult and child maxima; the booking form also carries infants. How infants count is not stated.
+- Decision: do infants count toward the child maximum and the total?
+- Option A: yes — an infant counts as a child (Sedan 2A+1 infant valid; 2A+1C+1 infant not valid).
+- Option B: no — infants do not count toward capacity.
+- Recommendation: A (conservative: a vehicle is never over-filled; consistent with seat add-ons counting infants as seated).
+- Impact if deferred: A2 cannot freeze. A1, PI, B1, C and seats are unaffected.
+
+OPEN OWNER QUESTIONS: OD-INFANT-COUNT.
