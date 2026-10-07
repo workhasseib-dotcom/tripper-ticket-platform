@@ -14,6 +14,8 @@ Scope: design only, plus a **narrow live-page hotfix H1** (§9) prepared as file
 | `OWNER-CORRECTION-SEDAN-SEATING-DASHBOARD-v1.md` §5–§9 (owner 15:51Z) | owner additions |
 | `DUX-PHASE1-REVIEW-v1.md` (commit e3d011a) | review findings B1–B5, M1–M11, L1–L12 |
 | Controller decisions (a)–(f) of the v2 dispatch | the decisions applied in this document |
+| `OWNER-DECISIONS-DUX-V2-FEATURES-v1.md` (owner 16:00Z, commit bcff44f) | OD-DUX-SHADCN = A (closed); the SYSTEM FEATURE COMPLETION requirement; the Phase 2 gate sequence |
+| `SYSTEM-FEATURE-COMPLETION-BASELINE-v1.md` + `FEATURE-REGISTRY.json` (commit cd7426f) | owner baseline, 45 modules; the source of truth for §2.5 / §3.10 / §4.6 |
 
 **Inputs, pinned by document version and not by scratch path (L1)**
 
@@ -23,6 +25,7 @@ Scope: design only, plus a **narrow live-page hotfix H1** (§9) prepared as file
 | `status/current` (primary) | document version **527**, `updated_at` 2026-10-07T15:51:00Z, read-only |
 | `status/current` (comparison) | version 522 (15:36:12Z) |
 | Events | the latest 60 by `at`, as of 15:11Z, read-only |
+| Feature mirror | collection `features` (45 documents, each version 1) and `status/current.feature_registry` (document version 530, 16:04:00Z), read-only |
 
 ---
 
@@ -38,7 +41,7 @@ Scope: design only, plus a **narrow live-page hotfix H1** (§9) prepared as file
 | M1 | Critical slot fires on "unknown during window" | Clause dropped. Red only for a current unsafe mutation or an unclassified fresh report (§3.1). Unreachable data uses DATA FRESHNESS plus `LAST KNOWN` chips. | §3.1, §3.7 |
 | M2 | SYNCED green has no freshness gate | `HEALTHY` is green only when `control_sync.updated_at` is within `control_sync.confirm_within_minutes` (default 120). Otherwise neutral `HEALTHY · as of <age>`. | §3.2 |
 | M3 | Privacy | `production_lock.last_window.authorized` is never rendered. Rendering is an allow-list (§5.3). The preview snapshot is built from the same allow-list, followed by an automated PII scan. | §5.3, §8.3 |
-| M4 | shadcn "foundation" reading | Two options are described with their trade-offs. **Default: A, patterns only**, pending the owner's answer. | §6 |
+| M4 | shadcn "foundation" reading | **Closed by the owner: OD-DUX-SHADCN = A** (16:00Z). Lightweight HTML/CSS/JS, no React or Tailwind. shadcn/ui is a reference for structure, accessibility, state/interaction and spacing/hierarchy. | §6 |
 | M5 | Stale count classification hard-coded | `tier` comes from data. The at-rest exclusion never applies to `tier = critical`. The transitional rule is labelled as a UI rule. WAITING_OWNER is treated like HOLD (waiting by design). | §3.9 |
 | M6 | Live read path first exercised live | The preview stubs `window.claude.use('db')` with the same API shape. Fault injection covers throw, slow and revoked. Revoked maps to `NOT AVAILABLE · access revoked`. The post-publish check is a field-by-field list, with a 15-minute rollback trigger. Contract and capability stay unchanged and are recorded. | §8.1, §8.2 |
 | M7 | Checklist gaps | New fixtures `#reported`, `#conflict`, `#sync-stale`, `#revoked`, `#owner-stale`, `#owner-unreconciled`, `#skew`, `#legacy`. New checks for 200 % zoom, Dynamic Type, announcement chatter and roadmap visual regression. | §8.2 |
@@ -58,6 +61,8 @@ Scope: design only, plus a **narrow live-page hotfix H1** (§9) prepared as file
 | L10 | Collapsed roadmap hides `مستني منك` | The roadmap summary carries the count: `Roadmap · مستني منك (7)`. The owner area also links to it (controller decision b). | §2.1, §4.2 |
 | L11 | Font-weight trim alters roadmap | Weights 400/500/600/700 are kept for Plex Sans Arabic (roadmap). Latin and Mono are trimmed only where unused. Covered by a regression check. | §5.4, §8.2 |
 | L12 | `role=status` on the whole status grid | A single dedicated, throttled announcer node. Ages are outside any live region. | §5.2 |
+| **OWN-16:00 §3** | SYSTEM FEATURE COMPLETION section required to PASS | New section below PATH TO LIVE, outside the six-question viewport. Built on the persisted registry (45 modules). It shows CURRENT `progress_pct`, with BASELINE and history in the drill-down. Group filter chips, critical first, "Show all features". A sortable, filterable matrix on desktop. The UI never computes or estimates a percentage; null renders NOT BASELINED. It is visually and semantically separate from the ROADMAP COMPLETION ESTIMATE. | §2.5, §3.10, §4.6, §7.6, §8.2 |
+| **OWN-16:00 §6** | Phase 2 gate sequence | The plan follows the owner's sequence exactly | §8.1 |
 
 ---
 
@@ -87,6 +92,7 @@ Scope: design only, plus a **narrow live-page hotfix H1** (§9) prepared as file
 | 2 | **Owner action** | One of the following: **NEEDS YOUR DECISION (n)**, one line per item (id · short title · `BLOCKING` / `non-blocking` · blocks), at most 2 lines then "+n more", each with a 44 px toggle that opens the question, options and recommendation. **NO OWNER ACTION REQUIRED** (small, green). Or a fail-safe state (§4.2). Beneath it, a small link: `Long-term Travel OS items: 7 ▸` (into Roadmap). | ⑤ Owner decision needed? |
 | 3 | **Active now** | 4–6 compact rows from `orchestration.active_now` (code · label · state word · lane · age), non-interactive. "+n more ▸" opens All workstreams. | ④ Active now? |
 | 4 | **Path to live** | Wrapping chain A1 → PI → REGION-S1 → A2 → A3 → Seats → W-RUNTIME → W-RATES → G4 SHADOW → PUBLIC ON. Each pill shows the stage and its state word. The next gate is outlined (`aria-current="step"`). Tapping a pill opens its note. | ⑥ (detail) |
+| 4a | **SYSTEM FEATURE COMPLETION** · `نسبة اكتمال مكونات النظام` | Group filter chips, then up to 6 critical-path modules as compact rows (bar · CURRENT % · state · status), then **Show all features (45)**. Full rules in §2.5 / §3.10. It sits below Path to live, so it never displaces the six questions. | none (module completion) |
 | 5 | **Collapsible**, in this exact order: **Warnings (n)** · **Stale workstreams (n)** · **All workstreams (n)** · **Evidence** · **History** · **Roadmap** · **Technical details** | Warnings: critical stale first, then skew, then unreconciled owner items and other warnings. Evidence: Step15 gates, plus the group **Production history (known / completed)**. History: events plus `control_sync.history[]` plus the Production history group. Roadmap: the Arabic RTL section with its summary `Roadmap · ROADMAP COMPLETION ESTIMATE · مستني منك (7)`. | none |
 
 There is no band between Owner action and Active now (M11a). A critical stale item surfaces as DATA FRESHNESS subtext `1 critical stale ▸` (linking to Warnings), and the Warnings summary shows its count.
@@ -128,6 +134,58 @@ With the green line instead of the card, the owner block is 32 px and all 6 Acti
 - One line sits under the meters: `تقدير مرجَّح بأسابيع الشغل المخطَّطة — مش نسبة اكتمال النظام، ولا جاهزية الترانسفير أو الإنتاج أو الحجز العام` + `ESTIMATE WEIGHTED BY PLANNED WEEKS · NOT SYSTEM COMPLETION, TRANSFER, PRODUCTION OR PUBLIC BOOKING READINESS`.
 - The computation and the `phases` / `board` data shapes are unchanged.
 - No roadmap percentage appears in sections 0–4 or next to PRODUCTION or PUBLIC BOOKING. The collapsed Roadmap summary carries no percentage.
+
+### 2.5 SYSTEM FEATURE COMPLETION section (owner 16:00Z §3)
+
+**Purpose.** Per module: how complete is it now (CURRENT `progress_pct`), against the owner's baseline, and why. This is a different measure from the P0–P15 **ROADMAP COMPLETION ESTIMATE**:
+
+- different title (`SYSTEM FEATURE COMPLETION` / `نسبة اكتمال مكونات النظام`) and placement (after Path to live; the roadmap stays a collapsible further down)
+- different bar style (§5.4)
+- a one-line note: "Owner-approved module estimates, changed only on evidence. Not the roadmap estimate."
+- **no aggregate or average percentage anywhere**
+
+**Mobile (< 900 px)**
+
+1. Section heading: `SYSTEM FEATURE COMPLETION` plus the Arabic subtitle, then `reconciled <age>` from `feature_registry.reconciled_at`.
+2. Filter chips in one horizontally scrollable row (inside its own `overflow-x:auto` container, so the page never scrolls sideways): **ALL · TRANSFER · OPERATIONS · COMMERCIAL · CRM · AI · INTEGRATIONS · SECURITY · FRONTEND · RELEASE / PRODUCTION**. Each chip shows its count, which the UI counts itself.
+3. Default state (ALL, collapsed): the first **6** modules in sort order (§3.10). Then a button **Show all features (45)**, which expands the full list for the active filter. Selecting a group chip shows all modules of that group, with critical first.
+4. Each row, compact (≈ 64 px): the feature name with a `CRITICAL PATH` tag if applicable, a bar, the CURRENT % (or `NOT BASELINED`), the state word, and one line of `status_summary` clamped to 1 line with `dir="auto"`. Example:
+
+   ```
+   Vehicle Category Architecture        CRITICAL PATH
+   [██████░░░░] 60%   BASELINE   = baseline
+   ‏التحليل والقرار انتهوا؛ A1 الآن في البناء/المراجعة.
+   ```
+
+5. Tapping the row (a `<details>`, 44 px summary) opens the drill-down:
+   - CURRENT % and BASELINE %, with `delta_vs_baseline` as stored
+   - `baseline_status` (verbatim, `dir="auto"`) and the full `status_summary`
+   - `state`, then `group` with "(proposed)" when `group_assignment` says PROPOSED
+   - `last_change_reason`, `updated_at`, `source_refs[]`
+   - `reconciliation` {at, proposed_current_pct, proposed_change, basis}
+   - **History trail**, newest first: `at · from → to · reason · ref`
+   - Source: `registry_ref`
+
+**Desktop (≥ 900 px)**
+
+A matrix in `<table>` (inside its own `overflow-x:auto`) with the same filter chips plus a text filter (`<input id="featFilter">`, matching name and id).
+
+| Column | Notes |
+|---|---|
+| Module | name + CRITICAL PATH tag |
+| Group | "(proposed)" suffix |
+| Current | bar + % |
+| Baseline % | none |
+| Δ vs baseline | stored value |
+| State | none |
+| Status | `status_summary`, `dir="auto"`, 2-line clamp |
+| Updated | age |
+
+- Sortable headers: `<button>` inside `<th aria-sort>`, for Module, Group, Current, Δ and Updated. The default sort is §3.10.
+- Each row expands (a disclosure button in the first cell) to the same drill-down as mobile.
+- The filter and sort choice per viewer are kept in `localStorage`, wrapped in try/catch, and are a convenience only.
+
+**Bidi.** `feature_name` is LTR. `baseline_status` and `status_summary` mix Arabic and English, so each renders in its own element with `dir="auto"`, `unicode-bidi: plaintext` and `text-align: start`. The font stack is Plex Sans Arabic first, which also covers Latin. Codes such as `A1` and `G3 S1` stay in logical order inside the Arabic runs.
 
 ---
 
@@ -248,6 +306,26 @@ Subtexts: `n future-dated` (B5) and `n critical stale ▸` (§3.9).
 - **The at-rest exclusion never applies to `tier === "critical"`.** Critical stale items appear first in Warnings and as DATA FRESHNESS subtext.
 - **Count today (version 527, transitional rule):** stale = 13. At rest = 10 (uoi1, theme, content_os, p14j, os2–os4, inquiry, os0, os1). Counted = **3**: transfer, core, geo.
 
+### 3.10 SYSTEM FEATURE COMPLETION rendering rules
+
+| Rule | Behaviour |
+|---|---|
+| **Value shown** | `progress_pct` (CURRENT) exactly as stored, integer 0–100 |
+| null | **NOT BASELINED**: an empty dashed bar and no number. Never 0 %, never estimated. |
+| Not an integer in 0–100 | **VALUE INVALID** (amber), no bar, plus a Warnings entry |
+| **No computation** | The UI never computes, rounds, averages or estimates a percentage. There is no total and no group roll-up. `delta_vs_baseline` is shown **as stored**. |
+| Delta consistency check (display only) | If `progress_pct − baseline_pct ≠ delta_vs_baseline` (both numbers present), add an amber tag `DELTA MISMATCH`. The stored delta is still shown. |
+| Trail check | If `history` is empty, or its newest entry's `to` ≠ `progress_pct`, add an amber tag **UNTRACED CHANGE**. A % change must always have a history entry (owner §3). |
+| Delta display | `+n vs baseline` ▲ / `−n vs baseline` ▼ / `= baseline`. Always neutral colour, because decreases are legitimate. |
+| Bar colour | Neutral accent for every value. It is **not** semantic: no green at 90 %, no red at 25 %. Completion is not a health state. |
+| `state` | Shown verbatim as a neutral chip (today `BASELINE` for all 45) |
+| **Sort (default)** | `critical_path === true` first, then `order` ascending. The registry has no separate "current" flag; the critical-path set is the current launch scope. |
+| Group | Must be one of `feature_registry.groups`. Any other value goes to an `UNGROUPED` bucket with a Warnings entry, and is never silently re-grouped. |
+| Mirror completeness | The UI counts the `features` documents. If the count ≠ `feature_registry.count`, show `MIRROR INCOMPLETE n / m` (amber) in the heading. |
+| Freshness | Shown as `reconciled <age>` from `feature_registry.reconciled_at`. There is no colour rule, because registry values change on evidence, not on time. Future-dated values follow §3.8. |
+| Missing mirror | `feature_registry` absent, or 0 documents: "Feature registry not yet mirrored". No rows. |
+| Placement guard | No feature percentage in sections 0–4 or next to PRODUCTION / PUBLIC BOOKING. The module "Public Booking ON readiness" appears only inside this section. |
+
 ---
 
 ## 4. Data contract — one canonical source per answer
@@ -265,6 +343,7 @@ Subtexts: `n future-dated` (B5) and `n critical stale ▸` (§3.9).
 | Data freshness | timestamps listed in §3.7 + `freshness.*` windows | `freshness` **new (optional)** |
 | Stale | `workstreams.*` + `workstreams.*.tier` / `at_rest` | `tier` / `at_rest` **new** |
 | Roadmap | `phases`, `board/summary`, `waiting`, `log` | unchanged |
+| System feature completion | **source of truth:** `docs/control-center/FEATURE-REGISTRY.json` (repo, reviewed history) · **mirror:** collection `features` (one document per `feature_id`) + `status/current.feature_registry` (meta) | exist (16:04Z); §4.6 |
 
 ### 4.2 Owner decisions (B1; controller decisions a, b)
 
@@ -331,13 +410,62 @@ The enum values above are **hypothetical**; Travel OS assigns them. Readers that
 
 `production.safety_state`, `production.safety_as_of`, `production.history[]` (`{id, at, kind, result, summary, record}`, with no personal names), `workstreams.<k>.production_mutation_at`, `workstreams.<k>.tier` (critical | supporting | archived), `workstreams.<k>.at_rest` (bool), and optionally `freshness.{expect_write_within_minutes, safety_confirm_within_minutes, owner_confirm_within_minutes, path_confirm_within_minutes}` and `control_sync.confirm_within_minutes`.
 
+### 4.6 Feature registry (owner 16:00Z §3; persisted 16:03Z)
+
+**Source of truth.** `docs/control-center/FEATURE-REGISTRY.json` (commit cd7426f), with the human record `SYSTEM-FEATURE-COMPLETION-BASELINE-v1.md` beside it.
+
+- Top level: `registry, version, semantics, baseline, baseline_provenance, change_rule, writer ("Travel OS only"), updated_at, count, features[]`.
+- Every change is a reviewed commit, so the git history is the audit trail of the file.
+
+**Dashboard mirror** (written only by Travel OS; read by the page; the page's db rule stays read view / write owner):
+
+| Path | Content |
+|---|---|
+| `features/{feature_id}` | One document per feature: the file entry verbatim plus `registry_ref` ("FEATURE-REGISTRY.json sha256 … (commit …)") |
+| `status/current.feature_registry` | Meta: `title` "SYSTEM FEATURE COMPLETION", `title_ar` "نسبة اكتمال مكونات النظام", `groups[]` (9), `semantics`, `baseline`, `collection` ("features"), `count`, `reconciled_at`, `reconciliation`, `source_of_truth` (file sha256 + commit), `writer`, `updated_at` |
+
+Per-feature record:
+
+| Kind | Fields |
+|---|---|
+| identity | `feature_id`, `feature_name`, `group`, `group_assignment` ("PROPOSED by controller …"), `order`, `critical_path` |
+| values | `baseline_pct`, `baseline_status` (owner text, verbatim), `progress_pct` (CURRENT, integer 0–100 or null), `delta_vs_baseline`, `state` |
+| trace | `status_summary`, `last_change_reason`, `updated_at`, `source_refs[]`, `reconciliation {at, proposed_current_pct, proposed_change, basis}`, `history[] {at, from, to, reason, ref}`, `registry_ref` |
+
+**History trail (per change).** Each change of `progress_pct` appends `{at, from, to, reason, ref}` to `history[]`, in the file and the mirror alike, and is never rewritten.
+
+- `from` is the previous value (`null` for the baseline entry).
+- `to` is the new value.
+- `ref` is the evidence reference (event id or record).
+
+The **same** commit updates `progress_pct`, `delta_vs_baseline`, `last_change_reason`, `updated_at` and `source_refs`. *Proposed additive field (optional):* `evidence_type` ∈ `FREEZE | INDEPENDENT_REVIEW | GATE_ACCEPTANCE | PRODUCTION_EVIDENCE | OWNER_APPROVED | CONTROL_CENTER_RECORD | BASELINE` on each history entry. The drill-down would show it as a label, so the evidence class is visible without parsing `reason`.
+
+**Change rule (Travel OS process, owner §3).**
+
+- A percentage changes only on evidence: implementation freeze, independent review, gate acceptance, verified Production evidence, owner-approved completion, or authoritative Control Center records.
+- Decreases are allowed when evidence invalidates an assumption.
+- With insufficient evidence, the last evidence-supported value stays.
+- Module scope or name never changes silently. A rename or regroup is a history entry with `field` noted in `reason`.
+
+**Write order.**
+
+1. Commit the file.
+2. Push it (`control_sync` HEALTHY, i.e. no local-only commits).
+3. Write the changed `features/{id}` documents and `status/current.feature_registry` (`updated_at`, `reconciled_at`, `source_of_truth`), in one batch.
+
+The mirror is never ahead of a durable file.
+
+**Page reads (Phase 2).** `db.collection('features').orderBy('order').get()` on the 60 s roadmap cadence, plus `feature_registry` inside the existing `status/current` read. No other new reads. H1 does not read features.
+
+**Groups.** The registry's controller-proposed assignment is used as-is (9 groups: RELEASE / PRODUCTION 8 · TRANSFER 8 · COMMERCIAL 8 · OPERATIONS 5 · SECURITY 5 · INTEGRATIONS 4 · AI 3 · FRONTEND 3 · CRM 1). The drill-down labels it "(proposed)".
+
 v1's top-level `owner_action`, `active_now`, `path_to_live` and `warnings`, and v1's `control_sync.since` / `last_push_attempt_at`, are **withdrawn**. Warnings are assembled by the UI from the rules in §3 (skew, conflicts, unreconciled items, critical stale), and `orchestration.warnings[]` is not needed.
 
 ---
 
 ## 5. Component map, accessibility, privacy
 
-### 5.1 Components (realisation per option A, §6)
+### 5.1 Components (plain HTML/CSS/JS; shadcn/ui as reference, §6)
 
 | UI element | shadcn pattern | Plain HTML/CSS realisation | Accessibility |
 |---|---|---|---|
@@ -352,6 +480,12 @@ v1's top-level `owner_action`, `active_now`, `path_to_live` and `warnings`, and 
 | Collapsibles | Accordion | native `<details><summary>` (44 px) | native semantics; no transition under reduced motion |
 | Skeleton | Skeleton | fixed-height blocks | `aria-hidden` |
 | Refresh | Button outline | `<button>` 44 × 44 | `aria-busy` on the status block while reading |
+| Feature filter chips | Toggle Group | `<div role="group" aria-label="Feature group">` of `<button aria-pressed>`, 44 px tall, in an `overflow-x:auto` row | selected state by `aria-pressed` + the printed word, not colour |
+| Feature row (mobile) | Card / Collapsible | `<details>` with a 44 px summary (name, bar, %, state, 1-line status) and a drill-down body | summary text reads "Vehicle Category Architecture, 60 percent, BASELINE, critical path" |
+| Feature bar | Progress | `<div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60" aria-label="…">`. For null: no `aria-valuenow`, `aria-valuetext="not baselined"`. | the % is always printed beside it |
+| Feature matrix (desktop) | Table | `<table>` with `<caption>`, `<th scope="col" aria-sort>` containing a `<button>`, a row disclosure `<button aria-expanded>` | sort announced via `aria-sort`; text filter has a `<label>` |
+| Show all features | Button | `<button aria-expanded aria-controls>` | count in the label |
+| History trail | Table / list | `<ol>` newest first | times as text, UTC + Cairo |
 
 ### 5.2 Live-region policy (L12)
 
@@ -368,6 +502,7 @@ v1's top-level `owner_action`, `active_now`, `path_to_live` and `warnings`, and 
   - `overnight.*`
   - any field not on the allow-list
 - Technical details shows `schema`, `updated_by`, `source_modes`, doc paths with sha256, and SHAs only.
+- Feature fields on the allow-list: the fields in §4.6 (identity, values, trace) and `feature_registry` meta. Nothing else from those documents is rendered.
 - Free text inside allow-listed fields is rendered as Travel OS wrote it. Travel OS's writer rule is to keep personal names and handles out of `status/current`. The Phase 2 PII scan (§8.3) flags violations before publish.
 
 ### 5.4 Tokens and fonts
@@ -377,23 +512,22 @@ v1's top-level `owner_action`, `active_now`, `path_to_live` and `warnings`, and 
 - **Idle dot** `--idle #74828c`, to be measured in Phase 2 on each surface it sits on (`--muted #e4eaed`, `--bg`, `--card`), with a ≥ 3:1 target (L5).
 - **Fonts:** Plex Sans Arabic keeps 400/500/600/700 (the roadmap CSS uses 500 and 700). Plex Sans and Mono are trimmed only to the weights the new LTR CSS uses (L11).
 - Tokens live on `:root`, with the guarded dark block, `[data-theme="dark"]`, and an explicit body background.
+- **Feature bar:** `--feat-bar` (accent at reduced chroma) on `--muted`, 6 px high, square ends. It is visually distinct from the roadmap's rounded 8 px `--accent` bar, so the two measures never look alike. NOT BASELINED is a dashed `--border` outline.
 
 ---
 
-## 6. shadcn/ui foundation: options (controller decision d; owner question pending)
+## 6. shadcn/ui — reference only (OD-DUX-SHADCN = A, CLOSED by the owner 16:00Z)
 
-| | **A. Patterns-only rebuild in plain HTML/CSS** (default) | **B. Bundled React + shadcn components** |
+The successor stays a **lightweight single-file HTML/CSS/JS page**, the same architecture as the live dashboard. There is **no React, no Tailwind, no build step and no third-party JS**. shadcn/ui is used as a **reference** for four things, all implemented in plain HTML/CSS:
+
+| shadcn reference | What is taken | Realisation here |
 |---|---|---|
-| What ships | One HTML file: hand-written CSS tokens using shadcn semantic names, native `<details>` / `<button aria-expanded>`, vanilla JS (the current page's model) | One HTML file with an inlined bundle: React + ReactDOM, shadcn component source (Card, Badge, Alert, Accordion, Collapsible), a primitive library (Base UI default since 2026-07-02, or Radix), and compiled Tailwind CSS. Built with a bundler into a single file, since the artifact CSP forbids other hosts. |
-| Third-party JS | 0 KB | React + ReactDOM, approx. 45 KB+ gzipped for the production builds, plus primitives and app code. **Not measured in this session**; Phase 2 would measure both. |
-| First paint on a mid/low-end Android | Immediate. No framework parse or hydration. | Bundle parse plus render before content. The skeleton state is longer. |
-| Accessibility | The page needs only disclosure, alert and status patterns. Native elements give keyboard and SR semantics, and §8.2 tests them. | Primitives give tested focus management and keyboard handling. That is valuable for menus and dialogs, which this page does not need. |
-| Reviewability | Readable source. The independent reviewer diffs plain HTML, CSS and JS (as for H1). | The reviewer must check the source repo **and** a minified bundle. The build pipeline itself needs review. Republishes by the controller need that pipeline. |
-| Maintenance | Edits are in-file. Same skills as today. | Dependency upgrades (React, Base UI or Radix, Tailwind), a build step and lockfile. |
-| Fit with "component foundation (adapted, accessible)" | Anatomy, tokens and patterns adopted; no shadcn code | Literal adoption of shadcn code |
-| Licence | MIT. A notice is needed only if any markup or class strings are copied verbatim. | MIT notices for shadcn, React, the primitives and Tailwind, carried in the bundle |
+| **Component structure** | Card (header / content / footer), Badge variants, Alert (title + description), Accordion / Collapsible, Toggle Group, Table, Progress, Skeleton, Separator anatomy | Semantic HTML with matching class names (`.card`, `.card-header`, `.badge`, `.alert`, `.alert-title`, …) |
+| **Accessibility** | Disclosure semantics, a single alert region, the progressbar role, sortable-table `aria-sort`, pressed toggles, visible focus ring | Native `<details>`, `<button aria-expanded / aria-pressed>`, `role="alert"` / `role="progressbar"`, `:focus-visible` with the `--ring` token |
+| **State / interaction** | Open/closed, pressed/selected, disabled, loading (skeleton), destructive vs default variants | CSS attribute selectors on `[open]`, `[aria-pressed="true"]`, `[aria-busy="true"]`; variants as modifier classes |
+| **Spacing / hierarchy** | Semantic token pairs (`background/foreground`, `card`, `muted`, `border`, `ring`, `destructive`), a 4 px spacing scale, `--radius` (0.5 rem), a restrained shadow scale (one level, owner card only) | `:root` tokens (§5.4) with the guarded dark block |
 
-**Default: A, until the owner answers.** Owner question (from the review, M4): *"shadcn/ui as the component foundation: OK to use its component anatomy, token names and accessibility patterns rebuilt in plain HTML/CSS inside the single-file dashboard (zero third-party JS), rather than bundling its React components?"* Recommended: yes (A).
+No shadcn source is copied. If any markup or class string were copied verbatim, the MIT notice would go into an HTML comment. Real shadcn components remain appropriate later for richer React surfaces such as Ops or CRM (owner §1); that is not part of DUX.
 
 ### 6.3 Toolchain notes carried from v1 §5 (corrections only)
 
@@ -428,7 +562,7 @@ v1's top-level `owner_action`, `active_now`, `path_to_live` and `warnings`, and 
 └───────────────────────────────────────────┘
 ```
 
-### 7.2 After: first viewport (one open owner decision, non-blocking)
+### 7.2 After: first viewport (15:51Z state, one open owner decision, non-blocking)
 
 ```
 ┌───────────────────────────────────────────┐
@@ -478,6 +612,7 @@ v1's top-level `owner_action`, `active_now`, `path_to_live` and `warnings`, and 
 
 Notes on 7.2:
 
+- This view shows the 15:51Z state. OD-LARGE-VEHICLE-INFANTS was closed at 16:00Z. At 16:04Z `owner_decisions_required = []` and `transfer_open` = {D-MAP, G3-S1-FOUR-ROWS, SEC-1}. Under §3.4 the owner block would read **OWNER ACTIONS NOT RECORDED** (grey, O0) until `orchestration.owner_decisions` is written. Once Travel OS writes `owner_decisions: []` plus `owner_decisions_excluded` covering those three keys, it reads **NO OWNER ACTION REQUIRED** (O4).
 - Active-now labels and path enum states are **hypothetical** until Travel OS writes `active_now` and the upgraded `path_to_live`. The notes shown are the recorded texts (L4). Recorded W-RATES and PUBLIC ON are WAITING.
 - Warnings (2): critical stale `transfer` (2h 22m, limit 20m), and the `review` record contradicting `orchestration.lane_e_queue` (written by the UI only if Travel OS flags it; otherwise not shown, since the UI does not infer contradictions).
 
@@ -515,6 +650,80 @@ Notes on 7.2:
 │                [FUTURE-DATED +240s · CLOCK SKEW]      │
 ```
 
+### 7.6 SYSTEM FEATURE COMPLETION (mirror at 16:04Z; below Path to live)
+
+Mobile, default (ALL, collapsed):
+
+```
+├───────────────────────────────────────────┤
+│ SYSTEM FEATURE COMPLETION                 │
+│ نسبة اكتمال مكونات النظام · reconciled 2m │
+│ Owner-approved module estimates; changed  │
+│ only on evidence. Not the roadmap estimate│
+│ [ALL 45][TRANSFER 8][OPERATIONS 5][COMM…▸ │ ← own horizontal scroller
+│ ▸ Release / rollback / review governance  │
+│   [█████████░] 90%  BASELINE  = baseline  │
+│   CRITICAL PATH · Freeze/review/rollback/…│
+│ ▸ Core contracts / data boundaries        │
+│   [████████░░] 82%  BASELINE  = baseline  │
+│ ▸ Transfer Engine — pricing/quote core    │
+│   [█████████░] 90%  BASELINE  = baseline  │
+│ ▸ T1 Intake / booking-status runtime      │
+│   [████████░░] 80%  BASELINE  = baseline  │
+│ ▸ Vehicle Category Architecture           │
+│   [██████░░░░] 60%  BASELINE  = baseline  │
+│   ‏التحليل والقرار انتهوا؛ A1 الآن في البناء…│
+│ ▸ Passenger Capacity Model                │
+│   [████▌░░░░░] 45%  BASELINE  = baseline  │
+│ [ Show all features (45) ]                │
+├───────────────────────────────────────────┤
+```
+
+Rows are sorted critical-path first, then by `order`. Travel OS / Control Center (order 1, not critical path) therefore appears after the 23 critical modules.
+
+Mobile, drill-down opened (Vehicle Category):
+
+```
+│ ▾ Vehicle Category Architecture  CRITICAL │
+│   CURRENT 60%   BASELINE 60%   = baseline │
+│   State BASELINE · Group TRANSFER (proposed)
+│   Baseline status (owner):                │
+│   ‏التحليل والقرار انتهوا؛ A1 الآن في      │
+│   ‏البناء/المراجعة.                          │
+│   Last change: OWNER FEATURE COMPLETION   │
+│   BASELINE v1 · 2026-10-07 16:03Z         │
+│   Reconciliation 16:03Z · no change ·     │
+│   A1 FROZEN 71a0d414 … next evidence =    │
+│   Lane E A1 verdict                       │
+│   History                                 │
+│   16:03Z  — → 60  OWNER FEATURE           │
+│           COMPLETION BASELINE v1          │
+│           (SYSTEM-FEATURE-COMPLETION-     │
+│            BASELINE-v1)                   │
+│   Source: FEATURE-REGISTRY.json @ cd7426f │
+```
+
+Hypothetical NOT BASELINED row (not possible with today's data):
+
+```
+│ ▸ <module>                                │
+│   [┄┄┄┄┄┄┄┄┄┄] NOT BASELINED   —          │
+```
+
+Desktop (≥ 900 px):
+
+```
+SYSTEM FEATURE COMPLETION · نسبة اكتمال مكونات النظام          reconciled 16:04Z
+[ALL 45] [TRANSFER 8] [OPERATIONS 5] [COMMERCIAL 8] [CRM 1] [AI 3] [INTEGRATIONS 4] [SECURITY 5] [FRONTEND 3] [RELEASE / PRODUCTION 8]   Filter [________]
+┌──────────────────────────────────┬────────────┬──────────────┬──────┬──────┬──────────┬───────────────────────────────┬────────┐
+│ Module ▲▼                        │ Group ▲▼   │ Current ▲▼   │ Base │ Δ ▲▼ │ State    │ Status                        │ Upd ▲▼ │
+├──────────────────────────────────┼────────────┼──────────────┼──────┼──────┼──────────┼───────────────────────────────┼────────┤
+│ ▸ Release / rollback … CRIT      │ RELEASE /… │ ▇▇▇▇▇▇▇▇▇ 90%│ 90%  │ 0    │ BASELINE │ Freeze/review/rollback/…      │ 16:03Z │
+│ ▸ Vehicle Category Arch… CRIT    │ TRANSFER   │ ▇▇▇▇▇▇ 60%   │ 60%  │ 0    │ BASELINE │ ‏التحليل والقرار انتهوا؛ A1…   │ 16:03Z │
+│ …                                │            │              │      │      │          │                               │        │
+└──────────────────────────────────┴────────────┴──────────────┴──────┴──────┴──────────┴───────────────────────────────┴────────┘
+```
+
 ---
 
 ## 8. Phase 2 plan
@@ -523,12 +732,14 @@ Notes on 7.2:
 
 | # | Step | Owner | Gate |
 |---|---|---|---|
-| 0 | Delta re-check of this v2 (B1–B5) by an independent reviewer | Reviewer | Phase 2 starts only on PASS (owner §8) |
+| — | **Owner gate sequence (16:00Z §6):** DUX Phase 1 v2 → independent review → all blocking findings closed → **PHASE 1 PASS** → Phase 2 implementation → independent implementation review → **owner visual preview** → dashboard replacement. The writer never self-approves. Isolated from the Transfer critical path. | none | none |
+| 0 | Independent review of this v2. All blocking findings closed → PHASE 1 PASS. | Reviewer | Phase 2 starts only on PASS |
 | 1 | Travel OS writes the §4 fields in one controller batch. This includes the in-place `path_to_live` upgrade, the mirrors, and `production_mutation_at` on transfer / core. | Travel OS | none |
-| 2 | Lane U builds the successor (option A unless the owner chooses B). Same db read paths and cadence (10 s / 60 s). Roadmap logic moved over unchanged, with the B4 labels. | Lane U | none |
+| 2 | Lane U builds the successor in plain HTML/CSS/JS (OD-DUX-SHADCN = A). Same db read paths and cadence (10 s / 60 s), plus the `features` read (§4.6). Roadmap logic moved over unchanged, with the B4 labels. | Lane U | none |
 | 3 | **Preview**: a separate private artifact without the `db` capability. `window.claude.use('db')` is stubbed with the **same API shape** (`doc(p).get()`, `doc(p).collection(c).orderBy().limit().get()`, `collection(c).orderBy().limit().get()`), replaying the allow-listed snapshot. Fault injection: throw, slow (8 s) and revoked. Scenarios are selected by a bare `#anchor`. | Lane U builds, Travel OS publishes | PII scan passes |
 | 4 | Independent implementation review against §8.2 | Lane E or another independent reviewer | GO / CONDITIONAL / NO-GO |
-| 5 | Republish to the same URL. Contract stays 0.2.66 and capability `{"db":{"rules":[{"path":"","read":"view","write":"owner"}]}}` stays unchanged. The before/after contract and capability are recorded in the event. | Travel OS | none |
+| 4b | **Owner visual preview** of the same preview artifact (mobile and desktop, light and dark, key fixtures) | Owner | owner OK before replacement |
+| 5 | Dashboard replacement: republish to the same URL. Contract stays 0.2.66 and capability `{"db":{"rules":[{"path":"","read":"view","write":"owner"}]}}` stays unchanged. The before/after contract and capability are recorded in the event. | Travel OS | none |
 | 6 | **Post-publish check (field by field)**, all within 15 minutes; see the list below. | Travel OS | a mismatch triggers rollback |
 
 Step 6 checks:
@@ -540,12 +751,13 @@ Step 6 checks:
 5. Chain against `orchestration.path_to_live`
 6. Active rows against `orchestration.active_now`
 7. Roadmap percentages against the H1 page values
+8. Feature section: rendered row count = `features` document count = `feature_registry.count`; 3 sampled rows' CURRENT / BASELINE / history equal `FEATURE-REGISTRY.json` at the commit in `source_of_truth`
 
 **Rollback:** any mismatch, or any red alert not explained by data, within 15 minutes means republishing the stored previous `index.html` (sha256 recorded at step 5).
 
 ### 8.2 Tests and fixtures
 
-Fixtures: `#normal`, `#owner` (2 items), `#owner-stale`, `#owner-unreconciled`, `#unsafe`, `#reported`, `#conflict`, `#window`, `#sync-degraded`, `#sync-stale`, `#unreachable`, `#revoked`, `#skew`, `#stale`, `#legacy` (new fields absent).
+Fixtures: `#features`, `#features-null`, `#features-invalid`, `#features-untraced`, `#features-incomplete`, `#normal`, `#owner` (2 items), `#owner-stale`, `#owner-unreconciled`, `#unsafe`, `#reported`, `#conflict`, `#window`, `#sync-degraded`, `#sync-stale`, `#unreachable`, `#revoked`, `#skew`, `#stale`, `#legacy` (new fields absent).
 
 | Area | Check |
 |---|---|
@@ -560,11 +772,12 @@ Fixtures: `#normal`, `#owner` (2 items), `#owner-stale`, `#owner-unreconciled`, 
 | Accessibility | Keyboard order equals visual order. `aria-expanded` on every toggle and pill. One alert region. Announcer throttled (≤ 1 per 10 s, state changes only). 200 % text zoom and iOS Dynamic Type at 320 px. VoiceOver iOS and TalkBack. Reduced motion. Contrast pairs on their actual surfaces. |
 | Data access | Revoked gives `NOT AVAILABLE · access revoked` and polling stops. Throw ×3 gives UNREACHABLE plus LAST KNOWN, and recovery happens without a reload. Slow reads cause no duplicate polls. |
 | Dark / RTL | System dark, explicit dark and explicit light. Arabic section RTL with isolated LTR codes. |
-| Performance | Option A: no third-party JS. The 1 s ticker updates text nodes only. |
+| Feature completion | 45 rows match the registry. Critical first, then `order`. Each group chip shows the right count. Show all toggles. Null → NOT BASELINED (no 0 %, no bar fill). Invalid → VALUE INVALID. Untraced → UNTRACED CHANGE. Mirror count mismatch → MIRROR INCOMPLETE. No total or average anywhere. No feature % in sections 0–4. Bars neutral at every value. Arabic `baseline_status` / `status_summary` render with correct bidi at 320 px. Desktop sort and filter work by keyboard, with `aria-sort` updated. |
+| Performance | No third-party JS. The 1 s ticker updates text nodes only. The 45 feature rows render once per 60 s read, not per tick. |
 
 ### 8.3 Preview sanitisation (allow-list; M3; controller decision f)
 
-1. The snapshot is generated by a script that **copies only** the allow-listed paths from §5.3 and §4 (plus `phases`, `board/summary`, `waiting.{text, needed_before, done, order}` and `log.{at, text}`). It does not delete from a full copy.
+1. The snapshot is generated by a script that **copies only** the allow-listed paths from §5.3 and §4 (plus `phases`, `board/summary`, `waiting.{text, needed_before, done, order}`, `log.{at, text}`, the `features` documents' allow-listed fields and `status/current.feature_registry`). It does not delete from a full copy.
 2. Automated scan before publish. Any hit blocks the publish:
    - `session_`
    - `@`-style e-mail patterns
@@ -644,5 +857,10 @@ I ran the page's own script in a minimal DOM stub against `status/current` versi
 
 ## 10. Owner questions
 
-- **Pending (controller-held):** shadcn/ui option A vs B (§6), recommended A.
-- No other new product decisions. Writer Q2 (labels) and Q3 (GetLayers) are closed by controller decision c. The green-line scope is closed by controller decision b.
+None open from this design.
+
+- OD-DUX-SHADCN is closed (A, 16:00Z).
+- FEATURE-BASELINE was supplied and persisted at 16:03Z (`SYSTEM-FEATURE-COMPLETION-BASELINE-v1.md`).
+- Labels (English) and GetLayers (principles only) are closed by controller decision c.
+- Green-line scope is closed by controller decision b.
+- The registry's group assignment is a controller proposal the owner may re-group. The dashboard labels it "(proposed)" and needs no decision to ship.

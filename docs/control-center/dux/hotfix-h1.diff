@@ -1,0 +1,157 @@
+--- live/index.html
++++ hotfix-h1.html
+@@ -212,13 +212,13 @@
+     <div class="topbar">
+       <div class="t"><h1 lang="ar" dir="rtl">مؤشر Travel OS</h1><span class="livebadge">LIVE CONTROL</span></div>
+       <div class="fresh">
+-        <span><span class="lbl">Last data update</span> <b id="fData">—</b> <span id="fDataSrc"></span></span>
++        <span><span class="lbl">Last data update</span> <b id="fData">—</b> <span id="fDataSrc"></span> <span class="st s-wait" id="fSkew" hidden></span> <span class="more" id="fSkewText"></span></span>
+         <span><span class="lbl">Last UI refresh</span> <span class="dot" id="live"></span><b id="fUi">—</b> <span id="fUiSub"></span></span>
+         <button class="refresh" id="refreshBtn" type="button">Refresh</button>
+       </div>
+     </div>
+ 
+-    <div class="alert bad" id="prodAlert" hidden><b>PRODUCTION MUTATED</b><span id="prodAlertText"></span></div>
++    <div class="alert bad" id="prodAlert" hidden><b id="prodAlertTitle">CURRENT UNSAFE PRODUCTION MUTATION</b><span id="prodAlertText"></span></div>
+     <div class="alert bad" id="errBanner" hidden><b>STATUS SOURCE UNREACHABLE</b><span id="errText"></span></div>
+     <div class="alert wait" id="liveStale" hidden><b>LIVE STATUS STALE — CHECK AGENT</b><span id="liveStaleText"></span></div>
+     <div class="alert wait" id="staleBanner" hidden><b>STATUS MAY BE STALE</b><span id="staleText"></span></div>
+@@ -266,19 +266,20 @@
+   <div dir="rtl" lang="ar" style="display:grid;gap:22px">
+   <section aria-label="خارطة المراحل" style="display:grid;gap:28px">
+     <div>
+-      <h2>خارطة المراحل P0 ← P15 <span class="code-en">ROADMAP</span></h2>
++      <h2>خارطة المراحل P0 ← P15 <span class="code-en">ROADMAP COMPLETION ESTIMATE</span></h2>
+       <div class="meters">
+         <div class="meter primary">
+-          <div class="label">المشروع الكامل (P0 ← P15)</div>
++          <div class="label">تقدير إنجاز خارطة المراحل (P0 ← P15) <span class="code-en">ROADMAP COMPLETION ESTIMATE</span></div>
+           <div class="value"><span class="num" id="mAll">—</span><span class="pct">%</span></div>
+           <div class="bar"><i id="bAll"></i></div>
+           <div class="sub" id="sAll">من إجمالي الشغل المقدَّر</div>
+         </div>
+         <div class="meter">
+-          <div class="label">الـ MVP لترانسفيرات Travel Hub</div>
++          <div class="label">تقدير خارطة المراحل — جزء الـ MVP <span class="code-en">ESTIMATE</span></div>
+           <div class="value"><span class="num" id="mMvp">—</span><span class="pct">%</span></div>
+           <div class="bar"><i id="bMvp"></i></div>
+           <div class="sub">P0 ← P6 + استقبال الحجوزات بالـ AI من P7</div>
++          <div class="sub">تقدير بس — مش جاهزية الترانسفير <span class="code-en">NOT TRANSFER READINESS</span></div>
+         </div>
+         <div class="meter">
+           <div class="label" id="lCur">المرحلة الحالية</div>
+@@ -287,6 +288,7 @@
+           <div class="sub" id="sCur">—</div>
+         </div>
+       </div>
++      <p class="footnote">تقدير مرجَّح بأسابيع الشغل المخطَّطة — مش نسبة اكتمال النظام، ولا جاهزية الترانسفير أو الإنتاج أو الحجز العام. <span class="code-en">ESTIMATE WEIGHTED BY PLANNED WEEKS · NOT SYSTEM COMPLETION, TRANSFER, PRODUCTION OR PUBLIC BOOKING READINESS</span></p>
+     </div>
+ 
+     <div class="trackbox" aria-label="المشروع كله بحجم الشغل">
+@@ -326,7 +328,7 @@
+   const ROADMAP_MS = 60000;            // phases, board, waiting, log: every 60 s
+   const DEFAULT_STALE_MIN = 360;       // inactive section without its own window
+   const DEFAULT_RUNNING_MIN = 2;       // RUNNING work: stale after 2 min without a write or heartbeat
+-  const FUTURE_SKEW_MS = 10 * 60000;
++  const FUTURE_SKEW_MS = 60 * 1000;     // H1: a timestamp more than 60 s ahead of this device is future-dated (clock skew)
+   const WS_ORDER = ['transfer', 'uoi1', 'p14j', 'theme'];
+   // roadmap helpers (unchanged from the status view)
+   const STATUS = { done: 'خلصت', active: 'شغالين فيها', waiting: 'مستنية قرار', pending: 'لسه' };
+@@ -339,7 +341,7 @@
+   const ts = (iso) => { const t = Date.parse(iso); return Number.isFinite(t) ? t : null; };
+   const minsOr = (v, d) => { const m = Number(v); return Number.isFinite(m) && m > 0 ? m : d; };
+   const ago = (ms) => {
+-    if (ms < -FUTURE_SKEW_MS) return 'in the future';
++    if (ms < -FUTURE_SKEW_MS) return 'in the future (+' + Math.round(-ms / 1000) + 's)';
+     const s = Math.max(0, Math.floor(ms / 1000));
+     if (s < 60) return s + 's ago';
+     const m = Math.floor(s / 60); if (m < 60) return m + 'm ago';
+@@ -357,6 +359,7 @@
+   function cls(v, kind) {
+     if (!known(v)) return 's-unk';
+     const s = String(v).toUpperCase().trim();
++    if (kind === 'prodinfo') return '';   // H1: T2 / proxy are approved current state: neutral, word printed
+     if (kind === 'prod') {
+       if (/^(UNCHANGED|OFF|ABSENT)$/.test(s)) return '';
+       return 's-bad';
+@@ -397,17 +400,28 @@
+     : minsOr(w.stale_after_minutes, DEFAULT_STALE_MIN) * 60000;
+   const isStale = (w, now) => { const t = lastTouch(w); return t == null || now - t > limitMs(w); };
+ 
++  // H1: the red alert fires only for (a) production.current_unsafe_mutation set by the controller, or (b) a lane report of a
++  // Production mutation (event or workstream, production_mutation === true) newer than the controller's last classification of
++  // Production (production.updated_at). Approved current state (T2 ON, proxy present, state UNCHANGED) and older history never fire it.
++  // Fail-safe: a missing production.updated_at or a report without a usable time counts as unclassified.
+   function prodMutation() {
+     const p = (status && status.production) || {};
+-    const reasons = [];
+-    if (known(p.state) && String(p.state).toUpperCase() !== 'UNCHANGED') reasons.push('PRODUCTION ' + String(p.state).toUpperCase());
+-    if (String(p.t2 || '').toUpperCase() === 'ON') reasons.push('T2 ON');
+-    if (String(p.transfer_booking || '').toUpperCase() === 'ON') reasons.push('TRANSFER BOOKING ON');
+-    if (String(p.proxy || '').toUpperCase() === 'PRESENT') reasons.push('PROXY PRESENT');
+-    for (const w of wsList()) if (w.production_mutation === true) reasons.push((w.name || w.key) + ' reports a Production mutation');
+-    const ev = events.find((e) => e.production_mutation === true);
+-    if (ev) reasons.push('event ' + hhmm(ts(ev.at)) + ' ' + (ev.workstream || '') + ' ' + (ev.step || ''));
+-    return reasons;
++    const out = { unsafe: [], unclassified: [] };
++    const u = p.current_unsafe_mutation;
++    if (u != null) out.unsafe.push(typeof u === 'object' ? ([u.what, u.detected_at, u.source, u.required_action].filter(known).join(' · ') || 'recorded by controller') : String(u));
++    const classifiedAt = ts(p.updated_at);
++    const newer = (t) => classifiedAt == null || t == null || t > classifiedAt;
++    for (const w of wsList()) {
++      if (w.production_mutation !== true) continue;
++      const t = ts(w.production_mutation_at) || ts(w.updated_at);   // optional production_mutation_at pins the report time
++      if (newer(t)) out.unclassified.push((w.name || w.key) + ' reports a Production mutation' + (t ? ' (' + hhmm(t) + ')' : ''));
++    }
++    for (const e of events) {
++      if (e.production_mutation !== true) continue;
++      const t = ts(e.at);
++      if (newer(t)) out.unclassified.push('event ' + (t ? hhmm(t) : '--:--') + ' ' + (e.workstream || '') + ' ' + (e.step || ''));
++    }
++    return out;
+   }
+ 
+   function renderNow() {
+@@ -443,12 +457,13 @@
+ 
+   function renderProd() {
+     const p = (status && status.production) || {};
+-    [['pState', p.state], ['pT2', p.t2], ['pTb', p.transfer_booking], ['pProxy', p.proxy]].forEach(([id, v]) => {
+-      const n = $(id); n.className = 'st ' + cls(v, 'prod'); n.textContent = show(v);
++    [['pState', p.state, 'prod'], ['pT2', p.t2, 'prodinfo'], ['pTb', p.transfer_booking, 'prod'], ['pProxy', p.proxy, 'prodinfo']].forEach(([id, v, kind]) => {
++      const n = $(id); n.className = 'st ' + cls(v, kind); n.textContent = show(v);
+     });
+     const r = prodMutation();
+-    $('prodAlert').hidden = !r.length;
+-    $('prodAlertText').textContent = r.join(' · ');
++    $('prodAlert').hidden = !(r.unsafe.length || r.unclassified.length);
++    $('prodAlertTitle').textContent = r.unsafe.length ? 'CURRENT UNSAFE PRODUCTION MUTATION' : 'UNCLASSIFIED PRODUCTION REPORT — CHECK';
++    $('prodAlertText').textContent = r.unsafe.concat(r.unclassified).join(' · ');
+   }
+ 
+   function factsList(w) {
+@@ -507,6 +522,7 @@
+       w.append(srcBadge(e.source_mode));
+       if (known(e.result)) w.append(el('span', 'more', e.result));
+       if (e.production_mutation === true) w.append(el('span', 'st s-bad', 'PRODUCTION MUTATION'));
++      if (t != null && t > Date.now() + FUTURE_SKEW_MS) w.append(el('span', 'st s-wait', 'FUTURE-DATED +' + Math.round((t - Date.now()) / 1000) + 's · CLOCK SKEW'));
+       li.append(w);
+       (i < 10 ? ol : older).append(li);
+     });
+@@ -520,9 +536,15 @@
+     let best = null;
+     const cand = [['status/current', status && status.updated_at], ['production', status && status.production && status.production.updated_at]];
+     for (const w of wsList()) { cand.push([w.name || w.key, w.updated_at]); cand.push([(w.name || w.key) + ' heartbeat', w.heartbeat_at]); }
+-    for (const [src, iso] of cand) { const t = ts(iso); if (t == null || t > now + FUTURE_SKEW_MS) continue; if (!best || t > best.t) best = { t, src }; }
++    const skewed = [];   // H1: future-dated records never count as the latest update; they are listed as clock skew instead
++    for (const [src, iso] of cand) { const t = ts(iso); if (t == null) continue; if (t > now + FUTURE_SKEW_MS) { skewed.push({ t, src, iso }); continue; } if (!best || t > best.t) best = { t, src }; }
++    for (const e of events) { const t = ts(e.at); if (t != null && t > now + FUTURE_SKEW_MS) skewed.push({ t, src: 'event ' + (e.workstream || '') + ' ' + (e.step || ''), iso: e.at }); }
+     $('fData').textContent = best ? hhmmss(best.t) + ' · ' + ago(now - best.t) : (loaded ? 'UNKNOWN' : '—');
+     $('fDataSrc').textContent = best ? '(' + best.src + ')' : '';
++    skewed.sort((a, b) => b.t - a.t);
++    $('fSkew').hidden = !skewed.length;
++    $('fSkew').textContent = skewed.length ? 'clock skew +' + Math.round((skewed[0].t - now) / 1000) + 's' : '';
++    $('fSkewText').textContent = skewed.length ? '(' + skewed.length + ' future-dated, newest: ' + skewed[0].src + ' ' + skewed[0].iso + ' vs this device ' + new Date(now).toISOString().slice(0, 19) + 'Z)' : '';
+     $('fUi').textContent = lastOk ? hhmmss(lastOk.getTime()) + ' · ' + ago(now - lastOk.getTime()) : '—';
+     $('fUiSub').textContent = busy ? 'reading…' : 'every ' + LIVE_MS / 1000 + 's';
+     $('live').className = 'dot' + (failStreak > 0 ? ' err' : (lastOk ? ' on' : ''));
