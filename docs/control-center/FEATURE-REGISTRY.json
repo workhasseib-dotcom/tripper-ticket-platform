@@ -6,7 +6,7 @@
  "baseline_provenance": "OWNER DIRECT — \"SYSTEM FEATURE COMPLETION BASELINE v1\" (chat, 2026-10-07), recorded 2026-10-07T16:03:00Z",
  "change_rule": "progress_pct changes only on evidence (implementation freeze, independent review, gate acceptance, verified Production evidence, owner-approved completion, authoritative Control Center records); each change appends history {at, from, to, reason, ref}; insufficient evidence → keep last evidence-supported value; no invented precision",
  "writer": "Travel OS only",
- "updated_at": "2026-10-07T16:47:00Z",
+ "updated_at": "2026-10-07T17:10:00Z",
  "count": 45,
  "features": [
   {
@@ -178,22 +178,22 @@
    "baseline_status": "شغال ومختبر، لكن A1 + PI + A2 تعديلات أساسية قبل W-RUNTIME.",
    "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
    "progress_pct": 80,
-   "state": "BUILDING",
-   "status_summary": "A1 REVIEW_GO; PI (permit-interim gate) dispatched 16:12Z on 71a0d414; REGION-S1 and A2 follow",
+   "state": "REVIEW",
+   "status_summary": "A1 REVIEW_GO; PI 0312f455 FROZEN (permit-interim gate, reason PERMIT_INTERIM_REQUEST_ONLY) — Lane E review dispatched",
    "critical_path": true,
    "order": 5,
    "delta_vs_baseline": 0,
    "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
-   "updated_at": "2026-10-07T16:23:00Z",
+   "updated_at": "2026-10-07T17:10:00Z",
    "source_refs": [
     "ctl-owner-feature-baseline-v1-20261007T1603Z"
    ],
    "reconciliation": {
-    "at": "2026-10-07T16:23:00Z",
+    "at": "2026-10-07T17:10:00Z",
     "proposed_current_pct": 80,
-    "proposed_change": "none",
-    "basis": "no sufficient new evidence",
-    "method": "OD-FEATURE-PCT-METHOD (evidence-based, whole %)"
+    "proposed_change": "none (frozen, not yet reviewed)",
+    "basis": "A1 REVIEW_GO; PI 0312f455 FROZEN (permit-interim gate, reason PERMIT_INTERIM_REQUEST_ONLY) — Lane E review dispatched",
+    "method": "OD-FEATURE-PCT-METHOD"
    },
    "history": [
     {
@@ -361,20 +361,20 @@
    "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
    "progress_pct": 85,
    "state": "REVIEW",
-   "status_summary": "S2 d5929855 REVIEW_GO_CONDITIONAL (0/1/3): exactly 16 deactivations verified; owner Marsa prices exact; condition = reviewed S3 (OD-MARSA-74) before W-RATES — S3 being finished by Lane F",
+   "status_summary": "S2 REVIEW_GO_CONDITIONAL; S3 0a5deb49 FROZEN (condition) — Lane E review",
    "critical_path": true,
    "order": 9,
    "delta_vs_baseline": 0,
    "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
-   "updated_at": "2026-10-07T16:47:00Z",
+   "updated_at": "2026-10-07T17:10:00Z",
    "source_refs": [
     "ctl-owner-feature-baseline-v1-20261007T1603Z"
    ],
    "reconciliation": {
-    "at": "2026-10-07T16:47:00Z",
+    "at": "2026-10-07T17:10:00Z",
     "proposed_current_pct": 85,
-    "proposed_change": "none",
-    "basis": "conditional review — S3 must land before the scope is complete; no % change until S3 REVIEW_GO",
+    "proposed_change": "none (frozen, not yet reviewed)",
+    "basis": "S2 REVIEW_GO_CONDITIONAL; S3 0a5deb49 FROZEN (condition) — Lane E review",
     "method": "OD-FEATURE-PCT-METHOD"
    },
    "history": [
@@ -401,21 +401,21 @@
    "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
    "progress_pct": 90,
    "state": "REVIEW",
-   "status_summary": "owner prices verified exact; canonical Marsa Alam North / South (slugs marsa-alam-north / marsa-alam-south, stable G3 codes) to be created in W-RATES; post 74 = legacy / ambiguous → fail closed (G3 S3 needed)",
+   "status_summary": "G3 S3 0a5deb49 FROZEN: canonical Marsa Alam North / South, post 74 fail closed (separate list) — Lane E review",
    "critical_path": true,
    "order": 10,
    "delta_vs_baseline": 0,
    "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
-   "updated_at": "2026-10-07T16:23:00Z",
+   "updated_at": "2026-10-07T17:10:00Z",
    "source_refs": [
     "ctl-owner-feature-baseline-v1-20261007T1603Z"
    ],
    "reconciliation": {
-    "at": "2026-10-07T16:23:00Z",
+    "at": "2026-10-07T17:10:00Z",
     "proposed_current_pct": 90,
-    "proposed_change": "none",
-    "basis": "no sufficient new evidence",
-    "method": "OD-FEATURE-PCT-METHOD (evidence-based, whole %)"
+    "proposed_change": "none (frozen, not yet reviewed)",
+    "basis": "G3 S3 0a5deb49 FROZEN: canonical Marsa Alam North / South, post 74 fail closed (separate list) — Lane E review",
+    "method": "OD-FEATURE-PCT-METHOD"
    },
    "history": [
     {
@@ -640,23 +640,23 @@
    "baseline_status": "القواعد موجودة وG5 متقدم؛ interim gate + technical capabilities ما زالت مطلوبة.",
    "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
    "progress_pct": 70,
-   "state": "BUILDING",
-   "status_summary": "G5 docs S3 REVIEW_GO (complete range); owner adoption after the PI non-sensitive procedure is defined + reviewed; PI gate building; secure capabilities not built",
+   "state": "REVIEW",
+   "status_summary": "G5 docs S3 REVIEW_GO; PI 0312f455 FROZEN incl. non-sensitive procedure section (4 owner inputs pending) — Lane E review; secure capabilities not built",
    "critical_path": true,
    "order": 16,
    "delta_vs_baseline": 2,
    "last_change_reason": "G5 docs S3 independent review passed over the complete range (REVIEW_GO 0/0/1); PI gate building; secure capabilities not built",
-   "updated_at": "2026-10-07T16:23:00Z",
+   "updated_at": "2026-10-07T17:10:00Z",
    "source_refs": [
     "ctl-owner-feature-baseline-v1-20261007T1603Z",
     "booking-e-review-g5-s3-20261007T161419Z"
    ],
    "reconciliation": {
-    "at": "2026-10-07T16:23:00Z",
+    "at": "2026-10-07T17:10:00Z",
     "proposed_current_pct": 70,
-    "proposed_change": "applied",
-    "basis": "G5 docs S3 independent review passed over the complete range (REVIEW_GO 0/0/1); PI gate building; secure capabilities not built",
-    "method": "OD-FEATURE-PCT-METHOD (evidence-based, whole %)"
+    "proposed_change": "none (frozen, not yet reviewed)",
+    "basis": "G5 docs S3 REVIEW_GO; PI 0312f455 FROZEN incl. non-sensitive procedure section (4 owner inputs pending) — Lane E review; secure capabilities not built",
+    "method": "OD-FEATURE-PCT-METHOD"
    },
    "history": [
     {

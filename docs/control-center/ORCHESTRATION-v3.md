@@ -180,3 +180,18 @@ OPEN OWNER QUESTIONS: OD-FEATURE-PCT-METHOD, OD-MARSA-74.
   freeze → Lane E (d5929855..S3). No W-RATES before S3 REVIEW_GO and remaining prerequisites.
 - Sequence (owner): A1 accepted → PI → REGION-S1 → A2 → A3 → typed seat add-ons → reconciliation / final G2 re-pin → W-RUNTIME → W-RATES;
   G3 S3, G5 and Dashboard UX in parallel where ownership does not overlap.
+
+## 10. Round 17:10Z — PI and G3 S3 frozen
+
+- **PI FROZEN 0312f455** (booking-pi-frozen-20261007T170237Z, Lane C): reason code KEPT (owner-approved edit). One runtime file
+  (TransferIntakeValidation.php 72335bde → ef61e06d…); CONTRACTS #100; tests incl. exhaustive "no AUTO_CONFIRMED with a permit requirement"
+  (54/54, mutation probes caught); e2e 1.0.7 28/28, G1 30/30, A1 13/13; regression 13,965/13,965; #457 v2 unchanged; gitleaks code 0; PII 0;
+  protected set untouched. PI-NSP (#pi-non-sensitive-procedure) for G5 doc 16 §0 point 5, with 4 OWNER INPUT REQUIRED items (approver +
+  evidence for "no passport data needed"; location of the passport-free export sheet / names during the interim; structured record of
+  checkpoint / submitted / issued for a PI Inquiry; path from a permit-complete PI request to an executable booking) — to be raised to the
+  owner after Lane E confirms they are genuinely undecided. Routed: Phase D re-pins, public-transfer t1-handoff pin, G4 tests, runbooks.
+- **G3 S3 FROZEN 0a5deb49** (pricing-g3-s3-frozen-20261007T165919Z, Lane F): canonical Marsa Alam North / South only; tag / lookup refuse 74;
+  ids 25–28 out of automatic pricing via separate OD_MARSA_74 list; 16-row list unchanged; identity gate by key + row id; PII re-run on
+  5048bc0f; DEACTIVATE 20 = 16 + 4; no extra post-74 rows in capture; tests unit 51/51, e2e 44/44, regression 13,964/13,964.
+- Lane E dispatched (trig_01A8WELQ7AeVP6quSGt471ax, 17:12Z): PI first (71a0d414..0312f455), then G3 S3 (d5929855..0a5deb49).
+- DUX: data-writes v2 under reviewer delta check (commit 49c4b03).
