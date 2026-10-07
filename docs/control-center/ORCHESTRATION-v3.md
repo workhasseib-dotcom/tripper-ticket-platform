@@ -287,3 +287,20 @@ OPEN OWNER QUESTIONS: none.
 - Lane E context compacted (0.15 M) — healthy. Queue: A2 (when frozen), G3 S5, R74.
 
 OPEN OWNER QUESTIONS: none.
+
+## 17. Round 19:33Z — all-lane check; A2 frozen → Lane E
+
+| Lane | Session state | Work | Action |
+|---|---|---|---|
+| V | idle, done | **A2 FROZEN 3f6ec913** (19:21Z): both guards on the A1 category; Comfort inside only if both endpoints positively inside (else 2.50); Comfort positions unverified → REQUEST_ONLY; Infant Seats = 0 until typed seats; capacity 55/55 incl. 180,752-row oracle; mutation 12/12; regression 13,967; e2e A2 16/16; G2 rows 22/23 → Phase D | Lane E review dispatched (trig_01Ko47kWi2E2RNvydaA8WJgn, 19:35Z) |
+| E | idle, healthy (0.15 M) | G3 S4 REVIEW_GO 19:13Z | A2 review queued |
+| F | idle, paused for confirmation (0.93 M context) | G3 S5 | GO re-confirmed (trig_01WfB3teuD9KUyoaqx3AdUSc) |
+| C | idle | R74 plan ready | waits A2 REVIEW_GO |
+| B | idle, stale "adopt docs / PI-M1" | — | told both are owner-decided; standby for Phase D (trig_01KJaPS2W9zSgDJmvRzPfGSQ) |
+| SEC-1 read-only | running since 19:32Z | provenance passed 18:51Z | none (owner-side GO in lane chat) |
+
+A2 routed items recorded: G4 PartyValidator / T1Handoff infants; Transfer Booking PartyEligibility; superseded Comfort/H1 branch in
+classify() (unreachable today) — reconcile before B2 or PI-lift; typed seats pass Infant Seat count; G-CFG-2 Coach 40; compliance;
+luggage = A3.
+
+OPEN OWNER QUESTIONS: none.
