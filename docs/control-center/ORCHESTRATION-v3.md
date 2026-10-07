@@ -394,3 +394,13 @@ OPEN OWNER QUESTIONS: none.
 
 - Event sec1-f02-ir-blocked-20261007T215046Z posted (owner wording; no IPs / connection details). Lane told to HOLD (21:52Z message);
   ONE read-only retry message scheduled 22:12Z. Details: SEC1-F02-IR-v1.md (Connectivity block).
+
+## 28. Round 21:57Z — A3 frozen → Lane E
+
+- vehicle-a3-frozen-20261007T215503Z: A3 0f32a15d (tree b566ee4b) on R74 be70a720; T1 enforces owner luggage capacities (3 / 4 / 8 /
+  16 / 40) as a hard guard separate from A2; OD-LUGGAGE-ABSENT A; luggage sealed as request.luggage evidence outside the commercial
+  fingerprint (#457 v2 unchanged); luggage 101/101, regression 13,967, A3 e2e 19/19. Lane E review dispatched (trig_019EA54Y1Tb6KTpNHTiB2VaM).
+- Lane V choices not stated by the owner → reviewer findings: 0..99 input bound; LUGGAGE_CAPACITY_UNVERIFIED reason; no pre-filled value.
+- Routed: G4 T1Handoff sends no luggage → public submissions REQUEST_ONLY until a reviewed G4 successor; TB gate L1 before TB ON; live
+  luggage meta Minibus 81 = 12 / Coach 82 = 35 vs owner 16 / 40 → Track B2 vehicle config (T1 enforces owner values).
+- SEC-1 lane on HOLD; one read-only SSH retry at 22:12Z.
