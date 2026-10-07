@@ -1,5 +1,7 @@
 # TRANSFER-G3-DECISIONS-BASELINE-v1 — G3 owner decisions · W-RUNTIME prep baseline COMPLETE · Q-T6 closed · Q-T5 interim rule
 
+> **AMENDED 2026-10-07T02:30Z by OWNER-DECISIONS-QT5-QT7-v1:** Q-T7 APPROVED option 2; Q-T5 closed; §F-restart replaced by §F-restart-v2.
+
 Recorded: 2026-10-06T22:20Z (UTC) · Controller · Authority: owner "OWNER DECISIONS + BASELINE UPDATE — TRANSFER / PUBLIC BOOKING"
 No Production write by the controller. Theme + Content OS HOLD.
 

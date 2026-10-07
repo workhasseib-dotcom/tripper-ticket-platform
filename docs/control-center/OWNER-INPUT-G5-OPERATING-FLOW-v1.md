@@ -1,5 +1,7 @@
 # OWNER-INPUT-G5-OPERATING-FLOW-v1 — permit / passport operating flow · SECURE_PASSPORT_IMAGE_STORAGE_REQUIRED
 
+> **SUPERSEDED IN PART 2026-10-07T02:30Z by OWNER-DECISIONS-QT5-QT7-v1:** permanent secure storage replaced by SECURE_TEMPORARY_PASSPORT_HANDLING_REQUIRED (same-day deletion after permit issuance); Q-T5 closed; §B-amend replaced by §B-amend-FINAL.
+
 Recorded: 2026-10-06T22:11Z (UTC) · Controller · Authority: owner "OWNER INPUT — G5 PERMIT / PASSPORT OPERATING FLOW"
 Builds on OWNER-DECISION-CHECKPOINT-MANUAL-v1. Corrects every earlier "DocumentVault-only" statement (DocumentVault does NOT
 provide the required storage). No Production write. Theme + Content OS HOLD.

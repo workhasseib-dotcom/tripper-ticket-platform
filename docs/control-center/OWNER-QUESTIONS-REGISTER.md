@@ -118,3 +118,6 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 | Q-T6 (22:20Z) | #457 v2 read method | **CLOSED** — authorized read-only fp457-v2.php executed; MATCH f316451a…8ccb |
 | Q-T5 (22:20Z) | Inbound WhatsApp / Email passport copy | **OPEN** — interim rule: no auto-delete until approved retention policy; no internal duplication; restricted inbound access; secure document = canonical. Not a W-RUNTIME blocker; resolve before Public Booking ON |
 | Q-T7 (22:20Z) | W-RUNTIME blockers 7–8: full G3 incl. pack decisions, or reviewed G3 freeze with unmapped + Marsa Alam rows explicitly REQUEST_ONLY and pack decisions as a reviewed delta before W-RATES? | **OPEN** — recommended: the second |
+| Q-T5 (02:30Z) | Passport copy retention | **CLOSED — APPROVED:** same-day deletion after permit issuance; temporary handling only (OWNER-DECISIONS-QT5-QT7-v1) |
+| Q-T7 (02:30Z) | G3 freeze for W-RUNTIME | **CLOSED — APPROVED option 2** |
+| Q-T8 (02:30Z) | Passport number on the PERMIT EXPORT SHEET, and same-day deletion of the sheet / any Ops record holding it? | **OPEN** — recommended: yes to both |
