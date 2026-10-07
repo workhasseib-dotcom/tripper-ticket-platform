@@ -182,3 +182,4 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 | SEC1-F02-CLASSIFY (21:10Z) | Private classification of the contained image | **OPEN** — real → incident-response successor; stock → keep blocked; unsure → treat as real. Blocks PUBLIC ON |
 | SEC1-F02-CLASSIFY (21:22Z) | Private classification | **CLOSED — C: unsure → precautionary treat-as-real** (content not inspected; no assertion either way); keep 17 blocked; IR successor opened (OWNER-DECISION-SEC1-F02-CLASSIFY-v1.md) |
 | SEC1-F02-IR-1 (21:24Z) | IR successor scope | **OPEN** — A: read-only metadata-only assessment by the SEC-1 lane (no image content) · B: human private classification first. Recommendation A (SEC1-F02-IR-v1.md) |
+| SEC1-F02-IR-1 (~21:33Z) | IR successor scope | **CLOSED — A: read-only metadata investigation** (SEC1-F02-IR-ORDER-v1.md); private evidence only; return to owner |
