@@ -1,5 +1,7 @@
 # ORCHESTRATION-v1 — autonomous orchestration: assignments, overlap check, gates
 
+> **TRACK A SUPERSEDED 2026-10-07T14:25Z by ORCHESTRATION-v2:** the 14:16Z Track A brief widened Option C and is withdrawn; replaced by A1 / A2 / A3. Delegated-authority protocol added.
+
 Recorded: 2026-10-07T14:12Z (UTC) · Travel OS · Authority: owner "AUTONOMOUS AGENT ORCHESTRATION MODE — ARCHITECTURE-FIRST / PRODUCTION-GRADE DELIVERY".
 Control plane only for Travel OS: no Production, no deployment. Writers write only in their assigned paths; Lane E reviews; Travel OS gates.
 Operating model: WRITE → INDEPENDENT REVIEW → GATE → SUCCESSOR / FIX → RE-REVIEW → ACCEPT. Frozen candidates stay immutable.
