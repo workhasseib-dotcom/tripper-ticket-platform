@@ -383,3 +383,9 @@ OPEN OWNER QUESTIONS: none.
 - C — unsure → precautionary treat-as-real; keep blocked; private IR successor. Recorded: OWNER-DECISION-SEC1-F02-CLASSIFY-v1.md.
 - SEC1-F02-IR opened (SEC1-F02-IR-v1.md) with no work dispatched; scope question SEC1-F02-IR-1 to the owner (recommendation: read-only,
   metadata-only assessment; no image content; no writes). PUBLIC ON gate now reads "SEC1-F02 incident-response successor".
+
+## 26. Owner SEC1-F02-IR-1 = A (~21:33Z) — read-only metadata investigation dispatched
+
+- Order SEC1-F02-IR-ORDER-v1.md (commit 2c0131ba, sha256 318af5cd…, 4,233 B), mirrored to control_docs/sec1-f02-ir-order-v1 (hash
+  verified on read-back). Dispatched 21:35Z to the SEC-1 lane (trig_018orwTzgrji4PBvz3CwhdDt, fires 21:37Z); lane verifies the hash
+  before SSH. Expected event sec1-f02-ir-assessment-<UTC>; then STOP and return to the owner. No Production write authorization.
