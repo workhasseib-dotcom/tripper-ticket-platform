@@ -108,3 +108,21 @@ Lane C A3 boundary (14:34Z, read-only, for Lane E): A3 backend = T1 + TransferIn
 fail closed on over-capacity or undeclared luggage; G4 DEPENDENCY = fail-closed validator + priced smallest-larger upgrade +
 T1Handoff luggage. Noted risks routed: T1-form bypass (A3), live capacity meta unverified (A2 read-only verify), "Comfort up to 6" /
 COACH_17_35 labels (A2 / G4), T1 Comfort 2A+2C security path (A2, superseded by "capacity wins").
+
+## 6. Lane results 14:37–14:40Z
+
+- **A1 plan** (vehicle-a1-plan-20261007T143739Z, Lane V) — controller scope check vs ORCHESTRATION-v2 §5: **PASS**.
+  Provider owned by travelhub-booking-status (filter travelhub_transfer_vehicle_category, sha-pinned data/vehicle-categories.json,
+  same pattern as location regions); T1 call site only; TransferIntakeValidation 72335bde unchanged; contracts, Step 15 tooling,
+  transfer-g3-rates, public-transfer, engine, quotation untouched. Map from repository evidence (79 sedan, 80 minivan, 81 minibus,
+  82 coach); no live Comfort vehicle → Comfort REQUEST_ONLY until B2 (Lane E verifies the map evidence).
+  Fallback: OWNER DIRECT in the Lane V chat — missing / invalid / unavailable category → FAIL CLOSED (REQUEST_ONLY), no _thte_class
+  fallback (consistent with the approved "conservative fallback").
+- **G5 docs S2 FROZEN 94d8d2e3** (laneb-g5-docs-s2-frozen-20261007T143803Z, Lane B, owner-direct in the Lane B chat): docs 13–16
+  only; G5 in effect before W-RUNTIME; OD-PERMIT-INTERIM verbatim (16 §0); lows G5-L1..L3 applied. Doc 13 condition 9 independently
+  confirms the PI conflict: frozen T1 1.0.7 classify() (TransferIntakeValidation.php:212-220) seals permit routes AUTO_CONFIRMED with
+  T2 instant checkout; the current Production (PRE) T1 refuses them — so no live instant confirmation of permit routes today.
+  Lane E review dispatched (trig_017PKiGzXEKFLzqZicBHamGx, 14:42Z, range c9fd8930..94d8d2e3, priority over A3).
+  The 14:39Z Travel OS relay to Lane B arrived after this freeze — no further Lane B successor is expected.
+- **PI note:** the PI change lands in TransferIntakeValidation classify() — the file A1 keeps unchanged. The owner decision
+  OD-PERMIT-INTERIM is the reviewed necessity for touching it in PI (not in A1).
