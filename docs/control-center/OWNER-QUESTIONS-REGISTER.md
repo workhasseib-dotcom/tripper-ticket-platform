@@ -178,3 +178,5 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 | SEC1-F02 (close ~20:00Z) | Passport-named public image | **CLOSED — Option A: contain now (window W-SEC1-F02-CONTAIN-1, 17 files, exact-file block, no deletion), classify second (owner, privately)** (OWNER-DECISION-SEC1-F02-v1.md) |
 | SEC1-F02 PHASE 2 (~20:25Z) | Containment write | **CONDITIONAL GO (owner) — preconditions 1–5; P1–P3 PASS, P4 independent rule check pending** (OWNER-AUTHORIZATION-SEC1-F02-PHASE2-v1.md) |
 | SEC1-F02 PHASE 2 (20:42Z) | Containment write | **P4 PASS (sec1-f02-rule-review-20261007T203108Z, 0 blocking / 3 low) → lock W-SEC1-F02-CONTAIN-1 granted 20:42:11Z–21:27:11Z → Phase 2 dispatched**; result pending |
+| SEC1-F02 PHASE 2 (21:10Z) | Containment write | **DONE — PASS** (one .htaccess 20:59:55Z; 17/17 blocked; no rollback; lock closed) |
+| SEC1-F02-CLASSIFY (21:10Z) | Private classification of the contained image | **OPEN** — real → incident-response successor; stock → keep blocked; unsure → treat as real. Blocks PUBLIC ON |

@@ -57,3 +57,21 @@ for SEC1-F02 containment and grants no broader Production permission.
   owner's preconditions / authorized write / acceptance / rollback / evidence text, plus F02R-L1..L3. Expected event:
   sec1-f02-contain-result-<UTC> (workstream core, window_id, production_mutation_at).
 - No Production write had happened at dispatch time; the 17 files were still publicly reachable.
+
+## Result (Travel OS, 21:10Z) — PASS, lock closed
+
+- Owner typed the lane GO (~20:58Z). Lane re-read the lock (20:58:34Z) and ran P5: ALL PASS (month dir 0 .ht* files; 17 targets
+  200 + sha OK; C-01..05 200 + sha OK; / and /transfer-booking/ 200; block sha 35e7f7ed).
+- Production write 1 at 2026-10-07T20:59:55Z: tmp → chmod 644 → sha 35e7f7ed → atomic mv → sha 35e7f7ed; no tmp left; mode 644.
+- Acceptance PASS: 17/17 targets 403 at origin (F02-01 needed two cache-busted retries ~6 s after the mv while LiteSpeed reloaded the
+  .htaccess; plain-URL re-check 21:01:11Z 403 ×17); C-01..05 200 and sha unchanged; / 200; /transfer-booking/ 200; 17 target sha and
+  mtime/ctime unchanged (month dir timestamps changed by the new file, allowed); error_log 12 new lines, 0 relevant; .htaccess sha
+  35e7f7ed re-verified. No rollback. Not done: no image deleted / renamed / copied / opened; no parent .htaccess, directory-wide rule,
+  WP / plugin / server change.
+- Record: sec1-f02-contain-result-20261007T210118Z; private evidence SHA256SUMS-F02-P2 f955df55… (paths / filenames private).
+- Controller: classified PASS, lock closed 21:10:24Z (NO_MUTATION_IN_PROGRESS; last_window = W-SEC1-F02-CONTAIN-1; W-PHASE4-1 moved
+  to production.history); core pin 2026-10-07T20:59:55Z; transfer pin unchanged. Event ctl-sec1-f02-close-20261007T211024Z.
+- Rollback stays available: verify sha 35e7f7ed, delete the one new .htaccess.
+- Next: owner PRIVATE classification (SEC1-F02-CLASSIFY: real → separate incident-response successor; stock → keep blocked; unsure →
+  treat as real). F01 and F03 remain mandatory before PUBLIC BOOKING ON. Residual: containment hides, does not remove; backups / old
+  host out of scope.
