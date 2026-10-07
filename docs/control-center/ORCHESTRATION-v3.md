@@ -337,3 +337,13 @@ OPEN OWNER QUESTIONS: none (owner action after containment: private classificati
 - Lane E now on G3 S5 (4662464c..85ddff2c). SEC1-F02 containment Phase 1 running (read-only lane).
 
 OPEN OWNER QUESTIONS: none.
+
+## 21. Round 20:42Z — SEC1-F02 lock granted; G3 S5 REVIEW_GO
+
+- SEC1-F02: Lane E rule check PASS (P4) → controller granted W-SEC1-F02-CONTAIN-1 (45 min) → Phase 2 dispatched to the replacement
+  SEC-1 session. Details: OWNER-AUTHORIZATION-SEC1-F02-PHASE2-v1.md (Lock + dispatch).
+- G3 S5 85ddff2c REVIEW_GO 20:33Z (pricing-e-review-g3-s5-20261007T203310Z, 0/0/1): S4-L1/L2/L3 folded exactly; S5-L1 (low) zone-meta
+  detection narrower than the PHP (int) cast for malformed admin values ('74a', '+74', '74.0') → later successor (mirror the cast or
+  correct the docblock + warn on non-canonical values); run-1 e2e failure was test-only (fixed probe ids). MariaDB 10.4 vs Production
+  11.4 gap stays a Phase D item. Not a Production authorization; W-RATES still behind Phase D / W-RUNTIME.
+- R74-HARDENING still building (Lane C). Orchestration tick moved to 20:56Z (10–15 min cadence while the window is open).

@@ -6,7 +6,7 @@
  "baseline_provenance": "OWNER DIRECT — \"SYSTEM FEATURE COMPLETION BASELINE v1\" (chat, 2026-10-07), recorded 2026-10-07T16:03:00Z",
  "change_rule": "progress_pct changes only on evidence (implementation freeze, independent review, gate acceptance, verified Production evidence, owner-approved completion, authoritative Control Center records); each change appends history {at, from, to, reason, ref}; insufficient evidence → keep last evidence-supported value; no invented precision",
  "writer": "Travel OS only",
- "updated_at": "2026-10-07T17:10:00Z",
+ "updated_at": "2026-10-07T20:44:11Z",
  "count": 45,
  "features": [
   {
@@ -361,14 +361,15 @@
    "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
    "progress_pct": 85,
    "state": "READY",
-   "status_summary": "G3 S1/S2/S3 reviewed (S3 REVIEW_GO 17:49Z; S2 condition satisfied) — rates successor ready for W-RATES sequencing (not deployed)",
+   "status_summary": "G3 S3 0a5deb49 / S4 4662464c / S5 85ddff2c all REVIEW_GO (S5 20:33Z, 0/0/1; S5-L1 low → successor) — rates successor + W-RATES runbook with read-only post-74 pre/postflight ready for W-RATES sequencing (not deployed; behind Phase D / W-RUNTIME)",
    "critical_path": true,
    "order": 9,
    "delta_vs_baseline": 0,
    "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
-   "updated_at": "2026-10-07T17:56:57Z",
+   "updated_at": "2026-10-07T20:44:11Z",
    "source_refs": [
-    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+    "ctl-owner-feature-baseline-v1-20261007T1603Z",
+    "pricing-e-review-g3-s5-20261007T203310Z"
    ],
    "reconciliation": {
     "at": "2026-10-07T17:10:00Z",
