@@ -438,3 +438,15 @@ OPEN OWNER QUESTIONS: none.
 
 - SEC1-CLEANUP-SEQ-1 CLOSED; deletion of NOT_REQUIRED F02 exact-file copies proceeds after Phase A (local: controller check → exact-file
   deletion dispatch; Production: successor → Lane E review → owner GO + lock). SEC1-F02-HUMAN-CLASSIFY optional / non-blocking.
+
+## 33. Round 22:51Z — seat add-ons plan accepted
+
+- booking-seats-plan-20261007T224845Z (Lane C, reconnected): engine is re-asked at every stage (T1 quote, booking-engine revalidation,
+  cart, transport), so the seat charge must come from the engine pipeline. Controller decisions: (1) P1 additive rule on
+  thte_pricing_rules (engine untouched), home T1 mu-plugin, sha-pinned EUR 2 unit data citing the owner decision, fail closed on missing /
+  mismatched data or a vehicle _thte_child_seat_fee > 0; (2) driver-sheet typed breakdown → Transfer Booking dependency (gate before TB
+  ON), Slice 2 here = sealed typed evidence + Inquiry raw + booking-status Ops page; (3) typed fields absent / empty = 0 (optional add-ons;
+  lap-infant model), malformed = invalid (never coerced). Bookings without seats byte-identical; #457 v2 unchanged.
+- Routed: engine REST / widget prices generic child_seats at EUR 2 × seats × legs whenever the rule loads (owner awareness); G4 typed fields
+  + parity (seats > 0 → ENGINE_PRICE_MISMATCH until G4 successor; gate before G4 SHADOW); Operations projector typed view; Phase D G2 rows.
+- SEC-1 lane: Phase A read-only SSH session from ~22:58Z (≥ 20 min after its previous session).
