@@ -1,0 +1,655 @@
+{
+ "orchestration": {
+  "owner_decisions": [
+   {
+    "id": "SEC-1-ORDER",
+    "title": "SEC-1 read-only review order",
+    "question": "Approve and send the SEC-1 read-only review order (draft f4cd814)?",
+    "scope": "SECURITY",
+    "blocking": false,
+    "blocks": [
+     "PUBLIC ON"
+    ],
+    "state": "OPEN",
+    "doc": "docs/control-center/OWNER-QUESTIONS-REGISTER.md (SEC-1-ORDER; status 16:59Z OPEN — owner authorization not granted)",
+    "raised_at": "2026-10-07T11:57:00Z",
+    "options": [
+     {
+      "id": "A",
+      "text": "Authorize sending the read-only order now (no changes, counts only, no personal data)"
+     },
+     {
+      "id": "B",
+      "text": "Hold until closer to Public Booking ON"
+     }
+    ],
+    "recommendation": "A — read-only; a launch-blocking finding is better found early"
+   },
+   {
+    "id": "D-AGREE",
+    "title": "Import the 10 agreeing 63↔74 keys",
+    "question": "Import the 10 agreeing 63↔74 keys (RMF ↔ post 74)?",
+    "scope": "TRANSFER_LAUNCH",
+    "blocking": false,
+    "blocks": [
+     "W-RATES"
+    ],
+    "state": "OPEN",
+    "doc": "docs/control-center/OWNER-QUESTIONS-REGISTER.md (D-MAP / D-AGREE 13:27Z; D-AGREE 16:59Z OPEN — before W-RATES); LIVE-DELIVERY-CONTROL-SYNC-v1.md L45",
+    "raised_at": "2026-10-07T11:57:00Z",
+    "options": [
+     {
+      "id": "A",
+      "text": "Close D-AGREE as superseded by OD-MARSA-74 — do not import the 63↔74 keys (Marsa priced only via North / South)"
+     },
+     {
+      "id": "B",
+      "text": "Import the 10 agreeing 63↔74 keys (conflicts with OD-MARSA-74: post 74 fails closed for new automatic bookings)"
+     }
+    ],
+    "recommendation": "A — close as superseded by OD-MARSA-74; do not import"
+   },
+   {
+    "id": "OD-FEATURE-PCT-METHOD",
+    "title": "Feature % method",
+    "scope": "DASHBOARD",
+    "blocking": false,
+    "state": "CLOSED",
+    "ref": "OWNER-DECISIONS-FEATURE-METHOD-MARSA74-G5-v1.md §1 (closed 16:23Z, evidence-based model)"
+   },
+   {
+    "id": "OD-MARSA-74",
+    "title": "Post 74 legacy Marsa rows",
+    "scope": "TRANSFER_LAUNCH",
+    "blocking": false,
+    "state": "CLOSED",
+    "ref": "OWNER-DECISIONS-FEATURE-METHOD-MARSA74-G5-v1.md §2 (closed 16:23Z, canonical N/S, post 74 fail closed)"
+   },
+   {
+    "id": "G5-ADOPTION",
+    "title": "Owner adoption of G5 docs",
+    "scope": "TRANSFER_LAUNCH",
+    "blocking": false,
+    "state": "PARKED",
+    "reason": "owner-deferred until the PI non-sensitive procedure is defined and independently reviewed (before W-RUNTIME)",
+    "ref": "OWNER-DECISIONS-FEATURE-METHOD-MARSA74-G5-v1.md §3"
+   },
+   {
+    "id": "OD-4",
+    "title": "Payment policy 1.0",
+    "scope": "TRANSFER_LAUNCH",
+    "blocking": false,
+    "state": "CLOSED",
+    "ref": "docs/control-center/OWNER-QUESTIONS-REGISTER.md (agent-answerable row: \"OD-4 COD detail fields D-1..D-3 — COD_ONLY is decided\")",
+    "ws_refs": [
+     {
+      "workstream": "booking",
+      "text": "OD-4 payment policy for 1.0 (COD live vs PayPal) - surfaced, not decided"
+     }
+    ]
+   },
+   {
+    "id": "OD-7",
+    "title": "COD capacity semantics",
+    "scope": "TRANSFER_LAUNCH",
+    "blocking": false,
+    "state": "CLOSED",
+    "ref": "docs/control-center/OWNER-QUESTIONS-REGISTER.md row \"OD-7 (close 16:59Z)\" — CLOSED, superseded by OD-COMPOSITION → weighted model, OD-CHILD-CAP A, OD-SEAT-SEDAN, OD-LARGE-VEHICLE-INFANTS A",
+    "ws_refs": [
+     {
+      "workstream": "booking",
+      "text": "OD-7 COD capacity semantics - surfaced, not decided"
+     }
+    ]
+   },
+   {
+    "id": "OQ-GEO-16",
+    "title": "Live rate rows approval (264-row pack)",
+    "scope": "TRANSFER_LAUNCH",
+    "blocking": false,
+    "state": "CLOSED",
+    "ref": "OWNER-TRANSFER-PRICING-v1.md L6 (the 264-row pack, OQ-GEO-16, is not the final pricing source) + docs/control-center/OWNER-QUESTIONS-REGISTER.md D-PRICE-CHECK closed 13:27Z",
+    "ws_refs": [
+     {
+      "workstream": "booking",
+      "text": "OQ-GEO-16 commercial approval of live rate rows (until then matrix rows DRAFT) - surfaced, not decided"
+     }
+    ]
+   },
+   {
+    "id": "OD-GEO-5",
+    "title": "Cut-over fallback",
+    "scope": "TRANSFER_LAUNCH",
+    "blocking": false,
+    "state": "CLOSED",
+    "ref": "moot: OWNER-DECISIONS-PRICING-v1.md (\"OD-GEO-5 … is moot\") and docs/control-center/OWNER-QUESTIONS-REGISTER.md",
+    "ws_refs": [
+     {
+      "workstream": "booking",
+      "text": "OD-GEO-5 cut-over fallback - surfaced, not decided"
+     }
+    ]
+   },
+   {
+    "id": "PHASE3-FINAL-GO",
+    "title": "Final Phase 3 GO",
+    "scope": "TRANSFER_LAUNCH",
+    "blocking": false,
+    "state": "CLOSED",
+    "ref": "status/current.critical_path[0] \"DONE Phase 3 PRODUCTION_ACCEPTED\"; W-PHASE3-7-RESULT-v1.md",
+    "ws_refs": [
+     {
+      "workstream": "transfer",
+      "text": "Final Phase 3 GO (slot, PG-1 inside the window, lock)"
+     }
+    ]
+   },
+   {
+    "id": "N1",
+    "title": "Post-go-live security items",
+    "scope": "PLATFORM",
+    "blocking": false,
+    "state": "PARKED",
+    "reason": "register: PARKED — non-transfer-critical (N1)",
+    "ref": "docs/control-center/OWNER-QUESTIONS-REGISTER.md",
+    "ws_refs": [
+     {
+      "workstream": "core",
+      "text": "C2: Hajj owner reviews quarantined ZIP ~/quarantine-hajj-20261004T154017Z for Hajj secrets (rotate if found) - PENDING"
+     },
+     {
+      "workstream": "core",
+      "text": "Hajj residual public dev files (tests/run-all.sh, .github/workflows/cd.yml, .gitignore, 2 manifests) - outside the C1 authorized patterns; decide"
+     },
+     {
+      "workstream": "core",
+      "text": "Confirm the revocation certificate was copied to the offline media (UNVERIFIED)"
+     },
+     {
+      "workstream": "core",
+      "text": "Off-host backup binding D-08 (NOT_BOUND) and SAME_USER C6 - after go-live"
+     }
+    ]
+   },
+   {
+    "id": "N2",
+    "title": "OD-5 R5P-1 301 + N-1/N-2 sign-off",
+    "scope": "PLATFORM",
+    "blocking": false,
+    "state": "PARKED",
+    "reason": "register: PARKED (N2)",
+    "ref": "docs/control-center/OWNER-QUESTIONS-REGISTER.md",
+    "ws_refs": [
+     {
+      "workstream": "core",
+      "text": "OD-5 R5P-1 301 + N-1/N-2 sign-off (unchanged)"
+     }
+    ]
+   },
+   {
+    "id": "N3",
+    "title": "Travel OS OS-0",
+    "scope": "PLATFORM",
+    "blocking": false,
+    "state": "PARKED",
+    "reason": "register: PARKED — non-transfer-critical (N3)",
+    "ref": "docs/control-center/OWNER-QUESTIONS-REGISTER.md",
+    "ws_refs": [
+     {
+      "workstream": "os0",
+      "text": "REPO A (grant access to hasseib/travel-os) or B (create new private repo)"
+     },
+     {
+      "workstream": "os0",
+      "text": "domain name"
+     },
+     {
+      "workstream": "os0",
+      "text": "P0 infra: backup storage, VPS sizing, separate Hostinger account"
+     }
+    ]
+   },
+   {
+    "id": "N4",
+    "title": "Travel OS OS-1",
+    "scope": "PLATFORM",
+    "blocking": false,
+    "state": "PARKED",
+    "reason": "register: PARKED — non-transfer-critical (N4)",
+    "ref": "docs/control-center/OWNER-QUESTIONS-REGISTER.md",
+    "ws_refs": [
+     {
+      "workstream": "os1",
+      "text": "OD-06 (rec. A self-hosted)"
+     },
+     {
+      "workstream": "os1",
+      "text": "OD-19 (rec. A staff EN+AR, comms EN/AR/DE/RU)"
+     },
+     {
+      "workstream": "os1",
+      "text": "OQ-OPS-1 (rec. B 99.9% / RPO 15m / RTO 4h)"
+     }
+    ]
+   },
+   {
+    "id": "N5",
+    "title": "Travel OS OS-2",
+    "scope": "PLATFORM",
+    "blocking": false,
+    "state": "PARKED",
+    "reason": "register: PARKED — non-transfer-critical (N5)",
+    "ref": "docs/control-center/OWNER-QUESTIONS-REGISTER.md",
+    "ws_refs": [
+     {
+      "workstream": "os2",
+      "text": "accept OS-2 known issues KI-1..KI-7 + recommended defaults (KI-1 set cap, KI-2 inactive-ancestor refusal) — recommended: apply both defaults before any real data load"
+     },
+     {
+      "workstream": "os2",
+      "text": "OQ-P2-0..14 — incl. OQ-P2-11 v1 customer.set_passport conflict, OQ-P2-13 new-hotel pricing hold (b implemented), OQ-P2-14 zone ids in price requests"
+     },
+     {
+      "workstream": "os2",
+      "text": "OD-13 retention values (hooks only)"
+     },
+     {
+      "workstream": "os2",
+      "text": "OD-06 / OD-19 (P1) gate the console API"
+     }
+    ]
+   },
+   {
+    "id": "N6",
+    "title": "Travel OS OS-3",
+    "scope": "PLATFORM",
+    "blocking": false,
+    "state": "PARKED",
+    "reason": "register: PARKED — non-transfer-critical (N6)",
+    "ref": "docs/control-center/OWNER-QUESTIONS-REGISTER.md",
+    "ws_refs": [
+     {
+      "workstream": "os3",
+      "text": "Approve/reject connector framework addenda A1–A12 (after re-review; A1 = F-11 owner decision)"
+     },
+     {
+      "workstream": "os3",
+      "text": "N-4: reopen-on-re-poll of resolved review items (owner decision; not yet in OPEN_QUESTIONS.md)"
+     },
+     {
+      "workstream": "os3",
+      "text": "OQ-INT-2"
+     },
+     {
+      "workstream": "os3",
+      "text": "OD-13 raw payload retention (placeholder: no deletion date)"
+     },
+     {
+      "workstream": "os3",
+      "text": "Intui still blocked: OD-25C docs access, OD-25A account identity, owner sends sandbox request (G4)"
+     }
+    ]
+   },
+   {
+    "id": "N7",
+    "title": "Travel OS OS-4",
+    "scope": "PLATFORM",
+    "blocking": false,
+    "state": "PARKED",
+    "reason": "register: PARKED — non-transfer-critical (N7)",
+    "ref": "docs/control-center/OWNER-QUESTIONS-REGISTER.md",
+    "ws_refs": [
+     {
+      "workstream": "os4",
+      "text": "P4 go-live needs OQ-OPS-2 values and OD-12 (fail-closed until set)"
+     },
+     {
+      "workstream": "os4",
+      "text": "OD-11 flight/maps provider"
+     },
+     {
+      "workstream": "os4",
+      "text": "approve/reject CR-P4-01..32 and OQ-P4-1..9"
+     },
+     {
+      "workstream": "os4",
+      "text": "accept known issues KI-1..KI-12 + recommended defaults (KI-1, KI-2 P2)"
+     },
+     {
+      "workstream": "os4",
+      "text": "G-36 dispatcher progress for app users — owner may request a v1 change"
+     }
+    ]
+   },
+   {
+    "id": "DEP-CLASS-1",
+    "title": "DEP-CLASS-1",
+    "scope": "TRANSFER_LAUNCH",
+    "blocking": false,
+    "state": "CLOSED",
+    "ref": "docs/control-center/OWNER-QUESTIONS-REGISTER.md row \"DEP-CLASS-1 (close 16:59Z)\" — resolved by A1 71a0d414 (Option C) REVIEW_GO vehicle-e-review-a1-20261007T154112Z"
+   },
+   {
+    "id": "DEP-CLASS-LANE",
+    "title": "DEP-CLASS-LANE",
+    "scope": "TRANSFER_LAUNCH",
+    "blocking": false,
+    "state": "CLOSED",
+    "ref": "docs/control-center/OWNER-QUESTIONS-REGISTER.md row \"DEP-CLASS-LANE (close 16:59Z)\" — Lane V ran it; owner approved Option C (ORCHESTRATION-v1)"
+   },
+   {
+    "id": "CHILD-SEATS",
+    "title": "CHILD-SEATS",
+    "scope": "TRANSFER_LAUNCH",
+    "blocking": false,
+    "state": "CLOSED",
+    "ref": "docs/control-center/OWNER-QUESTIONS-REGISTER.md row \"CHILD-SEATS (close 16:59Z)\" — superseded by seat add-ons Infant / Child / Booster EUR 2 per seat per leg"
+   },
+   {
+    "id": "D-MARSA",
+    "title": "D-MARSA",
+    "scope": "TRANSFER_LAUNCH",
+    "blocking": false,
+    "state": "CLOSED",
+    "ref": "docs/control-center/OWNER-QUESTIONS-REGISTER.md row \"D-MARSA (close 16:59Z)\" — owner final N/S prices + OD-MARSA-74"
+   },
+   {
+    "id": "G3-PACK",
+    "title": "G3-PACK",
+    "scope": "TRANSFER_LAUNCH",
+    "blocking": false,
+    "state": "CLOSED",
+    "ref": "docs/control-center/OWNER-QUESTIONS-REGISTER.md row \"G3-PACK (close 16:59Z)\" — SPLIT: D-LEGACY / D-PRICE-CHECK closed 13:27Z, D-MARSA closed, D-MAP default REQUEST_ONLY, D-AGREE carried as its own OPEN item"
+   }
+  ],
+  "owner_decisions_excluded": [
+   {
+    "id": "D-MAP",
+    "reason": "default REQUEST_ONLY — no owner action unless the owner wants more locations bookable (docs/control-center/OWNER-QUESTIONS-REGISTER.md row \"D-MAP (reword 16:59Z)\")"
+   }
+  ],
+  "active_now": [
+   {
+    "id": "PI",
+    "label": "Permit-interim gate review",
+    "state": "RUNNING",
+    "state_label": "In review",
+    "lane": "Lane E",
+    "since": "2026-10-07T17:12:00Z",
+    "note": "71a0d414..0312f455; frozen 17:02Z"
+   },
+   {
+    "id": "G3-S3",
+    "label": "Pricing S3 (OD-MARSA-74) review",
+    "state": "WAITING",
+    "state_label": "Queued",
+    "lane": "Lane E",
+    "since": "2026-10-07T16:59:19Z",
+    "note": "d5929855..0a5deb49; after PI"
+   },
+   {
+    "id": "REGION-S1",
+    "label": "Marsa region resolution",
+    "state": "WAITING",
+    "state_label": "Waiting",
+    "lane": "Lane C",
+    "since": null,
+    "note": "after PI REVIEW_GO; on 0312f455"
+   },
+   {
+    "id": "A2",
+    "label": "Weighted capacity + seat positions",
+    "state": "WAITING",
+    "state_label": "Waiting",
+    "lane": "Lane V",
+    "since": null,
+    "note": "after REGION-S1"
+   },
+   {
+    "id": "G5-ADOPT",
+    "label": "G5 docs owner adoption",
+    "state": "WAITING",
+    "state_label": "Deferred",
+    "lane": "Owner",
+    "since": "2026-10-07T16:23:00Z",
+    "note": "needs PI-NSP defined + reviewed"
+   },
+   {
+    "id": "DUX-P2",
+    "label": "Dashboard Phase 2",
+    "state": "RUNNING",
+    "state_label": "Data write + preview",
+    "lane": "Travel OS",
+    "since": "2026-10-07T17:00:00Z",
+    "note": "owner preview next; replacement after preview"
+   }
+  ],
+  "active_now_updated_at": "2026-10-07T17:15:18Z",
+  "path_to_live": [
+   {
+    "stage": "A1",
+    "state": "DONE (REVIEW_GO 15:41Z)",
+    "code": "DONE",
+    "updated_at": "2026-10-07T15:41:12Z"
+   },
+   {
+    "stage": "PI",
+    "state": "FROZEN 0312f455 — Lane E review running (dispatched 17:12Z)",
+    "code": "RUNNING",
+    "updated_at": "2026-10-07T16:12:00Z"
+   },
+   {
+    "stage": "REGION-S1",
+    "state": "WAITING (after PI)",
+    "code": "WAITING",
+    "updated_at": "2026-10-07T17:15:18Z"
+   },
+   {
+    "stage": "A2",
+    "state": "WAITING (rule + seat evidence ready; after REGION-S1)",
+    "code": "WAITING",
+    "updated_at": "2026-10-07T17:15:18Z"
+   },
+   {
+    "stage": "A3",
+    "state": "WAITING",
+    "code": "WAITING",
+    "updated_at": "2026-10-07T17:15:18Z"
+   },
+   {
+    "stage": "Seats",
+    "state": "WAITING",
+    "code": "WAITING",
+    "updated_at": "2026-10-07T17:15:18Z"
+   },
+   {
+    "stage": "W-RUNTIME",
+    "state": "BLOCKED (PI, Phase D, G5 adoption, M2 tooling)",
+    "code": "BLOCKED",
+    "updated_at": "2026-10-07T17:15:18Z"
+   },
+   {
+    "stage": "W-RATES",
+    "state": "WAITING (G3 S2 reviewed)",
+    "code": "WAITING",
+    "updated_at": "2026-10-07T17:15:18Z"
+   },
+   {
+    "stage": "G4 SHADOW",
+    "state": "WAITING (G4 successor)",
+    "code": "WAITING",
+    "updated_at": "2026-10-07T17:15:18Z"
+   },
+   {
+    "stage": "PUBLIC ON",
+    "state": "WAITING (incl. gate item COMPLIANCE-INFANT-RESTRAINT)",
+    "code": "WAITING",
+    "updated_at": "2026-10-07T17:15:18Z"
+   }
+  ],
+  "path_to_live_updated_at": "2026-10-07T17:15:18Z",
+  "updated_at": "2026-10-07T17:15:18Z",
+  "owner_decisions_as_of": "2026-10-07T17:15:18Z"
+ },
+ "open_owner_questions": {
+  "open_ids": [
+   "D-MAP",
+   "SEC-1-ORDER",
+   "D-AGREE"
+  ]
+ },
+ "production": {
+  "classified_at": "2026-10-07T17:15:18Z",
+  "safety_state": "SAFE",
+  "safety_as_of": "2026-10-07T17:15:18Z",
+  "history": [
+   {
+    "id": "W-PHASE4-1",
+    "at": "2026-10-05T21:41:46Z",
+    "kind": "WINDOW",
+    "result": "PASS — PHASE 4 PRODUCTION_ACCEPTED",
+    "summary": "T2 OFF→ON; 74 s 503 in total",
+    "record": "w-phase4-1-result-pass-20261005T213932Z"
+   },
+   {
+    "id": "W-PHASE3-7",
+    "at": "2026-10-05T20:34:14Z",
+    "kind": "WINDOW",
+    "result": "PASS — PHASE 3 PRODUCTION_ACCEPTED",
+    "summary": null,
+    "record": "w-phase3-7-result-pass-20261005T203414Z"
+   },
+   {
+    "id": "W-PHASE3-6",
+    "at": "2026-10-05T19:34:00Z",
+    "kind": "WINDOW",
+    "result": "STOPPED_AFTER_W0",
+    "summary": null,
+    "record": "w-phase3-6-result-stop-20261005T193400Z"
+   },
+   {
+    "id": "W-PHASE3-4",
+    "at": "2026-10-05T14:08:30Z",
+    "kind": "WINDOW",
+    "result": "STOPPED_SAFE_AFTER_W0 — Phase 3 NOT applied (owner DEFER)",
+    "summary": "W0 only: inert release directory kept",
+    "record": "w-phase3-4-w0-pass-20261005T135124Z (W-PHASE3-4-RESULT-v1.md)"
+   },
+   {
+    "id": "PHASE3-ATTEMPT-20261004",
+    "at": "2026-10-04T19:59:59Z",
+    "kind": "WINDOW",
+    "result": "STOPPED_NOTHING_CHANGED",
+    "summary": null,
+    "record": "phase3-window-result-20261004T195959Z"
+   },
+   {
+    "id": "W-HOLD-1",
+    "at": "2026-10-04T19:20:06Z",
+    "kind": "WINDOW",
+    "result": "COMPLETE — W-HOLD-1 (C1 Hajj ZIP quarantined + deny rule; OD-1 re-key + restore proof)",
+    "summary": null,
+    "record": "core-hold-resolve-done-20261004T191253Z"
+   },
+   {
+    "id": "PHASE1+2",
+    "at": "2026-10-03T08:27:00Z",
+    "kind": "PHASE",
+    "result": "PHASE_2_PASS (3/3 HEALTHY)",
+    "summary": null,
+    "record": "transfer-20261003T082700Z"
+   }
+  ],
+  "updated_at": "2026-10-07T17:15:18Z"
+ },
+ "production_lock": {
+  "window_id_rule_adopted": false,
+  "last_window": {
+   "from": "2026-10-05T20:50:00Z",
+   "to": "2026-10-05T22:20:00Z",
+   "authorized": "2026-10-05T20:50Z–22:20Z (granted 20:52:34Z; named operator (owner-confirmed; identity in owner records))"
+  }
+ },
+ "writer_rules": "LIVE CONTROL. Write on every meaningful step transition (step starts/passes/fails/blocks/changes, review starts/returns, test suite starts/finishes, clone K-stage moves, deployment phase changes, owner decision arrives). Never per shell command. One ArtifactData batch per transition: (1) update status/current with {updated_at, workstreams: {<key>: {updated_at, status, current_step, last_result, next_step, blocker, blocker_detail, sha, sha_label, production_mutation, evidence_state}}} pinned with if_version (on conflict: re-read, re-apply, retry); (2) set a new doc in status/current/events (fresh id) with {at, workstream, step, status, result, sha, production_mutation, evidence_state}. Keys: transfer, uoi1, p14j, theme. While a step stays RUNNING longer than 2 minutes, write workstreams.<key>.heartbeat_at (no event). PRODUCTION BLOCK IS CONTROLLER-ONLY (amended 2026-10-07T16:17:00Z, DUX H1 review H-B1): lanes never write status/current.production (including production.updated_at). A lane reports a Production change through its workstream (production_mutation true + production_mutation_at = the mutation time, UTC from date -u) AND a new event with production_mutation true in the same batch; Travel OS classifies it and updates status/current.production. Status words: RUNNING, PASS, BLOCK, WAITING, READY, OFF, ON, NOT STARTED. Unknown values: null (shown as UNKNOWN). SOURCE TRUTH: source_mode AGENT_DIRECT only when the agent's own transcript shows its dashboard write call succeeded (account identity is not proof); otherwise RELAYED_TRANSCRIPT; never infer DIRECT. HEARTBEAT: AGENT_DIRECT + RUNNING → heartbeat ≤90 s (stale limit stays 2 min); a heartbeat refreshes only updated_at, heartbeat_at, current_step and never creates an event. CONTROLLER RE-STAMP RULE (DUX review v2.1 C4): Travel OS re-stamps production.updated_at (and, from Phase 2, production.classified_at) ONLY after it has classified every pending lane report with production_mutation true; any other controller write to the production block must leave updated_at unchanged.\nOPERATOR IDENTITY (DUX Phase 2 review M2): events, workstreams and production_lock record a Production operator only by role — \"named operator (owner-confirmed; identity in owner records)\" — never by personal name. Historical event texts are left unaltered.",
+ "workstreams": {
+  "transfer": {
+   "tier": "critical",
+   "status": "WAITING",
+   "current_step": "G3 S3 FROZEN 0a5deb49 (16:59Z, OD-MARSA-74) — queued for Lane E review d5929855..0a5deb49 (after PI)",
+   "next_step": "Lane E review of G3 S3; W-RATES only after S3 REVIEW_GO, W-RUNTIME and REGION-S1 live",
+   "blocker": null,
+   "blocker_detail": null,
+   "stale_after_minutes": 360,
+   "updated_at": "2026-10-07T17:15:18Z"
+  },
+  "booking": {
+   "tier": "critical",
+   "status": "WAITING",
+   "current_step": "PI permit-interim gate FROZEN 0312f455 — Lane E review running (dispatched 17:12Z)",
+   "next_step": "on PI REVIEW_GO: REGION-S1 on 0312f455 (Travel OS dispatch)",
+   "stale_after_minutes": 360,
+   "updated_at": "2026-10-07T17:15:18Z"
+  },
+  "phase4": {
+   "tier": "critical",
+   "status": "WAITING",
+   "current_step": "G5 docs S3 ac35a25c REVIEW_GO (16:14Z) — owner adoption deferred until PI-NSP is defined, reviewed and referenced from doc 16 §0 pt 5",
+   "next_step": "PI review (PI-NSP inside); then owner adoption of docs 14–16",
+   "blocker": "G5 adoption deferred (owner, 16:23Z): PI-NSP not yet reviewed",
+   "blocker_detail": null,
+   "stale_after_minutes": 360,
+   "updated_at": "2026-10-07T17:15:18Z"
+  },
+  "geo": {
+   "tier": "supporting"
+  },
+  "review": {
+   "tier": "supporting",
+   "status": "RUNNING",
+   "current_step": "PI review 71a0d414..0312f455 (dispatched 17:12Z); queued: G3 S3 d5929855..0a5deb49",
+   "next_step": "post PI verdict; then G3 S3",
+   "blocker": null,
+   "production_mutation": false,
+   "stale_after_minutes": 360,
+   "updated_at": "2026-10-07T17:15:18Z"
+  },
+  "control_sync": {
+   "tier": "supporting"
+  },
+  "core": {
+   "tier": "supporting"
+  },
+  "inquiry": {
+   "tier": "archived"
+  },
+  "p14j": {
+   "tier": "archived"
+  },
+  "uoi1": {
+   "tier": "archived"
+  },
+  "theme": {
+   "tier": "archived"
+  },
+  "content_os": {
+   "tier": "archived"
+  },
+  "os0": {
+   "tier": "archived"
+  },
+  "os1": {
+   "tier": "archived"
+  },
+  "os2": {
+   "tier": "archived"
+  },
+  "os3": {
+   "tier": "archived"
+  },
+  "os4": {
+   "tier": "archived"
+  }
+ },
+ "updated_at": "2026-10-07T17:15:18Z",
+ "updated_by": "controller (Travel OS) — DUX Phase 2 data-writes v2"
+}

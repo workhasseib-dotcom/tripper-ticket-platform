@@ -128,3 +128,33 @@ privacy scan; strict event-level classified_at; feature default view by recorded
 - Impact if deferred: none before W-RATES; G3 S3 does not import them.
 
 OPEN OWNER QUESTIONS: SEC-1-ORDER, D-AGREE.
+
+## 10. Data-writes v2 executed + owner preview published (17:21Z)
+
+- **Write (W1–W5).** Precondition re-run at write time: 22 production reports, newest 2026-10-05T21:39:32Z (≥ 120 s before WRITE_TIME).
+  One atomic batch at 17:15:18Z, pinned to v541 → **v542**, merge only, plus event `ctl-dux-p2-datawrites-20261007T171518Z`.
+  Payload: `dux/phase2/data-writes-v2-executed-v542.json` (sha256 56cfd27a…).
+  - owner_decisions: 22 items (2 OPEN), with options + recommendation A for both OPEN items. SEC-1-ORDER rec. A is taken from §9;
+    nothing invented. D-MAP is excluded.
+  - active_now: 6 rows, generated at write time. Path codes re-derived: A1 DONE · PI RUNNING (Lane E, 17:12Z) · REGION-S1 / A2 / A3 /
+    Seats WAITING · W-RUNTIME BLOCKED · W-RATES / G4 SHADOW / PUBLIC ON WAITING.
+  - production: classified_at = safety_as_of = updated_at = 17:15:18Z; SAFE; history has 7 entries.
+  - production_lock.last_window.authorized is name-free. writer_rules gained the OPERATOR IDENTITY rule.
+  - tiers set on 17 workstreams.
+  - transfer / booking / phase4 re-confirmed against the work items, with stale_after_minutes 360. review fixed: Lane E RUNNING PI;
+    production_mutation false.
+  - production_mutation_at pins kept: transfer 2026-10-05T21:41:46Z, core 2026-10-04T19:20:06Z (read back).
+- **Fix v543 (17:17:08Z).** The page renders `options` as strings. The first write used objects and showed "[object Object]"; the
+  options are now "A: …" / "B: …" strings. owner_decisions_as_of was re-stamped last (`data-writes-v2-fix-v543.json`, 061a7b59…).
+- **Read-back.** v543 rebuilt with build_snapshot_v2 (82 events, 45 features, PII 0). Render: PRODUCTION SAFE (P6) · T2 ON;
+  CONTROL SYNC HEALTHY (C2); NEXT GATE PI; NEEDS YOUR DECISION (2) with D-AGREE before SEC-1-ORDER; history lists all 7.
+  Full harness 59/59 cases, 117/117 checks.
+- **Owner preview (build §6).** Separate private artifact https://claude.ai/artifact/QExYYAkewJxnQzDggfCxrq. It is index.html (f43368e0…)
+  plus an inline replay stub (`dux/phase2/build_preview.py`).
+  - It declares no capabilities; the only outside request is Google Fonts.
+  - Scenarios `#normal` (live v543), `#owner`, `#unsafe`, `#window`, `#degraded`, `#unreachable`, `#skew`. Every embedded string is
+    handle-masked; preview PII scan 0; headless check: 8 renders, 0 errors, no horizontal scroll.
+- **Next.** Owner reviews the preview. If the owner says OK, the live page is replaced per build §7: rollback sha256 read from the live
+  page at that time; capabilities carried forward. Changes → new build + review delta. The live page (H1) stays until then.
+
+OPEN OWNER QUESTIONS: SEC-1-ORDER, D-AGREE, DUX-PREVIEW (visual OK for replacement).
