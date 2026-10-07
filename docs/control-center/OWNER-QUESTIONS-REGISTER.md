@@ -135,3 +135,6 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 | VEHICLE-MATRIX-SUPERSEDES (13:27Z) | Confirm the owner matrix supersedes contract v3 §7 "H1 up to 6 pax" / G3 Comfort 6 pax | **OPEN — acknowledgement** |
 | SEC-1-ORDER (13:27Z) | SEC-1 authorization | **OPEN — not granted** |
 | DEP-CLASS-LANE (13:27Z) | Which lane runs the authorized DEP-CLASS-1 read-only analysis | **OPEN** |
+| OD-COMPOSITION (14:12Z) | Counting rule for "N Adults + M Child(ren)" capacities: may a child use an adult place; how do infants count? | **OPEN** — blocks Track A freeze only |
+| OD-PERMIT-INTERIM (14:12Z) | Permit-route T2 bookings from W-RUNTIME until secure passport / permit-export capabilities exist | **OPEN** — blocks Track C freeze only |
+| VEHICLE-MATRIX-SUPERSEDES (14:12Z) | Matrix supersedes contract v3 capacity rows | **CLOSED** — owner restated the authoritative matrix incl. Comfort inside / outside |
