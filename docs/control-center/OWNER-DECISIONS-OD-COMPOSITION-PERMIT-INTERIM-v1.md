@@ -87,6 +87,8 @@ A2 freezes only after OD-INFANT-COUNT.
 
 ## 4. OWNER DECISION REQUIRED — OD-INFANT-COUNT
 
+> **SUPERSEDED 15:04Z** by OWNER-CORRECTION-CAPACITY-WEIGHTED-v1 (weighted capacity model). §1 children cap → OD-CHILD-CAP.
+
 - Context: OD-COMPOSITION fixes adult and child maxima; the booking form also carries infants. How infants count is not stated.
 - Decision: do infants count toward the child maximum and the total?
 - Option A: yes — an infant counts as a child (Sedan 2A+1 infant valid; 2A+1C+1 infant not valid).

@@ -138,4 +138,6 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 | OD-COMPOSITION (14:12Z) | Counting rule for "N Adults + M Child(ren)" capacities | **CLOSED 14:36Z** — independent maximums (Sedan 2 / 1 / 3; Comfort in Red Sea 3 / 1 / 4, outside 2 / 1 / 3; Minivan / Minibus / Coach totals 8 / 16 / 40); infants not stated → OD-INFANT-COUNT |
 | OD-PERMIT-INTERIM (14:12Z) | Permit-route T2 bookings until secure passport / permit-export capabilities exist | **CLOSED 14:36Z** — REQUEST_ONLY with safe-handling guard (OWNER-DECISIONS-OD-COMPOSITION-PERMIT-INTERIM-v1 §2) |
 | VEHICLE-MATRIX-SUPERSEDES (14:12Z) | Matrix supersedes contract v3 capacity rows | **CLOSED** — owner restated the authoritative matrix incl. Comfort inside / outside |
-| OD-INFANT-COUNT (14:36Z) | Do infants count toward the child maximum and the total? Rec. A (yes, conservative) | **OPEN** — blocks A2 freeze only |
+| OD-INFANT-COUNT (14:36Z) | Do infants count toward the child maximum and the total? | **CLOSED 15:04Z — SUPERSEDED** by owner weighted capacity model (adult 1.00 / child 0.50 / infant 0.25; Sedan 2.50, Comfort outside 2.50, inside 3.50; headcount ≤ seat limit) — OWNER-CORRECTION-CAPACITY-WEIGHTED-v1 |
+| OD-CHILD-CAP (15:04Z) | Does OD-COMPOSITION "children ≤ 1" still apply on top of the weighted model? Rec. A (no) | **OPEN** — blocks A2 freeze only |
+| OD-SEAT-LIMIT (15:04Z) | Source of the per-category physical / legal seat limit for the safety guard. Rec. B (fleet records read-only + owner confirms) | **OPEN** — blocks A2 freeze only |
