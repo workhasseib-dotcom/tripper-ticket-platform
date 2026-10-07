@@ -127,3 +127,70 @@ None of these three is among the owner's enumerated conditions. The new wording 
 **Open findings:** L1, L2 and L3 remain open, deliberately not applied, and are non-blocking.
 
 **Addendum verdict: PASS.**
+
+## Post-publish smoke (live v1791396569-33df)
+Checked 2026-10-07, 18:10Z to 18:13Z UTC. Reads only: no publish and no database writes.
+
+**Verdict: PASS for the page; no rollback trigger.** The page renders every named field correctly. But the owner card is amber "OWNER ITEMS UNRECONCILED · D-AGREE · SEC-1-ORDER", not the expected green "NO OWNER DECISION REQUIRED". The cause is stale data in the owner-questions register, not the page.
+
+**Data follow-up (controller, not done by this reviewer):** reconcile `open_owner_questions` in status/current. Remove D-AGREE and SEC-1-ORDER from `transfer_open`, set `count` to 1 (D-MAP only), and record both under `closed_latest`. Then re-check that the owner card turns green.
+
+### 1. Live page
+- I read the live page's `index.html` (version 1791396569-33df), 89,829 B.
+- The content between `<body>` and `</body></html>` is 89,279 B. That is the published content plus one `\n` the platform skeleton adds after `<body>` and one before `</body>`.
+- With those two newlines removed it is 89,277 B, sha256 90d566f18e3f8c4a3f43648aa4560cb715a72100ad0ff3cc013864b184523788. It **matches `$W/index.html` byte for byte**.
+- Stored declaration: contract 0.2.66, `{"db":{"rules":[{"path":"","read":"view","write":"owner"}]}}`, a single rule (read view, write owner), as expected.
+
+### 2. Live data and render
+**Data read into `$W/raw-smoke/`:**
+
+| Read | Version / count |
+|---|---|
+| status/current | v553, `updated_at` 18:09:05Z |
+| latest events (`at` desc) | 60 |
+| `production_mutation == true` events | 22, all 3 to 5 October |
+| features | 45 |
+| phases / waiting / log / board summary | 16 / 8 / 14 / 1 |
+
+**Snapshot:** `fixtures/live-smoke.json` (sha256 bef2e1b1…2ded), built with `build_snapshot_v2.py`. It holds 82 events and 45 features, the builder's PII scan reported no hits, and `__now` is 2026-10-07T18:10:59Z.
+
+**Rendering:** I rendered the live content (sha 90d566f1…) against the snapshot in a temporary copy of the harness at 375 px and 1280 px. I also rendered the H1 page (the rollback content, sha 235dca04…) against the same snapshot to compare the roadmap. Both temp copies are deleted.
+
+| §7 check | Named fields (live data) | Rendered | Result |
+|---|---|---|---|
+| Production | `safety_state` SAFE; `current_unsafe_mutation` null; `safety_as_of` = `classified_at` 17:15:18Z; lock NO_MUTATION_IN_PROGRESS; no window; no unclassified report | **SAFE** (P6, green), "T2 ON · confirmed 55m ago" | OK |
+| Public booking | `live.public_booking` OFF; pb107 NOT AUTHORIZED; verified 2026-10-06T22:08:48Z | **OFF** (B3, neutral), "NOT AUTHORIZED · verified 20h 2m ago" | OK |
+| Control sync | HEALTHY; `local_only_commits` []; head 7af8bc7; updated 17:57:45Z | **HEALTHY** (C2, green), "head 7af8bc7 · 13m ago" | OK |
+| Data freshness | newest write 18:09:05Z | **LIVE** (D6, green), "last write 1m ago"; header shows 21:09:05 Cairo time | OK |
+| Next gate | `path_to_live`: A1 DONE, PI DONE, REGION-S1 RUNNING, … | **REGION-S1** "RUNNING — FROZEN e1a11cec 18:06Z; Lane E review" | OK |
+| Red alert | only on P1/P2; live data is P6 | none; no in-window line, no error line, no clock skew | OK |
+| Feature rows | `feature_registry.count` = 45; 45 documents | 45 table rows at 1280 px (show all); 45 cards at 375 px | OK |
+| Roadmap (weeks-weighted) | computed independently from phases: all 380/97 = 3.92 → **4**; MVP 380/45 = 8.44 → **8**; current P0 = **95** | DUX page 4 / 8 / P0 95; H1 page 4 / 8 / P0 95; legend "97 weeks · MVP 45 weeks" in both | OK |
+| Privacy | — | DOM scan clean at both widths (session id, e-mail, GitHub profile, @handle, phone, operator name, handle list); builder scan clean | OK |
+| Layout | — | no horizontal scroll at 375 or 1280; collapsed mobile cards show no NOT RECORDED chip; desktop State column shows it (L2, known) | OK |
+| Owner card | see below | **amber O3 "OWNER ITEMS UNRECONCILED · D-AGREE · SEC-1-ORDER"**; Warnings (2) list the same two ids | expected O4 green; explained, see below |
+
+**Why the owner card is amber:**
+- `orchestration.owner_decisions` (as of 18:09:05Z) holds no open item. PI-INTERIM-OPS was closed at 18:02Z, DUX-PREVIEW at 18:09:05Z, and D-AGREE and SEC-1-ORDER at 17:25Z. D-MAP is in `owner_decisions_excluded`.
+- However, the owner-questions register (`open_owner_questions`, `updated_at` 18:09:05Z) still lists **D-AGREE and SEC-1-ORDER under `transfer_open`**, with `count: 3` (D-MAP is the third).
+- The page only accounts for a register id if it is excluded or parked. So these two ids are unreconciled and the card goes to the amber O3 fail-safe. This is the designed and reviewed behaviour; the "v2 fail-safe" harness case covers it.
+- Under §7, green O4 must not appear while the register still reports open owner items. The page is therefore correct to withhold green.
+- The two sources really do disagree. In v548 this was hidden because O1 (open items present) is decided before reconciliation is checked.
+
+**Counterfactual check:** I took the same snapshot, removed only D-AGREE and SEC-1-ORDER from `transfer_open`, and set `count` to 1. The page then renders **O4 green "NO OWNER DECISION REQUIRED · confirmed 1m ago"** (screenshot `test/out/smoke-regfixed-375.png`). So the "green only when everything is OK and nothing is open" rule holds on live data once the register agrees.
+
+**Screenshots** (`$W/test/out/`):
+- `smoke-top-375.png` and `smoke-top-1280.png`:
+  - Status cards are green SAFE / grey OFF / green HEALTHY / green LIVE, and there is no red anywhere.
+  - Next gate REGION-S1 is followed by the amber dot and "OWNER ITEMS UNRECONCILED D-AGREE · SEC-1-ORDER".
+  - ACTIVE NOW (6) and the PATH TO LIVE chain (A1 DONE → PI DONE → REGION-S1 RUNNING → … W-RUNTIME BLOCKED …) are shown.
+  - The feature chips read ALL 45.
+- `smoke-regfixed-375.png`: the counterfactual above, with the green O4 line.
+
+**Notes:**
+- `test/harness.js` changed during this window (70dc62fc… → 7833da75…). That was not this reviewer; I modified only temporary copies.
+- The raw database reads in `$W/raw-smoke/` contain unscrubbed collaborator data. Keep them private and delete them when no longer needed.
+
+### 3. Result
+- **No rollback trigger.** The live bytes are exact; every status card, the next gate, the feature count, the roadmap and the privacy scan match; there is no red.
+- **One open data item:** the register still lists D-AGREE and SEC-1-ORDER as open. The amber owner card is the correct, truthful response to it. Once the register is reconciled, the card should read green "NO OWNER DECISION REQUIRED".

@@ -185,3 +185,16 @@ OPEN OWNER QUESTIONS: SEC-1-ORDER, D-AGREE, DUX-PREVIEW (visual OK for replaceme
   capabilities `db` (read view / write owner) carried forward. Read-back: content byte-identical to 90d566f1….
 - Post-publish independent smoke check: running (appended to DUX-PHASE2-DELTA-REVIEW-v1.md). Rollback triggers: any chip / field
   mismatch, feature rows ≠ 45, unexplained red, roadmap % ≠ H1.
+
+## 13. Post-publish smoke PASS + register reconciliation (18:14Z)
+
+- Independent post-publish smoke (DUX-PHASE2-DELTA-REVIEW-v1.md, addendum): **PASS, no rollback trigger** — live content byte-identical
+  to 90d566f1; declaration unchanged; Production / Public booking / sync / freshness / next gate match their fields; 45 feature rows;
+  no red; roadmap 4 % / 8 % / P0 95 % equal to H1; privacy clean; no horizontal scroll.
+- Finding (data, not page): owner card amber "OWNER ITEMS UNRECONCILED · D-AGREE · SEC-1-ORDER" because
+  `open_owner_questions.transfer_open` still listed both after they closed at 17:25Z (controller data gap — the fail-safe worked as
+  designed). Fixed at 18:14:50Z (v554): both moved to `closed_latest` (+ PI-INTERIM-OPS, DUX-PREVIEW), count 1 (D-MAP, excluded),
+  register sha refreshed. Re-render on v554: O4 green "NO OWNER DECISION REQUIRED", P6 / C2 / D6 / B3, next gate REGION-S1.
+- DUX Phase 2 is the live dashboard (1791396569-33df). Rollback reference kept: 235dca04 (previous 1791389844-7b5f).
+- Writer rule added for the controller: closing an owner decision updates BOTH `orchestration.owner_decisions` and
+  `open_owner_questions` (transfer_open / closed_latest / count) in the same write.
