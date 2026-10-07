@@ -267,3 +267,7 @@ OPEN OWNER QUESTIONS: G5-ADOPTION, OD-REGION-74.
   PUBLIC ON.
 
 OPEN OWNER QUESTIONS: none.
+- 19:04Z: owner card showed O3 "workstream items: phase4 (1)" — Lane B's phase4.owner_decision_required ("Adopt docs 14-16 at 44018ffc;
+  decide PI-M1") was stale after the owner decided both (G5-ADOPTION A; PI-INTERIM-OPS Q4). Controller cleared it with a resolution
+  note (v561); re-render: O4 green, R74-HARDENING in the path, next gate A2. Writer rule extended: closing an owner decision also
+  clears any workstream owner_decision_required entry it answers.
