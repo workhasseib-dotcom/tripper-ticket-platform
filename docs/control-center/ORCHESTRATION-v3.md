@@ -389,3 +389,8 @@ OPEN OWNER QUESTIONS: none.
 - Order SEC1-F02-IR-ORDER-v1.md (commit 2c0131ba, sha256 318af5cd…, 4,233 B), mirrored to control_docs/sec1-f02-ir-order-v1 (hash
   verified on read-back). Dispatched 21:35Z to the SEC-1 lane (trig_018orwTzgrji4PBvz3CwhdDt, fires 21:37Z); lane verifies the hash
   before SSH. Expected event sec1-f02-ir-assessment-<UTC>; then STOP and return to the owner. No Production write authorization.
+
+## 27. SEC1-F02-IR connectivity block (21:50Z)
+
+- Event sec1-f02-ir-blocked-20261007T215046Z posted (owner wording; no IPs / connection details). Lane told to HOLD (21:52Z message);
+  ONE read-only retry message scheduled 22:12Z. Details: SEC1-F02-IR-v1.md (Connectivity block).

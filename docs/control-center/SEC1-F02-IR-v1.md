@@ -37,3 +37,15 @@ Status: OPENED — NO WORK DISPATCHED. Scope requires owner authorization (SEC1-
 - Owner / named operator private classification of the content.
 - If treated as real: the owner decides the remediation (removal / retention / backup handling) and any notification assessment.
 - If verified not a personal document: owner decides whether the block stays (default: keep blocked) or is retired.
+
+## Connectivity block (2026-10-07)
+
+- ~21:44Z: the SEC-1 lane's SSH handshake failed / was reset. SEC1-F02-IR has NOT started; no command reached Production; no server
+  change occurred; the public site remains reachable. Probable security / rate-limit cause is INFERRED, not confirmed.
+- Owner decision SEC1-F02-IR CONNECTIVITY (~21:50Z): event sec1-f02-ir-blocked-20261007T215046Z posted; no SSH for 20–30 min; then ONE
+  read-only retry (controller message scheduled 22:12Z, trig_01AoS4Y5iqCwk3dxnYixTT9i; lane must also observe ≥ 20 min since its last
+  attempt). Success → continue under SEC1-F02-IR-ORDER-v1.md unchanged. Failure → STOP; no further retries; read-only cPanel /
+  security-status check only (cPHulk / Imunify360 / firewall / other), if available; event sec1-f02-ir-retry-failed-<UTC> without IPs
+  or connection details.
+- NOT authorized: unblock / whitelist any IP; disable cPHulk or Imunify360; firewall rule changes; SSH configuration changes; any
+  Production write window. Any security-control change requires a separate owner decision. The 17 files stay blocked and untouched.
