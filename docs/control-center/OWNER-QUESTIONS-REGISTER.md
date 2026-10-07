@@ -146,6 +146,7 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 | G3-S1-FOUR-ROWS (15:32Z) | 4 extra "old 63>74" deactivations in G3 S1 | **NOT APPROVED** — outside the set unless owner approval / mandatory evidence; owner decision only if required for the Marsa migration (pending Lane E) |
 | OD-SEAT-SEDAN (15:41Z) | Sedan seat limit | **CLOSED 15:51Z** — 3 passenger positions (4 seats incl. driver); two guards: weighted ≤ 2.50 AND positions ≤ 3; lap infant = 0 positions; dedicated Infant Seat = 1 |
 | OD-SEAT-COMFORT (15:41Z) | Comfort seat limit | **CLOSED 15:51Z** — from the actual verified B2 vehicle only; no "up to 6"; REQUEST_ONLY until verified |
-| OD-LARGE-VEHICLE-INFANTS (15:51Z) | Do lap infants count toward Minivan / Minibus / Coach totals 8 / 16 / 40? Rec. A (no — seat positions only) | **OPEN** — non-blocking; A2 interim fails closed |
+| OD-LARGE-VEHICLE-INFANTS (15:51Z) | Lap infants vs Minivan / Minibus / Coach totals | **CLOSED 16:00Z — A**: one occupancy model, lap infants use no position on any category; operational, not legally verified |
 | COMPLIANCE-INFANT-RESTRAINT (15:51Z) | Verify infant-restraint / seat-belt requirements for the operating model | **GATE ITEM — before PUBLIC BOOKING ON** (not an owner question; independent verification) |
-| OD-DUX-SHADCN (15:57Z) | shadcn/ui realisation for the dashboard: A patterns-only plain HTML/CSS (rec.) vs B bundled React + shadcn | **OPEN** — non-blocking; v2 defaults to A; Phase 2 build waits |
+| OD-DUX-SHADCN (15:57Z) | shadcn/ui realisation | **CLOSED 16:00Z — A**: reference-only, existing HTML/CSS/JS; no React/Tailwind for the dashboard |
+| FEATURE-BASELINE (16:00Z) | Owner Feature / Module baseline table with percentages — not found in any Travel OS record | **OPEN — owner input**; modules shown NOT BASELINED meanwhile |
