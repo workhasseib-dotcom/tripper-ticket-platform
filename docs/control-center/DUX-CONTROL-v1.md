@@ -94,3 +94,37 @@ Its six review findings were checked against the live data and v2.1 and forwarde
 watermark tolerance; event roll-off (separate production_mutation read or controller list); reconcile workstreams.*.owner_decision_required
 (8 workstreams, several stale) into the structured owner list; render-time masking of session ids / handles / e-mails / phones + DOM
 privacy scan; strict event-level classified_at; feature default view by recorded state.
+
+## 9. DUX Phase 2 — implementation review (16:59Z)
+
+- DUX-PHASE2-REVIEW-v1.md: **GO_WITH_CONDITIONS — 2 blocking, 8 medium, 7 low.** Page GO (harness reproduced 52/52 / 97/97; mutation
+  probes caught; fail-safe everywhere; db where() valid under contract 0.2.66, real-store read: 22 flagged events, newest 2026-10-05T21:39Z;
+  failure → amber REPORTS UNVERIFIED). Data-write list must be corrected before Travel OS writes it.
+- B1: SEC-1 is OPEN (owner authorization of the read-only order not granted) — not excludable. B2: register rows D-AGREE, DEP-CLASS-1,
+  DEP-CLASS-LANE, CHILD-SEATS, D-MARSA lacked closure rows → closure rows added with sources (register, 16:59Z); D-AGREE stays OPEN.
+  Controller error acknowledged: the "OPEN OWNER QUESTIONS: none" lines since 16:23Z omitted SEC-1-ORDER and D-AGREE.
+- Medium: M1 null not "UNKNOWN:" strings; M2 operator names (writer rule: operators by role; last_window.authorized name-free; 13 historical
+  events keep their text as evidence on the owner-private dashboard — controller determination, owner may object); M3 rollback = live
+  content hash 30585165…2fa0 recorded at replacement time; M4 production.history full window list; M5 OD-7 closure row (added); M6
+  active_now regenerated at write time; M7 owner GitHub handle masked in the preview snapshot; M8 tiers — critical: transfer, booking,
+  phase4; supporting: geo, review, control_sync, core; archived: the rest.
+- Next: builder produces data-writes-v2 + snapshot fix → reviewer delta check → Travel OS writes → owner private preview → replacement.
+
+### OWNER DECISION REQUIRED — SEC-1-ORDER (non-blocking now; blocks PUBLIC ON)
+- Context: you approved a SEC-1 read-only security review before Public Booking ON (Q-T1). The order text is drafted (SEC-1-READONLY-
+  REVIEW-ORDER-v1, f4cd814): read-only check of upload_files for subscriber / customer, account exposure, upload reachability, existing
+  media, business dependency → verdict + recommended owner-gated fix. Never sent.
+- Option A: authorize sending it now to the read-only lane (no changes, counts only, no personal data).
+- Option B: hold until closer to Public Booking ON.
+- Recommendation: A — read-only, and a launch-blocking finding is better found early.
+- Impact if deferred: none now; PUBLIC ON stays blocked on it.
+
+### OWNER DECISION REQUIRED — D-AGREE (non-blocking now; before W-RATES)
+- Context: the Lane F pack proposed importing 10 R3 rate keys where R3 and live agree on RMF ↔ post 74 (63↔74). Since OD-MARSA-74, post 74
+  is legacy / ambiguous and must fail closed for new automatic bookings; importing priced 63↔74 rows would contradict that.
+- Option A: close D-AGREE as superseded by OD-MARSA-74 — do not import the 63↔74 keys (Marsa priced only via North / South).
+- Option B: import them anyway (post 74 would auto-price again).
+- Recommendation: A.
+- Impact if deferred: none before W-RATES; G3 S3 does not import them.
+
+OPEN OWNER QUESTIONS: SEC-1-ORDER, D-AGREE.

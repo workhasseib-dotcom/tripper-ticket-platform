@@ -153,3 +153,12 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 | OD-FEATURE-PCT-METHOD (16:10Z) | How feature % changes are sized | **CLOSED 16:23Z** — evidence-based model: baseline kept + current evidence-supported %, objective evidence only, whole %, state separate, full change trail |
 | OD-MARSA-74 (16:10Z) | Legacy post 74 | **CLOSED 16:23Z** — canonical Marsa Alam North / South (marsa-alam-north / marsa-alam-south, stable codes); post 74 legacy / ambiguous → fail closed for new automatic bookings; history preserved; no silent deletion / reassignment; later reviewed retirement |
 | G5-ADOPTION (16:23Z) | Owner adoption of G5 docs 14–16 | **DEFERRED by owner** — request only after the PI "approved non-sensitive procedure" is defined + independently reviewed and G5 point 5 has an authoritative reference; before W-RUNTIME |
+| DEP-CLASS-1 (close 16:59Z) | Vehicle class on 80/81/82 | **CLOSED** — resolved by A1 71a0d414 (Option C provider) REVIEW_GO (vehicle-e-review-a1-20261007T154112Z); deployment with W-RUNTIME |
+| DEP-CLASS-LANE (close 16:59Z) | Lane for DEP-CLASS-1 analysis | **CLOSED** — Lane V ran it; owner approved Option C (ORCHESTRATION-v1) |
+| CHILD-SEATS (close 16:59Z) | Online pricing of non-Booster child seats | **CLOSED — superseded** by owner seat add-ons: Infant / Child / Booster EUR 2 per seat per leg (OWNER-LIVE-DELIVERY-LOCK; Q-T9 superseded) |
+| D-MARSA (close 16:59Z) | Marsa N/S | **CLOSED** — owner final N/S prices (ORCHESTRATION-v1) + OD-MARSA-74 (canonical marsa-alam-north / -south) |
+| G3-PACK (close 16:59Z) | D-MAP · D-MARSA · D-AGREE · D-LEGACY · D-PRICE-CHECK | **SPLIT** — D-LEGACY / D-PRICE-CHECK closed 13:27Z; D-MARSA closed above; D-MAP see next row; D-AGREE **OPEN** |
+| D-MAP (reword 16:59Z) | Location mappings / new locations | **DEFAULT REQUEST_ONLY** — unmapped locations stay REQUEST_ONLY until a reviewed mapping step; no owner action unless the owner wants more locations bookable (excluded from the owner card) |
+| D-AGREE (16:59Z) | Import the 10 agreeing 63↔74 keys (RMF ↔ post 74) | **OPEN — before W-RATES** (owner question; see DUX-CONTROL-v1 §9) |
+| OD-7 (close 16:59Z) | COD capacity semantics (commercial pack OD-7) | **CLOSED — superseded** by owner capacity decisions (OD-COMPOSITION → weighted model, OD-CHILD-CAP A, OD-SEAT-SEDAN, OD-LARGE-VEHICLE-INFANTS A) |
+| SEC-1-ORDER (status 16:59Z) | Send the SEC-1 read-only review order (draft f4cd814) | **OPEN — owner authorization not granted** (owner question; see DUX-CONTROL-v1 §9) |
