@@ -174,7 +174,7 @@ OPEN OWNER QUESTIONS: OD-FEATURE-PCT-METHOD, OD-MARSA-74.
   only; OWNER INPUT REQUIRED where undecided), full regression / security evidence, freeze, stop for Lane E. No Production.
 - **G3 S2 REVIEW_GO_CONDITIONAL** (pricing-e-review-g3-s2-20261007T164342Z): 0 / 1 / 3 — S1-M1 closed (exactly 16 keys = rate ids 29–44;
   guard); owner Marsa prices exact; condition: reviewed S3 (OD-MARSA-74) precedes W-RATES; S2-M1 → S3 (ids 25–28 out of automatic pricing
-  via separate list;  refuses 74; canonical N/S; e2e S16 / U6b; restore exact); S2-L1 identity check; S2-L2 exactly 16 rows;
+  via separate list; "marsa tag" refuses 74; canonical N/S; e2e S16 / U6b; restore exact); S2-L1 identity check; S2-L2 exactly 16 rows;
   S2-L3 PII scan re-run on base 5048bc0f. **Owner: proceed with S3; no extra owner decision for the four known rows; any further post-74
   row → untouched + returned as a decision.** Relayed to Lane F (trig_01HTUQVjzpSoorqAa5Y3kJcK, 16:49Z): fold all → full tests → gates →
   freeze → Lane E (d5929855..S3). No W-RATES before S3 REVIEW_GO and remaining prerequisites.
