@@ -87,3 +87,16 @@ sec1-visa-triage-20261007T223858Z (read-only; one SSH session 22:35:18Z; private
 S-01 NORMAL_SITE_CONTENT (plugin code-tree asset, deployed 2026-09-24). G-01 (S-17 + S-02..S-09), G-02 (S-16 + S-10..S-15), G-03 (S-18):
 UNKNOWN — VERIFIED 0 Media Library / DB / published-page references and 0 access-log hits since 2026-08-31; INFERRED graphics-like
 metadata; content not inspected. None SUSPICIOUS_UNREFERENCED. Nothing blocked, deleted or requested.
+
+## Cleanup Phase A (23:18Z) — sec1-cleanup-a-20261007T231811Z (COMPLETE_LOCAL / PRODUCTION_PART_BLOCKED)
+
+- Production part: the single read-only SSH session (22:58:34Z, ≥ 20 min after the previous one) failed at the SSH banner exchange;
+  stopped, no retry, nothing reached the server (sec1-cleanup-a-blocked-20261007T225900Z). Second connectivity block tonight (after ~21:44Z).
+- A1: LOCAL-01 images NOT_REQUIRED (folder REQUIRED_BY_SYSTEM → keep); LOCAL-02 NOT_REQUIRED; P-01..P-06 NOT_REQUIRED (synthetic 1×1 test
+  output, not personal); S-01 REQUIRED_BY_SYSTEM; S-02..S-18 NOT_REQUIRED (metadata-only; lane proposes folding into the SEC1-F07
+  legacy-media inventory rather than filename-based deletion); F02-01..F02-17 Production UNKNOWN (provisionally NOT_REQUIRED; all-table /
+  code / cron sweep not done — blocked); B-01 entries NOT_REQUIRED by any system; B-02..B-04 members UNKNOWN.
+- A2: B-01..B-04 are gzip-compressed tar archives outside the web root; exact-item removal would require a full decompress / rewrite (member
+  bytes streamed, archive hash changes) → NOT_SAFE_KEEP_RESTRICTED for all four; rotation UNKNOWN (look like manual dated snapshots).
+- Controller: local deletion order SEC1-F02-LOCAL-DELETE-ORDER-v1.md (34 exact files) dispatched; Production F02 deletion plan waits for a
+  completed read-only sweep, which needs working SSH access (owner question SEC1-SSH-ACCESS-1).

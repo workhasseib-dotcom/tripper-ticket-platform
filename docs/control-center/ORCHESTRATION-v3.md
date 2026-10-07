@@ -456,3 +456,9 @@ OPEN OWNER QUESTIONS: none.
 - Recorded (OWNER-DIRECTIVE-TYPED-SEATS-REVIEW-v1.md). Lane C continues unchanged: BUILD → TEST → FREEZE → STOP. Gate items added:
   TYPED_DRIVER_SEAT_PROJECTION (hard, before TB ON / PUBLIC ON), G4-TYPED-SEATS and LEGACY-GENERIC-SEAT-NOT-AUTHORITATIVE (before G4
   SHADOW). The directive's §4 list is the mandatory Lane E checklist for booking-seats-frozen-*.
+
+## 35. Round 23:33Z — cleanup Phase A recorded; local deletion ordered
+
+- sec1-cleanup-a-20261007T231811Z recorded (SEC1-F02-IR-v1.md). Local deletion order SEC1-F02-LOCAL-DELETE-ORDER-v1.md (34 exact files;
+  preconditions incl. cloud-sync / recycle-bin check; permanent delete; metadata record; re-hash + test verification) dispatched.
+- Production part blocked at SSH (second block tonight) → owner question SEC1-SSH-ACCESS-1. Seats: Lane C building.
