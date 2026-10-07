@@ -119,3 +119,40 @@ OPEN OWNER QUESTIONS: OD-CHILD-CAP, OD-SEAT-LIMIT, OD-INTERIM-TEXT, OD-LUGGAGE-A
 - Impact if deferred: none now — Comfort stays REQUEST_ONLY until a verified vehicle exists.
 
 OPEN OWNER QUESTIONS: OD-SEAT-SEDAN, OD-SEAT-COMFORT.
+
+## 7. Round 16:10Z
+
+- **A1 REVIEW_GO** (vehicle-e-review-a1-20261007T154112Z): 0 blocking / 0 medium / 4 low (A1-L1 e2e replay minute; A1-L2 kill-switch
+  consequence → Phase D docs; A1-L3 filter / sha test seam → Phase D I-B / W-RUNTIME checks; A1-L4 re-verify ids 79–82 at the gate).
+  "PI may build on 71a0d414: YES"; REGION-S1 not foreclosed. **PI code dispatched to Lane C** (trig_01SS5NXnPE9thLBPXGQNB6yX, 16:12Z,
+  branch transfer/permit-interim-pi on 71a0d414).
+- **G3 S1 REVIEW_GO_CONDITIONAL** (pricing-e-review-g3-s1-20261007T154225Z): 0 / 1 / 3 — S1-M1 the 4 extra deactivations (ids 25–28,
+  63>74 RMF → post 74 × 79–82, EUR 24 / 31 / 55 / 101) not owner-approved and not mandatory; S1-L1 REGION-S1 before the Marsa step; S1-L2
+  160 Cairo rows REQUEST_ONLY_UNMAPPED (no live Cairo zone posts); S1-L3 restore-check timing.
+- **G3 S2 FROZEN d5929855** (pricing-g3-s2-frozen-20261007T155331Z): exactly 16 deactivations by explicit key list (guarded); the 4 rows
+  kept active and reported; S1 findings folded. **Lane E review dispatched** (trig_012g1tvGDpYyM2Dfcy12GXTr, after G5 S3).
+- **Process gap (controller):** the A1 and G3 S1 verdicts (15:41 / 15:42Z) were written between two event reads and missed by a too-late
+  query cut-off; PI dispatch was delayed ≈ 28 min. Fix: every tick queries events from the last processed event "at" minus 5 min.
+- Feature registry: status summaries updated (vehicle-category, t1-booking-status, r3-rates, marsa-pricing, permit-security); **no %
+  change** — the magnitude of a change is not derivable from these events without an agreed method → OD-FEATURE-PCT-METHOD.
+
+### OWNER DECISION REQUIRED — OD-FEATURE-PCT-METHOD (non-blocking)
+- Context: gate events now arrive (A1 REVIEW_GO, G3 S1 / S2, G5 S2 / S3). They justify that a module moved, but not by how many points;
+  inventing the number would break "no invented precision".
+- Option A: Travel OS proposes each change (event + proposed %), you confirm before it is shown.
+- Option B: you approve once a per-module milestone scale (e.g. rules decided → frozen → reviewed → deployed → verified, each with a
+  fixed share of the remaining work); Travel OS then applies it automatically with the event as evidence.
+- Recommendation: B — consistent, traceable, no daily owner load; A until the scale is approved.
+- Impact if deferred: percentages stay at the baseline; status text and history still update.
+
+### OWNER DECISION REQUIRED — OD-MARSA-74 (non-blocking; before W-RATES)
+- Context: the 4 legacy rows RMF Airport → generic "Marsa Alam" (post 74) stay active at EUR 24 / 31 / 55 / 101 (Sedan / Minivan / Minibus
+  / Coach); your RMF ↔ Marsa price is 26 / 29 / 32 / 53 / 95 for both North and South. After W-RATES, customers could see two different
+  RMF → Marsa prices depending on which location they pick.
+- Option A: keep the 4 rows (legacy prices stay bookable on post 74).
+- Option B: deactivate them in W-RATES (post 74 → REQUEST_ONLY; Marsa bookable only via North / South at your prices).
+- Option C: tag post 74 as one Marsa side so it takes that side's owner prices (you name the side).
+- Recommendation: B — one Marsa price set, yours; no mapping guess.
+- Impact if deferred: none before W-RATES; G3 S2 keeps the rows (safe default).
+
+OPEN OWNER QUESTIONS: OD-FEATURE-PCT-METHOD, OD-MARSA-74.

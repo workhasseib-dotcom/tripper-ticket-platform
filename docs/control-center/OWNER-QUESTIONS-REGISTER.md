@@ -150,3 +150,5 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 | COMPLIANCE-INFANT-RESTRAINT (15:51Z) | Verify infant-restraint / seat-belt requirements for the operating model | **GATE ITEM — before PUBLIC BOOKING ON** (not an owner question; independent verification) |
 | OD-DUX-SHADCN (15:57Z) | shadcn/ui realisation | **CLOSED 16:00Z — A**: reference-only, existing HTML/CSS/JS; no React/Tailwind for the dashboard |
 | FEATURE-BASELINE (16:00Z) | Owner Feature / Module baseline table | **CLOSED 16:03Z** — supplied by owner; persisted as SYSTEM-FEATURE-COMPLETION-BASELINE-v1 + FEATURE-REGISTRY.json (45 modules) |
+| OD-FEATURE-PCT-METHOD (16:10Z) | How feature % changes are sized: A owner confirms each / B owner-approved milestone scale (rec.) | **OPEN** — non-blocking; % stays at baseline meanwhile |
+| OD-MARSA-74 (16:10Z) | 4 legacy RMF → post 74 rows (EUR 24/31/55/101): keep / deactivate in W-RATES (rec.) / tag 74 as a side | **OPEN** — non-blocking, before W-RATES |

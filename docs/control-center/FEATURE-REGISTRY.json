@@ -6,7 +6,7 @@
  "baseline_provenance": "OWNER DIRECT — \"SYSTEM FEATURE COMPLETION BASELINE v1\" (chat, 2026-10-07), recorded 2026-10-07T16:03:00Z",
  "change_rule": "progress_pct changes only on evidence (implementation freeze, independent review, gate acceptance, verified Production evidence, owner-approved completion, authoritative Control Center records); each change appends history {at, from, to, reason, ref}; insufficient evidence → keep last evidence-supported value; no invented precision",
  "writer": "Travel OS only",
- "updated_at": "2026-10-07T16:03:00Z",
+ "updated_at": "2026-10-07T16:10:00Z",
  "count": 45,
  "features": [
   {
@@ -159,20 +159,20 @@
    "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
    "progress_pct": 80,
    "state": "BASELINE",
-   "status_summary": "شغال ومختبر، لكن A1 + PI + A2 تعديلات أساسية قبل W-RUNTIME.",
+   "status_summary": "A1 REVIEW_GO; PI (permit-interim gate) dispatched 16:12Z on 71a0d414; REGION-S1 and A2 follow",
    "critical_path": true,
    "order": 5,
    "delta_vs_baseline": 0,
    "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
-   "updated_at": "2026-10-07T16:03:00Z",
+   "updated_at": "2026-10-07T16:10:00Z",
    "source_refs": [
     "ctl-owner-feature-baseline-v1-20261007T1603Z"
    ],
    "reconciliation": {
-    "at": "2026-10-07T16:03:00Z",
+    "at": "2026-10-07T16:10:00Z",
     "proposed_current_pct": 80,
-    "proposed_change": "none",
-    "basis": "A1 frozen; PI / REGION-S1 / A2 queued — consistent with baseline"
+    "proposed_change": "none (magnitude not derivable without an agreed method — OD-FEATURE-PCT-METHOD)",
+    "basis": "A1 REVIEW_GO; PI (permit-interim gate) dispatched 16:12Z on 71a0d414; REGION-S1 and A2 follow"
    },
    "history": [
     {
@@ -194,20 +194,20 @@
    "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
    "progress_pct": 60,
    "state": "BASELINE",
-   "status_summary": "التحليل والقرار انتهوا؛ A1 الآن في البناء/المراجعة.",
+   "status_summary": "A1 FROZEN 71a0d414 + Lane E REVIEW_GO (0/0/4) 15:41Z; PI may build on it; Comfort REQUEST_ONLY until B2",
    "critical_path": true,
    "order": 6,
    "delta_vs_baseline": 0,
    "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
-   "updated_at": "2026-10-07T16:03:00Z",
+   "updated_at": "2026-10-07T16:10:00Z",
    "source_refs": [
     "ctl-owner-feature-baseline-v1-20261007T1603Z"
    ],
    "reconciliation": {
-    "at": "2026-10-07T16:03:00Z",
+    "at": "2026-10-07T16:10:00Z",
     "proposed_current_pct": 60,
-    "proposed_change": "none",
-    "basis": "A1 FROZEN 71a0d414 (vehicle-a1-frozen-20261007T150517Z) — already described (\"A1 in build/review\"); next evidence = Lane E A1 verdict"
+    "proposed_change": "none (magnitude not derivable without an agreed method — OD-FEATURE-PCT-METHOD)",
+    "basis": "A1 FROZEN 71a0d414 + Lane E REVIEW_GO (0/0/4) 15:41Z; PI may build on it; Comfort REQUEST_ONLY until B2"
    },
    "history": [
     {
@@ -299,20 +299,20 @@
    "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
    "progress_pct": 85,
    "state": "BASELINE",
-   "status_summary": "المصدر معتمد؛ G3 successor في مسار freeze/review.",
+   "status_summary": "G3 S1 REVIEW_GO_CONDITIONAL (0/1/3); S2 d5929855 FROZEN (exactly 16 deactivations) — Lane E review queued",
    "critical_path": true,
    "order": 9,
    "delta_vs_baseline": 0,
    "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
-   "updated_at": "2026-10-07T16:03:00Z",
+   "updated_at": "2026-10-07T16:10:00Z",
    "source_refs": [
     "ctl-owner-feature-baseline-v1-20261007T1603Z"
    ],
    "reconciliation": {
-    "at": "2026-10-07T16:03:00Z",
+    "at": "2026-10-07T16:10:00Z",
     "proposed_current_pct": 85,
-    "proposed_change": "none",
-    "basis": "G3 S1 FROZEN 04e22914 (pricing-g3-s1-frozen-20261007T150232Z), Lane E review running; 4 extra deactivations NOT approved → S2 — consistent with baseline"
+    "proposed_change": "none (magnitude not derivable without an agreed method — OD-FEATURE-PCT-METHOD)",
+    "basis": "G3 S1 REVIEW_GO_CONDITIONAL (0/1/3); S2 d5929855 FROZEN (exactly 16 deactivations) — Lane E review queued"
    },
    "history": [
     {
@@ -334,20 +334,20 @@
    "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
    "progress_pct": 90,
    "state": "BASELINE",
-   "status_summary": "الأسعار محسومة؛ location/region/mapping integration هو الجزء المتبقي.",
+   "status_summary": "owner prices exact (Lane E S1); REGION-S1 approved, after PI; post 74 legacy rows kept → OD-MARSA-74",
    "critical_path": true,
    "order": 10,
    "delta_vs_baseline": 0,
    "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
-   "updated_at": "2026-10-07T16:03:00Z",
+   "updated_at": "2026-10-07T16:10:00Z",
    "source_refs": [
     "ctl-owner-feature-baseline-v1-20261007T1603Z"
    ],
    "reconciliation": {
-    "at": "2026-10-07T16:03:00Z",
+    "at": "2026-10-07T16:10:00Z",
     "proposed_current_pct": 90,
-    "proposed_change": "none",
-    "basis": "REGION-S1 O1 approved 15:32Z; Lane C matrix R1–R15 ready; no code — remaining integration as described"
+    "proposed_change": "none (magnitude not derivable without an agreed method — OD-FEATURE-PCT-METHOD)",
+    "basis": "owner prices exact (Lane E S1); REGION-S1 approved, after PI; post 74 legacy rows kept → OD-MARSA-74"
    },
    "history": [
     {
@@ -544,20 +544,20 @@
    "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
    "progress_pct": 68,
    "state": "BASELINE",
-   "status_summary": "القواعد موجودة وG5 متقدم؛ interim gate + technical capabilities ما زالت مطلوبة.",
+   "status_summary": "G5 S2 REVIEW_GO; S3 ac35a25c FROZEN (canonical interim) — Lane E full-range review queued; PI code dispatched",
    "critical_path": true,
    "order": 16,
    "delta_vs_baseline": 0,
    "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
-   "updated_at": "2026-10-07T16:03:00Z",
+   "updated_at": "2026-10-07T16:10:00Z",
    "source_refs": [
     "ctl-owner-feature-baseline-v1-20261007T1603Z"
    ],
    "reconciliation": {
-    "at": "2026-10-07T16:03:00Z",
+    "at": "2026-10-07T16:10:00Z",
     "proposed_current_pct": 68,
-    "proposed_change": "none",
-    "basis": "G5 S2 REVIEW_GO (booking-e-review-g5-s2-20261007T144738Z), S3 FROZEN ac35a25c (canonical interim), PI prep accepted — interim gate not implemented; consistent with baseline"
+    "proposed_change": "none (magnitude not derivable without an agreed method — OD-FEATURE-PCT-METHOD)",
+    "basis": "G5 S2 REVIEW_GO; S3 ac35a25c FROZEN (canonical interim) — Lane E full-range review queued; PI code dispatched"
    },
    "history": [
     {
