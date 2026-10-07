@@ -195,3 +195,16 @@ OPEN OWNER QUESTIONS: OD-FEATURE-PCT-METHOD, OD-MARSA-74.
   5048bc0f; DEACTIVATE 20 = 16 + 4; no extra post-74 rows in capture; tests unit 51/51, e2e 44/44, regression 13,964/13,964.
 - Lane E dispatched (trig_01A8WELQ7AeVP6quSGt471ax, 17:12Z): PI first (71a0d414..0312f455), then G3 S3 (d5929855..0a5deb49).
 - DUX: data-writes v2 under reviewer delta check (commit 49c4b03).
+
+## 11. Round 17:28Z — owner D-AGREE A + SEC-1-ORDER A; DUX-PREVIEW open
+
+- Data-writes v2 written (v542/v543, read-back PASS); owner preview published 17:21Z (DUX-CONTROL §10).
+- **D-AGREE CLOSED (A)**: no 63↔74 import; no other import path may reintroduce post-74 automatic pricing. Lane E G3 S3 review
+  addendum (trig_016CKcx8gXVoK79XQBXWaSWR, fires 17:29Z): report "post-74 reintroduction path: none / found".
+- **SEC-1-ORDER CLOSED (A)**: SEC-1-READONLY-REVIEW-ORDER-v2 (v1 upload_files items + owner scope B1–B8) dispatched to the read-only
+  lane (trig_01DzAA7ruHYCUS1FLPkvs9JP, fires 17:29Z). Not Lane E. Read-only; no remediation; must not delay PI / REGION-S1 / A2.
+- **DUX-PREVIEW OPEN**: live page unchanged; on acceptance: rollback record → publish → verify → independent smoke check.
+- Lane E context use is high (~0.91 M of 1 M tokens at 17:23Z); if it stalls or loses the queue, re-dispatch from this record.
+- Dashboard v545: NEEDS YOUR DECISION (1) DUX-PREVIEW (verified with the Phase 2 page, headless).
+
+OPEN OWNER QUESTIONS: DUX-PREVIEW.

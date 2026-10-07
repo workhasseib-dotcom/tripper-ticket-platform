@@ -162,3 +162,6 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 | D-AGREE (16:59Z) | Import the 10 agreeing 63↔74 keys (RMF ↔ post 74) | **OPEN — before W-RATES** (owner question; see DUX-CONTROL-v1 §9) |
 | OD-7 (close 16:59Z) | COD capacity semantics (commercial pack OD-7) | **CLOSED — superseded** by owner capacity decisions (OD-COMPOSITION → weighted model, OD-CHILD-CAP A, OD-SEAT-SEDAN, OD-LARGE-VEHICLE-INFANTS A) |
 | SEC-1-ORDER (status 16:59Z) | Send the SEC-1 read-only review order (draft f4cd814) | **OPEN — owner authorization not granted** (owner question; see DUX-CONTROL-v1 §9) |
+| D-AGREE (close 17:25Z) | Import the 10 agreeing 63↔74 keys | **CLOSED — Option A (owner): superseded by OD-MARSA-74; do not import; no other import path may reintroduce post-74 automatic pricing** (OWNER-DECISIONS-D-AGREE-SEC1-v1.md §1) |
+| SEC-1-ORDER (close 17:25Z) | Send the SEC-1 read-only review order | **CLOSED — Option A (owner): read-only review authorized; order v2 sent to the read-only lane** (OWNER-DECISIONS-D-AGREE-SEC1-v1.md §2; SEC-1-READONLY-REVIEW-ORDER-v2.md) |
+| DUX-PREVIEW (17:25Z) | Visual acceptance of the Phase 2 dashboard preview | **OPEN — pending owner visual acceptance; live page unchanged** (OWNER-DECISIONS-D-AGREE-SEC1-v1.md §3) |
