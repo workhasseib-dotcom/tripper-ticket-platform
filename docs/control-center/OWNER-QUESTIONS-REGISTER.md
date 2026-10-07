@@ -121,3 +121,5 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 | Q-T5 (02:30Z) | Passport copy retention | **CLOSED — APPROVED:** same-day deletion after permit issuance; temporary handling only (OWNER-DECISIONS-QT5-QT7-v1) |
 | Q-T7 (02:30Z) | G3 freeze for W-RUNTIME | **CLOSED — APPROVED option 2** |
 | Q-T8 (02:30Z) | Passport number on the PERMIT EXPORT SHEET, and same-day deletion of the sheet / any Ops record holding it? | **OPEN** — recommended: yes to both |
+| Q-T8 (02:36Z) | Passport number on export sheet + deletion | **CLOSED — APPROVED:** only when the authority requires it; export sheet + passport-number working copies deleted same day after permit issuance; metadata-only evidence |
+| Q-T9 (02:36Z, conditional) | Non-arrival booster online: A REQUEST_ONLY for booster bookings · B disable online booster selection · C reviewed Engine/T1 correction | **PENDING FACTS** — asked only if Lane C confirms a booster can be selected online |
