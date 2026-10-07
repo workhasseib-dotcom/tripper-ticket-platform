@@ -257,3 +257,13 @@ OPEN OWNER QUESTIONS: PI-INTERIM-OPS, DUX-PREVIEW (fix in delta review).
   Re-dispatched 18:50Z (trig_01GmCZYh4HJdhqihHgM7gheJ). Same mirror closes Lane E S4-L1 byte fidelity.
 
 OPEN OWNER QUESTIONS: G5-ADOPTION, OD-REGION-74.
+
+## 15. Round 19:01Z — owner G5-ADOPTION A + OD-REGION-74 B
+
+- G5 docs 13–16 ADOPTED (interim permit flow fail-closed; dependencies 1–4 explicit). W-RUNTIME blocker "G5 adoption" removed.
+- OD-REGION-74 B: R74-HARDENING inserted in the critical path after A2 (A2 freeze → A2 review → R74 → R74 review → A3). Lane C
+  pre-notified (read-only test-matrix prep only; no code until A2 REVIEW_GO). REGION-S1 not amended; A2 base unchanged.
+- Critical path: A1 → PI → REGION-S1 → A2 → R74-HARDENING → A3 → seats → reconciliation / re-pin → W-RUNTIME → W-RATES → G4 SHADOW →
+  PUBLIC ON.
+
+OPEN OWNER QUESTIONS: none.
