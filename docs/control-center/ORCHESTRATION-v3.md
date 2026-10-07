@@ -63,3 +63,16 @@ Lane B: WAITING on OD-INTERIM-TEXT (no dispatch).
 Still open: OD-CHILD-CAP, OD-SEAT-LIMIT (OWNER-CORRECTION-CAPACITY-WEIGHTED-v1 §3).
 
 OPEN OWNER QUESTIONS: OD-CHILD-CAP, OD-SEAT-LIMIT, OD-INTERIM-TEXT, OD-LUGGAGE-ABSENT.
+
+## 5. Addendum 15:10Z — A1 frozen
+
+- **vehicle-a1-frozen-20261007T150517Z (Lane V): A1 FROZEN 71a0d414** (tree 1d4c117d; 9cc591eb → c8bf3204 → 71a0d414; 29 files vs
+  5048bc0f). Option C provider in travelhub-booking-status (vehicle-categories.json 8dfe2056: 79 sedan, 80 minivan, 81 minibus,
+  82 coach; no live Comfort); T1 resolves only through it; fail closed VEHICLE_CATEGORY_UNRESOLVED → REQUEST_ONLY; TransferIntakeValidation
+  unchanged; protected set 0 paths changed. Impacts routed: G2 payload rows 21 / 23 + 2 new files → Phase D re-pin; contracts record
+  amendments before the 1.0.7 tag → Phase D; G4 Plugin.php:316 preview binding (C7) → G4 successor; theme _thte_class badge → Lane D
+  (HOLD); kill switch makes every new T1 submission REQUEST_ONLY → runbooks; re-verify live ids 79–82 read-only at the gate.
+- The 15:08Z Lane V note arrived after the freeze; correction sent (trig_01Vvs9FvXzLsJR2nHabcLMJA, 15:12Z): no further commit, C7
+  already covered by impact_c_g4.
+- Lane E A1 review dispatched (trig_01Kef1ij5h8NYBzBxDmDsmPf, 15:12Z, range 5048bc0f..71a0d414), priority over G3 S1; output includes
+  "PI may build on 71a0d414: yes / no".
