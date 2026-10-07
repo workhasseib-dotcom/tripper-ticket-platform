@@ -164,3 +164,19 @@ OPEN OWNER QUESTIONS: OD-FEATURE-PCT-METHOD, OD-MARSA-74.
   marked where records do not cover a step). W-RUNTIME still blocked by PI (cond 9) and M2 exit tooling (cond 10). Owner adoption of docs
   14–16 will be requested as a decision when W-RUNTIME preparation needs it.
 - **H1 published** to the live dashboard after independent review (DUX-CONTROL-v1 §5).
+
+## 9. Round 16:46Z — owner confirmation (PI permission + G3 S3)
+
+- **PI:** Lane C blocked 16:31Z on a tool-permission denial (auto-mode classifier, "Modify Shared Resources") for the in-scope edit
+  appending PERMIT_INTERIM_REQUEST_ONLY in TransferIntakeValidation.php (booking-pi-blocked-20261007T163149Z). **Owner explicitly approved
+  that exact edit and said keep the reason code** (supersedes Travel OS's 16:31Z drop-fallback). Relayed verbatim to Lane C
+  (trig_017EtbKk53Z6NKLBQPe7xFJQ, 16:49Z): finish classify(), tests, CONTRACTS.md #100, non-sensitive procedure (existing owner records
+  only; OWNER INPUT REQUIRED where undecided), full regression / security evidence, freeze, stop for Lane E. No Production.
+- **G3 S2 REVIEW_GO_CONDITIONAL** (pricing-e-review-g3-s2-20261007T164342Z): 0 / 1 / 3 — S1-M1 closed (exactly 16 keys = rate ids 29–44;
+  guard); owner Marsa prices exact; condition: reviewed S3 (OD-MARSA-74) precedes W-RATES; S2-M1 → S3 (ids 25–28 out of automatic pricing
+  via separate list;  refuses 74; canonical N/S; e2e S16 / U6b; restore exact); S2-L1 identity check; S2-L2 exactly 16 rows;
+  S2-L3 PII scan re-run on base 5048bc0f. **Owner: proceed with S3; no extra owner decision for the four known rows; any further post-74
+  row → untouched + returned as a decision.** Relayed to Lane F (trig_01HTUQVjzpSoorqAa5Y3kJcK, 16:49Z): fold all → full tests → gates →
+  freeze → Lane E (d5929855..S3). No W-RATES before S3 REVIEW_GO and remaining prerequisites.
+- Sequence (owner): A1 accepted → PI → REGION-S1 → A2 → A3 → typed seat add-ons → reconciliation / final G2 re-pin → W-RUNTIME → W-RATES;
+  G3 S3, G5 and Dashboard UX in parallel where ownership does not overlap.
