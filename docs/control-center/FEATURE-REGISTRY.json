@@ -6,7 +6,7 @@
  "baseline_provenance": "OWNER DIRECT — \"SYSTEM FEATURE COMPLETION BASELINE v1\" (chat, 2026-10-07), recorded 2026-10-07T16:03:00Z",
  "change_rule": "progress_pct changes only on evidence (implementation freeze, independent review, gate acceptance, verified Production evidence, owner-approved completion, authoritative Control Center records); each change appends history {at, from, to, reason, ref}; insufficient evidence → keep last evidence-supported value; no invented precision",
  "writer": "Travel OS only",
- "updated_at": "2026-10-07T16:10:00Z",
+ "updated_at": "2026-10-07T16:19:00Z",
  "count": 45,
  "features": [
   {
@@ -544,20 +544,20 @@
    "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
    "progress_pct": 68,
    "state": "BASELINE",
-   "status_summary": "G5 S2 REVIEW_GO; S3 ac35a25c FROZEN (canonical interim) — Lane E full-range review queued; PI code dispatched",
+   "status_summary": "G5 docs S3 ac35a25c REVIEW_GO (complete range, 0/0/1), ready for owner adoption; PI runtime gate being built (Lane C); secure capabilities still required",
    "critical_path": true,
    "order": 16,
    "delta_vs_baseline": 0,
    "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
-   "updated_at": "2026-10-07T16:10:00Z",
+   "updated_at": "2026-10-07T16:19:00Z",
    "source_refs": [
     "ctl-owner-feature-baseline-v1-20261007T1603Z"
    ],
    "reconciliation": {
-    "at": "2026-10-07T16:10:00Z",
+    "at": "2026-10-07T16:19:00Z",
     "proposed_current_pct": 68,
-    "proposed_change": "none (magnitude not derivable without an agreed method — OD-FEATURE-PCT-METHOD)",
-    "basis": "G5 S2 REVIEW_GO; S3 ac35a25c FROZEN (canonical interim) — Lane E full-range review queued; PI code dispatched"
+    "proposed_change": "none (OD-FEATURE-PCT-METHOD open)",
+    "basis": "G5 docs S3 ac35a25c REVIEW_GO (complete range, 0/0/1), ready for owner adoption; PI runtime gate being built (Lane C); secure capabilities still required"
    },
    "history": [
     {

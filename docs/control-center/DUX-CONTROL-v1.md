@@ -50,3 +50,26 @@ shown as clock skew. H1 is published to the live URL only after an independent r
 - Impact if deferred: Phase 1 v2 proceeds with A as default; Phase 2 build waits for the answer.
 
 OPEN OWNER QUESTIONS: OD-LARGE-VEHICLE-INFANTS, OD-DUX-SHADCN.
+
+## 5. Hotfix H1 — PUBLISHED (16:19Z)
+
+- Independent review DUX-H1-REVIEW-v1.md (commit 6491bcb): APPROVE_WITH_CONDITIONS (1 blocking H-B1 data fix, 2 medium, 6 low). Integrity:
+  live page + diff == hotfix-h1.html byte-identical.
+- Data preconditions written first (dashboard v532, event ctl-h1-preconditions-20261007T1617Z), production.updated_at NOT re-stamped:
+  writer_rules amended — production block controller-only; lanes report via workstream production_mutation + production_mutation_at AND an
+  event; workstreams.transfer.production_mutation_at = 2026-10-05T21:41:46Z (W-PHASE4-1 close); workstreams.core.production_mutation_at =
+  2026-10-04T19:20:06Z (W-HOLD-1 close).
+- Published page content only (sha256 235dca04c4f1a77944ee0d65ffb6b0c765ad8100a2e4c49f5dff3b53745b348c, 46,556 bytes) to the same URL —
+  artifact version 8 (1791389844-7b5f); contract 0.2.66 and capability db[1 rule] carried forward unchanged. Rollback = previous content
+  (22995120…7c6d).
+- Verification: served page contains the reviewed content verbatim; headless Chromium at 390×844 with live data (status v532 + latest 60
+  events): no red alert, T2 ON / proxy PRESENT (458) neutral chips, freshness correct, roadmap labels ROADMAP COMPLETION ESTIMATE (EN + AR),
+  no source-error banner. Remaining first-screen density (amber stale list, "Live now" pick) is Phase 2 scope.
+- Interim procedures (H-M1 / H-M2): a lane report during an authorized window shows red UNCLASSIFIED until Travel OS classifies it;
+  lanes always write the event, not only the workstream.
+
+## 6. DUX Phase 1 v2 — review status
+
+DUX-PHASE1-REVIEW-v2.md: ACCEPT_WITH_CONDITIONS — 1 blocking (N1: owner card limited to Transfer / launch scope → green possible with open
+owner decisions), 4 medium (N2 classified-at fallback, N3 authorized-window red, N4 path code field, N5 Arabic bidi), 5 low. Feature
+Completion section meets the owner spec; mirror == registry field by field. Lane U writing DUX-PHASE1-v2.1 (delta). Phase 1 NOT passed.

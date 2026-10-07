@@ -156,3 +156,11 @@ OPEN OWNER QUESTIONS: OD-SEAT-SEDAN, OD-SEAT-COMFORT.
 - Impact if deferred: none before W-RATES; G3 S2 keeps the rows (safe default).
 
 OPEN OWNER QUESTIONS: OD-FEATURE-PCT-METHOD, OD-MARSA-74.
+
+## 8. Round 16:19Z
+
+- **G5 docs S3 REVIEW_GO** (booking-e-review-g5-s3-20261007T161419Z): complete range c9fd8930..ac35a25c, 0 / 0 / 1; READY_FOR_OWNER_ADOPTION
+  YES; S3-L1 ("approved non-sensitive procedure" undefined) → PI pack doc with S2-L2 (Lane C, trig_01P97ak5BH9e1vrGc8jrNNQS; owner input
+  marked where records do not cover a step). W-RUNTIME still blocked by PI (cond 9) and M2 exit tooling (cond 10). Owner adoption of docs
+  14–16 will be requested as a decision when W-RUNTIME preparation needs it.
+- **H1 published** to the live dashboard after independent review (DUX-CONTROL-v1 §5).
