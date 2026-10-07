@@ -325,3 +325,15 @@ OPEN OWNER QUESTIONS: SEC1-F02.
 - Does not block A2 / R74 / A3 / seats. F01 + F03 remain Public Booking ON prerequisites.
 
 OPEN OWNER QUESTIONS: none (owner action after containment: private classification).
+
+## 20. Round 20:08Z — A2 REVIEW_GO → R74-HARDENING
+
+- **A2 3f6ec913 REVIEW_GO** (vehicle-e-review-a2-20261007T200155Z; 0 / 0 / 2): owner capacity model exact (quarters 4 / 2 / 1; Sedan 2.50;
+  Comfort 2.50 / 3.50; no weighted limit for Minivan / Minibus / Coach; positions Sedan 3 / Minivan 8 / Minibus 16 / Coach 35; Comfort
+  UNVERIFIED); 48,384 classifier inputs → 0 AUTO with a capacity failure; T1 infants input byte-identical when absent / 0; no
+  legal-verification claim. A2-L1: handler-level behavioural test → next T1 successor. A2-L2: Comfort "both endpoints inside" choice is
+  consistent, never more permissive — no owner decision. "R74 may build on 3f6ec913: YES".
+- **R74-HARDENING dispatched** to Lane C on 3f6ec913 (trig_013vX6fHb97NeV1piU48zr1i, 20:10Z).
+- Lane E now on G3 S5 (4662464c..85ddff2c). SEC1-F02 containment Phase 1 running (read-only lane).
+
+OPEN OWNER QUESTIONS: none.
