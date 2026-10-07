@@ -1,0 +1,1588 @@
+{
+ "registry": "FEATURE-REGISTRY",
+ "version": 1,
+ "semantics": "SYSTEM FEATURE COMPLETION — owner-approved initial estimates of current implementation completion; NOT the P0–P15 ROADMAP COMPLETION ESTIMATE; not immutable targets; changes only on evidence with recorded reason; may increase or decrease; scope not changed silently",
+ "baseline": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+ "baseline_provenance": "OWNER DIRECT — \"SYSTEM FEATURE COMPLETION BASELINE v1\" (chat, 2026-10-07), recorded 2026-10-07T16:03:00Z",
+ "change_rule": "progress_pct changes only on evidence (implementation freeze, independent review, gate acceptance, verified Production evidence, owner-approved completion, authoritative Control Center records); each change appends history {at, from, to, reason, ref}; insufficient evidence → keep last evidence-supported value; no invented precision",
+ "writer": "Travel OS only",
+ "updated_at": "2026-10-07T16:03:00Z",
+ "count": 45,
+ "features": [
+  {
+   "feature_id": "travel-os-control-center",
+   "feature_name": "Travel OS / Control Center / Agent orchestration",
+   "group": "RELEASE / PRODUCTION",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 93,
+   "baseline_status": "Controller موجود، dashboard، gates، delegated authority، writer/reviewer flow. محتاج استمرار تشغيل وثبات وليس إعادة بناء.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 93,
+   "state": "BASELINE",
+   "status_summary": "Controller موجود، dashboard، gates، delegated authority، writer/reviewer flow. محتاج استمرار تشغيل وثبات وليس إعادة بناء.",
+   "critical_path": false,
+   "order": 1,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 93,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 93,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "release-governance",
+   "feature_name": "Release / rollback / review governance",
+   "group": "RELEASE / PRODUCTION",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 90,
+   "baseline_status": "Freeze/review/rollback/protected paths قوية جدًا. Production windows نفسها لم تُنفذ بعد.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 90,
+   "state": "BASELINE",
+   "status_summary": "Freeze/review/rollback/protected paths قوية جدًا. Production windows نفسها لم تُنفذ بعد.",
+   "critical_path": true,
+   "order": 2,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 90,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 90,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "core-contracts",
+   "feature_name": "Core contracts / data boundaries",
+   "group": "RELEASE / PRODUCTION",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 82,
+   "baseline_status": "موجودة ومستخدمة، لكن بعض successors ستحتاج repin/reconciliation قبل الـLive.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 82,
+   "state": "BASELINE",
+   "status_summary": "موجودة ومستخدمة، لكن بعض successors ستحتاج repin/reconciliation قبل الـLive.",
+   "critical_path": true,
+   "order": 3,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 82,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 82,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "transfer-engine",
+   "feature_name": "Transfer Engine — pricing/quote core",
+   "group": "TRANSFER",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 90,
+   "baseline_status": "المحرك والأسعار والـquote/parity متقدمين جدًا ومختبرين.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 90,
+   "state": "BASELINE",
+   "status_summary": "المحرك والأسعار والـquote/parity متقدمين جدًا ومختبرين.",
+   "critical_path": true,
+   "order": 4,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 90,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 90,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "t1-booking-status",
+   "feature_name": "T1 Intake / booking-status runtime",
+   "group": "TRANSFER",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 80,
+   "baseline_status": "شغال ومختبر، لكن A1 + PI + A2 تعديلات أساسية قبل W-RUNTIME.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 80,
+   "state": "BASELINE",
+   "status_summary": "شغال ومختبر، لكن A1 + PI + A2 تعديلات أساسية قبل W-RUNTIME.",
+   "critical_path": true,
+   "order": 5,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 80,
+    "proposed_change": "none",
+    "basis": "A1 frozen; PI / REGION-S1 / A2 queued — consistent with baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 80,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "vehicle-category",
+   "feature_name": "Vehicle Category Architecture",
+   "group": "TRANSFER",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 60,
+   "baseline_status": "التحليل والقرار انتهوا؛ A1 الآن في البناء/المراجعة.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 60,
+   "state": "BASELINE",
+   "status_summary": "التحليل والقرار انتهوا؛ A1 الآن في البناء/المراجعة.",
+   "critical_path": true,
+   "order": 6,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 60,
+    "proposed_change": "none",
+    "basis": "A1 FROZEN 71a0d414 (vehicle-a1-frozen-20261007T150517Z) — already described (\"A1 in build/review\"); next evidence = Lane E A1 verdict"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 60,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "passenger-capacity",
+   "feature_name": "Passenger Capacity Model",
+   "group": "TRANSFER",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 45,
+   "baseline_status": "القواعد التجارية حُسمت؛ التنفيذ A2 لم يكتمل.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 45,
+   "state": "BASELINE",
+   "status_summary": "القواعد التجارية حُسمت؛ التنفيذ A2 لم يكتمل.",
+   "critical_path": true,
+   "order": 7,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 45,
+    "proposed_change": "none",
+    "basis": "owner model completed 15:04Z–16:00Z (weighted + positions guards, lap infants, OD-SEAT-*); Lane V seat evidence 15:40Z; implementation (A2) not started — consistent with baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 45,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "luggage-capacity",
+   "feature_name": "Luggage Capacity / automatic vehicle upgrade",
+   "group": "TRANSFER",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 35,
+   "baseline_status": "القاعدة حُسمت؛ A3 boundary مكتمل، لكن enforcement + G4 upgrade UX غير مكتملين.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 35,
+   "state": "BASELINE",
+   "status_summary": "القاعدة حُسمت؛ A3 boundary مكتمل، لكن enforcement + G4 upgrade UX غير مكتملين.",
+   "critical_path": true,
+   "order": 8,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 35,
+    "proposed_change": "none",
+    "basis": "A3 boundary ACCEPT_WITH_CONDITIONS (vehicle-e-review-a3-boundary-20261007T144319Z) + OD-LUGGAGE-ABSENT A — already described; enforcement not started"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 35,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "r3-rates",
+   "feature_name": "R3 Rates / selling prices",
+   "group": "COMMERCIAL",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 85,
+   "baseline_status": "المصدر معتمد؛ G3 successor في مسار freeze/review.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 85,
+   "state": "BASELINE",
+   "status_summary": "المصدر معتمد؛ G3 successor في مسار freeze/review.",
+   "critical_path": true,
+   "order": 9,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 85,
+    "proposed_change": "none",
+    "basis": "G3 S1 FROZEN 04e22914 (pricing-g3-s1-frozen-20261007T150232Z), Lane E review running; 4 extra deactivations NOT approved → S2 — consistent with baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 85,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "marsa-pricing",
+   "feature_name": "Marsa North/South pricing",
+   "group": "COMMERCIAL",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 90,
+   "baseline_status": "الأسعار محسومة؛ location/region/mapping integration هو الجزء المتبقي.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 90,
+   "state": "BASELINE",
+   "status_summary": "الأسعار محسومة؛ location/region/mapping integration هو الجزء المتبقي.",
+   "critical_path": true,
+   "order": 10,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 90,
+    "proposed_change": "none",
+    "basis": "REGION-S1 O1 approved 15:32Z; Lane C matrix R1–R15 ready; no code — remaining integration as described"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 90,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "location-mapping",
+   "feature_name": "Location mapping / route coverage",
+   "group": "TRANSFER",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 68,
+   "baseline_status": "جزء كبير mapped؛ unresolved locations تبقى REQUEST_ONLY حتى reviewed mapping.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 68,
+   "state": "BASELINE",
+   "status_summary": "جزء كبير mapped؛ unresolved locations تبقى REQUEST_ONLY حتى reviewed mapping.",
+   "critical_path": true,
+   "order": 11,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 68,
+    "proposed_change": "none",
+    "basis": "REGION-S1 approach approved (stable G3 code → RED_SEA); no code yet"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 68,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "w-rates-package",
+   "feature_name": "W-RATES deployment package",
+   "group": "RELEASE / PRODUCTION",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 65,
+   "baseline_status": "importer/runbook/testing قوي؛ يحتاج W-RUNTIME acceptance + reviewed successor + window.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 65,
+   "state": "BASELINE",
+   "status_summary": "importer/runbook/testing قوي؛ يحتاج W-RUNTIME acceptance + reviewed successor + window.",
+   "critical_path": true,
+   "order": 12,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 65,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 65,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "g4-public-booking",
+   "feature_name": "Public Transfer Booking — G4",
+   "group": "TRANSFER",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 72,
+   "baseline_status": "reviewed conditional؛ يحتاج successor dependencies + deployment package + SHADOW acceptance.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 72,
+   "state": "BASELINE",
+   "status_summary": "reviewed conditional؛ يحتاج successor dependencies + deployment package + SHADOW acceptance.",
+   "critical_path": true,
+   "order": 13,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 72,
+    "proposed_change": "none",
+    "basis": "new dependencies found after baseline: C7 preview binding, carry infants online (INFANTS_NOT_CARRIED_ONLINE has no owner basis), luggage validator — within \"needs successor dependencies\"; WATCH"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 72,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "woocommerce-integration",
+   "feature_name": "WooCommerce cart/order/booking integration",
+   "group": "INTEGRATIONS",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 82,
+   "baseline_status": "transfer chain والأسعار والـsnapshot موجودة ومختبرة؛ typed add-ons تحتاج تحديث.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 82,
+   "state": "BASELINE",
+   "status_summary": "transfer chain والأسعار والـsnapshot موجودة ومختبرة؛ typed add-ons تحتاج تحديث.",
+   "critical_path": true,
+   "order": 14,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 82,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 82,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "ops-workflow",
+   "feature_name": "Booking status / Ops workflow",
+   "group": "OPERATIONS",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 82,
+   "baseline_status": "أساس قوي؛ PI وvehicle-domain successors تعدل السلوك قبل final acceptance.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 82,
+   "state": "BASELINE",
+   "status_summary": "أساس قوي؛ PI وvehicle-domain successors تعدل السلوك قبل final acceptance.",
+   "critical_path": true,
+   "order": 15,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 82,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 82,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "permit-security",
+   "feature_name": "Permit / Security logic",
+   "group": "SECURITY",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 68,
+   "baseline_status": "القواعد موجودة وG5 متقدم؛ interim gate + technical capabilities ما زالت مطلوبة.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 68,
+   "state": "BASELINE",
+   "status_summary": "القواعد موجودة وG5 متقدم؛ interim gate + technical capabilities ما زالت مطلوبة.",
+   "critical_path": true,
+   "order": 16,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 68,
+    "proposed_change": "none",
+    "basis": "G5 S2 REVIEW_GO (booking-e-review-g5-s2-20261007T144738Z), S3 FROZEN ac35a25c (canonical interim), PI prep accepted — interim gate not implemented; consistent with baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 68,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "secure-passport",
+   "feature_name": "Secure passport handling",
+   "group": "SECURITY",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 25,
+   "baseline_status": "السياسة محددة؛ secure technical capability لم تُغلق بعد.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 25,
+   "state": "BASELINE",
+   "status_summary": "السياسة محددة؛ secure technical capability لم تُغلق بعد.",
+   "critical_path": true,
+   "order": 17,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 25,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 25,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "secure-permit-export",
+   "feature_name": "Secure Permit Export",
+   "group": "SECURITY",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 25,
+   "baseline_status": "workflow محدد؛ التنفيذ التقني المستقل لم يكتمل.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 25,
+   "state": "BASELINE",
+   "status_summary": "workflow محدد؛ التنفيذ التقني المستقل لم يكتمل.",
+   "critical_path": true,
+   "order": 18,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 25,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 25,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "typed-seat-addons",
+   "feature_name": "Infant / Child / Booster typed add-ons",
+   "group": "TRANSFER",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 30,
+   "baseline_status": "business rules مكتملة؛ implementation ينتظر T1/domain foundation.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 30,
+   "state": "BASELINE",
+   "status_summary": "business rules مكتملة؛ implementation ينتظر T1/domain foundation.",
+   "critical_path": true,
+   "order": 19,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 30,
+    "proposed_change": "none",
+    "basis": "owner occupancy model for Infant Seats recorded 15:51Z; implementation waits T1 chain — consistent"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 30,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "driver-projection",
+   "feature_name": "Driver / field personnel projection",
+   "group": "OPERATIONS",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 70,
+   "baseline_status": "البنية التشغيلية موجودة؛ seat add-ons وبعض المتطلبات تحتاج projections.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 70,
+   "state": "BASELINE",
+   "status_summary": "البنية التشغيلية موجودة؛ seat add-ons وبعض المتطلبات تحتاج projections.",
+   "critical_path": false,
+   "order": 20,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 70,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 70,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "ops-dashboard",
+   "feature_name": "Operations dashboard / dispatch",
+   "group": "OPERATIONS",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 75,
+   "baseline_status": "الأساس موجود؛ بعض permit/status/add-on flows ما زالت مطلوبة.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 75,
+   "state": "BASELINE",
+   "status_summary": "الأساس موجود؛ بعض permit/status/add-on flows ما زالت مطلوبة.",
+   "critical_path": false,
+   "order": 21,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 75,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 75,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "whatsapp",
+   "feature_name": "WhatsApp operational integration",
+   "group": "INTEGRATIONS",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 40,
+   "baseline_status": "workflow معروف؛ production-grade integration غير مغلق بالكامل.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 40,
+   "state": "BASELINE",
+   "status_summary": "workflow معروف؛ production-grade integration غير مغلق بالكامل.",
+   "critical_path": false,
+   "order": 22,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 40,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 40,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "email",
+   "feature_name": "Email operational integration",
+   "group": "INTEGRATIONS",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 45,
+   "baseline_status": "جزء من التشغيل موجود؛ verification + automation الكامل غير نهائي.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 45,
+   "state": "BASELINE",
+   "status_summary": "جزء من التشغيل موجود؛ verification + automation الكامل غير نهائي.",
+   "critical_path": false,
+   "order": 23,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 45,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 45,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "crm",
+   "feature_name": "CRM / Customer 360",
+   "group": "CRM",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 50,
+   "baseline_status": "model والهدف معروفان؛ full lifecycle/follow-up غير مكتمل.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 50,
+   "state": "BASELINE",
+   "status_summary": "model والهدف معروفان؛ full lifecycle/follow-up غير مكتمل.",
+   "critical_path": false,
+   "order": 24,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 50,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 50,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "upselling",
+   "feature_name": "Upselling engine",
+   "group": "COMMERCIAL",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 45,
+   "baseline_status": "products/rules معروفة؛ recommendation → offer → negotiation → revenue loop غير مكتمل production-grade.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 45,
+   "state": "BASELINE",
+   "status_summary": "products/rules معروفة؛ recommendation → offer → negotiation → revenue loop غير مكتمل production-grade.",
+   "critical_path": false,
+   "order": 25,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 45,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 45,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "tours-activities",
+   "feature_name": "Tours / Activities system",
+   "group": "COMMERCIAL",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 60,
+   "baseline_status": "content/product work كبير؛ أقل نضجًا من Transfer subsystem.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 60,
+   "state": "BASELINE",
+   "status_summary": "content/product work كبير؛ أقل نضجًا من Transfer subsystem.",
+   "critical_path": false,
+   "order": 26,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 60,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 60,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "hotels-packages",
+   "feature_name": "Hotels / Packages",
+   "group": "COMMERCIAL",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 35,
+   "baseline_status": "المتطلبات محددة؛ full booking/quotation/ops lifecycle غير مكتمل.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 35,
+   "state": "BASELINE",
+   "status_summary": "المتطلبات محددة؛ full booking/quotation/ops lifecycle غير مكتمل.",
+   "critical_path": false,
+   "order": 27,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 35,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 35,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "b2b-suppliers-agents",
+   "feature_name": "B2B / Suppliers / Agents",
+   "group": "COMMERCIAL",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 40,
+   "baseline_status": "business model معروف؛ portal/contracts/settlement automation غير مكتملة.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 40,
+   "state": "BASELINE",
+   "status_summary": "business model معروف؛ portal/contracts/settlement automation غير مكتملة.",
+   "critical_path": false,
+   "order": 28,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 40,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 40,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "drivers-suppliers-mgmt",
+   "feature_name": "Drivers / Suppliers management",
+   "group": "OPERATIONS",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 55,
+   "baseline_status": "موجود في نموذج التشغيل؛ الإدارة/التخصيص/المحاسبة تحتاج استكمال.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 55,
+   "state": "BASELINE",
+   "status_summary": "موجود في نموذج التشغيل؛ الإدارة/التخصيص/المحاسبة تحتاج استكمال.",
+   "critical_path": false,
+   "order": 29,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 55,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 55,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "payments",
+   "feature_name": "Payments",
+   "group": "COMMERCIAL",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 55,
+   "baseline_status": "Orders/pricing موجودة؛ reconciliation/channel settlements/payment operations لم تغلق بالكامل.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 55,
+   "state": "BASELINE",
+   "status_summary": "Orders/pricing موجودة؛ reconciliation/channel settlements/payment operations لم تغلق بالكامل.",
+   "critical_path": false,
+   "order": 30,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 55,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 55,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "revenue-profitability",
+   "feature_name": "Revenue / profitability",
+   "group": "COMMERCIAL",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 50,
+   "baseline_status": "model معروف؛ automated profitability/revenue reporting غير نهائي.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 50,
+   "state": "BASELINE",
+   "status_summary": "model معروف؛ automated profitability/revenue reporting غير نهائي.",
+   "critical_path": false,
+   "order": 31,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 50,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 50,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "kpis-reporting",
+   "feature_name": "Management reporting / KPIs",
+   "group": "OPERATIONS",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 55,
+   "baseline_status": "dashboard concepts موجودة؛ source-of-truth reporting لكل المنتجات غير مكتمل.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 55,
+   "state": "BASELINE",
+   "status_summary": "dashboard concepts موجودة؛ source-of-truth reporting لكل المنتجات غير مكتمل.",
+   "critical_path": false,
+   "order": 32,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 55,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 55,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "ai-parser",
+   "feature_name": "AI booking parser / normalization",
+   "group": "AI",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 45,
+   "baseline_status": "workflow معروف؛ full multi-channel production ingestion غير مغلق.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 45,
+   "state": "BASELINE",
+   "status_summary": "workflow معروف؛ full multi-channel production ingestion غير مغلق.",
+   "critical_path": false,
+   "order": 33,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 45,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 45,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "ai-ops",
+   "feature_name": "AI Ops assistant",
+   "group": "AI",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 40,
+   "baseline_status": "use cases واضحة؛ autonomous production workflow غير نهائي.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 40,
+   "state": "BASELINE",
+   "status_summary": "use cases واضحة؛ autonomous production workflow غير نهائي.",
+   "critical_path": false,
+   "order": 34,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 40,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 40,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "ai-crm-upsell",
+   "feature_name": "AI CRM / upsell assistant",
+   "group": "AI",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 35,
+   "baseline_status": "architecture/planning موجود؛ يعتمد على CRM والتشغيل.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 35,
+   "state": "BASELINE",
+   "status_summary": "architecture/planning موجود؛ يعتمد على CRM والتشغيل.",
+   "critical_path": false,
+   "order": 35,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 35,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 35,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "multichannel-ingestion",
+   "feature_name": "Multi-channel ingestion — Intui/OWT/etc.",
+   "group": "INTEGRATIONS",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 45,
+   "baseline_status": "examples/workflows موجودة؛ production ingestion pipeline غير مكتمل.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 45,
+   "state": "BASELINE",
+   "status_summary": "examples/workflows موجودة؛ production ingestion pipeline غير مكتمل.",
+   "critical_path": false,
+   "order": 36,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 45,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 45,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "frontend-architecture",
+   "feature_name": "Frontend component architecture",
+   "group": "FRONTEND",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 55,
+   "baseline_status": "الاتجاه معتمد؛ التطبيق الموحد عبر المنصة ما زال جاريًا.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 55,
+   "state": "BASELINE",
+   "status_summary": "الاتجاه معتمد؛ التطبيق الموحد عبر المنصة ما زال جاريًا.",
+   "critical_path": false,
+   "order": 37,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 55,
+    "proposed_change": "none",
+    "basis": "OD-DUX-SHADCN A (16:00Z): dashboard stays HTML/CSS/JS, shadcn reference-only — scope note, no % change"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 55,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "premium-ui",
+   "feature_name": "Premium UI / visual system",
+   "group": "FRONTEND",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 68,
+   "baseline_status": "brand/theme direction متقدم؛ التطبيق الشامل غير مكتمل.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 68,
+   "state": "BASELINE",
+   "status_summary": "brand/theme direction متقدم؛ التطبيق الشامل غير مكتمل.",
+   "critical_path": false,
+   "order": 38,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 68,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 68,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "threejs",
+   "feature_name": "Three.js immersive layer",
+   "group": "FRONTEND",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 5,
+   "baseline_status": "مؤجل عمدًا وليس critical path.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 5,
+   "state": "BASELINE",
+   "status_summary": "مؤجل عمدًا وليس critical path.",
+   "critical_path": false,
+   "order": 39,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 5,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 5,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "sec1-hardening",
+   "feature_name": "Security hardening / SEC-1",
+   "group": "SECURITY",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 50,
+   "baseline_status": "risks/controls معروفة؛ SEC-1 غير مغلق.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 50,
+   "state": "BASELINE",
+   "status_summary": "risks/controls معروفة؛ SEC-1 غير مغلق.",
+   "critical_path": true,
+   "order": 40,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 50,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 50,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "pii-privacy",
+   "feature_name": "PII / privacy controls",
+   "group": "SECURITY",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 60,
+   "baseline_status": "السياسات والقواعد موجودة؛ passport/export capability ناقصة.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 60,
+   "state": "BASELINE",
+   "status_summary": "السياسات والقواعد موجودة؛ passport/export capability ناقصة.",
+   "critical_path": true,
+   "order": 41,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 60,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 60,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "monitoring-evidence",
+   "feature_name": "Monitoring / audit / evidence",
+   "group": "RELEASE / PRODUCTION",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 85,
+   "baseline_status": "evidence/events/hashes/reviews متقدمة جدًا.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 85,
+   "state": "BASELINE",
+   "status_summary": "evidence/events/hashes/reviews متقدمة جدًا.",
+   "critical_path": false,
+   "order": 42,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 85,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 85,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "w-runtime-readiness",
+   "feature_name": "Production W-RUNTIME readiness",
+   "group": "RELEASE / PRODUCTION",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 65,
+   "baseline_status": "يعتمد على current T1 chain + G5 adoption + fresh preflight.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 65,
+   "state": "BASELINE",
+   "status_summary": "يعتمد على current T1 chain + G5 adoption + fresh preflight.",
+   "critical_path": true,
+   "order": 43,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 65,
+    "proposed_change": "none",
+    "basis": "new W-RUNTIME blocker PI identified 14:37Z (before baseline status text \"current T1 chain\") — consistent"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 65,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "w-rates-readiness",
+   "feature_name": "Production W-RATES readiness",
+   "group": "RELEASE / PRODUCTION",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 60,
+   "baseline_status": "يعتمد على W-RUNTIME ثم G3/mapping/fresh preflight.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 60,
+   "state": "BASELINE",
+   "status_summary": "يعتمد على W-RUNTIME ثم G3/mapping/fresh preflight.",
+   "critical_path": true,
+   "order": 44,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 60,
+    "proposed_change": "none",
+    "basis": "no new gate evidence since the baseline"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 60,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  },
+  {
+   "feature_id": "public-booking-readiness",
+   "feature_name": "Public Booking ON readiness",
+   "group": "RELEASE / PRODUCTION",
+   "group_assignment": "PROPOSED by controller (presentation only; owner may re-group)",
+   "baseline_pct": 61,
+   "baseline_status": "يعتمد على Runtime/Rates/G4/Seats/Passport/Permit/SEC-1/comms + Owner GO.",
+   "baseline_ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1",
+   "progress_pct": 61,
+   "state": "BASELINE",
+   "status_summary": "يعتمد على Runtime/Rates/G4/Seats/Passport/Permit/SEC-1/comms + Owner GO.",
+   "critical_path": true,
+   "order": 45,
+   "delta_vs_baseline": 0,
+   "last_change_reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
+   "updated_at": "2026-10-07T16:03:00Z",
+   "source_refs": [
+    "ctl-owner-feature-baseline-v1-20261007T1603Z"
+   ],
+   "reconciliation": {
+    "at": "2026-10-07T16:03:00Z",
+    "proposed_current_pct": 61,
+    "proposed_change": "none",
+    "basis": "new gate item COMPLIANCE-INFANT-RESTRAINT (15:51Z) added after baseline; WATCH — no numeric change proposed without a measurable basis"
+   },
+   "history": [
+    {
+     "at": "2026-10-07T16:03:00Z",
+     "from": null,
+     "to": 61,
+     "reason": "OWNER FEATURE COMPLETION BASELINE v1",
+     "ref": "SYSTEM-FEATURE-COMPLETION-BASELINE-v1"
+    }
+   ]
+  }
+ ]
+}

@@ -149,4 +149,4 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 | OD-LARGE-VEHICLE-INFANTS (15:51Z) | Lap infants vs Minivan / Minibus / Coach totals | **CLOSED 16:00Z — A**: one occupancy model, lap infants use no position on any category; operational, not legally verified |
 | COMPLIANCE-INFANT-RESTRAINT (15:51Z) | Verify infant-restraint / seat-belt requirements for the operating model | **GATE ITEM — before PUBLIC BOOKING ON** (not an owner question; independent verification) |
 | OD-DUX-SHADCN (15:57Z) | shadcn/ui realisation | **CLOSED 16:00Z — A**: reference-only, existing HTML/CSS/JS; no React/Tailwind for the dashboard |
-| FEATURE-BASELINE (16:00Z) | Owner Feature / Module baseline table with percentages — not found in any Travel OS record | **OPEN — owner input**; modules shown NOT BASELINED meanwhile |
+| FEATURE-BASELINE (16:00Z) | Owner Feature / Module baseline table | **CLOSED 16:03Z** — supplied by owner; persisted as SYSTEM-FEATURE-COMPLETION-BASELINE-v1 + FEATURE-REGISTRY.json (45 modules) |
