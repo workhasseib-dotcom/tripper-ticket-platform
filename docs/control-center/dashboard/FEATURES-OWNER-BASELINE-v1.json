@@ -1,0 +1,868 @@
+{
+  "schema": "travel-os-features/1",
+  "matrix": "SYSTEM FEATURE COMPLETION",
+  "matrix_ar": "نسبة اكتمال مكونات النظام",
+  "not_the_roadmap": "Separate from the P0–P15 ROADMAP COMPLETION ESTIMATE; never merged with roadmap, Transfer readiness or Public Booking readiness.",
+  "recorded_at": "2026-10-07T16:03:58Z",
+  "recorded_by": "Lane U (Claude Code builder) — transcription of the owner baseline only; no percentage changed",
+  "baseline_status": "OWNER_BASELINE_UNRECONCILED — Travel OS must reconcile every row against current evidence before publication (owner §5); a percentage may go down",
+  "count": 45,
+  "critical_path_count": 15,
+  "features": [
+    {
+      "feature_id": "travel_os_control",
+      "feature_name": "Travel OS / Control Center / Agent orchestration",
+      "group": "PLATFORM",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 93,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "Controller موجود، dashboard، gates، delegated authority، writer/reviewer flow. محتاج استمرار تشغيل وثبات وليس إعادة بناء.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 1,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "release_governance",
+      "feature_name": "Release / rollback / review governance",
+      "group": "RELEASE / PRODUCTION",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 90,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "Freeze/review/rollback/protected paths قوية جدًا. Production windows نفسها لم تُنفذ بعد.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 2,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "core_contracts",
+      "feature_name": "Core contracts / data boundaries",
+      "group": "PLATFORM",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 82,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "موجودة ومستخدمة، لكن بعض successors ستحتاج repin/reconciliation قبل الـLive.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 3,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "transfer_engine_pricing",
+      "feature_name": "Transfer Engine — pricing/quote core",
+      "group": "TRANSFER",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 90,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "المحرك والأسعار والـquote/parity متقدمين جدًا ومختبرين.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 4,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "t1_intake_booking_status",
+      "feature_name": "T1 Intake / booking-status runtime",
+      "group": "TRANSFER",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 80,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "شغال ومختبر، لكن A1 + PI + A2 تعديلات أساسية قبل W-RUNTIME.",
+      "critical_path": true,
+      "critical_path_source": "owner §7 example list — Travel OS to confirm",
+      "order": 5,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "vehicle_category",
+      "feature_name": "Vehicle Category Architecture",
+      "group": "TRANSFER",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 60,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "التحليل والقرار انتهوا؛ A1 في البناء/المراجعة.",
+      "critical_path": true,
+      "critical_path_source": "owner §7 example list — Travel OS to confirm",
+      "order": 6,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "passenger_capacity",
+      "feature_name": "Passenger Capacity Model",
+      "group": "TRANSFER",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 45,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "القواعد التجارية حُسمت؛ التنفيذ A2 لم يكتمل.",
+      "critical_path": true,
+      "critical_path_source": "owner §7 example list — Travel OS to confirm",
+      "order": 7,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "luggage_capacity",
+      "feature_name": "Luggage Capacity / automatic vehicle upgrade",
+      "group": "TRANSFER",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 35,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "القاعدة حُسمت؛ A3 boundary مكتمل، لكن enforcement + G4 upgrade UX غير مكتملين.",
+      "critical_path": true,
+      "critical_path_source": "owner §7 example list — Travel OS to confirm",
+      "order": 8,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "r3_rates",
+      "feature_name": "R3 Rates / selling prices",
+      "group": "COMMERCIAL",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 85,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "المصدر معتمد؛ G3 successor في مسار freeze/review.",
+      "critical_path": true,
+      "critical_path_source": "owner §7 example list — Travel OS to confirm",
+      "order": 9,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "marsa_pricing",
+      "feature_name": "Marsa North/South pricing",
+      "group": "COMMERCIAL",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 90,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "الأسعار محسومة؛ location/region/mapping integration هو الجزء المتبقي.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 10,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "location_mapping",
+      "feature_name": "Location mapping / route coverage",
+      "group": "TRANSFER",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 68,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "جزء كبير mapped؛ unresolved locations تبقى REQUEST_ONLY حتى reviewed mapping.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 11,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "w_rates_package",
+      "feature_name": "W-RATES deployment package",
+      "group": "RELEASE / PRODUCTION",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 65,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "importer/runbook/testing قوي؛ يحتاج W-RUNTIME acceptance + reviewed successor + window.",
+      "critical_path": true,
+      "critical_path_source": "owner §7 example list — Travel OS to confirm",
+      "order": 12,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "public_booking_g4",
+      "feature_name": "Public Transfer Booking — G4",
+      "group": "TRANSFER",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 72,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "reviewed conditional؛ يحتاج successor dependencies + deployment package + SHADOW acceptance.",
+      "critical_path": true,
+      "critical_path_source": "owner §7 example list — Travel OS to confirm",
+      "order": 13,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "woo_cart_order",
+      "feature_name": "WooCommerce cart/order/booking integration",
+      "group": "COMMERCIAL",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 82,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "transfer chain والأسعار والـsnapshot موجودة ومختبرة؛ typed add-ons تحتاج تحديث.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 14,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "booking_status_ops",
+      "feature_name": "Booking status / Ops workflow",
+      "group": "OPERATIONS",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 82,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "أساس قوي؛ PI وvehicle-domain successors تعدل السلوك قبل final acceptance.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 15,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "permit_security",
+      "feature_name": "Permit / Security logic",
+      "group": "SECURITY",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 68,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "القواعد موجودة وG5 متقدم؛ interim gate + technical capabilities ما زالت مطلوبة.",
+      "critical_path": true,
+      "critical_path_source": "owner §7 example list — Travel OS to confirm",
+      "order": 16,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "secure_passport",
+      "feature_name": "Secure passport handling",
+      "group": "SECURITY",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 25,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "السياسة محددة؛ secure technical capability لم تُغلق بعد.",
+      "critical_path": true,
+      "critical_path_source": "owner §7 example list — Travel OS to confirm",
+      "order": 17,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "secure_permit_export",
+      "feature_name": "Secure Permit Export",
+      "group": "SECURITY",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 25,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "workflow محدد؛ التنفيذ التقني المستقل لم يكتمل.",
+      "critical_path": true,
+      "critical_path_source": "owner §7 example list — Travel OS to confirm",
+      "order": 18,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "seat_addons",
+      "feature_name": "Infant / Child / Booster typed add-ons",
+      "group": "TRANSFER",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 30,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "business rules مكتملة؛ implementation ينتظر T1/domain foundation.",
+      "critical_path": true,
+      "critical_path_source": "owner §7 example list — Travel OS to confirm",
+      "order": 19,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "driver_projection",
+      "feature_name": "Driver / field personnel projection",
+      "group": "OPERATIONS",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 70,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "البنية التشغيلية موجودة؛ seat add-ons وبعض المتطلبات تحتاج projections.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 20,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "ops_dashboard_dispatch",
+      "feature_name": "Operations dashboard / dispatch",
+      "group": "OPERATIONS",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 75,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "الأساس موجود؛ بعض permit/status/add-on flows ما زالت مطلوبة.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 21,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "whatsapp_ops",
+      "feature_name": "WhatsApp operational integration",
+      "group": "INTEGRATIONS",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 40,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "workflow معروف؛ production-grade integration غير مغلق بالكامل.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 22,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "email_ops",
+      "feature_name": "Email operational integration",
+      "group": "INTEGRATIONS",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 45,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "جزء من التشغيل موجود؛ verification + automation الكامل غير نهائي.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 23,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "crm_customer_360",
+      "feature_name": "CRM / Customer 360",
+      "group": "CRM",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 50,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "model والهدف معروفان؛ full lifecycle/follow-up غير مكتمل.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 24,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "upselling_engine",
+      "feature_name": "Upselling engine",
+      "group": "COMMERCIAL",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 45,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "products/rules معروفة؛ recommendation → offer → negotiation → revenue loop غير مكتمل production-grade.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 25,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "tours_activities",
+      "feature_name": "Tours / Activities system",
+      "group": "COMMERCIAL",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 60,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "content/product work كبير؛ أقل نضجًا من Transfer subsystem.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 26,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "hotels_packages",
+      "feature_name": "Hotels / Packages",
+      "group": "COMMERCIAL",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 35,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "المتطلبات محددة؛ full booking/quotation/ops lifecycle غير مكتمل.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 27,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "b2b_suppliers_agents",
+      "feature_name": "B2B / Suppliers / Agents",
+      "group": "COMMERCIAL",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 40,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "business model معروف؛ portal/contracts/settlement automation غير مكتملة.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 28,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "drivers_suppliers_mgmt",
+      "feature_name": "Drivers / Suppliers management",
+      "group": "OPERATIONS",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 55,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "موجود في نموذج التشغيل؛ الإدارة/التخصيص/المحاسبة تحتاج استكمال.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 29,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "payments",
+      "feature_name": "Payments",
+      "group": "COMMERCIAL",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 55,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "Orders/pricing موجودة؛ reconciliation/channel settlements/payment operations لم تغلق بالكامل.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 30,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "revenue_profitability",
+      "feature_name": "Revenue / profitability",
+      "group": "COMMERCIAL",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 50,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "model معروف؛ automated profitability/revenue reporting غير نهائي.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 31,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "mgmt_reporting_kpis",
+      "feature_name": "Management reporting / KPIs",
+      "group": "PLATFORM",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 55,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "dashboard concepts موجودة؛ source-of-truth reporting لكل المنتجات غير مكتمل.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 32,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "ai_booking_parser",
+      "feature_name": "AI booking parser / normalization",
+      "group": "AI",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 45,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "workflow معروف؛ full multi-channel production ingestion غير مغلق.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 33,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "ai_ops_assistant",
+      "feature_name": "AI Ops assistant",
+      "group": "AI",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 40,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "use cases واضحة؛ autonomous production workflow غير نهائي.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 34,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "ai_crm_upsell",
+      "feature_name": "AI CRM / upsell assistant",
+      "group": "AI",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 35,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "architecture/planning موجود؛ يعتمد على CRM والتشغيل.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 35,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "multichannel_ingestion",
+      "feature_name": "Multi-channel ingestion — Intui/OWT/etc.",
+      "group": "INTEGRATIONS",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 45,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "examples/workflows موجودة؛ production ingestion pipeline غير مكتمل.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 36,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "frontend_components",
+      "feature_name": "Frontend component architecture",
+      "group": "FRONTEND",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 55,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "الاتجاه معتمد؛ التطبيق الموحد عبر المنصة ما زال جاريًا.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 37,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "premium_ui",
+      "feature_name": "Premium UI / visual system",
+      "group": "FRONTEND",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 68,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "brand/theme direction متقدم؛ التطبيق الشامل غير مكتمل.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 38,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "threejs_layer",
+      "feature_name": "Three.js immersive layer",
+      "group": "FRONTEND",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 5,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "مؤجل عمدًا وليس critical path.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 39,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "sec1_hardening",
+      "feature_name": "Security hardening / SEC-1",
+      "group": "SECURITY",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 50,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "risks/controls معروفة؛ SEC-1 غير مغلق.",
+      "critical_path": true,
+      "critical_path_source": "owner §7 example list — Travel OS to confirm",
+      "order": 40,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "pii_privacy",
+      "feature_name": "PII / privacy controls",
+      "group": "SECURITY",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 60,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "السياسات والقواعد موجودة؛ passport/export capability ناقصة.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 41,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "monitoring_audit",
+      "feature_name": "Monitoring / audit / evidence",
+      "group": "PLATFORM",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 85,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "evidence/events/hashes/reviews متقدمة جدًا.",
+      "critical_path": false,
+      "critical_path_source": "PROPOSED (Lane U) — not among the owner §7 examples; Travel OS to confirm",
+      "order": 42,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "w_runtime_readiness",
+      "feature_name": "Production W-RUNTIME readiness",
+      "group": "RELEASE / PRODUCTION",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 65,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "يعتمد على current T1 chain + G5 adoption + fresh preflight.",
+      "critical_path": true,
+      "critical_path_source": "owner §7 example list — Travel OS to confirm",
+      "order": 43,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "w_rates_readiness",
+      "feature_name": "Production W-RATES readiness",
+      "group": "RELEASE / PRODUCTION",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 60,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "يعتمد على W-RUNTIME ثم G3/mapping/fresh preflight.",
+      "critical_path": true,
+      "critical_path_source": "owner §7 example list — Travel OS to confirm",
+      "order": 44,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    },
+    {
+      "feature_id": "public_booking_on_readiness",
+      "feature_name": "Public Booking ON readiness",
+      "group": "RELEASE / PRODUCTION",
+      "group_source": "PROPOSED (Lane U) — Travel OS to confirm",
+      "progress_pct": 61,
+      "state": null,
+      "state_note": "NOT RECORDED — the owner baseline gives no state word; Travel OS sets state on reconciliation (the UI never infers it)",
+      "status_summary": "يعتمد على Runtime/Rates/G4/Seats/Passport/Permit/SEC-1/comms + Owner GO.",
+      "critical_path": true,
+      "critical_path_source": "owner §7 example list — Travel OS to confirm",
+      "order": 45,
+      "updated_at": "2026-10-07T16:03:58Z",
+      "source_refs": [
+        "OWNER DIRECT — Lane U executive feature completion matrix §5 (initial owner baseline), 2026-10-07"
+      ],
+      "evidence_state": "OWNER_BASELINE_UNRECONCILED",
+      "confidence": null
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+220c220,221
+<     <div class="alert bad" id="prodAlert" hidden><b>PRODUCTION MUTATED</b><span id="prodAlertText"></span></div>
+---
+>     <div class="alert bad" id="prodAlert" role="alert" hidden><b>CURRENT UNSAFE PRODUCTION MUTATION</b><span id="prodAlertText"></span></div>
+>     <div class="alert wait" id="prodReport" role="status" hidden><b>PRODUCTION CHANGE REPORTED · CHECK</b><span id="prodReportText"></span></div>
+268c269,270
+<       <h2>خارطة المراحل P0 ← P15 <span class="code-en">ROADMAP</span></h2>
+---
+>       <h2>خارطة المراحل P0 ← P15 <span class="code-en">ROADMAP COMPLETION ESTIMATE</span></h2>
+>       <p class="footnote" style="margin:0 0 12px">تقدير اكتمال خارطة المراحل، محسوب بالأسابيع المخططة لكل مرحلة. مش نسبة اكتمال النظام، ولا جاهزية الترانسفير، ولا حالة Production، ولا جاهزية الحجز العام.</p>
+271c273
+<           <div class="label">المشروع الكامل (P0 ← P15)</div>
+---
+>           <div class="label">تقدير اكتمال الخارطة (P0 ← P15) <span class="code-en">ROADMAP COMPLETION ESTIMATE</span></div>
+277c279
+<           <div class="label">الـ MVP لترانسفيرات Travel Hub</div>
+---
+>           <div class="label">تقدير مراحل الـ MVP في الخارطة <span class="code-en">ROADMAP COMPLETION ESTIMATE</span></div>
+280c282
+<           <div class="sub">P0 ← P6 + استقبال الحجوزات بالـ AI من P7</div>
+---
+>           <div class="sub">P0 ← P6 + جزء من P7، بالأسابيع المخططة. مش نسبة اكتمال الترانسفير.</div>
+283c285
+<           <div class="label" id="lCur">المرحلة الحالية</div>
+---
+>           <div class="label" id="lCur">تقدير المرحلة الحالية</div>
+291,292c293,294
+<     <div class="trackbox" aria-label="المشروع كله بحجم الشغل">
+<       <h2 style="margin:0">المشروع كله على شريط واحد</h2>
+---
+>     <div class="trackbox" aria-label="خارطة المراحل بحجم الشغل">
+>       <h2 style="margin:0">خارطة المراحل على شريط واحد</h2>
+328c330
+<   const FUTURE_SKEW_MS = 10 * 60000;
+---
+>   const FUTURE_SKEW_MS = 60000;        // a stamp more than 60 s ahead of this device is future-dated (clock skew), never the latest update
+341,342c343,344
+<     if (ms < -FUTURE_SKEW_MS) return 'in the future';
+<     const s = Math.max(0, Math.floor(ms / 1000));
+---
+>     if (ms < 0) { const a = Math.ceil(-ms / 1000); return a <= 60 ? 'now (+' + a + 's)' : 'FUTURE +' + (a < 3600 ? Math.floor(a / 60) + 'm' : Math.floor(a / 3600) + 'h'); }
+>     const s = Math.floor(ms / 1000);
+348a351,352
+>   const isFuture = (t) => t != null && t > Date.now() + FUTURE_SKEW_MS;
+>   const skewTag = (t) => { const d = t - Date.now(), m = Math.floor(d / 60000); return 'FUTURE-DATED +' + (m >= 60 ? Math.floor(m / 60) + 'h' : m >= 1 ? m + 'm' : Math.round(d / 1000) + 's') + ' · clock skew'; };
+359,362c363
+<     if (kind === 'prod') {
+<       if (/^(UNCHANGED|OFF|ABSENT)$/.test(s)) return '';
+<       return 's-bad';
+<     }
+---
+>     if (kind === 'prod') return '';   // H1: Production state words are shown verbatim and neutral; only production.current_unsafe_mutation is red
+399c400,410
+<   function prodMutation() {
+---
+>   // H1: the red alert is only for a current unsafe / unauthorized mutation: production.current_unsafe_mutation
+>   // (written by Travel OS), or public booking ON without an exact AUTHORIZED record.
+>   // A production_mutation === true EVENT that Travel OS has not classified yet is shown amber ("reported · check").
+>   // Classified = the event carries classified_at, or it is older than the classification stamp:
+>   //   production.classified_at (Travel OS only) when present, else production.updated_at minus REPORT_TOLERANCE_MS,
+>   //   because the writer rules let a lane stamp production.updated_at in the same batch as its own report.
+>   // Fail towards amber: a report with no / invalid / future-dated time, or a future-dated stamp, never clears.
+>   // Workstream production_mutation flags are history ("this lane has changed Production") and never raise an alert.
+>   const REPORT_TOLERANCE_MS = 120000;
+>   const NO_UNSAFE = /^(NONE|NO|FALSE|NULL|N\/A)?$/i;
+>   function prodAlerts() {
+401,409c412,432
+<     const reasons = [];
+<     if (known(p.state) && String(p.state).toUpperCase() !== 'UNCHANGED') reasons.push('PRODUCTION ' + String(p.state).toUpperCase());
+<     if (String(p.t2 || '').toUpperCase() === 'ON') reasons.push('T2 ON');
+<     if (String(p.transfer_booking || '').toUpperCase() === 'ON') reasons.push('TRANSFER BOOKING ON');
+<     if (String(p.proxy || '').toUpperCase() === 'PRESENT') reasons.push('PROXY PRESENT');
+<     for (const w of wsList()) if (w.production_mutation === true) reasons.push((w.name || w.key) + ' reports a Production mutation');
+<     const ev = events.find((e) => e.production_mutation === true);
+<     if (ev) reasons.push('event ' + hhmm(ts(ev.at)) + ' ' + (ev.workstream || '') + ' ' + (ev.step || ''));
+<     return reasons;
+---
+>     const red = [], amber = [];
+>     const cu = p.current_unsafe_mutation;
+>     if (cu && typeof cu === 'object') red.push([cu.what, cu.detected_at ? 'detected ' + cu.detected_at : null, cu.source, cu.required_action].filter(known).join(' · ') || 'see production.current_unsafe_mutation');
+>     else if (typeof cu === 'string' && !NO_UNSAFE.test(cu.trim())) red.push(cu);
+>     else if (cu != null && cu !== false && !(typeof cu === 'string')) amber.push('malformed production.current_unsafe_mutation: ' + String(cu));
+>     const okStamp = (t) => (t != null && !isFuture(t) ? t : null);
+>     const cAt = okStamp(ts(p.classified_at)), uAt = okStamp(ts(p.updated_at));
+>     const clearedBefore = cAt != null ? cAt : (uAt != null ? uAt - REPORT_TOLERANCE_MS : null);
+>     for (const e of events) {
+>       if (e.production_mutation !== true || known(e.classified_at)) continue;
+>       const t = ts(e.at);
+>       const what = (e.workstream || '') + ' · ' + (e.step || '');
+>       if (t == null) amber.push('NO TIME ' + what + ' · not yet classified by Travel OS');
+>       else if (isFuture(t)) amber.push(what + ' · ' + skewTag(t) + ' · not yet classified by Travel OS');
+>       else if (clearedBefore == null || t >= clearedBefore) amber.push(hhmm(t) + ' ' + what + ' · not yet classified by Travel OS');
+>     }
+>     const isOn = (v) => /^ON\b/i.test(String(v || '').trim());
+>     const auth = status && status.pb107_plan && status.pb107_plan.public_booking_on ? status.pb107_plan.public_booking_on.state : null;
+>     // owner rule: an unauthorized Production change is red. Exact match only ("NOT AUTHORIZED" must not pass).
+>     if ((isOn(p.transfer_booking) || isOn((p.live || {}).public_booking)) && auth !== 'AUTHORIZED') red.push('Public booking ON · authorization not recorded as AUTHORIZED');
+>     return { red, amber };
+448,450c471,476
+<     const r = prodMutation();
+<     $('prodAlert').hidden = !r.length;
+<     $('prodAlertText').textContent = r.join(' · ');
+---
+>     const r = prodAlerts();
+>     const put = (id, txt) => { if ($(id).textContent !== txt) $(id).textContent = txt; };   // write only on change: no repeated screen-reader announcements
+>     $('prodAlert').hidden = !r.red.length;
+>     put('prodAlertText', r.red.join(' · '));
+>     $('prodReport').hidden = !r.amber.length;
+>     put('prodReportText', r.amber.join(' · '));
+506a533
+>       if (isFuture(t)) w.append(el('span', 'st s-wait', skewTag(t)));
+522c549,551
+<     for (const [src, iso] of cand) { const t = ts(iso); if (t == null || t > now + FUTURE_SKEW_MS) continue; if (!best || t > best.t) best = { t, src }; }
+---
+>     let future = 0;
+>     for (const [src, iso] of cand) { const t = ts(iso); if (t == null) continue; if (isFuture(t)) { future += 1; continue; } if (!best || t > best.t) best = { t, src }; }
+>     for (const e of events) if (isFuture(ts(e.at))) future += 1;
+524c553
+<     $('fDataSrc').textContent = best ? '(' + best.src + ')' : '';
+---
+>     $('fDataSrc').textContent = (best ? '(' + best.src + ')' : '') + (future ? ' · ' + future + ' future-dated stamp' + (future > 1 ? 's' : '') + ' not used (clock skew)' : '');
+646c675
+<     $('legendWeeks').textContent = 'المشروع ≈ ' + allW + ' أسبوع · الـ MVP ≈ ' + mvpW + ' أسبوع';
+---
+>     $('legendWeeks').textContent = 'الخارطة ≈ ' + allW + ' أسبوع · الـ MVP ≈ ' + mvpW + ' أسبوع';
+649c678
+<       $('lCur').textContent = 'المرحلة الحالية: ' + cur.code;
+---
+>       $('lCur').textContent = 'تقدير المرحلة الحالية: ' + cur.code;
