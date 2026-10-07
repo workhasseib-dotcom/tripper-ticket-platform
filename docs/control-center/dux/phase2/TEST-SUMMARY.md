@@ -1,6 +1,6 @@
 # DUX Phase 2 — harness results
 
-52 / 52 cases pass · 97 / 97 checks pass
+58 / 58 cases pass · 110 / 110 checks pass
 
 | Case | Fixture | Viewport | Result | Observed |
 |---|---|---|---|---|
@@ -56,6 +56,12 @@
 | dark mode 375 target | target | 375×667 dark | PASS | P6 SAFE · O4 · D6 LIVE |
 | privacy (input 4): masked in DOM, repo path + branch kept | privacy | 375×667 | PASS | P6 SAFE · O4 · D6 LIVE |
 | privacy on today's data: last_window.authorized never rendered | live-v534 | 375×667 | PASS | P2 UNCLASSIFIED — CHECK · O0 · D6 LIVE |
+| v2 expected render (preview): NEEDS YOUR DECISION (2) + sync DEGRADED | target-v2 | 375×667 | PASS | P6 SAFE · O1 · D6 LIVE |
+| v2 after push: sync HEALTHY, owner card unchanged | target-v2-synced | 375×667 | PASS | P6 SAFE · O1 · D6 LIVE |
+| v2 fail-safe: open items omitted from owner_decisions | target-v2-sec-excluded-wrong | 375×667 | PASS | P6 SAFE · O3 · D6 LIVE |
+| v2 today (v538, before the batch) | live-v538 | 375×667 | PASS | P2 UNCLASSIFIED — CHECK · O0 · D6 LIVE |
+| L2: flagged workstream without production_mutation_at, recent updated_at | ws-report-no-time | 375×667 | PASS | P2 UNCLASSIFIED — CHECK · O1 · D6 LIVE |
+| v2 privacy: preview snapshot DOM scan incl. owner handle | target-v2 | 375×667 | PASS | P6 SAFE · O1 · D6 LIVE |
 
 ## Failed checks
 

@@ -317,3 +317,55 @@ Each `code` is the leading status word of the existing `state` text. `path_to_li
 - **Masking.** Masking is regex-based and could over-mask an unusual token, such as a `+`-prefixed long number. Repo paths and branches are deliberately not masked.
 - **Ages.** Ages in Active-now meta lines refresh on the next data change, not every second. Header, card and workstream ages refresh every second.
 - **Not automated.** Screen-reader passes, 200 % zoom and Dynamic Type are still to be done in the review and preview.
+
+---
+
+## §5-v2 — Data-write list v2 (after `DUX-PHASE2-REVIEW-v1`, GO_WITH_CONDITIONS)
+
+**Scope.** This is a data-only correction. The page is unchanged and stays GO: `index.html` sha256 `f43368e0…1171`. Nothing was published, no database writes, no git. The v2 list supersedes §5 for Travel OS.
+
+**Files** (`$S` = the phase2 scratchpad):
+
+| File | Detail |
+|---|---|
+| `$S/data-writes-v2.json` | sha256 `a39b0a8e…84ff` |
+| `$S/fixtures/snapshot-v2.json` | allow-listed preview snapshot from live **v538** (17:00Z); sha256 `316a3c93…c396` |
+| `$S/preview-target-v2.json` | snapshot-v2 with the v2 writes applied, i.e. the expected preview render; sha256 `1a2c6ca2…765b` |
+| `$S/tools/build_snapshot_v2.py`, `$S/tools/make_writes_v2.py` | the two builders |
+
+**Harness.** Re-run with 6 new cases: **58 / 58 cases, 110 / 110 checks PASS.**
+
+### What changed from v1
+
+| Finding | v1 | v2 |
+|---|---|---|
+| **B1** | SEC-1 in `owner_decisions_excluded` | **SEC-1-ORDER is an OPEN item.** Fields: `scope SECURITY`, `blocking false`, `blocks ["PUBLIC ON"]`, raised 11:57Z, doc = register SEC-1-ORDER (status 16:59Z OPEN). It is never excluded. The id follows the live register key `transfer_open.SEC-1-ORDER` (v538); the review's JSON used `SEC-1`. |
+| **B2** | D-AGREE, DEP-CLASS-1, DEP-CLASS-LANE, CHILD-SEATS, D-MARSA and G3-PACK absent | **D-AGREE is an OPEN item** (`TRANSFER_LAUNCH`, `blocks ["W-RATES"]`, review JSON). DEP-CLASS-1, DEP-CLASS-LANE, CHILD-SEATS, D-MARSA and G3-PACK (split) are added as **CLOSED** items, each citing its register closure row (16:59Z, local commit 072edbf). OD-7 `ref` now points at the register row "OD-7 (close 16:59Z)". The only exclusion is **D-MAP** (default REQUEST_ONLY, register reword row). `open_ids = ["D-MAP","SEC-1-ORDER","D-AGREE"]`; no other id in the register is open after the 16:59Z rows. `owner_decisions_as_of` is stamped last in the batch. |
+| M1 | `"UNKNOWN:…"` placeholder strings | `null` wherever a value is unknown. The list contains no `UNKNOWN` strings (checked). |
+| M2 | only `last_window.authorized` noted | **`writer_rules` append:** "OPERATOR IDENTITY: … record a Production operator only by role — 'named operator (owner-confirmed; identity in owner records)' — never by personal name. Historical event texts are left unaltered." **`production_lock.last_window.authorized`** becomes `2026-10-05T20:50Z–22:20Z (granted 20:52:34Z; named operator (owner-confirmed; identity in owner records))`. Old events are not edited. Production-report events that fall outside the latest 60 enter the preview snapshot without their `result` text. |
+| M3 | rollback to `235dca04…` (the reviewed file) | Rollback values are recorded **at replacement time**: `content_sha256`, `bytes` and `artifact_version` (all `null` in the list until then), read from the live page immediately before replacement. Last observed published content: `30585165…2fa0`, 46,557 B. |
+| M4 | 2 history entries | **7 entries:** PHASE1+2 (10-03), the Phase 3 attempt on 10-04 (STOPPED_NOTHING_CHANGED), W-HOLD-1, W-PHASE3-4 (STOPPED_SAFE_AFTER_W0, from `W-PHASE3-4-RESULT-v1.md`), W-PHASE3-6, W-PHASE3-7 and W-PHASE4-1. Records only, no names; `null` where a record has no value. |
+| M5 | OD-7 synthesis | It cites the register closure row (see B2). |
+| M6 | fixed `active_now` | `active_now` is **generated at WRITE_TIME** from `orchestration.work_items` and the newest events. The list now carries a **rule, a row template and an example at v538 that is not to be copied**. Path codes are re-checked at WRITE_TIME, still the leading status word of each stage's `state`. |
+| M7 | owner handle present in the snapshot | `snapshot-v2` masks the owner / org segment of repo paths as `•••`. The handle list is kept **outside the repo** (`scratchpad/dux/private/handles.txt`). The builder scan and the harness DOM scan both check it: 0 hits. The **live** page keeps repo paths (input 4). |
+| M8 | tiers proposed | **Confirmed:** critical = transfer, booking, phase4; supporting = geo, review, control_sync, core; archived = the rest. In the same batch, refresh the critical records, correct the `review` record, and type `review.production_mutation` as boolean `false`. |
+| L2 | — | Fixture `ws-report-no-time` added: P2, no fallback to `updated_at`. |
+
+### Expected preview render (`preview-target-v2.json`)
+
+| Element | Render |
+|---|---|
+| PRODUCTION | **SAFE** (T2 ON). The 22 historical reports are classified. |
+| PUBLIC BOOKING | **OFF · NOT AUTHORIZED** |
+| CONTROL SYNC | **DEGRADED · 1 local-only · since 16:59Z**. This mirrors the live state while 072edbf is unpushed; once pushed it shows HEALTHY (case `target-v2-synced`). |
+| DATA FRESHNESS | **LIVE** |
+| NEXT GATE | **PI** |
+| Owner action | **NEEDS YOUR DECISION (2)**: **D-AGREE** (TRANSFER_LAUNCH · W-RATES) then **SEC-1-ORDER** (SECURITY · PUBLIC ON). Both are non-blocking. Not green. |
+
+If either open item is left out of `owner_decisions`, the line turns amber **OWNER ITEMS UNRECONCILED: SEC-1-ORDER, D-AGREE**. It never turns green (case `target-v2-sec-excluded-wrong`).
+
+On today's data (v538, before the batch) the expected render is: P2 red (no `classified_at`), owner O0 grey, sync DEGRADED.
+
+### Lows not built (page unchanged; for a later page revision)
+
+L1 (treat 500 results as possibly truncated), L3 (two-line card sub-text), L4 (mask `aria-label`), L5 (zone label "Cairo"), L6 (`board/summary` age), L7 (`deferred` documented as a register section).
