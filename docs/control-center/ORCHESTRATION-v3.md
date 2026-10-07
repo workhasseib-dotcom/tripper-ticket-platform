@@ -413,3 +413,11 @@ OPEN OWNER QUESTIONS: none.
 - vehicle-e-review-a3-20261007T220226Z: PROVISIONAL REVIEW_GO_CONDITIONAL (code review; reproduction pending). A3-L1..L3 Lane V choices
   judged consistent; A3-C1 G4 passes no luggage → public submissions REQUEST_ONLY until a reviewed G4 successor (gate before G4 SHADOW);
   A3-C2 live luggage meta 12 / 35 vs owner 16 / 40 → Track B2. Seats wait for the final verdict.
+
+## 30. Owner SEC1 SENSITIVE FILE CLEANUP (~22:31Z)
+
+- Recorded (OWNER-DECISION-SEC1-SENSITIVE-FILE-CLEANUP-v1.md). Phase A order SEC1-CLEANUP-ORDER-v1.md (read-only dependency check for
+  every exact group + backup exact-item-removal feasibility; no deletion) dispatched to the SEC-1 lane after its T1 / T2 work.
+- All deletions gated on owner question SEC1-CLEANUP-SEQ-1 (the open human classification needs one representative original), then
+  Production deletion additionally on independent review + owner GO + controller lock; containment rule removed only after independently
+  verified deletion.
