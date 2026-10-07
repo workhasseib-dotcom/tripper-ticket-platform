@@ -95,7 +95,7 @@ STEP 1 — OWNER DECISION PACK (read-only analysis first; then STOP for my decis
     split / mapping exists, the 30 conflicting engine keys stay REQUEST_ONLY. Put the required location-model change (which live
     locations / mappings must exist) in the pack. No G1 / T1 / G2 change for this.
  Output: pack (CSV + short summary) in the G3 worktree with sha256; counts by PRICE_EXISTS / PRICE_MISSING and mapping status;
- one event "pricing-g3-owner-pack-<UTC>"; then STOP for my decisions on the pack.
+ one event "pricing-g3-owner-pack-<UTC>"; then wait for my decisions on the pack (Step 2 continues meanwhile).
 
 STEP 2 — continue in parallel (independent of the pack)
  - Comfort (G-CFG-1): continue with the reviewed Comfort / H1 class rules. Do NOT invent title, slug, luggage capacity or any
