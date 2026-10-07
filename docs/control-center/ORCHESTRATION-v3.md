@@ -315,3 +315,13 @@ OPEN OWNER QUESTIONS: none.
 - A2 review running (Lane E).
 
 OPEN OWNER QUESTIONS: SEC1-F02.
+
+## 19. Round 20:03Z — owner SEC1-F02 Option A (contain now, classify second)
+
+- Window W-SEC1-F02-CONTAIN-1 authorized for exactly 17 files (OWNER-DECISION-SEC1-F02-v1.md). Phase 1 read-only evidence + exact-file
+  rule plan → read-only lane (trig_01Y4quVxHhtrKphU9afiUMWW, 20:04Z). Phase 2 write only after the controller's independent check of
+  the rule / rollback and the production_lock grant. Filenames only in private evidence on the lane host; events use F02-01..17.
+- Images are never opened / copied; backup = pre-change access-control file + 17 hashes (files untouched).
+- Does not block A2 / R74 / A3 / seats. F01 + F03 remain Public Booking ON prerequisites.
+
+OPEN OWNER QUESTIONS: none (owner action after containment: private classification).
