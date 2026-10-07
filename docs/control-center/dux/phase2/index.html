@@ -672,7 +672,7 @@ details.sec .body { padding: 0 12px 12px; display: grid; gap: 8px; font-size: .8
     }
     const r = { prod: decideProduction(), book: decideBooking(), sync: decideSync(), stale, skew, fresh: decideFresh(stale, skew), owner: decideOwner(), path: decidePath(), active: decideActive() };
     // Owner visual review fix: an empty owner-decision list is never an all-clear while Production, control sync or data freshness needs attention.
-    if (r.owner.rule === 'O4' && (r.prod.tone !== 'ok' || r.sync.tone !== 'ok' || r.fresh.tone !== 'ok')) Object.assign(r.owner, { tone: 'grey', neutral: true, sub: 'no owner decision open · not an all-clear — see status above' });
+    if (r.owner.rule === 'O4' && (r.prod.tone !== 'ok' || r.sync.tone !== 'ok' || r.fresh.tone !== 'ok' || r.book.tone === 'crit')) Object.assign(r.owner, { tone: 'grey', neutral: true, sub: 'no owner decision open · not an all-clear — see status above' });
     return r;
   }
 

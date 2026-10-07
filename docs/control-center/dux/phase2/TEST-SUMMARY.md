@@ -1,6 +1,6 @@
 # DUX Phase 2 — harness results
 
-66 / 66 cases pass · 128 / 128 checks pass
+68 / 68 cases pass · 132 / 132 checks pass
 
 | Case | Fixture | Viewport | Result | Observed |
 |---|---|---|---|---|
@@ -65,6 +65,8 @@
 | OWNER FIX: database unreachable → owner neutral | unreachable | 375×667 | PASS | P7 SAFE · UNCONFIRMED · O4 · D3 UNREACHABLE |
 | POLISH: null feature state chip hidden in collapsed summary, kept in Details | target | 375×667 | PASS | P6 SAFE · O4 · D6 LIVE |
 | PRE-PUBLISH current data (v548) | live-v548 | 375×667 | PASS | P6 SAFE · O1 · D6 LIVE |
+| OWNER FIX M1: public booking ON · NOT AUTHORIZED → owner line neutral | book-on-unauthorized | 375×667 | PASS | P6 SAFE · O4 · D6 LIVE |
+| PRE-PUBLISH current data (v551) | live-v551 | 375×667 | PASS | P6 SAFE · O1 · D6 LIVE |
 | v2 after push: sync HEALTHY, owner card unchanged | target-v2-synced | 375×667 | PASS | P6 SAFE · O1 · D6 LIVE |
 | v2 fail-safe: open items omitted from owner_decisions | target-v2-sec-excluded-wrong | 375×667 | PASS | P6 SAFE · O3 · D6 LIVE |
 | v2 today (v538, before the batch) | live-v538 | 375×667 | PASS | P2 UNCLASSIFIED — CHECK · O0 · D6 LIVE |

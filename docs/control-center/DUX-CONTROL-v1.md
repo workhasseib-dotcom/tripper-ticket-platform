@@ -173,3 +173,15 @@ OPEN OWNER QUESTIONS: SEC-1-ORDER, D-AGREE, DUX-PREVIEW (visual OK for replaceme
   `6cfa4f5df87c08060d8cdc47c249db5f28fadfb48dd06590631919d7e0d4124d`, copy committed at `dux/rollback/live-1791389844-7b5f.html`.
   Note: the 17:21Z-era record said 46,557 B / 30585165… for the same version id; today's read through the artifact read action
   returns 47,108 B. The rollback uses exactly today's read copy.
+
+## 12. Replacement published (18:09Z)
+
+- Conditions met (owner §3): delta review PASS + M1 addendum PASS (0 blocking); current-data smoke v551 68/68 (owner card = DUX-PREVIEW
+  only, then closed); owner decisions reconciled (open: none; D-MAP excluded); rollback recorded.
+- **Correction of §11's rollback note:** the artifact read returns the platform skeleton around the content. Content-only rollback =
+  `235dca04c4f1a77944ee0d65ffb6b0c765ad8100a2e4c49f5dff3b53745b348c` (46,556 B, = the reviewed H1 file) — committed as
+  `dux/rollback/live-1791389844-7b5f.content.html`; the wrapped copy was removed (republishing it would double-wrap).
+- Published `index.html` 90d566f1… to https://claude.ai/artifact/N7LJatAD4ohJNrvubti27y → version `1791396569-33df`; contract 0.2.66 and
+  capabilities `db` (read view / write owner) carried forward. Read-back: content byte-identical to 90d566f1….
+- Post-publish independent smoke check: running (appended to DUX-PHASE2-DELTA-REVIEW-v1.md). Rollback triggers: any chip / field
+  mismatch, feature rows ≠ 45, unexplained red, roadmap % ≠ H1.
