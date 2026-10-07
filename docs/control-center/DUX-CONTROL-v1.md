@@ -73,3 +73,14 @@ OPEN OWNER QUESTIONS: OD-LARGE-VEHICLE-INFANTS, OD-DUX-SHADCN.
 DUX-PHASE1-REVIEW-v2.md: ACCEPT_WITH_CONDITIONS — 1 blocking (N1: owner card limited to Transfer / launch scope → green possible with open
 owner decisions), 4 medium (N2 classified-at fallback, N3 authorized-window red, N4 path code field, N5 Arabic bidi), 5 low. Feature
 Completion section meets the owner spec; mirror == registry field by field. Lane U writing DUX-PHASE1-v2.1 (delta). Phase 1 NOT passed.
+
+## 7. DUX PHASE 1 — PASSED (16:26Z)
+
+- Independent review DUX-PHASE1-REVIEW-v2.1.md: **PASS** — 0 blocking, 4 medium carried into Phase 2 (C1 owner item in an unknown state
+  counts as open / amber; C2 report inside an open window without window_id → match to window holder, red once window_id rule adopted; C3
+  structured name-free last_window {id, from, to, closed_at}, unavailable → red; C4 controller re-stamp rule), 5 low.
+- C4 applied now (data rule, dashboard v534): Travel OS re-stamps production.updated_at (and, from Phase 2, production.classified_at) only
+  after classifying every pending lane report; any other controller write to the production block leaves updated_at unchanged.
+- Reviewer note: published H1 == reviewed file except one trailing blank line (harmless); content hash recorded in DUX-CONTROL-v1 §5.
+- Owner gate sequence continues: Phase 2 implementation (Lane U, Claude Code builder) → independent implementation review → owner visual
+  preview → dashboard replacement. Writer never self-approves; isolated from the Transfer runtime path.
