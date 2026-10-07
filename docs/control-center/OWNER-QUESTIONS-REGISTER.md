@@ -128,3 +128,10 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 | G3-PACK (11:57Z) | D-MAP · D-MARSA · D-AGREE · D-LEGACY · D-PRICE-CHECK (R3 ≈ halves live HRG airport prices) | **OPEN — before W-RATES** |
 | SEC-1-ORDER (11:57Z) | Approve / send SEC-1 read-only order (draft f4cd814 never sent) | **OPEN** |
 | CHILD-SEATS (11:57Z) | Online pricing of non-Booster child-seat types (currently EUR 0) | **OPEN — before Public Booking ON**, after Lane C architecture finding |
+| Q-T9 (13:27Z) | Seat add-ons | **SUPERSEDED / RESOLVED:** Infant / Child / Booster, EUR 2 per seat per leg, all directions; implementation not started |
+| D-PRICE-CHECK / D-LEGACY (13:27Z) | R3 lower prices; 16 legacy rows | **CLOSED:** R3 approved; legacy rows deactivated in reviewed W-RATES successor |
+| D-MARSA (13:27Z) | Marsa N/S | **DECIDED IN PRINCIPLE** (distinct); **owner prices pending** after read-only extraction |
+| D-MAP / D-AGREE (13:27Z) | Location mappings; 10 agreeing 63↔74 keys | **OPEN — before W-RATES** |
+| VEHICLE-MATRIX-SUPERSEDES (13:27Z) | Confirm the owner matrix supersedes contract v3 §7 "H1 up to 6 pax" / G3 Comfort 6 pax | **OPEN — acknowledgement** |
+| SEC-1-ORDER (13:27Z) | SEC-1 authorization | **OPEN — not granted** |
+| DEP-CLASS-LANE (13:27Z) | Which lane runs the authorized DEP-CLASS-1 read-only analysis | **OPEN** |
