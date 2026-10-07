@@ -304,3 +304,14 @@ classify() (unreachable today) — reconcile before B2 or PI-lift; typed seats p
 luggage = A3.
 
 OPEN OWNER QUESTIONS: none.
+
+## 18. Round 19:53Z — SEC-1 complete; G3 S5 frozen
+
+- **SEC-1 COMPLETE** (sec-1-readonly-review-20261007T194250Z; SEC-1-RESULT-v1.md): 14 findings; 0 confirmed CRITICAL; 2 HIGH (F01
+  upload_files on subscriber / customer / contributor; F03 no admin 2FA); F02 NOT VERIFIED passport-named public image (CRITICAL if
+  real) → owner block SEC1-F02; 3 launch-blocking for Public Booking ON (F01, F02, F03). No blocker for PI / REGION-S1 / A2. All
+  remediation = separate reviewed successors (owner-gated Production windows).
+- **G3 S5 85ddff2c FROZEN** (Lane F) → Lane E queued after A2 (trig_015Rc25UmCfiazszds51bfpr).
+- A2 review running (Lane E).
+
+OPEN OWNER QUESTIONS: SEC1-F02.
