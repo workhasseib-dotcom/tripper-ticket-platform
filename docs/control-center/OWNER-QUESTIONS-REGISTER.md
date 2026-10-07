@@ -144,5 +144,7 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 | OD-INTERIM-TEXT (15:06Z) | Canonical OD-PERMIT-INTERIM text | **CLOSED 15:32Z — A**: six-point text canonical → Lane B S3 + Lane E full docs range |
 | OD-LUGGAGE-ABSENT (15:06Z) | Bookings without declared luggage | **CLOSED 15:32Z — A**: luggage count required; 0 valid; missing → REQUEST_ONLY; never priced |
 | G3-S1-FOUR-ROWS (15:32Z) | 4 extra "old 63>74" deactivations in G3 S1 | **NOT APPROVED** — outside the set unless owner approval / mandatory evidence; owner decision only if required for the Marsa migration (pending Lane E) |
-| OD-SEAT-SEDAN (15:41Z) | Sedan physical / legal seat limit: 3 (records) vs 4 (owner attests; 2A+2I valid) | **OPEN** — default 3 (fail closed); does not block A2 build |
-| OD-SEAT-COMFORT (15:41Z) | Comfort seat limit: 6 (contract figure) vs actual B2 vehicle count. Rec. B | **OPEN** — Comfort REQUEST_ONLY meanwhile; no block |
+| OD-SEAT-SEDAN (15:41Z) | Sedan seat limit | **CLOSED 15:51Z** — 3 passenger positions (4 seats incl. driver); two guards: weighted ≤ 2.50 AND positions ≤ 3; lap infant = 0 positions; dedicated Infant Seat = 1 |
+| OD-SEAT-COMFORT (15:41Z) | Comfort seat limit | **CLOSED 15:51Z** — from the actual verified B2 vehicle only; no "up to 6"; REQUEST_ONLY until verified |
+| OD-LARGE-VEHICLE-INFANTS (15:51Z) | Do lap infants count toward Minivan / Minibus / Coach totals 8 / 16 / 40? Rec. A (no — seat positions only) | **OPEN** — non-blocking; A2 interim fails closed |
+| COMPLIANCE-INFANT-RESTRAINT (15:51Z) | Verify infant-restraint / seat-belt requirements for the operating model | **GATE ITEM — before PUBLIC BOOKING ON** (not an owner question; independent verification) |
