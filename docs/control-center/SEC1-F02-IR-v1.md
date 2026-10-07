@@ -80,3 +80,10 @@ Status label: POTENTIAL PRIVACY INCIDENT — CONTAINED — CLASSIFICATION PENDIN
 POTENTIAL_SENSITIVE_COPY — RETAIN / RESTRICT / DO NOT EXTRACT. Local snapshot kept; home-working dependency check (read-only). Visa-named
 files: separate metadata-only SEC1-VISA-TRIAGE. Next F02 content classification = HUMAN / PRIVATE only (one representative original;
 result label only). Order: SEC1-F02-IR-FOLLOWUP-ORDER-v1.md.
+
+## SEC1-VISA-TRIAGE result (22:38Z)
+
+sec1-visa-triage-20261007T223858Z (read-only; one SSH session 22:35:18Z; private report sha256 98cbf043…, SHA256SUMS a0248376…):
+S-01 NORMAL_SITE_CONTENT (plugin code-tree asset, deployed 2026-09-24). G-01 (S-17 + S-02..S-09), G-02 (S-16 + S-10..S-15), G-03 (S-18):
+UNKNOWN — VERIFIED 0 Media Library / DB / published-page references and 0 access-log hits since 2026-08-31; INFERRED graphics-like
+metadata; content not inspected. None SUSPICIOUS_UNREFERENCED. Nothing blocked, deleted or requested.

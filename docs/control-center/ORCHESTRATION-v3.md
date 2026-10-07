@@ -421,3 +421,15 @@ OPEN OWNER QUESTIONS: none.
 - All deletions gated on owner question SEC1-CLEANUP-SEQ-1 (the open human classification needs one representative original), then
   Production deletion additionally on independent review + owner GO + controller lock; containment rule removed only after independently
   verified deletion.
+
+## 31. Round 22:43Z — A3 final GO; seats plan dispatched; visa triage complete
+
+- vehicle-e-review-a3-20261007T223840Z (final; supersedes the provisional 22:02Z event): REVIEW_GO_CONDITIONAL 0 / 2 / 4, full
+  reproduction green; "Typed seat add-ons may build on 0f32a15d: YES". A3-C1 (G4 passes no luggage → public REQUEST_ONLY until a reviewed
+  G4 successor; gate before G4 SHADOW); A3-C2 (live luggage meta Minibus 12 / Coach 35 vs owner 16 / 40 → Track B2); A3-L4 behavioural
+  handler checks → next T1 successor; TB PartyEligibility fail-open → gate before TB ON; Phase D re-pins rows 22 / 23.
+- Seat add-ons dispatched to Lane C (trig_01L6Hjxz8aTygceYKM21v2Jx): plan event first (booking-seats-plan-*), controller overlap check,
+  then build on 0f32a15d. Owner seat decisions as locked (typed Infant / Child / Booster; EUR 2 per seat per leg, all directions; qty ≤
+  children + infants, max 8; never _thte_child_seat_fee; Infant Seat = 1 A2 position). Lane C's session was unreachable at 22:18Z.
+- sec1-visa-triage-20261007T223858Z: S-01 NORMAL_SITE_CONTENT (plugin icon); G-01..G-03 (S-02..S-18) UNKNOWN (unreferenced like all 2024
+  legacy media; 0 access since 2026-08-31; none SUSPICIOUS_UNREFERENCED). Per the cleanup policy UNKNOWN is not deleted.
