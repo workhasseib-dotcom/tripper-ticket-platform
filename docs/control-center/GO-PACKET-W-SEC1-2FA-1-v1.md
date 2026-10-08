@@ -1,4 +1,4 @@
-# GO PACKET — W-SEC1-2FA-1 (gate G14, F03 privileged two-factor) — v1
+# GO PACKET — W-SEC1-2FA-1 (gate G14, F03 privileged two-factor) — v1 (SUPERSEDED by GO-PACKET-W-SEC1-2FA-1-v2.md)
 
 - **Status.** PREPARED. Prepared for Travel OS execution. NOT AUTHORIZED.
   - The owner directive of 2026-10-08 says: "Do NOT execute either Production security window yet."

@@ -1,4 +1,4 @@
-# GO PACKET — W-SEC1-CONFIG-1 (gates G12 F01 + F04 + F11) — v1
+# GO PACKET — W-SEC1-CONFIG-1 (gates G12 F01 + F04 + F11) — v1 (SUPERSEDED by GO-PACKET-W-SEC1-CONFIG-1-v2.md)
 
 - **Status.** PREPARED. Prepared for Travel OS execution. NOT AUTHORIZED.
   - The owner directive of 2026-10-08 says: "Do NOT execute either Production security window yet."

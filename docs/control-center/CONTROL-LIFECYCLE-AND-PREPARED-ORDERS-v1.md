@@ -236,3 +236,33 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
   - Lane F D:/em14c, about 03:30–03:40Z;
   - Lane V D:/eg4s2, 03:36–03:38Z.
 - Lane E's SEATS-S1 runs were made as the designated slot holder and remain valid.
+
+## 11. Results to 2026-10-08T04:21Z; follow-up orders
+
+**LANE_RECEIVED, with results:**
+
+| Lane | Result |
+|---|---|
+| SEC-1 | sec1-go-packets-verified-20261008T041502Z → GO packets v2 |
+| E | booking-e-slot-request-20261008T040215Z and ops-e-review-m14-checkpoint-20261008T042029Z (REVIEW_INCOMPLETE) |
+| F | ops-m13-plan-20261008T040615Z (trigger fired 04:00:27Z) and ops-m14-slot-request-20261008T040918Z (trigger fired 04:09:04Z) |
+| C | booking-c-m04-frozen-20261008T040036Z |
+| V | public-booking-ar-copy-draft-20261008T041148Z |
+
+**No event yet** (as of 04:21Z):
+- Lane B: MariaDB ready, D:\tr verification, final pin, DEP-CONTRACTS-M14.
+- Lane V: valid G4 S2 e2e and slot release.
+
+**Follow-up orders.** Both were created 2026-10-08T04:22:37Z, run_once 04:26:00Z.
+
+| Lane | Trigger | Order |
+|---|---|---|
+| E | trig_01Wnoboyx76uSpr9Z59xSVZn | Lane E's reproduction is the valid M14 e2e (queue V → B → E); M04 review at static / unit scope next |
+| F | trig_01U9yVan1mBkp9LePMKMmiqE | M14 re-run superseded; M13 waits at plan level for the owner's approval in the Lane F session |
+
+**Slot queue:**
+1. Lane V (holder).
+2. Lane B — MariaDB 11.4.13 rehearsal.
+3. Lane E — M14 e2e reproduction.
+4. Lane C — M04 e2e.
+5. Lane F — M13 e2e.
