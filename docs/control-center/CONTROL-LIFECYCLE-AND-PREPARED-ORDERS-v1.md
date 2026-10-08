@@ -698,3 +698,18 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 
 **Lane E packet review:** deferred until v1.2, which carries the Ops PROCEED = NO amendment (trig_01FRNNcmcU1fA6oJptfR1q45). It is then a structural review (pin PENDING), followed by a delta review once the payload is pinned.
 
+## 38. Owner: W-RUNTIME post-check control — read-only infant probe (2026-10-08T17:44:47Z)
+
+- Recorded verbatim in OWNER-DIRECTIVE-WRUNTIME-POSTCHECK-CONTROL-v1.md and as DECISIONS OWNER-WRUNTIME-INFANT-PROBE.
+- **Build:** Lane B writes the probe as a step15.php read-only command on a new branch. It is wired to the T1-INF-RO classification entry point and included in the Phase D successor re-stage, the same lineage. See the order below.
+- **Codex review:** MCC-001 defines Codex as the implementation worker, outside the Claude lane sessions. The controller cannot dispatch Codex.
+  - The controller will prepare a Codex review handoff: probe source + SHA + tests + read-only proof.
+  - The owner relays it to Codex and relays the verdict back.
+  - The verdict is recorded as an owner-relayed event. W-RUNTIME requires it.
+
+- **Orders** (created 17:45:10Z; run_once 17:48:00Z; state SCHEDULED):
+  - Lane B, probe build: trig_01WB4ZmbadkAVMxoAq4c16d9.
+    - New branch; step15.php t1-classify-probe calls the exact T1-INF-RO entry point.
+    - Write guard + PROBE_RESULT / READ_ONLY_GUARD lines; DB checksum before = after; mutation test.
+    - Freeze once, plus a CODEX REVIEW HANDOFF file.
+  - Lane C, single side-effect-free classification entry point used by every path; named in the freeze event; no-side-effect unit test: trig_01A1ki2VuzbLZwQMZ8yvLDiS.
