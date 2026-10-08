@@ -1261,3 +1261,36 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
   - If confirmed, the e2e harness needs its own test successor (inputs with an explicit infant count; no fractional weighting) before the T1-CAP-INF e2e can count as acceptance evidence.
 - **Time anomaly (recorded, not inferred):** the event's at / doc id says 20:44:00Z. The controller read it at 20:40:54Z by this machine's clock. The value was apparently written ahead of time. The same pattern was seen earlier with Lane B, which corrected it.
 - **Pending:** Lane E review of 57c340f8 (trig_01UrPsLwc5w8YK26Q15g8P5A); the Lane V G4 freeze; the Lane B probe bind + slot request (next after Lane C).
+
+## §59 — 2026-10-08T21:08Z: tick — T1-CAP-INF review + e2e; G4 frozen; probe bound; slot to Lane B
+
+**Events (at > 20:30Z):**
+- **booking-e-review-t1-cap-inf-20261008T204143Z: REVIEW_GO_CONDITIONAL** on 57c340f8 (unit + regression; reproduced at the exact candidate; own 4800-case oracle).
+  - TC-1 (BLOCKING for acceptance): e2e.
+  - TC-2: cache purge.
+  - TC-3: non-T1 zeros.
+  - TC-4 / TC-5: G4 facts / whitelist.
+- **booking-e-review-role-assignment-proposal-v2-20261008T204239Z: REVIEW_GO_CONDITIONAL** (RA-C1..C6 closed in design). RA2-C1: rollback for a user who cannot enrol. RA2-C2: a concrete 2FA hash in the packet.
+- **t1-cap-inf-e2e-results-20261008T210100Z** (at 57c340f8, MariaDB 11.4.13; upgrade overlaid=310, mismatches=0; runtime hashes = the payload rows).
+  - legacy, upgrade, A3 (19/19) and SEATS PASS.
+  - e2e-107 18/28; a1 1/13; region-s1 3/11; r74 2/11; g1 fatal. All of these fail on harness posts with no infants field, i.e. correct form errors over real HTTP.
+  - A2 15/16: A2-4 now AUTO, as the owner rule requires.
+  - Finding E2E-HARNESS-1: a test harness defect, not a product defect.
+- **t1-cap-inf-slot-released-20261008T210130Z:** released ~21:00Z; 0 listeners; data kept.
+- **infant-probe-slot-request-20261008T204803Z:** probe a867a70c (tree 4b4f45dd) bound to T1Decision::decide() at 57c340f8.
+  - 66 cases; unit 116/0; 6 rule mutants caught.
+  - Observation: decide(' 0 ') → INVALID (the handler trims; G4 must too).
+- **public-booking-v-g4-s2-capinf-frozen-20261008T204927Z:** G4 d7fa27b9 (code 98ad06d5) on 43d0b067 + 57c340f8 (merge f04960e9).
+  - The preview calls T1Decision::decide(); INFANTS_MISSING; the G4 infant hold is removed.
+  - 12 suites green; mutants 21/22 (1 equivalent).
+  - Lane V's own list says the G4 form STILL PRE-FILLS 0. That conflicts with the owner rule.
+
+**Orders (run_once 21:11Z):**
+- trig_015uu8MdiibtyqQhF9VgQgsa (Lane B): slot grant, probe clone test (≤ 45 min), then freeze the probe.
+- trig_01C3cjN6sbik46keueXEuis4 (Lane C): test-only e2e harness successor (explicit infants; A2-4 → AUTO; the full chain to the Ops projection; R5 pin). Then a slot request for the e2e re-run (next after Lane B).
+- trig_0172H9idKC7rzrepgXwHkaSS (Lane V): G4 successor — infants field EMPTY + required (no pre-fill 0); trim before decide(); TC-4 / TC-5.
+- trig_01VTWWM5WCcbbui2CG49nG9g (Lane E): review order — probe → G4 successor → harness + e2e.
+
+**Prepared:** CODEX-HANDOFF-T1-CAP-INF-v1.md, for the owner to relay. Codex can review now in parallel; acceptance still waits for TC-1.
+
+**W-RUNTIME packet revision list:** TC-2 page-cache purge for [th_transfer_intake_t1] pages; OPS RULE INF-1 superseded; PD-C5-1 full tooling in-slot on the final successor.
