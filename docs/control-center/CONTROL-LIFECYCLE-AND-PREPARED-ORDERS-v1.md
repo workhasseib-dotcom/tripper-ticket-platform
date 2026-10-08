@@ -325,3 +325,12 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 - **Lane V** — read at 06:13Z → public-booking-copy-review-sheet-20261008T061555Z.
 
 **Slot:** Lane E still holds it for the G4 e2e reproduction; no release posted.
+
+## 16. Results to 2026-10-08T06:50Z; slot grant
+
+**Results:**
+- booking-e-review-g4-s2-20261008T063554Z: G4 S2 REVIEW_GO_CONDITIONAL. The e2e was reproduced independently. G4 stays UNACCEPTED.
+- booking-e-slot-released-20261008T063554Z: the slot ended 06:32:37Z.
+- contracts-e-review-dep-m14-20261008T063554Z: M14-C2 CLOSED, with condition DEP-C1 (merge order).
+
+**Grant:** Lane F, M14-C1. trig_01FRcGz3H7P56Q57Zru1QXMb, created 2026-10-08T06:51:07Z, run_once 06:54:00Z. TEST-SLOT-QUEUE.md is updated.
