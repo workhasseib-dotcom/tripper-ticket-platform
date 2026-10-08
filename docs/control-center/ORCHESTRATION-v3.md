@@ -674,7 +674,7 @@ OPEN OWNER QUESTIONS: none.
   2026-10-08T02:22:33Z; run_once 2026-10-08T02:25:00Z.
 - Phase D stays non-final until REVIEW_GO.
 
-## 51. SEATS-S1 addendum received; Lane V reconnected → FORM-EQ (recorded 2026-10-08T02:34Z)
+## 51. SEATS-S1 addendum received; Lane V reconnected → FORM-EQ (recorded 2026-10-08T02:33Z)
 
 - booking-seats-s1-freeze-addendum-20261008T022627Z closes the two evidence gaps (clean tree, exact 40 paths, ad3eab6c ancestry).
   REPORTED_NOT_VERIFIED; Lane E re-verifies.
