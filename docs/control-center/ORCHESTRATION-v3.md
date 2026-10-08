@@ -484,3 +484,12 @@ OPEN OWNER QUESTIONS: none.
   registry mirrored to control_docs for the lane). Board v2 table defect (literal placeholder in 43a974b) fixed.
 - COMPLIANCE-INFANT-RESTRAINT: evidence research assigned to a read-only research task (controller-side, web sources, no legal opinion,
   no invented requirements) → one OWNER DECISION PACKET, batched with other genuine owner decisions. Execution continues meanwhile.
+
+## 39. Infant-restraint decision packet (research task complete)
+
+- INFANT-RESTRAINT-DECISION-PACKET-v1.md: 26 sources; nothing VERIFIED (the cloud egress policy blocked full source pages; excerpts
+  only). Most consistent finding: children up to 7 barred from front seats (Executive Regulations, SECONDARY). Unconfirmed reported under-2
+  restraint provision (c. 2019) and an unread MoI Decree 1702/2026 (30 Sep 2026). WHO 2023: no national child-restraint law (SECONDARY).
+- Any option adds a FRONT-ROW ELIGIBILITY GUARD + child age band (not in the current A2 / seats model) → a T1-lineage + G4 successor
+  after seats (not widening Lane C). Verification upgrade (read full texts) can run on a lane on the owner's machine (open egress) when
+  one frees up; closing the gate needs local counsel / MoTA / insurer written answers.
