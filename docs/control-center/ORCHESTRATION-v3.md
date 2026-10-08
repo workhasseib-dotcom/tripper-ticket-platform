@@ -522,3 +522,14 @@ OPEN OWNER QUESTIONS: none.
   - M04 typed driver projection;
   - M08 G4 successor.
   The owner is asked to reconnect Lane V or provide fresh lane sessions.
+
+## 41. Tick 01:15Z — no lane events; status chase
+
+- No new events have been posted since 00:30Z.
+- Lane E: idle since 01:09Z (summary: "report it for an owner decision"), but no seats review event was posted.
+  Chased at 01:16Z (trig_01HQEBYp2ernde4f5aibVq5e, fires 01:18Z). Asked for one event "booking-e-review-seats-*", including
+  any owner question.
+- SEC-1: idle since 00:19Z; no "sec1-ssh-access-check-*" event was posted. Chased at 01:16Z (trig_01WFG9TSbwdCW51y72kiuQxn,
+  fires 01:18Z). Asked for the result or WAITING_OWNER_ACTION, with read-only steps only and no security-control change.
+- Lane B: RUNNING (Phase D preparation).
+- Next tick: 01:38Z.
