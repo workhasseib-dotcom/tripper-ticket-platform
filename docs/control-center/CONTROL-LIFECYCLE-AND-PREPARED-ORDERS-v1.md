@@ -819,3 +819,43 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 **Controller:** trig_019UFfuQXXErpBBnpuS83f65 (Lane C, run_once 18:29:00Z) is a supplement to the successor order: close B1 at the handler, plus M1, M2, L1, L2 and L3, with a Codex handoff mapping.
 
 **Two independent reviewers (Codex, Lane E) agree:** 85482f5f is NOT_ACCEPTED. Pins PENDING.
+
+## §42 — 2026-10-08T18:37Z: tick; M13 frozen; T1 successors eb575204 / 2446b505; probe rebound; F5 G4 finding
+
+**Events (at > 18:12Z, overlap kept):**
+- **M13 (Lane F):**
+  - ops-m13-frozen-20261008T181808Z: 5812b82a, tree 78402acf, range f1abfd52..5812b82a, 52 files, all under travelhub-operations/.
+    - Units 119 / 209 / 9 / 27; mutants 10/10; regression 14010/14016 (the 6 inherited rows).
+    - Infant hold: every promotion refused, no gate or kill-switch bypass.
+  - ops-m13-e2e-20261008T181900Z: PASS_WITH_FINDING.
+    - Dispatch 49/50: two infant orders held at every step; the non-infant #599 full lifecycle works.
+    - D22: COD collection refused for Ops staff (C-18 / PAY-W1; pre-existing).
+    - Ran on MariaDB 10.4.32 (11.4.13 not claimed).
+- **T1-INF-RO (Lane C):**
+  - t1-inf-ro-frozen-20261008T182003Z: 2446b505. Input-class finalization under trig_01Y6Uw65b21u4n55PVJWk3vY.
+  - t1-inf-ro-codex-stop-received-20261008T182219Z: LANE_RECEIVED. Lane C read the Codex file (sha 39881675…).
+  - t1-inf-ro-frozen-20261008T182826Z: eb575204, tree 8c2d7777. Successor of 85482f5f.
+    - InfantInterim::inputView: missing / '' / whitespace / non-scalar → REQUEST_ONLY.
+    - Boundary 55/55; mutants 29/29 including 5 normalize-to-zero mutants; Codex handoff in pack §0.
+    - New finding F5: G4 T1Handoff.php:46 defaults a missing infant count to "0".
+  - t1-inf-ro-supplement-after-freeze-20261008T183059Z: the supplement arrived after the freeze. Lane C is waiting for the controller.
+- **Probe (Lane B):** infant-probe-rebound-20261008T183500Z (`at` corrected to ~18:21Z).
+  - The probe was rebound to 85482f5f, before the Codex STOP reached Lane B.
+  - Parallel pipeline removed; 14 cases; guard scope documented (§2 of 19-T1-INFANT-PROBE.md).
+
+**Controller orders (run_once 18:39:00Z):**
+- trig_01QVMdSXKR3PfuaAG37uaqxe (Lane C): ONE final freeze on top of eb575204.
+  - B1 approach accepted if the boundary test proves it; M1 / M2 tests; L2 pack text; L3 requestJson fail-closed (row 19).
+  - L1: malformed input KEEPS the form error (TIV unchanged; fail-closed), posed to the owner as OQ-T1-MALFORMED-INFANT. This replaces the L1 line of the supplement.
+- trig_018YRYuvbMUZy5oDktUFA7aZ (Lane E): review M13 f1abfd52..5812b82a now, with the scope listed in the order. Switch to the T1 final once it is frozen; no verdict on eb575204.
+- trig_017o3ZnKRsGoLdcNmb5NoF5C (Lane B): the probe target is the NEXT Lane C freeze. The signature gained ?array $input; input-view cases added. The slot grant is unchanged.
+- trig_01Q3E1qyPSXCpYAbiVZVqB4j (Lane V): prepare the G4 fixes F5 (no unknown → "0") and F2 (preview = InfantInterim::classify with input). No freeze until the T1 final SHA is confirmed.
+
+**Owner questions added:**
+- OQ-T1-MALFORMED-INFANT: not blocking.
+- OQ-D22-COD-OPS-COLLECT: PAY-W1 routing.
+
+**Correction to the controller's own record:**
+- At 18:28Z the supplement told Lane C to route malformed input to REQUEST_ONLY.
+- At 18:37Z this was reversed to "keep the form error", after Lane C showed that the change would alter a pinned TIV payload row.
+- Both outcomes are fail-closed. The owner decides via the OQ.
