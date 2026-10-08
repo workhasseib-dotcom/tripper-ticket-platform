@@ -462,3 +462,12 @@ OPEN OWNER QUESTIONS: none.
 - sec1-cleanup-a-20261007T231811Z recorded (SEC1-F02-IR-v1.md). Local deletion order SEC1-F02-LOCAL-DELETE-ORDER-v1.md (34 exact files;
   preconditions incl. cloud-sync / recycle-bin check; permanent delete; metadata record; re-hash + test verification) dispatched.
 - Production part blocked at SSH (second block tonight) → owner question SEC1-SSH-ACCESS-1. Seats: Lane C building.
+
+## 36. Owner MASTER DIRECTIVE — SYSTEM COMPLETION / LIVE READINESS (2026-10-08 ~00:04Z)
+
+- Board: TRAVEL-HUB-COMPLETION-BOARD-v1.md (provisional; code-level confirmation by Lane B discovery). Batch: OWNER-QUESTIONS-BATCH-LIVE-1.md.
+- Parallel now: Lane C seats (building) · Lane B full-system discovery (read-only, D:\travelhub-platform incl. worktrees) then Phase D ·
+  Lane F B2 vehicle-config plan · SEC-1 lane F01 / F03 packages + F04–F13 triage (local prep) · Lane E reserved for the seats review,
+  then the packages / Phase D. Lane V offline (finished). Antigravity: an IDE on the owner's machine — the controller cannot open it;
+  the lanes run in D:\travelhub-platform with full repository visibility.
+- Parked: optional classification, local F02 copy deletion (owner-run), S-02..S-18 → F07 inventory, DUX refinements, Superpower Brain, Qwen.
