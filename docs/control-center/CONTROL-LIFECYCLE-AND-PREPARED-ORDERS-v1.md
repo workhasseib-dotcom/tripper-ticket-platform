@@ -348,3 +348,15 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 - **Lane B** — trig_01YBd3KNETq9wPSqYEAt6BKt, created 07:17:26Z, run_once 07:20:00Z.
   - Read-only identification of the listening servers on 3416 / 3417 / 3471 / 8426 / 8427 / 8471.
   - Phase D status.
+
+## 18. M14 accepted at review level; servers identified (2026-10-08T07:41Z)
+
+**Results:**
+- ops-e-review-m14-c1-20261008T073638Z: M14-C1 CLOSED. M14 meets the owner acceptance list at review level, giving G08 ACCEPTED_WITH_CONDITIONS.
+- booking-e-slot-released-20261008T073638Z: the slot is FREE.
+- machine-listening-servers-20261008T072228Z.
+- phase-d-status-20261008T072228Z: BLOCKED on the lane-local confirmation.
+
+**Orders** (process stop only, data kept):
+- Lane C: trig_01VjVJxeJ9mVYPdW9rmWceNZ.
+- SEC-1: trig_01ALuDxxQNYFT4e2YovZE8xQ.

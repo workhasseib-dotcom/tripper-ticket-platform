@@ -1,4 +1,4 @@
-# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T07:17:48Z
+# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T07:41:38Z
 
 - **Rule.** One local test-server runtime at a time, on the lane machine.
   - A grant is a controller trigger order. A release is a lane event.
@@ -8,13 +8,13 @@
 
 | Holder | Task | Granted | Release state |
 |---|---|---|---|
-| Lane E | Optional independent reproduction for the M14-C1 closure; Lane E may decline and release at once | trig_019R2Ao5R7nnHS2eJgYgbieU, created 2026-10-08T07:17:26Z, run_once 07:20:00Z (SCHEDULED) | NOT RELEASED |
+| — | FREE (no holder; no pending request) | — | Lane E released 07:36:38Z |
 
 ## Queue (in order)
 
 | # | Lane | Task | Request evidence | Readiness |
 |---|---|---|---|---|
-| 1 | Lane B | Phase D lineage e2e + clone rehearsal on MariaDB 11.4.13 | none yet | NOT READY: download pending the lane-local confirmation (see G02) |
+| 1 | Lane B | Phase D lineage e2e + clone rehearsal on MariaDB 11.4.13 | none yet | NOT READY: lane-local download confirmation still pending in the Lane B chat (phase-d-status-20261008T072228Z) |
 | 2 | Lane C | M04 / M13 typed handoff e2e (G06) | none yet | depends on M13 |
 | 3 | Lane F | M13 e2e | none yet | M13 build not started |
 
@@ -34,6 +34,7 @@
 | Lane E (M14 e2e) | 04:50Z–05:11Z | 05:11:57Z | booking-e-slot-released-20261008T051157Z |
 | Lane E (G4 S2 e2e) | 05:39Z–06:32:37Z | 06:32:37Z | booking-e-slot-released-20261008T063554Z |
 | Lane F (M14-C1) | 06:55Z–07:04Z | 07:04:37Z | ops-m14-c1-slot-released-20261008T070437Z |
+| Lane E (M14-C1 reproduction) | 07:20Z–07:36Z | 07:36:38Z | booking-e-slot-released-20261008T073638Z |
 
 **Grant record, 2026-10-08T07:17:48Z.** The slot was granted to Lane E for an optional C1 reproduction.
 - Reason: no queued lane had posted a request. Lane B (#1) has not requested, and Lane C (#2) depends on M13.
@@ -45,3 +46,18 @@
 - **Likely owners** (Lane B inventory, UNVERIFIED): eseats4 (Lane C) and esec1 (SEC-1); 3471 / 8471 UNKNOWN.
 - **Action.** A read-only identification is ordered to Lane B (trig_01YBd3KNETq9wPSqYEAt6BKt). Only an owning lane may stop its own server, after confirming it idle.
 - **Evidence validity.** No evidence from these processes is used for any acceptance.
+
+## Concurrency observation — identified (2026-10-08T07:41:38Z)
+
+machine-listening-servers-20261008T072228Z (Lane B, read-only): all 6 listeners are IDLE (60 s sample: CPU ≤ 0.016 s, 0 connections) and bound to 127.0.0.1 only.
+
+| Runtime | Ports / PIDs | Started | Owner (inferred) |
+|---|---|---|---|
+| D:\eseats3 | 3416 / 8426 (PIDs 14396 / 17756) | 2026-10-07T23:35Z | Lane C |
+| D:\eseats4 | 3417 / 8427 (PIDs 15000 / 5356) | 2026-10-08T01:44Z | Lane C |
+| D:\esec1 | 3471 / 8471 (PIDs 4720 / 25628) | 2026-10-08T02:00Z | SEC-1 |
+
+- **Timing.** All three started before the concurrency rule took effect (about 03:25Z), so starting them did not breach the rule. Leaving them running did not comply with it.
+- **Stop orders** (owner-lane, process stop only, data kept), created 2026-10-08T07:41:11Z, run_once 07:44:00Z:
+  - Lane C: trig_01VjVJxeJ9mVYPdW9rmWceNZ;
+  - SEC-1: trig_01ALuDxxQNYFT4e2YovZE8xQ.
