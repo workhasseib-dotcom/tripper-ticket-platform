@@ -610,3 +610,30 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 
 **Process note:** the controller's 17:11Z query used at > 17:07:00Z and missed contracts-merge-frozen (at 17:06:17Z, written after the 17:06Z query). Event queries now overlap the previous window by at least 10 minutes.
 
+## 33. Phase D ACCEPTED_WITH_CONDITIONS by the owner (2026-10-08T17:28:25Z)
+
+- **Owner, in the controller chat:** "accept Phase D with conditions". Recorded as OWNER-PHASE-D-ACCEPTED-WITH-CONDITIONS.
+- **G02 = ACCEPTED_WITH_CONDITIONS** (review level) for 10ee79e2, with CONTRACTS.md f158a810.
+  - Carried: PD-C1 and PD-C2 (inside the W-RUNTIME window), PD-C4 (launch gate).
+  - NOT deployed.
+- **W-RUNTIME (G04) is still blocked by:**
+  - G03 session stability (UNRESOLVED / CONDITIONAL; each window runs a bounded access precheck);
+  - PD-OQ1 (owner);
+  - the owner's W-RUNTIME window GO;
+  - the controller lock.
+- **Next:** the W-RUNTIME GO packet is to be PREPARED (documents only), as the 16:42Z directive permits after REVIEW_GO. See §34.
+
+
+## 34. W-RUNTIME GO packet preparation ordered (2026-10-08T17:29Z)
+
+- **Order:** Lane B, trig_01BLNCFLr3Yg2SJomDZhGGSw. Created 17:28:42Z; run_once 17:31:00Z; state SCHEDULED.
+- **Scope:** GO-PACKET-W-RUNTIME v1, documents only, 12 sections, including:
+  - PD-C1 owner gates;
+  - the G03 bounded access precheck with an SSH session log;
+  - the PD-C2 W0 STOP;
+  - rollback with the M1 / M2 procedure conditions;
+  - the PD-C4 launch gate;
+  - PD-OQ1 options A / B with the exact packet delta for each (not chosen).
+- **Rules:** no SSH, no Production access; frozen candidates untouched.
+- **Expected event:** wruntime-gopacket-prepared-*, then the Lane E review.
+- **This is not a W-RUNTIME GO** and not a lock.
