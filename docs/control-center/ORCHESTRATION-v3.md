@@ -477,3 +477,10 @@ OPEN OWNER QUESTIONS: none.
 - LIVE-SCOPE-1 = C, PERMIT-SCOPE-1 = A, SEC1-SSH-ACCESS-1 = A (OWNER-DECISION-FULL-SYSTEM-SCOPE-v1.md). Board v2 with two independent
   statuses (A full-system completion; B Launch Wave 1 readiness). Dispatched: SEC-1 lane read-only cPanel security-status check (priority,
   before the packages); Lane B discovery addendum (owner vocabulary, Wave-1 requirement column, comms discovery, full gap analysis).
+
+## 38. Owner control refinement (~00:17Z)
+
+- Board v2 structure approved; authoritative only after Lane B reconciles all 45 Feature Registry items (addendum 2 dispatched; board v2 +
+  registry mirrored to control_docs for the lane). Board v2 table defect (literal placeholder in 43a974b) fixed.
+- COMPLIANCE-INFANT-RESTRAINT: evidence research assigned to a read-only research task (controller-side, web sources, no legal opinion,
+  no invented requirements) → one OWNER DECISION PACKET, batched with other genuine owner decisions. Execution continues meanwhile.
