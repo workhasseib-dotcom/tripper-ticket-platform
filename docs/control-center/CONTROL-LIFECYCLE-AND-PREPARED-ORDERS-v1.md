@@ -1017,3 +1017,13 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 - trig_01AP2haAqXTQgU3bRduSNmoT (Lane C): the owner's Lane F text. T1-CAP-INF must let consumers tell a post-fix explicit 0 from a legacy defaulted 0 (marker / version, smallest; declared widening if a contract changes).
 
 **Slot queue:** holder Lane B (targeted). Next by request: the Lane F M13-CAP-INF e2e on 11.4.13 (after its freeze); the Lane B probe clone (after T1-CAP-INF).
+
+## §48 — 2026-10-08T19:18–19:21Z: OWNER — zero data flow first; smallest change before scope
+
+**Record:** OWNER-DIRECTIVE-ZERO-FLOW-FIRST-v1.md (verbatim). DECISIONS row OWNER-ZERO-FLOW-FIRST.
+
+**Orders:**
+- trig_014gQZNoW6VaywXktWoi6gHi (Lane C): read-only t1-zero-flow-report-*. It covers the flow, the zero points, the fixes, the contract question, the smallest change, and a separate legacy section. STOP before freeze. This narrows trig_01AP2haAqXTQgU3bRduSNmoT: no marker / version / contract change yet.
+- trig_01XXr4VnWZQ8jWVirn3nEavH (Lane F): no blanket zero correction; the legacy-zero piece stays isolated; no freeze until the legacy scope is confirmed.
+
+**Correction to the controller's own record:** at 19:16Z, trig_01AP2haAqXTQgU3bRduSNmoT asked Lane C to choose a marker / version mechanism. The owner directive puts the flow inspection and the existing-contract question first. That earlier instruction is now superseded.
