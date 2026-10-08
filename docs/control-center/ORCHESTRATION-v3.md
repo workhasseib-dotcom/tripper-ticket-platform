@@ -557,3 +557,21 @@ OPEN OWNER QUESTIONS: none.
   - The owner can view cPanel / WHM security pages read-only (no unblock), or give a fresh GO in the SEC-1 chat for read-only viewing.
   - Local F02 deletion is still PENDING: LOCAL-01 / LOCAL-02 17 / 17 present at 01:18:58Z.
 - Lane F: blocked on B2 owner inputs (LIVE-2 Q8). Lane V: disconnected (computer unreachable since 22:17Z).
+
+## 43. Owner V1 critical-path directive (~01:36Z) — executed
+
+- Recorded verbatim with the controller execution record: OWNER-DIRECTIVE-V1-CRITICAL-PATH-v1.md (commit 549c5a2; mirror
+  control_docs/owner-directive-v1-critical-path-v1, sha 93d817ed).
+- SEATS-OQ-1 = B is now owner-decided. LIVE-2 is reduced to:
+  - 2 genuine owner decisions: PAY-W1, INFANT-RESTRAINT-1;
+  - 3 data inputs: B2, REGISTERS, WHATSAPP;
+  - delegated items: DRIVER / EMAIL / FORM / F03;
+  - closed: SEATS-W1, ROUTES-W1.
+- F02 local deletion: parked.
+- Dispatched 01:40Z (fires 01:42Z):
+  - SEC-1: owner-authorized read-only SSH check → F14 lookup (trig_01RiubWtk3A6cn6dzeJ7LVgM);
+  - Lane F: M14 registers (trig_01HqBNotewzNX71jceTGQX76).
+- Lane C (SEATS-S1) and Lane B (Phase D) are not interrupted; their orders already match the directive.
+- New M13 and FORM / G4 lanes: the orders are ready in LANE-BOOTSTRAP-M13-FORM-v1.md. They need Remote Control sessions on the
+  owner's machine (the controller can create only cloud sessions, which cannot reach the platform code).
+  - Fallbacks: Lane F takes M13 after M14; Lane B takes FORM-EQ after Phase D.
