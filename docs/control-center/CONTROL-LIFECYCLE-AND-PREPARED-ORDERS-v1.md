@@ -1611,3 +1611,23 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
   - trig_011AwVwJxBZB6rzaTVR9tB5B (Lane E, run_once 23:49Z): re-arm the read-only watcher; review the successor when the freeze posts (booking-e-review-g4-capinf4-harness-*).
 - **Next gate:** Lane E independent review of the frozen harness successor. ONLY on a pass does the controller issue a NEW exclusive local test-server grant. The re-run records preflight, grant ID, product + harness SHAs, start, every suite result + exit code, shutdown and slot release. Then Lane E evidence review → G4-C1 closure decision. A pass ≠ closure.
 - **Not authorized:** Production writes, deployment, activation, security windows, owner-policy changes.
+
+## §73 — 2026-10-08T23:59Z: owner lane check — Lane V writer record v2 received; misfiling disclosed
+
+- **g4-capinf3-e2e-writer-record-v2-20261008T235043Z** (Lane V, AGENT_DIRECT, CONTROLLER_RECEIVED).
+  - Record D:/g4s2-ev/WRITER-RECORD-V2.md, sha256 d7af7a82…80db1, 3749 bytes; full text posted; no redaction needed. No dashboard write was refused.
+  - **Root cause of the "no Lane V events" gap (§67–§68):** Lane V wrote 5 events to the dashboard's TOP-LEVEL collection `events` instead of `status/current/events`. This was Lane V's own error, not a tool-gate refusal. The documents were NOT deleted:
+    - harness-frozen 22:26:17Z
+    - started 22:26:39Z
+    - results 22:52:41Z
+    - slot-released 22:52:41Z
+    - writer-record (v1/v2) 23:05:03Z
+    The times are server write times.
+  - Treatment: DISCLOSED, NOT promoted to lane execution records. The writer itself lists every historical execution record (preflight, grant id in the run, start, web stop, lane shutdown, slot release) as ABSENT. Lane E classifies them.
+  - Stamp error disclosed: two of those documents carry "at" 22:53:00Z but were written at 22:52:41Z.
+  - Lane V withdraws its "HD-1..HD-3" claims; Lane E's classification is authoritative.
+  - b3409e4a: tree f09a162d; diff vs 69060ef5 = 3 test paths; harness SUMS bf7bd0c4; not frozen on the dashboard.
+- The controller does not delete or move the misfiled documents. The dashboard's top-level `events` collection now holds 5 Lane V documents outside the event feed. Recorded here for traceability.
+- **Lane V:** RUNNING (updated 23:59:06Z), Steps 1–4 of trig_016ZVE8wHrr5jKNKgtGhqgWL. No harness-successor freeze yet.
+- **Lane E:** IDLE, watching Lane V's branches (trig_011AwVwJxBZB6rzaTVR9tB5B received; summary "will review harness update").
+- **Slot:** no grant open; none until Lane E's review passes.
