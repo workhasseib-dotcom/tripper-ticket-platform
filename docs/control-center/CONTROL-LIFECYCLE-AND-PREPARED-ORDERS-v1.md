@@ -121,3 +121,24 @@ Prepared for Travel OS execution.
   - Lane E security delta (03:08:43Z);
   - Lane V G4 step 2 (02:46:44Z);
   - Lane F M14 evidence requirements (02:14:30Z).
+
+## 7. Consolidated follow-up orders (SENT → SCHEDULED for 2026-10-08T03:31:00Z)
+
+- **Created.** All five triggers were created 2026-10-08T03:28:36Z–03:28:37Z.
+- **State.** All five are SCHEDULED. None is SCHEDULER_FIRED or LANE_RECEIVED yet.
+- **Acks.** Each order asks for an `*-ack-consolidated-*` lane event, which is the LANE_RECEIVED evidence.
+
+| Lane | Trigger | Order |
+|---|---|---|
+| E | trig_01UGgxcoAy3g9oaXPzMhpavz | SEATS-S1 review: no rush; CHECKPOINT rule (REVIEW_INCOMPLETE is never REVIEW_GO); holds the single test-server slot |
+| B | trig_01TmyKf5z86df3bzHtR11idc | No test server or MariaDB until the slot is released; inventory + MariaDB 11.4.13 capacity plan continue; no deletion or download |
+| V | trig_01Wty43U5M8HsrFcD4F2JSKf | G4: unit / static only until the slot is released; bounded; freeze with the pending e2e listed |
+| F | trig_01CXJL378MLjhQdU68LijycT | M14: unit / static only until the slot is released; acceptance criteria restated; freeze with file list |
+| C | trig_01DND7TFhhYxA15zgraWxWJ9 | M04 PREPARATION ONLY (projection design, driver template, test plan, overlap analysis); no candidate-dependent implementation |
+
+- **Not ordered.** SEC-1 needs no test server and keeps its existing order.
+- **Slot rule.** GLOBAL LOCAL TEST-SERVER CONCURRENCY = 1.
+  - Lane E holds the slot.
+  - The next grant is by controller order after Lane E posts the release.
+  - Grant priority: Lane B MariaDB rehearsal (only if capacity-evidenced and any download is owner-approved), then Lane F, then Lane V.
+- **Tick.** trig_01XajJAppRqHT2uJnQhvNP9B (next 2026-10-08T03:30:00Z): prompt updated to this register. Frequency unchanged (20–30 min).
