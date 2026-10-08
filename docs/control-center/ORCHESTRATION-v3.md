@@ -652,3 +652,15 @@ OPEN OWNER QUESTIONS: none.
   The Lane E review is dispatched only when the frozen SHA exists.
 - release-phase-d-blocker-20261008T020755Z: the A3 clone rehearsal was INVALID because the machine ran out of memory.
   11 mysqld and 12 php processes from kept e2e runtimes were running; D: is 97% full (2.7 GB free).
+
+## 49. SSH access reconciliation (recorded 2026-10-08T02:21:25Z; read-only evidence check)
+
+- Record: SSH-ACCESS-RECONCILIATION-v1.md. It contains no host / user / IP / credential content.
+- Owner screenshot: the owner machine reaches the shell, intermittently (resets after login).
+- Lane connectivity: NOT TESTED since 2026-10-07T22:58:34Z.
+- Authentication: key-based per lane records.
+- Authorization: WAITING_DIRECT_OWNER_GO.
+- Deployment history D1–D7: lane records (REPORTED_NOT_VERIFIED at controller level). The reviewed lineage A1…SEATS / Phase D has
+  never been deployed.
+- G03 split accordingly; SSH is no longer called "technically blocked".
+- Next action: the owner's direct GO in the SEC-1 chat for a read-only lane SSH probe. Prepared, not dispatched.
