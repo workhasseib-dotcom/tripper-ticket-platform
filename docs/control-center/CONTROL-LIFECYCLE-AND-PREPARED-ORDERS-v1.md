@@ -1371,3 +1371,49 @@ The stored tick prompt (trig_01XajJAppRqHT2uJnQhvNP9B) describes an older slot s
 **Frozen-candidate list extended:** a21f5f9f (G4-S2-CAPINF-2), 45fda029 (e2e harness), 45f68289 (infant probe). All are do-not-touch.
 
 **Tick re-armed:** trig_01XajJAppRqHT2uJnQhvNP9B run_once 22:00Z.
+
+## §63 — 2026-10-08T22:01Z: tick — T1-CAP-INF e2e re-run ALL PASS; probe reviewed; G4-CAPINF-3 frozen
+
+Event window: at > 21:26Z (overlap ≥ 10 min).
+
+**Events:**
+- **t1-cap-inf-e2e-rerun-results-20261008T215800Z** (Lane C, AGENT_DIRECT): **ALL PASS** on MariaDB 11.4.13, product 57c340f8 + harness 45fda029.
+  - Suites: 107 28/28; g1 30/30; a1 13/13; region-s1 11/11; a2 19/19; r74 11/11; a3 19/19; seats 16/16; t1-cap-inf 19/19; legacy 2/2. Total 166/166 + 2/2. All exit codes 0; no harness or product defect.
+  - TC-1 chain claimed PROVEN: explicit 0 (order 606) and N=2 (order 608) through sealed request -> Inquiry -> order item -> booking line party.counts -> Ops job facts. Missing / empty / whitespace -> invalid, no order.
+  - A2-4 lap infant at the Sedan limit -> AUTO, per the owner rule.
+  - Upgrade: overlaid 310, mismatches 0; runtime hashes = rows 28 / 29 / T1Decision.
+  - #457 fingerprint s0 = s1 = s2 (runtime-local).
+  - OUTPUT-SHA256SUMS 6f864f48.
+  - **Open question for Lane E:** the sealed explicit-0 request carries no infants key. Lane C reads this as the A2 sealing contract (absent = explicit 0 after the mandatory check). Lane E must confirm it is not a synthesized zero.
+- **t1-cap-inf-e2e-rerun-slot-released-20261008T215830Z** (Lane C): released; stop proof 21:56:43Z; data kept. The slot is FREE.
+- **booking-e-review-infant-probe-45f68289-20261008T214208Z** (Lane E): **REVIEW_GO_CONDITIONAL** on 45f68289. All 7 checks pass:
+  - one decision path;
+  - 66-case table correct by hand;
+  - in-slot evidence verified (cs0=cs1=cs2=cs3; MUTATION_BLOCKED);
+  - no other eval-file script has the strict_types defect;
+  - guard-scope wording honest;
+  - gitleaks finding a true false positive;
+  - unit re-run 117/0.
+  Conditions:
+  - PR-C1 (LOW): a Production run is its own owner-GO window action and proves the rule, not zero writes.
+  - PR-C2 (LOW): the probe covers only the infant / capacity / count rule on synthetic facts.
+  - Note: commit subjects still say "WIP, NOT frozen"; the freeze event governs.
+- **public-booking-v-g4-s2-capinf3-frozen-20261008T214040Z** (Lane V): G4-S2-CAPINF-3 FROZEN at 69060ef59b45cf08f148f2191eb823c7f4c29074.
+  - Tree 33a3c058; code bd40ebca; predecessor a21f5f9f kept as history.
+  - G4-C2: stub-reader test g4s2-priced 10/10; LE-8 killed.
+  - G4-C3: asset version = "0.2.0-g4." + 12 hex of the content sha256; guard test g4s2-assets 6/6.
+  - Mutation runner committed. Mutants 29/30 (S21 equivalent).
+  - Regression 13972/13972; T1 rows untouched; gitleaks clean. e2e NOT run.
+
+**Orders:**
+- trig_016hAbgmyFthpMUtiNzWLPbK (Lane E, run_once 22:04Z), two read-only tasks:
+  1. TC-1 closure check of the e2e re-run, from the evidence files, including the sealed explicit-0 question. Post booking-e-review-t1-cap-inf-tc1-*.
+  2. G4-S2-CAPINF-3 delta review. Post booking-e-review-g4-s2-capinf3-*.
+
+**Slot:** FREE. The G4 e2e (Lane V) is granted after the delta review.
+
+**Owner path for T1-CAP-INF 57c340f8:** after Lane E states TC-1 CLOSED, what remains before an acceptance decision is the Codex review via the owner (CODEX-HANDOFF-T1-CAP-INF-v1.md). TC-2 is a W-RUNTIME packet item; TC-3 is ENTRY-ZERO-1, an owner decision.
+
+**Probe Codex note:** CODEX-REVIEW-HANDOFF.md (8fb4e2d1) is LOCAL_ARTIFACT_EXISTS on the Lane B machine, for the owner to relay together with T1-CAP-INF.
+
+**Frozen-candidate list extended:** 69060ef5, bd40ebca. **Tick re-armed:** 22:25Z.
