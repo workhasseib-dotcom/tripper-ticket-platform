@@ -378,3 +378,27 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 - phase-d-slot-request-20261008T091800Z.
 
 **Grant:** Lane B, trig_01N5ibdnNNrzNtCxTxhYpQiP, created 09:36:55Z, run_once 09:40:00Z.
+
+## 21. Phase D 11.4.13 rehearsal result; slot released (2026-10-08T12:22:29Z)
+
+**Results** (Lane B, AGENT_DIRECT, at 11:58:33Z):
+- phase-d-rehearsal-11413-20261008T115833Z: RESULT_POSTED, PASS after one tooling fix. Tooling 09094790 → 30534ac0.
+- phase-d-slot-released-20261008T115833Z: the slot is FREE.
+
+**State:**
+- The overrun recorded at 11:26Z is RESOLVED.
+- LANE_RECEIVED and RESULT_POSTED are now evidenced for the grant trig_01N5ibdnNNrzNtCxTxhYpQiP.
+- Phase D: NOT frozen, NOT accepted.
+- The controller has verified the event contents only. The D: evidence is lane-local and not independently verified.
+
+**Carried to the Lane E review** (ordered at release-phase-d-frozen-*):
+- the tooling delta 09094790 → 30534ac0 (rollback-wruntime.sh, t1-only expected manifest);
+- the failed run's evidence (f11413) beside the passing run (f11413b);
+- GPG NOT VERIFIED (integrity rests on the vendor sha256 and sha512);
+- charset: the vendor server defaults to latin1, while the harness DB is utf8mb4_unicode_ci and the WP tables are utf8mb4_unicode_520_ci;
+- payload = SEATS-S1 identity (29 rows);
+- M14 C1 / C2 carried;
+- DEP-C1 merge order (#105 / #106 / #107).
+
+**Slot:** FREE. No posted request, so no grant.
+

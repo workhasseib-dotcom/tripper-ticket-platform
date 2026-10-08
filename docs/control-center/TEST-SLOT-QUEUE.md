@@ -1,4 +1,4 @@
-# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T11:26:06Z
+# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T12:22:29Z
 
 - **Rule.** One local test-server runtime at a time, on the lane machine.
   - A grant is a controller trigger order. A release is a lane event.
@@ -8,9 +8,9 @@
 
 | Holder | Task | Granted | Release state |
 |---|---|---|---|
-| Lane B | Phase D final compatibility on MariaDB 11.4.13: lineage e2e at adca5006, then the clone rehearsal of 09094790 (est. 60–90 min) | trig_01N5ibdnNNrzNtCxTxhYpQiP, created 2026-10-08T09:36:55Z, run_once 09:40:00Z (SCHEDULED); request phase-d-slot-request-20261008T091800Z | NOT RELEASED — OVERRUN (see note) |
+| — (FREE) | — | — | Lane B RELEASED 11:58:33Z (phase-d-slot-released-20261008T115833Z) |
 
-**Overrun note, 2026-10-08T11:26:06Z.** Lane B is past its 60–90 min estimate: about 108 min since the 09:40:00Z run_once.
+**Overrun note (RESOLVED at 11:58:33Z: result + release posted), 2026-10-08T11:26:06Z.** Lane B is past its 60–90 min estimate: about 108 min since the 09:40:00Z run_once.
 - **Evidence:** Lane B's session is RUNNING (updated 11:21:43Z). No ack, result or release event has been posted since the grant. LANE_RECEIVED is NOT VERIFIED.
 - **Context size:** unchanged at 372,065 since 10:08Z. Cause UNKNOWN: one long-running command or a stall.
 - **Controller action:** none. The slot is NOT revoked and NOT reassigned. No other lane is granted while Lane B holds it.
@@ -30,6 +30,12 @@
 - Lane B cannot use the slot until MariaDB 11.4.13 is downloaded and verified.
 - If Lane B posts phase-d-slot-request-* before Lane F's grant fires, the controller will record any reorder explicitly here, with its reason.
 
+**Slot state, 2026-10-08T12:22:29Z.** The slot is FREE and no lane has a posted request.
+- Lane C (#1) depends on M13.
+- Lane F (#2) cannot start: the M13 build hasn't started.
+- Lane B's next step (the tooling unit run on 30534ac0) is unit-only and needs no test server.
+- No grant is made.
+
 ## Release log
 
 | Lane | Held | Released | Event |
@@ -40,6 +46,7 @@
 | Lane E (G4 S2 e2e) | 05:39Z–06:32:37Z | 06:32:37Z | booking-e-slot-released-20261008T063554Z |
 | Lane F (M14-C1) | 06:55Z–07:04Z | 07:04:37Z | ops-m14-c1-slot-released-20261008T070437Z |
 | Lane E (M14-C1 reproduction) | 07:20Z–07:36Z | 07:36:38Z | booking-e-slot-released-20261008T073638Z |
+| Lane B (Phase D 11.4.13 rehearsal) | 09:40Z–11:58Z | 11:58:33Z | phase-d-slot-released-20261008T115833Z (0 LISTEN; 0 mysqld / mariadbd / php; data kept) |
 
 **Grant record, 2026-10-08T07:17:48Z.** The slot was granted to Lane E for an optional C1 reproduction.
 - Reason: no queued lane had posted a request. Lane B (#1) has not requested, and Lane C (#2) depends on M13.
