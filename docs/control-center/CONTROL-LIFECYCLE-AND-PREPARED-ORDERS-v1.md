@@ -1114,3 +1114,27 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 - **Lane V — IDLE:** waits for T1-CAP-INF.
 - **SEC-1:** HOLD.
 - **Not ours:** the session "Travel Hub customer communications design" (bridge, not dispatched by the controller) is IDLE. Its summary lists 6 owner decisions (confirmation-token contract, two-field pricing, PAY-W1 values, Wave-1 payment states, logo source, EN / AR copy sign-off). Recorded for awareness only; no controller order.
+
+## §53 — 2026-10-08T19:54–19:57Z: OWNER — session ownership; Lane C block; row 28 successor; consolidation
+
+**Records:**
+- OWNER-CLARIFICATION-SESSION-OWNERSHIP-LANE-C-v1.md (verbatim).
+- CONSOLIDATED-PAYMENT-COMMS-DECISIONS-v1.md.
+- DECISIONS rows OWNER-COMMS-SESSION-OWNER-MANAGED and OWNER-ROW28-SUCCESSOR.
+
+**Orders (19:57Z):**
+- trig_01LdgxskpR8gWCtDovkkZahd (Lane C):
+  - blocked event: refusals verbatim, files, source, the exact authorization;
+  - the zero-flow report;
+  - the separately identified TIV-CAP-INF row 28 successor.
+- trig_01D6iAR2qRypC6yJMwRV3P1m (Lane F): Production role-assignment proposal (design only; no assignment).
+
+**Correction to the controller's own record:** in §52 and in the 19:52Z report the controller listed the communications session's six decisions as "awareness only". Per the owner, that session is owner-managed. Its items are now carried ONLY in the consolidated sheet, never as controller questions.
+
+**Next executable gate:**
+1. Lane C posts the blocked event + zero-flow report.
+2. The owner clears the refusals if they require it (in the Lane C chat; the controller does not type it).
+3. The controller confirms the freeze scope.
+4. T1-CAP-INF (+ TIV-CAP-INF) freeze.
+5. Lane E review → Codex (owner relay).
+6. The probe, G4 and M13-CAP-INF follow.
