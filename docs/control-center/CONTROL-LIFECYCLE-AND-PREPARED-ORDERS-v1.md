@@ -435,3 +435,21 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
   - If no verdict arrives after it reconnects, a single resume prompt follows.
 - **State:** G02 is unchanged (FROZEN 10ee79e2, NOT reviewed). The slot is FREE and no request is pending. No Production change.
 
+## 24. Owner reports the machine reconnected; Lane E resume order (2026-10-08T16:44:04Z)
+
+- **Directive.** OWNER-MACHINE-RECONNECTED-RESUME-v1.md, recorded verbatim (sha256 a2d0a4f2…).
+- **Controller check at 16:42:44Z** (get_session / list_sessions):
+  - Lane E: connection_status disconnected; last_init_error computer_unreachable at 13:04:41Z; updated_at 12:59:41Z.
+  - Lanes B, C, F, V and SEC-1 also show disconnected (computer_unreachable 13:01–13:15Z).
+  - The reconnection is OWNER-REPORTED and NOT yet VERIFIED by any session state or lane event.
+- **Order.** Lane E, trig_01M9YpcLbct8g9mPwnBjFZQL. Created 16:43:51Z; run_once 16:46:00Z; state SCHEDULED.
+  - It resumes the existing order trig_015vxPyqrxCwfyV3dg62wunT. It is not a new review.
+  - Step 1 is read-only verification of access, identity and evidence integrity. The first event due is booking-e-phase-d-resume-access-*.
+  - REVIEW_INCOMPLETE if any of the following cannot be established: access, identity, provenance, or evidence integrity.
+  - Classify each check as COMPLETED_AND_STILL_VALID / REQUIRES_RERUN / NOT_YET_RUN.
+  - The slot is FREE but not granted; runtime needs a posted request first.
+  - Defects go to a successor only.
+- **Last known checkpoint:** booking-e-phase-d-review-ack-20261008T125239Z (plan only; no check results posted).
+  - Controller view: CHECKPOINT_NOT_VERIFIED, unless Lane E produces checkpoint evidence.
+- **Phase D:** FROZEN 10ee79e2, NOT reviewed, NOT accepted. No Production change.
+
