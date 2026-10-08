@@ -1,4 +1,4 @@
-# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T22:20:00Z
+# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T23:00:00Z
 
 - **Rule.** One local test-server runtime at a time, on the lane machine.
   - A grant is a controller trigger order. A release is a lane event.
@@ -8,7 +8,7 @@
 
 | Holder | Task | Granted | Release state |
 |---|---|---|---|
-| Lane V | G4 e2e (G4-C1) at G4-S2-CAPINF-3 69060ef5 + a test-only e2e harness successor (Step A, built first without a server); infant-seat case added | trig_01VSETsibQdGHxEFyvgufRxF, created 22:16:14Z, run_once 22:19:00Z (SCHEDULED); EXCLUSIVE; window ≤ 60 min from Lane V's preflight; expiry → STOP and request renewal. trig_01UfBGNmUVaKc7egDfHz8J11 and trig_01Nzbcp6UjgKvDm9PAiPKhSU DISABLED before firing. | NOT RELEASED (reserved; no server until Step B) |
+| Lane V (grant CLOSED for running) | FAILED G4 e2e run at D:\eg4c1, preserved (owner correction ~22:58Z) | trig_01VSETsibQdGHxEFyvgufRxF fired 22:19:20Z; preflight / start record NOT received; Codex: 0 PHP / MariaDB / MySQL processes now | RELEASE UNRECORDED: execution record required (Lane V writer-record + Lane E transport, trig_013kDf12ZETJXsQ6DnyLmK8H / trig_01K4z95Qainp2Trgfi9W1Qao) |
 
 **Overrun note (RESOLVED at 11:58:33Z: result + release posted), 2026-10-08T11:26:06Z.** Lane B is past its 60–90 min estimate: about 108 min since the 09:40:00Z run_once.
 - **Evidence:** Lane B's session is RUNNING (updated 11:21:43Z). No ack, result or release event has been posted since the grant. LANE_RECEIVED is NOT VERIFIED.
@@ -139,3 +139,5 @@ All three runtimes were confirmed idle, and only their processes were stopped. E
 **Grant record, 2026-10-08T22:12:00Z.** Granted to Lane V (the queue head) after Lane E's delta review booking-e-review-g4-s2-capinf3-20261008T221030Z (REVIEW_GO_CONDITIONAL; G4-C1 remaining). The slot had been free since 21:56:43Z.
 
 **Grant re-issue, 2026-10-08T22:20:00Z.** The 22:12Z grant was replaced before it fired, twice, to add the owner's infant-seat case and Lane E's missing e2e coverage. The active grant is trig_01VSETsibQdGHxEFyvgufRxF. The slot is reserved for Lane V. No server may start before Lane V's Step-B preflight.
+
+**Failed-run record, 2026-10-08T23:00:00Z.** The G4 e2e under trig_01VSETsibQdGHxEFyvgufRxF ran without its required start / results / release events. Owner correction: the run FAILED and is preserved; G4-C1 is OPEN. No new grant until Lane E has classified the failures and a separate test-only harness successor is frozen. A rerun needs a new explicit exclusive grant.

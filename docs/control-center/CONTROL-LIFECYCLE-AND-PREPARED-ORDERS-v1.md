@@ -1540,3 +1540,36 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 - The controller does not infer the cause. One possibility is a tool-permission refusal of dashboard writes, as with Lane C R-2 earlier. If so, only the owner can clear it, in Lane V's own chat.
 - **Not accepted, not reviewable via the channel:** the claimed counts show failures (4 suites, 6 failing checks in total). The harness-defect classification ("HD-1..HD-3") is Lane V's own claim and unreviewed. G4-C1 stays OPEN.
 - **No new order** beyond trig_01LGj5zHJ6WaMFGHVVj7Q3ie, which already asks for the events, verbatim refusals and stop proof. The next tick at 23:10Z re-checks.
+
+## §69 — 2026-10-08T23:00Z: owner correction — preserve the failed G4 run; comms REVIEW_STOP
+
+**Record:** OWNER-CORRECTION-G4-FAILED-RUN-PRESERVE-v1.md (verbatim). DECISIONS row OWNER-G4-FAILED-RUN-PRESERVE.
+
+**Corrections to the controller's own record:**
+- §68 named only Lane V's chat-summary counts (public / g4 / g4s2 / c1). The run also contains INHERITED booking-status failures: e2e-107 18/28, g1 exit 255, a1 1/13, region-s1 3/11, a2 15/16, r74 2/11.
+  - Their harness files differ from Lane C's corrected 45fda029.
+  - My 22:48Z note that these suites were "outside G4-C1 scope" does NOT excuse them. They are part of the failed run and must be classified.
+- §65's state for the comms session ("Codex submission packaged; not yet submitted", from that session's summary) is WRONG. Codex already reviewed 9ba809d0 and returned **REVIEW_STOP for S1-01–S1-03**. Report: D:\product-delivery-control\reviews\CUSTOMER-COMMS-S1-9ba809d0\INDEPENDENT-REVIEW.md. Its state is RELAYED_BY_PATH until transported.
+
+**G4 run D:\eg4c1, evidence states:**
+- LOCAL_FILES_PRESENT (Codex inspected them).
+- NOT CONTROLLER_RECEIVED.
+- NOT INDEPENDENTLY_ACCEPTED.
+- Runtime processes now: 0 (Codex check). Historical shutdown / slot release: execution records REQUIRED, not yet received.
+- **G4-C1 OPEN. CHAIN_DONE ≠ PASS.**
+
+**Orders (run_once 23:02Z):**
+- trig_01K4z95Qainp2Trgfi9W1Qao (Lane E, read-only; the single transporter):
+  - TASK 1: transport the Step-A harness state, start record, complete outputs + hashes, assertion-level failure output, shutdown / release evidence and runtime identity (event g4-capinf3-e2e-evidence-transport-*).
+  - TASK 2: lineage reconciliation (run vs 57c340f8 vs 45fda029 per booking-status file), then independent classification of EVERY failure (HARNESS / PRODUCT / ENVIRONMENT / UNDETERMINED, exact assertion). C3 / C4c: the exact failed assertion; expectation vs product under the owner rule. Lane V's HD-1..3 claim to be tested, not adopted (event booking-e-review-g4-capinf3-e2e-failed-run-*).
+  - TASK 3: transport the comms Codex report only (event codex-report-transport-comms-*). No review; no contact with the owner-managed session.
+- trig_013kDf12ZETJXsQ6DnyLmK8H (Lane V):
+  - grant CLOSED for running;
+  - PRESERVE D:\eg4c1, the worktree and the branch;
+  - no fix, no rerun, no commits;
+  - post one writer-record event (harness freeze state, preflight, shutdown record or "no execution record", local paths, any tool-gate refusal verbatim);
+  - STOP.
+
+**Slot:** no process running per Codex. Release record pending, so the slot shows HELD (release unrecorded). No other lane is queued. A rerun needs a NEW explicit exclusive grant after Lane E's classification and a test-only harness successor.
+
+**Communications (owner-managed; no dispatch):** the corrective successor for S1-01–S1-03 belongs to that session under the owner's direction. The controller only transports the report.
