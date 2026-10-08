@@ -673,3 +673,13 @@ OPEN OWNER QUESTIONS: none.
 - Lane E: independent review of exactly 951fad32 with the owner's 11-point minimum list plus identity checks. ORDER_SENT_AT
   2026-10-08T02:22:33Z; run_once 2026-10-08T02:25:00Z.
 - Phase D stays non-final until REVIEW_GO.
+
+## 51. SEATS-S1 addendum received; Lane V reconnected → FORM-EQ (recorded 2026-10-08T02:34Z)
+
+- booking-seats-s1-freeze-addendum-20261008T022627Z closes the two evidence gaps (clean tree, exact 40 paths, ad3eab6c ancestry).
+  REPORTED_NOT_VERIFIED; Lane E re-verifies.
+- The Lane E review trigger fired at 2026-10-08T02:26:02Z. The lane summary expects a verdict around 2026-10-08T03:00–03:10Z.
+- Lane V reconnected; it had been disconnected since 2026-10-07T22:17Z. ORDER FORM-EQ step 1 (read-only report) was sent at
+  2026-10-08T02:33:44Z.
+  - Machine capacity rule: no new e2e runtimes.
+  - M13 stays with Lane F after M14, as planned.
