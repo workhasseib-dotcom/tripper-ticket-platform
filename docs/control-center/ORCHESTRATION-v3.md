@@ -683,3 +683,22 @@ OPEN OWNER QUESTIONS: none.
   2026-10-08T02:33:44Z.
   - Machine capacity rule: no new e2e runtimes.
   - M13 stays with Lane F after M14, as planned.
+
+## 52. SSH probe completed (owner state reconciliation); R12 scope note (recorded 2026-10-08T02:39Z)
+
+- Owner (authoritative):
+  - G03A connectivity PASS;
+  - G03B public-key auth PASS;
+  - G03C write authorization NOT GRANTED;
+  - G03D stability CONDITIONAL (window precheck);
+  - no Production mutation.
+- G03 updated; SEC1-SSH-ACCESS-1 is closed as superseded; GO SSH-CHECK is not requested again.
+- The SEC-1 lane record is STATE RECONCILIATION PENDING (record request sent 2026-10-08T02:39:11Z).
+- booking-seats-owner-open-points-20261008T023640Z (Lane C, owner chat answers):
+  - rule home = mu-plugins (a);
+  - absent typed field = 0;
+  - driver sheet = TB dependency.
+  - The frozen SHA is unchanged.
+- Lane C asked whether TYPED_DRIVER_SEAT_PROJECTION is a HARD launch gate and what it blocks. Both are already settled by owner text:
+  - V1 directive §1: "explicitly recorded and carried as a hard launch gate";
+  - governance correction §5: M04 blocks Public Booking / Transfer Booking ON when typed seats are offered = gate G06.

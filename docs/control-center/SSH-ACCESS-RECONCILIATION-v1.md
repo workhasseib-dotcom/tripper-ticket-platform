@@ -76,3 +76,21 @@ One lane-side read-only SSH connectivity + authentication-method probe from SEC-
 It needs the owner's direct GO typed in the SEC-1 chat. The probe order text is prepared here but NOT dispatched:
 **Prepared for Travel OS execution.** The cPanel / WHM security-status view (SEC1-SSH-ACCESS-1) stays available; the probe is
 narrower and answers connectivity and authentication first.
+
+## 5. State reconciliation — probe completed (recorded 2026-10-08T02:39:35Z)
+
+The owner reports (authoritative, OWNER_ATTESTED) that the direct read-only SSH probe has already completed after owner authorization:
+
+| Gate | State |
+|---|---|
+| G03A SSH CONNECTIVITY | **PASS** |
+| G03B PUBLIC-KEY AUTHENTICATION | **PASS** |
+| G03C PRODUCTION WRITE AUTHORIZATION | **NOT GRANTED** (per-window owner GO + controller lock, as always) |
+| G03D SESSION STABILITY | **CONDITIONAL** — stability precheck at each Production window |
+
+- No Production mutation occurred.
+- §4's 'single next action' (a GO for a probe) is SUPERSEDED. The controller does NOT request GO SSH-CHECK again.
+- No further SSH probe runs unless a future window precheck requires one.
+- The SEC-1 lane record does not yet show the probe on the dashboard, so its state is **STATE RECONCILIATION PENDING**, not
+  WAITING_DIRECT_OWNER_GO. The record was requested at 2026-10-08T02:39:11Z (event sec1-ssh-probe-record-*); no new probe.
+- SEC1-SSH-ACCESS-1 (the cPanel / WHM security-status view) is CLOSED as superseded. It is not needed while G03A / G03B pass.
