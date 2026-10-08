@@ -1045,3 +1045,16 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
   - Lane B IDLE.
   - Lane E IDLE: the order above, then COD v2.
   - SEC-1 HOLD.
+
+## §50 — 2026-10-08T19:35Z: Lane E judgment on the Phase D tooling evidence; PD-C5
+
+**booking-e-judgment-phase-d-tooling-20261008T193247Z** (read-only; SHA256SUMS 13d50e3b verified 12/12; the failed-run output adee7a98 matches):
+- **Root cause CONFIRMED.** p3-v3-gates.sh:225-226 uses a fixed sleep 2. In the failed run's c3e5 evidence the heartbeat falls in the same second as the stop signal, and there is no public-monitor.log.
+- **Product behaviour CORRECT.** No request was issued, the stop was honoured, nothing was written.
+- **G02 evidence ACCEPTABLE with a KNOWN test defect.** The defect is fail-safe: it can only produce a spurious failure, never a false pass. The accepted set is the in-slot full run (853/855) plus the targeted in-slot runs (150/150 × 2). The out-of-slot passes stay INVALID.
+- **Phase D verdict UNCHANGED:** REVIEW_GO_CONDITIONAL on 10ee79e2, conditions PD-C1..C4 + **PD-C5.**
+  - PD-C5: a separate Phase 3 test successor that replaces the fixed sleep with a bounded wait for request-in-flight.
+  - Required before tooling-unit is next used as acceptance evidence; NOT required before G02.
+- Lane E noted that the monitor start time 19:04:09Z quoted by Lane B is not in the copied evidence. Unverified; it does not change the conclusion.
+
+**Order:** trig_018frndkFWNzn7NohCiAUTXH (Lane B) — the PD-C5 test successor (test files only; slot request before running; freeze once; Lane E review). Lower priority than the probe binding.
