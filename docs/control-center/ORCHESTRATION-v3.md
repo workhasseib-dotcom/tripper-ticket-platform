@@ -471,3 +471,9 @@ OPEN OWNER QUESTIONS: none.
   then the packages / Phase D. Lane V offline (finished). Antigravity: an IDE on the owner's machine — the controller cannot open it;
   the lanes run in D:\travelhub-platform with full repository visibility.
 - Parked: optional classification, local F02 copy deletion (owner-run), S-02..S-18 → F07 inventory, DUX refinements, Superpower Brain, Qwen.
+
+## 37. Owner FULL SYSTEM COMPLETION SCOPE (~00:11Z)
+
+- LIVE-SCOPE-1 = C, PERMIT-SCOPE-1 = A, SEC1-SSH-ACCESS-1 = A (OWNER-DECISION-FULL-SYSTEM-SCOPE-v1.md). Board v2 with two independent
+  statuses (A full-system completion; B Launch Wave 1 readiness). Dispatched: SEC-1 lane read-only cPanel security-status check (priority,
+  before the packages); Lane B discovery addendum (owner vocabulary, Wave-1 requirement column, comms discovery, full gap analysis).
