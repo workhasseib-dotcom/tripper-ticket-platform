@@ -1509,3 +1509,23 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 - The disabled grants trig_01UfBGNmUVaKc7egDfHz8J11 / trig_01Nzbcp6UjgKvDm9PAiPKhSU never fired.
 
 **Tick re-armed:** 22:50Z.
+
+## §67 — 2026-10-08T22:48Z: owner lane check — G4 e2e evidence gap; status request to Lane V
+
+- **Events since 22:15Z:** only codex-report-transport-20261008T222246Z (Lane E) and controller events. No g4-capinf3-e2e-harness-frozen-*, started-*, results- or released-* event from Lane V.
+- **Lane V** (session IDLE, updated 22:41:20Z), session summary: "G4 e2e chain running; e2e-107/g1/a1 failing on infants setup". Lane E's read-only ref poll: branch at b3409e4a (22:25Z), not frozen.
+  - The controller cannot verify from events whether a server ran, or when the preflight was. That is not inferred.
+  - e2e-107 / g1 / a1 are T1 booking-status suites, outside G4-C1 scope. Their "infants setup" failure matches the known E2E-HARNESS-1 on the stale T1 harness, fixed by Lane C 45fda029 (166/166 on 57c340f8).
+- **Order:** trig_01LGj5zHJ6WaMFGHVVj7Q3ie (Lane V, run_once 22:50Z). Post the missing events with facts:
+  - harness freeze state;
+  - preflight time / runtime / version;
+  - window expiry, STOP if expired;
+  - file versions used;
+  - results + release if complete;
+  - any tool-gate refusal, verbatim.
+  No fix inside the grant.
+- **Lane E:** IDLE; read-only watcher on Lane V's branch.
+- **Lane B / C:** IDLE, no assignment.
+- **Lane F:** IDLE; waits for owner LC / EZ decisions.
+- **SEC-1:** BLOCKED on the W-SEC1-CONFIG-1 GO.
+- **Communications session (owner-managed; awareness only):** Codex brief + diff eca79f45..9ba809d0 packaged; the session asks the owner to run it in the Codex app and paste the F01–F09 verdict back.
