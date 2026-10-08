@@ -453,3 +453,32 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
   - Controller view: CHECKPOINT_NOT_VERIFIED, unless Lane E produces checkpoint evidence.
 - **Phase D:** FROZEN 10ee79e2, NOT reviewed, NOT accepted. No Production change.
 
+## 25. Reconnection verified; Lane E Step 1 ACCESS_VERIFIED (2026-10-08T16:49:35Z)
+
+- **Session state at 16:49Z** (list_sessions): Lanes B, C, E, F and V, plus SEC-1, are connected.
+  - Lane E: RUNNING. The others are idle.
+  - The reconnection is VERIFIED by session state; it is no longer only owner-reported.
+- **phase-d-b-reconnected-20261008T164742Z** (Lane B, WAITING; lane-reported):
+  - step15/phase-d = 10ee79e2;
+  - step15/phase-d-lineage = adca5006;
+  - contracts/dep-m14 = 303a5d8c;
+  - all three worktrees clean; no server listening; D: 8,659 MB free; Lane B STOPPED.
+- **booking-e-phase-d-resume-access-20261008T164811Z** (Lane E, ACCESS_VERIFIED; lane-reported): Step 1 PASS.
+  - **Repository:** D:/travelhub-platform.
+  - **Candidate worktrees** (read-only, not checked out or edited):
+    - D:/travelhub-platform-worktrees/backend-core/phase-d [step15/phase-d], HEAD 10ee79e21c81027c1cd7203d08455469a1953b93;
+    - D:/travelhub-platform-worktrees/backend-core/phase-d-lineage, HEAD adca50065a1fa29ebefdcd8aa4116a1a9c3012f0.
+  - **Uniqueness:** --disambiguate=10ee79e2 returns exactly one object; the tree 67040ac0 matches.
+  - **Candidate bytes** are read only from commit objects (git show / diff / ls-tree).
+  - **Status:** both candidate worktrees have 0 tracked-modified and 0 untracked files.
+  - **Main worktree:** HEAD 49a44513 (release/travelhub-egypt-v1.2.1-corrective), with 294 tracked-modified and 1,123 untracked files that pre-date this work and belong to other lanes.
+    - It is not used for candidate bytes, so it does not affect candidate identity.
+    - Hygiene observation recorded; not a blocker.
+  - **Evidence integrity:**
+    - SHA256SUMS-PHASE-D-11413 54aeb2c6: 3,558 / 3,558 OK, 0 FAILED, 0 MISSING;
+    - frozen-10ee79e2/SHA256SUMS 615a13e6: 7 / 7 OK;
+    - 00-PHASE-D-FROZEN.md 9a548a2c.
+  - **Checkpoint:** CHECKPOINT_NOT_VERIFIED. The pre-disconnect static checks wrote no checkpoint and will be re-run.
+  - **Machine:** no mysqld / mariadbd / php; no test-server listener. The slot is FREE and not granted.
+- **State:** the Lane E review is RESUMED (Step 2, static only). Phase D: FROZEN, NOT reviewed, NOT accepted.
+
