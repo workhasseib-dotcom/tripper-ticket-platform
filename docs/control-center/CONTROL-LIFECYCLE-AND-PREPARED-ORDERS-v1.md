@@ -1095,3 +1095,22 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 - trig_01BELTKYXq16WNag2pNbSjas (Lane F): fold the V2 conditions into a v3 addendum (doc). No COD WRITE until the owner answers OQ-10 / OQ-11.
 
 **Pending:** Lane C t1-zero-flow-report-*, ordered 19:21Z, not yet posted. Lane C session RUNNING.
+
+## §52 — 2026-10-08T19:51Z: lane check
+
+- **Lane C — IDLE / BLOCKED.**
+  - Its session summary (REPORTED_BY_SESSION, not an event): "T1-CAP-INF built; stopped on two refusals (row 28 permission refusal and the other refusal)".
+  - No t1-zero-flow-report-* and no blocked event on the dashboard.
+  - Order trig_0186L86jE5zMS8YHBj3gB72d (19:54Z): post the report (read-only parts) and t1-cap-inf-blocked-* with each refusal verbatim and what would clear it. No bypass.
+- **Lane F — IDLE / need input.**
+  - ops-cod-proposal-v3-addendum-20261008T195001Z (bd97d0ca, design only): V2-A1..A6 and V2-B1..B4 folded in.
+    - Blocking rules + mutants M18–M22.
+    - A separate CommerceCorrectionAuthorizer (one action, own kill constant).
+    - Open-dispute action payment.collection_dispute.open, closed until OQ-11 is answered.
+  - COD WRITE waits for OQ-10 / OQ-11 (OQ-12 planning).
+  - M13-CAP-INF 5c7bdc9d prepared, not frozen.
+- **Lane B — RUNNING:** PD-C5 slot runs (granted 19:48Z, ≤ 25 min).
+- **Lane E — IDLE:** COD v2 review done; waits for T1-CAP-INF / M13-CAP-INF / PD-C5 freezes.
+- **Lane V — IDLE:** waits for T1-CAP-INF.
+- **SEC-1:** HOLD.
+- **Not ours:** the session "Travel Hub customer communications design" (bridge, not dispatched by the controller) is IDLE. Its summary lists 6 owner decisions (confirmation-token contract, two-field pricing, PAY-W1 values, Wave-1 payment states, logo source, EN / AR copy sign-off). Recorded for awareness only; no controller order.
