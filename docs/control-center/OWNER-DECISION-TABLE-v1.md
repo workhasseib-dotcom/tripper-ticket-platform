@@ -25,3 +25,14 @@
 
 **Bilingual review sheet.** ORDER SENT 2026-10-08T06:09:03Z (trig_01Bg3wVvJ3mPLP2aDN1cWqR4, run_once 06:12:00Z; SCHEDULED, not yet LANE_RECEIVED). Lane V is to produce one EN / AR review sheet covering
 7a–7h, with the proposed answers marked PROPOSED. That sheet is the single copy review item.
+
+## Update 2026-10-08T06:26:37Z — the review sheet is ready
+
+- **Sheet.** Lane V posted public-booking-copy-review-sheet-20261008T061555Z: one sheet, D:/travelhub-production-gates/pb-g4-s2/COPY-REVIEW-EN-AR-v1.md (lane machine).
+  - sha256 5765ba5e1765b7a2e12944c4620fb099c453ee9e36fd76cb03d951a4a19c4d12.
+  - Contents: 73 customer strings and 23 DRIVER-W1 strings. Each row has a blank "owner choice" column.
+- **Rows 7a–7h** now point to this sheet as the single review item.
+- **Lane V's proposed exact wording for O5** (PROPOSED, not an owner choice):
+  - form label: مقاعد معزِّزة (Booster) on first use, then المقاعد المعزِّزة;
+  - driver line: مقعد معزِّز (Booster).
+- **7b (driver message).** The bilingual version (b) puts the Arabic block first, then a separator, then the unchanged English block. If you choose (b), M04 needs a successor (constants, template guard, golden tests) and a re-review.

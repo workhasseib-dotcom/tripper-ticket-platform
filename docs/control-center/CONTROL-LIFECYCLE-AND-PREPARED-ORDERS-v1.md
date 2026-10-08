@@ -316,3 +316,12 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
   - Lane E: G4 reproduction in progress; DEP-CONTRACTS-M14 review already ordered at 05:36Z.
   - Lane B: waiting on the lane-local confirmation.
   - Lane C: waiting on M13.
+
+## 15. Results of the §14 orders (to 2026-10-08T06:26Z)
+
+**LANE_RECEIVED, with results:**
+- **Lane F** — trigger fired 06:13:18Z → ops-m13-worktree-spec-20261008T061401Z.
+  - The C1 queue position and the evidence rules are acknowledged.
+- **Lane V** — read at 06:13Z → public-booking-copy-review-sheet-20261008T061555Z.
+
+**Slot:** Lane E still holds it for the G4 e2e reproduction; no release posted.
