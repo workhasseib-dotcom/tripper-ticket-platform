@@ -402,3 +402,18 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 
 **Slot:** FREE. No posted request, so no grant.
 
+## 22. Phase D FROZEN; Lane E review ordered (2026-10-08T12:46:36Z)
+
+**Result:** release-phase-d-frozen-20261008T123313Z (Lane B, status WAITING), lane-reported.
+- FREEZE 10ee79e2, tree 67040ac0.
+- Lineage adca5006.
+- tooling-unit 855 checks / 0 failures.
+- No test servers running.
+- Phase D lifecycle: FROZEN, NOT reviewed, NOT accepted, NOT deployed.
+
+**Order:** Lane E, trig_015vxPyqrxCwfyV3dg62wunT. Created 12:46:24Z; run_once 12:50:00Z; state SCHEDULED.
+- Scope: tooling 44018ffc..10ee79e2, including the 09094790 → 30534ac0 fix; lineage 951fad32..adca5006; the payload identity; the 11.4.13 evidence hashes; slot validity.
+- Open points: GPG; latin1 vs utf8mb4; carried conditions; DEP-C1 merge order.
+- Read-only. No slot is granted; a runtime reproduction needs a posted request first.
+- Expected events: booking-e-phase-d-review-ack-*, then booking-e-review-phase-d-*.
+
