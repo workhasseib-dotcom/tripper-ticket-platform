@@ -586,3 +586,27 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
   - Pre-existing OperationsCommands notify template ids are not in the comms registry (no change; Wave 1 has no driver accounts).
 - **sec1-owner-gap-acceptance-20261008T171000Z:** see §30. production_lock is still NOT set (the controller-chat confirmation is pending).
 
+## 32. PD-C3 closed at review level; CM-C1 pin decision (2026-10-08T17:23:26Z)
+
+**Freeze:** contracts-merge-frozen-20261008T170617Z (Lane B).
+- Merged commit 05a97cf684ef97e18077e7092ec3c8c23baea7ed, tree 3c056116; range adca5006..05a97cf6.
+- Evidence: D:/travelhub-production-gates/contracts-merge-105-106-107/ (freeze record 3cb82802, SHA256SUMS 48d1c814).
+- Lane B's finding: NO committed #106 existed anywhere. #106 was taken byte-exact from the reviewed M04 pack draft (98068128, row sha 70fc1c2e).
+
+**Review:** contracts-e-review-merge-20261008T172109Z (Lane E): REVIEW_GO_CONDITIONAL; 0 blocking; CM-L1 / CM-L2 low.
+- Lane E started on the owner's direct instruction in the Lane E chat, before a controller order. Accepted: owner authority, read-only, no slot.
+
+**Conditions:**
+- CM-C1 (which CONTRACTS.md W-RUNTIME deploys): resolved by CTL-CM-C1-PIN-A. W-RUNTIME keeps the reviewed f158a810; #106 / #107 ride the M04 / M14 windows.
+- CM-C2: carried to that integration.
+
+**Result:** PD-C3 CLOSED at review level.
+
+**G02 now:**
+- Every pre-window condition is closed.
+- PD-C1 / PD-C2 can only close inside W-RUNTIME; PD-C4 is a launch gate.
+- PD-L3 (independent tooling-unit re-run under the slot) is optional evidence.
+- ACCEPTANCE_STATE: NOT_ACCEPTED. The owner decides whether to record Phase D ACCEPTED_WITH_CONDITIONS, carrying PD-C1 / PD-C2 / PD-C4 (as in the M14 precedent CTL-M14-ACCEPTED-REVIEW-LEVEL).
+
+**Process note:** the controller's 17:11Z query used at > 17:07:00Z and missed contracts-merge-frozen (at 17:06:17Z, written after the 17:06Z query). Event queries now overlap the previous window by at least 10 minutes.
+
