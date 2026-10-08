@@ -1529,3 +1529,14 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 - **Lane F:** IDLE; waits for owner LC / EZ decisions.
 - **SEC-1:** BLOCKED on the W-SEC1-CONFIG-1 GO.
 - **Communications session (owner-managed; awareness only):** Codex brief + diff eca79f45..9ba809d0 packaged; the session asks the owner to run it in the Codex app and paste the F01–F09 verdict back.
+
+## §68 — 2026-10-08T22:53Z: owner lane check — Lane V reports results in chat only; no events
+
+- trig_01LGj5zHJ6WaMFGHVVj7Q3ie FIRED 22:50:59Z (run SUCCEEDED).
+- Lane V session IDLE (updated 22:53:06Z). Its session summary, which is NOT an event and NOT verified evidence, reads: "G4-C1 suites ran (public 18/19, g4 18/19, g4s2 16/17, c1 9/12); failures are test-script defects HD-1 to HD-3; Lane E decides closure."
+- Dashboard: still ZERO Lane V events since the grant: no harness-frozen, started, results or slot-released.
+- Evidence state of the G4 e2e: at most LOCAL_ARTIFACT_EXISTS (claimed by Lane V); not EVENT_POSTED; not CONTROLLER_RECEIVED.
+- The test-server slot state (running / released) is UNVERIFIED.
+- The controller does not infer the cause. One possibility is a tool-permission refusal of dashboard writes, as with Lane C R-2 earlier. If so, only the owner can clear it, in Lane V's own chat.
+- **Not accepted, not reviewable via the channel:** the claimed counts show failures (4 suites, 6 failing checks in total). The harness-defect classification ("HD-1..HD-3") is Lane V's own claim and unreviewed. G4-C1 stays OPEN.
+- **No new order** beyond trig_01LGj5zHJ6WaMFGHVVj7Q3ie, which already asks for the events, verbatim refusals and stop proof. The next tick at 23:10Z re-checks.
