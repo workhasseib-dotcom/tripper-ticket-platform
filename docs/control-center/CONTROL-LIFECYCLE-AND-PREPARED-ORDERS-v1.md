@@ -937,3 +937,17 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 **Gate effect:** G07 — M13 5812b82a REVIEW_STOP (Lane E); successor M13-CAP-INF ordered. G17 — T1-CAP-INF in progress.
 
 **Not ours:** a session "Travel Hub customer communications design" (bridge; started 18:15Z) is running. The controller did not dispatch it and has given it no orders.
+
+**§44 addendum (18:59Z).** Lane E posted ops-e-review-m13-partial-20261008T185710Z.
+- It withdraws REVIEW_STOP on 5812b82a as a final verdict. The infant-hold findings become inputs to the successor. The final verdict will come from the M13-CAP-INF delta review.
+- Verified items on the rest of M13:
+  - scope, suites and SUMS 51/51;
+  - register gate + typed seats in the DRIVER-W1 text; plate never shown;
+  - the 6 DEP-CONTRACTS-M14 rows, closed at integration by the 05a97cf6 merge;
+  - D22 pre-existing;
+  - 16 synthetic gitleaks false positives (the pack count is stale).
+- An 11.4.13 e2e is needed before acceptance.
+- Controller addendum trig_01Wkob4X3F8RViJc442Yz81u (Lane F, 19:01Z):
+  - the e2e runs on 11.4.13;
+  - a never-READY job cannot reach CLOSED / COMPLETED through the issue workflow;
+  - pack hygiene fixes.
