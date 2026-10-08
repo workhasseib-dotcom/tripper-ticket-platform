@@ -97,3 +97,27 @@ Prepared for Travel OS execution.
 - Asking Ops about infants is supplementary detection only.
 - The frozen SEATS-S1 is not touched.
 - **Writer.** A lineage-aware writer after SEATS-S1 is accepted; the M13 hooks are coordinated with the M13 writer.
+
+## 6. Correction — SCHEDULER_FIRED ≠ LANE_RECEIVED (owner consolidated follow-up §1)
+
+- The lifecycle is now PREPARED → SENT → SCHEDULED → SCHEDULER_FIRED → LANE_RECEIVED → STARTED → RESULT_POSTED → VERIFIED →
+  ACCEPTED.
+- Every 'DELIVERED (fired_at)' entry in §2 and in the 2026-10-08T03:19Z lane check means **SCHEDULER_FIRED** only. The scheduler
+  records run status SUCCEEDED, but its contract does not prove the lane received the message.
+- LANE_RECEIVED is evidenced only by:
+  - a lane event that references the order, or
+  - a lane session summary describing the order. A summary is supporting evidence only (REPORTED_NOT_VERIFIED).
+- §2 is not rewritten; this section is the correction.
+- Known LANE_RECEIVED evidence:
+  - Lane C §1 order → booking-seats-s1-frozen-20261008T022002Z;
+  - Lane C addendum → booking-seats-s1-freeze-addendum-20261008T022627Z;
+  - Lane V FORM-EQ step 1 → public-form-equivalence-20261008T024042Z;
+  - SEC-1 §2 / §10 → sec1-ssh-probe-record-20261008T025656Z;
+  - Lane F D1 / D2 → ops-m14-status-20261008T020417Z.
+- Orders that are SCHEDULER_FIRED only (no lane receipt evidence yet):
+  - Lane B inventory (fired 2026-10-08T02:55:38Z);
+  - Lane E §5 addendum (02:55:42Z);
+  - Lane V §6 bounds (02:55:38Z);
+  - Lane E security delta (03:08:43Z);
+  - Lane V G4 step 2 (02:46:44Z);
+  - Lane F M14 evidence requirements (02:14:30Z).
