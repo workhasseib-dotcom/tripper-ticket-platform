@@ -951,3 +951,27 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
   - the e2e runs on 11.4.13;
   - a never-READY job cannot reach CLOSED / COMPLETED through the issue workflow;
   - pack hygiene fixes.
+
+## §45 — 2026-10-08T19:03–19:07Z: OWNER DIRECTIVE — infant capacity clarification
+
+**Record:** OWNER-DIRECTIVE-INFANT-CAPACITY-CLARIFICATION-v1.md (verbatim). DECISIONS row OWNER-INFANT-ZERO-SEAT-ALL-CATEGORIES.
+- The 0.25 weighting is removed.
+- This supersedes the controller instruction "keep the weighted guard" (trig_0169erRwrJmGZMaww3tsGtpF item 3).
+
+**Events since §44 (at > 18:50Z):**
+- ops-cod-proposal-20261008T185812Z: COD proposal 051c6c30 (doc only; sha 762d3579).
+  - Ops records a driver collection through the existing PaymentLedgerService::recordOffline, using a new narrow action payment.record_driver_collection on the dispatch-ops list only.
+  - The ledger has no offline reversal today.
+  - Owner questions OQ-1..OQ-8.
+- t1-cap-inf-ack-20261008T185840Z: Lane C LANE_RECEIVED. Base 951fad32 (no infant holds there); new branch transfer/t1-cap-inf.
+- public-booking-v-g4-s2-inf-prepared-20261008T190048Z: G4 33648fd4, NOT frozen.
+  - Missing count → INFANTS_MISSING; tests 48/48 g4s2-inf; mutants 23/23.
+  - Copy gap INFANTS_MISSING (EN / AR).
+  - G4's own NO_AUTO_PRICE interim is still in place; removal ordered.
+- ops-m13-cap-inf-blocked-20261008T190700Z: M13-CAP-INF NOT STARTED.
+  - BLOCKER 1: the Lane F local safety check refused to remove the infant hold without the owner's confirmation in the Lane F chat. Owner action.
+  - BLOCKER 2: M13-M1 options. Controller chose B.
+
+**Orders:** in the directive file (trig_01Krnxc8N8pCBKdwTAiWUqzf, trig_018TK8AMWSQFrTCut4FewQfG, trig_012hUoikqduiz8Evt1oz9Vp9, trig_01RhkyzWLhSFtyb7JLe4kgFb, trig_01QLfbrzVkmqBZS3mws4MDTQ).
+
+**Slot:** Lane B holds it; release ETA ~19:30Z. Next by request: the Lane F M13-CAP-INF e2e on 11.4.13 (after its freeze), then the Lane B probe clone test (after T1-CAP-INF).
