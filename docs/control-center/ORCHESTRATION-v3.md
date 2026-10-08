@@ -703,7 +703,7 @@ OPEN OWNER QUESTIONS: none.
   - V1 directive §1: "explicitly recorded and carried as a hard launch gate";
   - governance correction §5: M04 blocks Public Booking / Transfer Booking ON when typed seats are offered = gate G06.
 
-## 53. Lane results: SSH check record, machine capacity, form equivalence = G4_REQUIRED (recorded 2026-10-08T02:44Z)
+## 53. Lane results: SSH check record, machine capacity, form equivalence = G4_REQUIRED (recorded 2026-10-08T02:43Z)
 
 - sec1-ssh-access-check-20261008T024138Z: the SEC-1 lane record now exists, closing STATE RECONCILIATION PENDING.
   - Probe: 2 of 3 runs OK with publickey; 1 timed out at banner exchange; the follow-up session was OK.
