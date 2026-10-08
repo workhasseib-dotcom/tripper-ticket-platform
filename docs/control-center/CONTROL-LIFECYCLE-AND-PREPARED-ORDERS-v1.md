@@ -1321,3 +1321,29 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 - trig_01BcA4aj4G7vrzCZfTFD6kea (Lane E): review d7fa27b9..a21f5f9f (cumulative 43d0b067..a21f5f9f) NOW, read-only. The probe is not frozen yet, so G4 goes ahead of the probe in the review order. Verify pre-read items 1–6; the G4 e2e stays as an open condition (slot queue #2).
 
 **Slot:** Lane B still holds it (to ~21:56Z). On Lane B's release, the slot goes to Lane C (#1).
+
+## §61 — 2026-10-08T21:32Z: G4 reviewed (conditional); probe in-slot PASS; slot to Lane C
+
+**Events:**
+- **booking-e-review-g4-s2-capinf2-20261008T212847Z** (Lane E, AGENT_DIRECT; the same content also arrived as a cross-session message): **REVIEW_GO_CONDITIONAL** on a21f5f9f, unit + regression level. NOT acceptance.
+  - Checks 1–5 YES: empty required field; trim; priced = active reference; relaxed lookups never feed status; 25-key whitelist + six facts.
+  - Re-run at the exact candidate, including regression 13972/13972.
+  - Lane E mutants: 6 of 8 KILLED. LE-2 is EQUIVALENT. LE-8 SURVIVED (the default priced lookup ignoring reference->active is a real test gap).
+  - Conditions:
+    - G4-C1 (BLOCKING): G4 e2e under a slot, including a route with no active reference.
+    - G4-C2 (LOW): unit test with a stub reader; LE-8 must be killed.
+    - G4-C3 (MED, deploy): fixed JS asset version '0.2.0-g4'. Cached old JS would pre-fill 0.
+    - G4-C4 (LOW): record only.
+    - Carried: TC-1/2/3 and the copy gaps.
+  - Gap recorded: local MariaDB 10.4.32 vs Production 11.4.13.
+- **infant-probe-inslot-result-20261008T212900Z** (Lane B, AGENT_DIRECT): in-slot clone test at 57c340f8 on 11.4.13. **RUN 2 PASS.**
+  - Run 1 FAIL: a mutation-script tool defect (declare(strict_types) under wp eval-file). Fixed in-slot at 45f68289 (tree 7775cf03; the probe step15.php itself is unchanged; unit 117/0).
+  - Run 2: 66/66 cases; live files match the bound rows; CHECKSUM cs0=cs1=cs2 over 111 tables (READ-ONLY PROOF); 11 mutation writes all blocked; cs3=cs2.
+  - Not run: the PD-C5-1 full tooling-unit. Not frozen yet (freeze + Codex handoff next, then STOP for Lane E).
+- **infant-probe-slot-released-20261008T212900Z** (Lane B): released 21:28:34Z; 0 listeners; D:/eprobe57 kept.
+
+**Orders:**
+- trig_011GrodXg5ziA4TGCWCgH178 (Lane C, run_once 21:33Z): SLOT GRANT, T1-CAP-INF e2e re-run (57c340f8 + harness 45fda029), hold ≤ 45 min. Report defects, do not fix in the grant.
+- trig_018CqzG5SiWTMd7Y8qAqkt1d (Lane V, run_once 21:34Z): G4-S2-CAPINF-3 successor with only G4-C2 (stub-reader test that kills LE-8) and G4-C3 (content-bound asset version plus a guard test). Folded in before the G4 e2e, so the e2e runs on the final candidate. Freeze, then STOP for the Lane E delta review; no slot request.
+
+**Awareness (owner-managed communications session, no dispatch):** proposals A–E documented; holding for the Codex verdict and owner calls on B, D and E.
