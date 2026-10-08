@@ -65,3 +65,11 @@
 **Writer for step 1:** Lane V owns the branch. Its dashboard events have not appeared since 21:40Z, for a reason the controller cannot see. If its writes are being refused, only the owner can clear that in Lane V's chat.
 
 **No Production write, deployment or Owner GO is authorized.** Prepared for Travel OS execution.
+
+## Correction (2026-10-08T23:18Z), per Lane E g4-capinf3-e2e-evidence-transport-correction-20261008T231113Z
+
+The "Records of the run" table above overstated two items. Corrected reading:
+- **DB shutdown:** the mysqld.log "Shutdown complete" line (22:51:44Z) is a **process self-log entry, not a lane execution record**. The lane's shutdown execution record is **ABSENT**.
+- **Web server start (22:30:30Z):** this is a server.log process self-log entry, not a start / preflight record. The preflight time stays **ABSENT**. Lane E withdrew a start time it had taken from a file mtime.
+- Web-server stop record, slot-release record and grant id in the run evidence: **ABSENT**. No time is reconstructed from any process check or file mtime.
+- Sanitization re-scan found no nonces, cookies / session ids, offer tokens, idempotency keys, emails, phones, booking refs or credentials. The data is synthetic only, so no redaction or sanitized copy was needed. One DB error-log file name (host name) stays withheld.
