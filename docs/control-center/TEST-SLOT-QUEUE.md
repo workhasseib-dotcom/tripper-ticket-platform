@@ -1,4 +1,4 @@
-# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T09:37:13Z
+# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T11:26:06Z
 
 - **Rule.** One local test-server runtime at a time, on the lane machine.
   - A grant is a controller trigger order. A release is a lane event.
@@ -8,7 +8,13 @@
 
 | Holder | Task | Granted | Release state |
 |---|---|---|---|
-| Lane B | Phase D final compatibility on MariaDB 11.4.13: lineage e2e at adca5006, then the clone rehearsal of 09094790 (est. 60–90 min) | trig_01N5ibdnNNrzNtCxTxhYpQiP, created 2026-10-08T09:36:55Z, run_once 09:40:00Z (SCHEDULED); request phase-d-slot-request-20261008T091800Z | NOT RELEASED |
+| Lane B | Phase D final compatibility on MariaDB 11.4.13: lineage e2e at adca5006, then the clone rehearsal of 09094790 (est. 60–90 min) | trig_01N5ibdnNNrzNtCxTxhYpQiP, created 2026-10-08T09:36:55Z, run_once 09:40:00Z (SCHEDULED); request phase-d-slot-request-20261008T091800Z | NOT RELEASED — OVERRUN (see note) |
+
+**Overrun note, 2026-10-08T11:26:06Z.** Lane B is past its 60–90 min estimate: about 108 min since the 09:40:00Z run_once.
+- **Evidence:** Lane B's session is RUNNING (updated 11:21:43Z). No ack, result or release event has been posted since the grant. LANE_RECEIVED is NOT VERIFIED.
+- **Context size:** unchanged at 372,065 since 10:08Z. Cause UNKNOWN: one long-running command or a stall.
+- **Controller action:** none. The slot is NOT revoked and NOT reassigned. No other lane is granted while Lane B holds it.
+- **Phase D:** not frozen, not accepted.
 
 ## Queue (in order)
 
