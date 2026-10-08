@@ -1,4 +1,4 @@
-# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T18:09:50Z
+# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T18:22:00Z
 
 - **Rule.** One local test-server runtime at a time, on the lane machine.
   - A grant is a controller trigger order. A release is a lane event.
@@ -8,7 +8,7 @@
 
 | Holder | Task | Granted | Release state |
 |---|---|---|---|
-| Lane F | M13 e2e on a fresh runtime D:/em13 (MariaDB 3423 / web 8433), SEATS recipe on 98068128 + M14 / M13 overlay, then e2e-m13 (est. 50–70 min) | trig_01PcrfWf35SZm5oHd2EvqtaR, created 17:11:32Z, run_once 17:14:00Z (SCHEDULED); request ops-m13-slot-request-20261008T170945Z | NOT RELEASED |
+| Lane B | REDUCED SCOPE (after Codex REVIEW_STOP on 85482f5f): (A) in-slot RE-RUN of tooling-unit for frozen 10ee79e2 in a new detached worktree (replaces the out-of-slot runs); (B) epd13 zero-infant baseline (mariadbd 3481). The probe clone test and the probe-branch tooling-unit wait for the corrected T1 successor | trig_012cQP4Jfwp7HuiSSfCVtw66, created 18:19:13Z, run_once 18:21:00Z (SCHEDULED); request infant-probe-slot-request-20261008T180100Z; hold to ~19:20Z. The superseded full-scope grant trig_019yKjqskC3xYkGQf6xhj2b2 was DISABLED at 18:18:38Z, before it fired | NOT RELEASED |
 
 **Overrun note (RESOLVED at 11:58:33Z: result + release posted), 2026-10-08T11:26:06Z.** Lane B is past its 60–90 min estimate: about 108 min since the 09:40:00Z run_once.
 - **Evidence:** Lane B's session is RUNNING (updated 11:21:43Z). No ack, result or release event has been posted since the grant. LANE_RECEIVED is NOT VERIFIED.
@@ -48,12 +48,22 @@
   - tooling-unit with a php -S fixture.
 - Next: Lane C M04 / M13 handoff (after the M13 freeze; no request yet).
 
+**Grant record, 2026-10-08T18:17:56Z.** Granted to Lane B, queue #1 as published. Lane F released at 18:14:30Z.
+- No reorder: Lane C (M04 / M13 handoff) has posted no request and depends on the M13 freeze.
+- **Amended at 18:19:13Z.** Codex REVIEW_STOP on 85482f5f (CODEX-REVIEW-T1-INF-RO-85482f5f-REVIEW_STOP-v1.md).
+  - The full-scope grant trig_019yKjqskC3xYkGQf6xhj2b2 was DISABLED before firing; trig_012cQP4Jfwp7HuiSSfCVtw66 replaces it.
+  - The new grant covers target-independent runs only: (A) 10ee79e2 tooling-unit re-run (per booking-e-outofslot-impact-20261008T181210Z) and (B) the epd13 baseline.
+  - The probe clone test and the probe-branch tooling-unit are re-requested after the corrected successor's freeze.
+
 **OUT-OF-SLOT DISCLOSURE (Lane B, infant-probe-slot-request-20261008T180100Z).** tooling-unit ran with a local php -S fixture WITHOUT a slot grant:
 - ~04:40–05:09Z, overlapping Lane E's granted M14 e2e (04:50–05:11Z);
 - ~12:33–13:00Z (Phase D freeze; the slot was free but not granted).
 Per owner §10 both runs are INVALID as acceptance evidence and are kept as diagnostic history. Required re-runs come under the next Lane B grant.
 - Lane E PD-L3 had already marked tooling-unit REPORTED_NOT_VERIFIED.
-- The impact on the M14 e2e is being assessed by Lane E (trig_01TsEQmLsbTFSqujBxm9Jzrr, part B).
+- Lane E impact check (booking-e-outofslot-impact-20261008T181210Z, 18:12:10Z): NO_IMPACT on the M14 e2e.
+  - No shared DB, files or ports (fixture 18000–18999 vs 3612 / 8612). Registers rerun log byte-identical.
+  - M14 acceptance also rests on the non-overlapping C1 reproduction (07:20–07:36Z).
+  - Phase D: the frozen tooling-unit evidence (frozen-10ee79e2/tooling-unit-10ee79e2.txt) is INVALID acceptance evidence and must be re-run under a slot. The verdict is unchanged (PD-L3 never relied on it). Ordered as run (4) of the 18:17:56Z grant.
 
 ## Release log
 
@@ -66,6 +76,7 @@ Per owner §10 both runs are INVALID as acceptance evidence and are kept as diag
 | Lane F (M14-C1) | 06:55Z–07:04Z | 07:04:37Z | ops-m14-c1-slot-released-20261008T070437Z |
 | Lane E (M14-C1 reproduction) | 07:20Z–07:36Z | 07:36:38Z | booking-e-slot-released-20261008T073638Z |
 | Lane B (Phase D 11.4.13 rehearsal) | 09:40Z–11:58Z | 11:58:33Z | phase-d-slot-released-20261008T115833Z (0 LISTEN; 0 mysqld / mariadbd / php; data kept) |
+| Lane F (M13 e2e, em13b) | ~17:51Z–18:14Z | 18:14:30Z | ops-m13-slot-released-20261008T181430Z (3424 / 8434: 0 listeners; machine-wide php / mysqld / mariadbd: 0; data kept). e2e result: separate event, not yet posted |
 
 **Grant record, 2026-10-08T07:17:48Z.** The slot was granted to Lane E for an optional C1 reproduction.
 - Reason: no queued lane had posted a request. Lane B (#1) has not requested, and Lane C (#2) depends on M13.

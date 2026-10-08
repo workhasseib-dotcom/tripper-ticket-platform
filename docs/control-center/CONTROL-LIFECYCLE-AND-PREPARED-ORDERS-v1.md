@@ -751,3 +751,38 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 - B: 3/22 at acceptance, 0/22 deployed.
 - C: PERCENTAGE_NOT_DEFENSIBLE.
 
+
+## §40 — 2026-10-08T18:22Z: slot to Lane B; Codex REVIEW_STOP on T1-INF-RO 85482f5f
+
+**Events (query at > 18:00Z, overlap kept):**
+- t1-inf-ro-frozen-20261008T180412Z: 85482f5f FINAL. Already recorded in §39.
+- booking-e-outofslot-impact-20261008T181210Z: NO_IMPACT on the M14 e2e.
+  - M14 acceptance also rests on the non-overlapping C1 reproduction.
+  - Phase D: frozen-10ee79e2/tooling-unit evidence is INVALID acceptance evidence and must be re-run under a slot. The verdict is unchanged.
+- ops-m13-slot-released-20261008T181430Z: Lane F released the slot (held ~17:51–18:14Z; 0 listeners; data kept). The M13 e2e result is to follow.
+
+**Slot:** a full-scope grant to Lane B was created at 18:17:56Z (trig_019yKjqskC3xYkGQf6xhj2b2).
+
+**Codex review (owner relay, ~18:18Z):** REVIEW_STOP, NOT_ACCEPTED for 85482f5f. Verbatim in CODEX-REVIEW-T1-INF-RO-85482f5f-REVIEW_STOP-v1.md.
+- Finding: missing or empty infant input is normalized to 0 before the guard, and non-scalar input becomes "". Missing key → AUTO_CONFIRMED.
+- Evidence state: REPORTED_BY_OWNER_RELAY. The review file is on the owner machine; the controller has not read it.
+
+**Controller response:**
+- trig_019yKjqskC3xYkGQf6xhj2b2 DISABLED at 18:18:38Z, before firing. Prompt edits from this session are refused; disabling is allowed.
+- trig_012cQP4Jfwp7HuiSSfCVtw66 (Lane B, 18:21Z): reduced-scope grant.
+  - (A) 10ee79e2 tooling-unit in-slot re-run.
+  - (B) epd13 baseline.
+  - No 85482f5f binding; pins PENDING; no re-stage; the case table extended to missing / empty / null / non-scalar.
+- trig_01UsJxpPrGGtkHXUMe5bkMiM (Lane C, 18:21Z): corrected successor.
+  - Explicit 0 ≠ unknown; missing / empty / null / non-scalar → REQUEST_ONLY.
+  - A2 historical semantics kept separately.
+  - Boundary tests plus normalize-to-zero mutants.
+  - 85482f5f preserved; freeze once.
+- trig_01QxW5xqxqmnsGKCdWFEfqpV (Lane E, 18:21Z): post the 85482f5f findings and attempt an independent reproduction, then review the successor delta.
+
+**Observation:** the T1-INF-RO unit suites (59 / 40 / 13 plus 19 mutants) passed but did not cover absent-key input. A green suite was not evidence of coverage of the unknown-input class. The successor order requires raw-input boundary tests and normalize-to-zero mutants.
+
+**Gate effect:**
+- G02: unchanged at ACCEPTED_WITH_CONDITIONS. The tooling-unit evidence is to be re-run in-slot.
+- G04: pin PENDING; packet v1.2 not reviewed.
+- G17: the interim rule is decided, but its implementation is NOT accepted.
