@@ -171,3 +171,14 @@ Only decisions verified in the Travel OS agent session are recorded here; decisi
 - EMAIL-W1: clone proof by the M13 lane; the Production TEST-DO-NOT-CONTACT order proof needs a window GO. |
 | CTL-M14-D1-D2 | 2026-10-08 | Operations | M14 = ADDITIVE successor of the live canonical modules travelhub-fleet / travelhub-field-personnel / travelhub-suppliers (no new registers module; no second authority). Base 5048bc0f + cherry-pick 792f4e23 + ab4d235b (SupplierAdmin, FieldPersonnelAdmin); 00f57fb4 OperationsAdmin stays M13, which bases on the frozen M14. Additive schema only via module Installers (schema_version bump), deployed in a later Production window. Plate redaction (TH-1) in scope. Unknown capacity = UNKNOWN, never auto-eligible. |
 | DQ-TS-CTL-0151 | 2026-10-08 | Control plane | Stamp correction: §45 and the M13 order revision were drafted as "01:52Z" while the clock read 01:51:11Z; corrected to 01:51Z in the next commit. |
+| OWNER-GOV-EVIDENCE-GATES | 2026-10-08 | Program | Owner governance correction (verbatim in OWNER-GOVERNANCE-CORRECTION-V1-EVIDENCE-GATES-v1.md):
+- Evidence labels on every status claim; full ISO-8601 UTC timestamps (ORDER_SENT_AT / WORK_STARTED_AT / EVENT_POSTED_AT).
+- e5deb884 NOT accepted (REVIEW_GO_CONDITIONAL 12/14; SEATS-R7, SEATS-R12).
+- Full decision identifiers only; SEATS-OQ-1 and INFANT-RESTRAINT-1 are separate.
+- One authoritative gate matrix (V1-GATE-MATRIX.md).
+- Infant interim fail-closed (if not, PUBLIC ON blocker).
+- SSH status must reflect WAITING_DIRECT_OWNER_GO.
+- New sessions = acceleration only.
+- M14 REPORTED_WORKING / TRACE_EVENT_PENDING until evidence.
+- New A–J output format. No Production authorization. |
+| DQ-CTL-SSH-OVERSTATED | 2026-10-08 | Control plane | Controller defect: the lane check at ~2026-10-08T01:52Z reported SEC-1 as "now running" and implied the SSH check might have started; the lane evidence (sec1-f14-lookup-20261008T015236Z) shows the SSH check NOT RUN (owner GO covered F14 only). Corrected to ORDER_RECEIVED / EXECUTION_NOT_STARTED / WAITING_DIRECT_OWNER_GO. |

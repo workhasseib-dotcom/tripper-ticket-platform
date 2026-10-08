@@ -611,3 +611,19 @@ OPEN OWNER QUESTIONS: none.
 - Lane F context dropped to ~128k after compaction. It is the natural M13 writer after M14 (same scope chain, sequential).
 - SEC-1 is still waiting for the owner's in-chat "GO SSH-CHECK / GO F14". Lane B: MariaDB 11.4.12 A3 rehearsal running. Lane C:
   SEATS-S1 building. Lane E: idle (waiting for the SEATS-S1 freeze).
+
+## 46. Owner governance correction — evidence labels + gate matrix (recorded 2026-10-08T01:57:20Z)
+
+- Verbatim record: OWNER-GOVERNANCE-CORRECTION-V1-EVIDENCE-GATES-v1.md. Authoritative gate matrix: V1-GATE-MATRIX.md (21 gates,
+  each with explicit BLOCKS PHASE D / W-RUNTIME / W-RATES / G4 SHADOW / PUBLIC ON columns).
+- Correction (overstatement):
+  - SSH = ORDER_RECEIVED, EXECUTION_NOT_STARTED, WAITING_DIRECT_OWNER_GO.
+    - Evidence: sec1-f14-lookup-20261008T015236Z, field ssh_access_check = "NOT RUN - owner declined the panel navigation and has
+      not re-authorized it".
+    - The owner's chat GO covered F14 only.
+  - F14 = COMPLETE, REPORTED_NOT_VERIFIED (blocks_public_on NO per lane; custom code / host stack / web PHP SAPI UNKNOWN).
+- Infant interim behaviour: Lane E read-only verification.
+  - ORDER_SENT_AT 2026-10-08T01:55:50Z (trig_01MpK2gUHnW6Vrk9jw5t2527, run_once 2026-10-08T01:59:00Z).
+  - EVENT_POSTED_AT pending.
+- M13 order amended with the infant interim-safety rule and the failure-detection procedure (G20).
+- New sessions = EXTRA_WRITER_CAPACITY_WOULD_ACCELERATE (fallbacks exist).

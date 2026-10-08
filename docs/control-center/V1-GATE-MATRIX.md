@@ -1,0 +1,54 @@
+# V1 GATE MATRIX — AUTHORITATIVE (as of 2026-10-08T01:57:20Z)
+
+Authority:
+- OWNER-GOVERNANCE-CORRECTION-V1-EVIDENCE-GATES-v1.md (§5);
+- OWNER-DIRECTIVE-V1-CRITICAL-PATH-v1.md.
+
+Rules:
+- State uses PASS / NOT MET / OPEN / CONTAINED / PASS CLAIMED.
+- Evidence labels: VERIFIED / REVIEWED / REPORTED_NOT_VERIFIED / PLANNED / BLOCKED / UNKNOWN.
+- A commit id or dashboard version is a reference, not proof.
+- ✔ = the gate blocks that milestone. cond. = blocks only for the affected scope.
+- Not launch-ready unless every applicable PUBLIC ON gate is PASS or explicitly accepted under a documented launch policy.
+- No Production authorization.
+
+| ID | GATE | STATE | EVIDENCE LABEL | BLOCKS PHASE D | BLOCKS W-RUNTIME | BLOCKS W-RATES | BLOCKS G4 SHADOW | BLOCKS PUBLIC ON | ALSO BLOCKS | OWNER NEEDED | EVIDENCE |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| G01 | SEATS-S1 ACCEPTED (SEATS-R7 + SEATS-R12 closed; SEATS-OQ-1 = B) | NOT MET | REPORTED_NOT_VERIFIED (work) | ✔ | ✔ | ✔ | ✔ | ✔ | Phase D final pin | no | e5deb884 REVIEWED = REVIEW_GO_CONDITIONAL, 12/14 (event booking-e-review-seats-20261008T012220Z, EVENT_POSTED_AT 2026-10-08T01:22:20Z); NOT accepted. SEATS-S1 ORDER_SENT_AT 2026-10-08T01:29:56Z (trig_01SXPyAAn62mGiUKvvnfd8dg, fired 2026-10-08T01:32Z); WORK_STARTED_AT REPORTED_NOT_VERIFIED (Lane C session RUNNING at 2026-10-08T01:52:02Z); no freeze event (TRACE_EVENT_PENDING) |
+| G02 | PHASE D ACCEPTED (Lane E REVIEW_GO on the frozen successor pinned to accepted SEATS-S1) | NOT MET | REPORTED_NOT_VERIFIED (preparation) | — | ✔ | ✔ | ✔ | ✔ | — | no | release-phase-d-status-20261008T013357Z (EVENT_POSTED_AT 2026-10-08T01:33:57Z): WIP on A3, not frozen; MariaDB 11.4.12 rehearsal REPORTED running (session summary 2026-10-08T01:47:04Z) |
+| G03 | SSH / PRODUCTION ACCESS AVAILABLE | BLOCKED | REPORTED_NOT_VERIFIED | — | ✔ | ✔ | ✔ | ✔ | every Production window (incl. security windows) | yes — direct owner GO in SEC-1 chat: GO SSH-CHECK | handshake failures recorded 2026-10-07 ~21:40Z / ~21:43Z / 22:58:34Z. Read-only diagnosis: ORDER_RECEIVED, EXECUTION_NOT_STARTED, WAITING_DIRECT_OWNER_GO (lane evidence sec1-f14-lookup-20261008T015236Z field ssh_access_check = NOT RUN; sec1-ssh-access-check-20261008T011858Z = WAITING_OWNER_ACTION) |
+| G04 | W-RUNTIME EXECUTED + VERIFIED | NOT MET | PLANNED | — | — | ✔ | ✔ | ✔ | — | window GO | requires G02 + G03 + owner window GO + controller lock |
+| G05 | W-RATES EXECUTED + VERIFIED (R3 + Marsa N/S; B2 rows if evidence exists) | NOT MET | PLANNED | — | — | — | ✔ | ✔ | — | window GO | requires G04 + G03 + owner window GO |
+| G06 | M04 TYPED DRIVER SEAT PROJECTION | NOT MET | PLANNED | — | — | — | — | ✔ | Public Booking / TB ON when typed seats are offered | no | ordered to follow the SEATS-S1 freeze (Lane C); no order sent yet |
+| G07 | M13 TRACEABLE OPS DISPATCH (booking → validated → Ops notice → assignment → execution/cancel → closure → collection/payment) | NOT MET | PLANNED | — | — | — | — | ✔ | — | no | no writer started; order ready (LANE-BOOTSTRAP-M13-FORM-v1.md); fallback Lane F after the M14 freeze. EXTRA_WRITER_CAPACITY_WOULD_ACCELERATE |
+| G08 | M14 MINIMUM OPERATIONAL REGISTERS (additive successor of live fleet / field-personnel / suppliers) | NOT MET | REPORTED_WORKING / TRACE_EVENT_PENDING | — | — | — | — | ✔ | traceable assignment (G07) | no | ops-m14-plan-20261008T014627Z = STOP scope collision (EVENT_POSTED_AT 2026-10-08T01:46:27Z); controller D1/D2 ORDER_SENT_AT 2026-10-08T01:51:11Z (trig_01B8giHJjDNpJoNQRU1fN57F, run_once 2026-10-08T01:54:00Z); Lane F session RUNNING at 2026-10-08T01:55:35Z (REPORTED_NOT_VERIFIED); no new event |
+| G09 | REGISTER DATA (real driver / vehicle / supplier records; unknown capacity = UNKNOWN / REQUEST_ONLY) | NOT MET | BLOCKED (data input) | — | — | — | — | ✔ | — | yes — data input | owner data entered in the M14 admin after deployment |
+| G10 | PUBLIC FORM / G4 BEHAVIORAL ACCEPTANCE (equivalence report against 10 criteria → T1 or G4) | NOT MET | PLANNED | — | — | — | ✔ | ✔ | — | no | no writer started; order ready; fallback Lane B after the Phase D freeze. EXTRA_WRITER_CAPACITY_WOULD_ACCELERATE |
+| G11 | B2 VERIFIED VEHICLE CONFIG (Comfort record; Minibus / Coach luggage 16 / 40) | NOT MET | BLOCKED (data input) | — | — | — | — | cond. | automatic booking for affected categories | yes — fleet evidence | pricing-b2-plan-20261008T001017Z (EVENT_POSTED_AT 2026-10-08T00:10:17Z); without evidence, Comfort rows stay REQUEST_ONLY |
+| G12 | F01 upload_files removal (window W-SEC1-CONFIG-1 with F04 / F11) | NOT MET | REVIEWED (package) / REPORTED_WORKING (script) | — | — | — | — | ✔ | — | window GO | sec1-e-review-remediation-20261008T013516Z: P-F01 REVIEW_GO_CONDITIONAL; CONFIG-1 NOT READY. Script order ORDER_SENT_AT 2026-10-08T01:41:59Z, fired 2026-10-08T01:50:58Z; no event yet |
+| G13 | F02 PRODUCTION FILES CONTAINED (+ exact-file deletion successor) | CONTAINED | REPORTED_NOT_VERIFIED (since 2026-10-07) | — | — | — | — | ✔ | — | deletion window GO | W-SEC1-F02-CONTAIN-1 .htaccess write at 2026-10-07T20:59:55Z; result event sec1-f02-contain-result-20261007T210118Z (17/17 return 403); deletion successor needs G03. Local 34-file cleanup PARKED by owner |
+| G14 | F03 PRIVILEGED 2FA (incl. hard gate F03-C1 /team/ ↔ validate_2fa) | NOT MET | REVIEWED (plan) / REPORTED_WORKING (build) | — | — | — | — | ✔ | — | owner: enrollment + recovery custody + window | P-F03 plan REVIEW_GO_CONDITIONAL (sec1-e-review-remediation-20261008T013516Z); build ORDER_SENT_AT 2026-10-08T01:41:59Z, fired 2026-10-08T01:50:58Z; SEC-1 session RUNNING at 2026-10-08T01:55:29Z (REPORTED_NOT_VERIFIED); no event |
+| G15 | F14 VULNERABILITY / VERSION REVIEW | PASS CLAIMED | REPORTED_NOT_VERIFIED | — | — | — | — | ✔ | — | no | sec1-f14-lookup-20261008T015236Z (EVENT_POSTED_AT 2026-10-08T01:52:36Z; owner chat 'GO F14'): blocks_public_on NO; core 7.1.3 / Woo 11.1.2 / MariaDB 11.4.13 / PHP CLI 8.2.34 VERIFIED_CLEAN (lane label); custom Travel Hub code + LiteSpeed / Imunify360 + web PHP SAPI UNKNOWN; PHP 8.2 security EOL 2026-12-31. Not yet independently reviewed |
+| G16 | PAY-W1 (Wave-1 payment / collection policy) | OPEN | BLOCKED (owner decision) | — | — | — | — | ✔ | final payment / collection behaviour | yes — decision | genuine owner decision; recommendation COD-only |
+| G17 | INFANT-RESTRAINT-1 (interim infant policy) | OPEN | BLOCKED (owner decision) | — | — | — | — | cond. | automatic handling of infant bookings | yes — decision | genuine owner decision. Interim behaviour verification ORDER_SENT_AT 2026-10-08T01:55:50Z (trig_01MpK2gUHnW6Vrk9jw5t2527, run_once 2026-10-08T01:59:00Z); current behaviour UNKNOWN. If any path auto-handles infants → PUBLIC ON blocker |
+| G18 | CUSTOMER CONFIRMATION + OPS NOTICE EMAIL PROOF (M18) | NOT MET | PLANNED | — | — | — | — | ✔ | — | window GO (proof order) | delegated to the M13 writer (clone proof); Production TEST-DO-NOT-CONTACT order proof needs a window GO |
+| G19 | MANUAL WHATSAPP NUMBER ON EVERY SURFACE (M19) | NOT MET | BLOCKED (data input) | — | — | — | — | ✔ | — | yes — data input | owner number + receiving role + coverage; writer placement pending |
+| G20 | FAILURE-DETECTION PROCEDURE (failed booking / email / payment) (M32) | NOT MET | PLANNED | — | — | — | — | ✔ | — | no | not yet assigned — to the M13 writer with the Ops notification work |
+| G21 | FULL PREFLIGHT + OWNER PRODUCTION GO + POST-ON SMOKE | NOT MET | PLANNED | — | — | — | — | ✔ | — | yes — Production GO | after every applicable gate above is PASS or explicitly accepted under a documented launch policy |
+
+## Blocker lists
+- BLOCKS PHASE D (final pin): G01
+- BLOCKS W-RUNTIME: G01, G02, G03
+- BLOCKS W-RATES: G01, G02, G03, G04
+- BLOCKS G4 SHADOW: G01, G02, G03, G04, G05, G10
+- BLOCKS PUBLIC ON: G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, G13, G14, G15, G16, G17, G18, G19, G20, G21
+
+## Verified next gate
+G01 SEATS-S1 freeze event, then Lane E REVIEW_GO. Nothing downstream may final-pin e5deb884.
+
+## Interim infant safety (owner §6)
+- Accepted typed seats are NOT approval of an infant transport policy.
+- Current behaviour is being verified read-only by Lane E (G17).
+- If any path auto-handles infant bookings, that is a PUBLIC ON blocker.
+- The M13 order must not let a manual workflow convert an unresolved infant case into an automatically approved service.
+- SEATS-S1 is not modified for this.

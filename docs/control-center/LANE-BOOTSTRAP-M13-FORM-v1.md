@@ -27,6 +27,13 @@ Collection / Payment State.
 - The typed seat breakdown comes only through the M04 projection (Lane C, after SEATS-S1). Never read the legacy generic child_seats
   as authoritative.
 
+**INFANT INTERIM SAFETY (owner governance correction §6, added 2026-10-08T01:57Z).** Until INFANT-RESTRAINT-1 is closed, no
+manual or Ops workflow may convert an unresolved infant case into an automatically approved service. Bookings carrying infants
+keep their fail-closed status, and only an explicit Ops decision may advance them.
+
+**FAILURE DETECTION (M32, gate G20).** Deliver the minimum failure-detection procedure (failed booking / email / payment) together
+with the Ops notification work.
+
 **EMAIL-W1 (delegated).** On the local Production clone with mail capture, prove:
 - the customer receives the correct booking message;
 - Ops receives the required new-booking notice;
