@@ -1,6 +1,6 @@
 # TRAVEL HUB — FULL-SYSTEM COMPLETION BOARD v2 (2026-10-08 ~00:13Z)
 
-Supersedes v1. NOT YET AUTHORITATIVE: becomes authoritative only after Lane B reconciles all 45 Feature Registry items (owner control refinement). Authority: OWNER-DECISION-FULL-SYSTEM-SCOPE-v1.md (full-system scope; staged activation; two independent statuses).
+**SUPERSEDED by TRAVEL-HUB-COMPLETION-BOARD-v3.md (authoritative, 2026-10-08T00:40:36Z).** Supersedes v1. NOT YET AUTHORITATIVE: becomes authoritative only after Lane B reconciles all 45 Feature Registry items (owner control refinement). Authority: OWNER-DECISION-FULL-SYSTEM-SCOPE-v1.md (full-system scope; staged activation; two independent statuses).
 PROVISIONAL rows are marked "(prov.)" or "UNKNOWN"; Lane B's code-level discovery (system-discovery-*) replaces every status with
 evidence. P1 / P2 = not required for the current launch wave — NEVER "not part of the full system". No percentages. No Production
 authority. Antigravity uses the same repository (D:\travelhub-platform) and this board — no second source of truth.

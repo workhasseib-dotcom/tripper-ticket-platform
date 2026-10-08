@@ -6,7 +6,7 @@
  "baseline_provenance": "OWNER DIRECT — \"SYSTEM FEATURE COMPLETION BASELINE v1\" (chat, 2026-10-07), recorded 2026-10-07T16:03:00Z",
  "change_rule": "progress_pct changes only on evidence (implementation freeze, independent review, gate acceptance, verified Production evidence, owner-approved completion, authoritative Control Center records); each change appends history {at, from, to, reason, ref}; insufficient evidence → keep last evidence-supported value; no invented precision",
  "writer": "Travel OS only",
- "updated_at": "2026-10-07T20:44:11Z",
+ "updated_at": "2026-10-08T00:40:36Z",
  "count": 45,
  "features": [
   {
@@ -47,7 +47,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 93
+   "current_pct": 93,
+   "board_v3": {
+    "modules": [
+     "M44"
+    ],
+    "status": "M44 ACCEPTED (live; Control Center repo is external)",
+    "wave1": "M44 —",
+    "priority": "M44 P2"
+   }
   },
   {
    "feature_id": "release-governance",
@@ -87,7 +95,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 90
+   "current_pct": 90,
+   "board_v3": {
+    "modules": [
+     "M30"
+    ],
+    "status": "M30 BUILT_NEEDS_REVIEW (successor MISSING)",
+    "wave1": "M30 REQUIRED_WAVE1",
+    "priority": "M30 P0"
+   }
   },
   {
    "feature_id": "core-contracts",
@@ -127,7 +143,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 82
+   "current_pct": 82,
+   "board_v3": {
+    "modules": [
+     "M29"
+    ],
+    "status": "M29 BUILT_NEEDS_REVIEW",
+    "wave1": "M29 REQUIRED_WAVE1",
+    "priority": "M29 P0"
+   }
   },
   {
    "feature_id": "transfer-engine",
@@ -167,7 +191,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 90
+   "current_pct": 90,
+   "board_v3": {
+    "modules": [
+     "M01"
+    ],
+    "status": "M01 ACCEPTED (live)",
+    "wave1": "M01 REQUIRED_WAVE1",
+    "priority": "M01 P0"
+   }
   },
   {
    "feature_id": "t1-booking-status",
@@ -207,7 +239,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 80
+   "current_pct": 80,
+   "board_v3": {
+    "modules": [
+     "M02"
+    ],
+    "status": "M02 ACCEPTED (not live)",
+    "wave1": "M02 REQUIRED_WAVE1",
+    "priority": "M02 P0"
+   }
   },
   {
    "feature_id": "vehicle-category",
@@ -258,7 +298,16 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "A1 frozen 71a0d414 + independent review passed (REVIEW_GO 0/0/4): implementation + review complete for the approved Option C scope; remaining B2 Comfort mapping, G4 consumption, Phase D re-pin, deployment, Production verification",
    "evidence_state": "EVIDENCE-SUPPORTED (Travel OS, independent review passed)",
-   "current_pct": 75
+   "current_pct": 75,
+   "board_v3": {
+    "modules": [
+     "M02",
+     "M06"
+    ],
+    "status": "M02 ACCEPTED (not live); M06 MISSING (plan received (pricing-b2-plan-20261008T001017Z))",
+    "wave1": "M02 REQUIRED_WAVE1; M06 REQUIRED_WAVE1",
+    "priority": "M02 P0; M06 P0"
+   }
   },
   {
    "feature_id": "passenger-capacity",
@@ -309,7 +358,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "owner scope closure: weighted + physical-position guards, lap infants all categories, seat-limit evidence pass; A2 implementation not started",
    "evidence_state": "EVIDENCE-SUPPORTED (Travel OS, owner scope closure)",
-   "current_pct": 50
+   "current_pct": 50,
+   "board_v3": {
+    "modules": [
+     "M02"
+    ],
+    "status": "M02 ACCEPTED (not live)",
+    "wave1": "M02 REQUIRED_WAVE1",
+    "priority": "M02 P0"
+   }
   },
   {
    "feature_id": "luggage-capacity",
@@ -349,7 +406,17 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 35
+   "current_pct": 35,
+   "board_v3": {
+    "modules": [
+     "M02",
+     "M06",
+     "M08"
+    ],
+    "status": "M02 ACCEPTED (not live); M06 MISSING (plan received (pricing-b2-plan-20261008T001017Z)); M08 PARTIAL (22f4e846 GO_CONDITIONAL; out of step with the lineage)",
+    "wave1": "M02 REQUIRED_WAVE1; M06 REQUIRED_WAVE1; M08 REQUIRED_WAVE1 if G4 is the public form",
+    "priority": "M02 P0; M06 P0; M08 P0"
+   }
   },
   {
    "feature_id": "r3-rates",
@@ -390,7 +457,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 85
+   "current_pct": 85,
+   "board_v3": {
+    "modules": [
+     "M05"
+    ],
+    "status": "M05 ACCEPTED (reviewed, not executed; runbook DRAFT)",
+    "wave1": "M05 REQUIRED_WAVE1",
+    "priority": "M05 P0"
+   }
   },
   {
    "feature_id": "marsa-pricing",
@@ -430,7 +505,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 90
+   "current_pct": 90,
+   "board_v3": {
+    "modules": [
+     "M05"
+    ],
+    "status": "M05 ACCEPTED (reviewed, not executed; runbook DRAFT)",
+    "wave1": "M05 REQUIRED_WAVE1",
+    "priority": "M05 P0"
+   }
   },
   {
    "feature_id": "location-mapping",
@@ -470,7 +553,16 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 68
+   "current_pct": 68,
+   "board_v3": {
+    "modules": [
+     "M02",
+     "M07"
+    ],
+    "status": "M02 ACCEPTED (not live); M07 PARTIAL (75–78 and Cairo)",
+    "wave1": "M02 REQUIRED_WAVE1; M07 NOT_REQUIRED_WAVE1 (unmapped routes stay REQUEST_ONLY, fail-closed)",
+    "priority": "M02 P0; M07 P1"
+   }
   },
   {
    "feature_id": "w-rates-package",
@@ -510,7 +602,16 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 65
+   "current_pct": 65,
+   "board_v3": {
+    "modules": [
+     "M05",
+     "M31"
+    ],
+    "status": "M05 ACCEPTED (reviewed, not executed; runbook DRAFT); M31 BLOCKED",
+    "wave1": "M05 REQUIRED_WAVE1; M31 REQUIRED_WAVE1",
+    "priority": "M05 P0; M31 P0"
+   }
   },
   {
    "feature_id": "g4-public-booking",
@@ -550,7 +651,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 72
+   "current_pct": 72,
+   "board_v3": {
+    "modules": [
+     "M08"
+    ],
+    "status": "M08 PARTIAL (22f4e846 GO_CONDITIONAL; out of step with the lineage)",
+    "wave1": "M08 REQUIRED_WAVE1 if G4 is the public form",
+    "priority": "M08 P0"
+   }
   },
   {
    "feature_id": "woocommerce-integration",
@@ -590,7 +699,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 82
+   "current_pct": 82,
+   "board_v3": {
+    "modules": [
+     "M10"
+    ],
+    "status": "M10 ACCEPTED (live (recorded evidence))",
+    "wave1": "M10 REQUIRED_WAVE1",
+    "priority": "M10 P1"
+   }
   },
   {
    "feature_id": "ops-workflow",
@@ -630,7 +747,16 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 82
+   "current_pct": 82,
+   "board_v3": {
+    "modules": [
+     "M13",
+     "M17"
+    ],
+    "status": "M13 PARTIAL (no live action surface); M17 BLOCKED (TB OFF)",
+    "wave1": "M13 REQUIRED_WAVE1; M17 NOT_REQUIRED_WAVE1",
+    "priority": "M13 P0; M17 P1"
+   }
   },
   {
    "feature_id": "permit-security",
@@ -681,7 +807,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "G5 docs S3 independent review passed over the complete range (REVIEW_GO 0/0/1); PI gate building; secure capabilities not built",
    "evidence_state": "EVIDENCE-SUPPORTED (Travel OS, independent review passed)",
-   "current_pct": 70
+   "current_pct": 70,
+   "board_v3": {
+    "modules": [
+     "M20"
+    ],
+    "status": "M20 ACCEPTED (not live)",
+    "wave1": "M20 REQUIRED_WAVE1 (fail-closed)",
+    "priority": "M20 P0"
+   }
   },
   {
    "feature_id": "secure-passport",
@@ -721,7 +855,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 25
+   "current_pct": 25,
+   "board_v3": {
+    "modules": [
+     "M21"
+    ],
+    "status": "M21 MISSING",
+    "wave1": "M21 NOT_REQUIRED_WAVE1",
+    "priority": "M21 P1"
+   }
   },
   {
    "feature_id": "secure-permit-export",
@@ -761,7 +903,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 25
+   "current_pct": 25,
+   "board_v3": {
+    "modules": [
+     "M22"
+    ],
+    "status": "M22 MISSING",
+    "wave1": "M22 NOT_REQUIRED_WAVE1",
+    "priority": "M22 P1"
+   }
   },
   {
    "feature_id": "typed-seat-addons",
@@ -801,7 +951,16 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 30
+   "current_pct": 30,
+   "board_v3": {
+    "modules": [
+     "M03",
+     "M04"
+    ],
+    "status": "M03 BUILT_NEEDS_REVIEW (frozen e5deb884 at 23:59:21Z); M04 MISSING (driver surface shows the total only)",
+    "wave1": "M03 REQUIRED_WAVE1 if seats are sold; M04 REQUIRED_WAVE1 if seats are sold (hard gate TYPED_DRIVER_SEAT_PROJECTION)",
+    "priority": "M03 P0 if sold; M04 P0 conditional"
+   }
   },
   {
    "feature_id": "driver-projection",
@@ -841,7 +1000,16 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 70
+   "current_pct": 70,
+   "board_v3": {
+    "modules": [
+     "M04",
+     "M16"
+    ],
+    "status": "M04 MISSING (driver surface shows the total only); M16 PARTIAL (no screen; no driver accounts; DriverSheetProjection orphan)",
+    "wave1": "M04 REQUIRED_WAVE1 if seats are sold (hard gate TYPED_DRIVER_SEAT_PROJECTION); M16 REQUIRED_WAVE1",
+    "priority": "M04 P0 conditional; M16 P1 (P0 if there is no manual fallback)"
+   }
   },
   {
    "feature_id": "ops-dashboard",
@@ -881,7 +1049,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 75
+   "current_pct": 75,
+   "board_v3": {
+    "modules": [
+     "M15"
+    ],
+    "status": "M15 PARTIAL (read-only)",
+    "wave1": "M15 REQUIRED_WAVE1",
+    "priority": "M15 P0"
+   }
   },
   {
    "feature_id": "whatsapp",
@@ -921,7 +1097,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 40
+   "current_pct": 40,
+   "board_v3": {
+    "modules": [
+     "M19"
+    ],
+    "status": "M19 PARTIAL (manual wa.me exists; API is an external dependency)",
+    "wave1": "M19 REQUIRED_WAVE1 (manual)",
+    "priority": "M19 P0 manual / P2 API"
+   }
   },
   {
    "feature_id": "email",
@@ -961,7 +1145,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 45
+   "current_pct": 45,
+   "board_v3": {
+    "modules": [
+     "M18"
+    ],
+    "status": "M18 PARTIAL (Woo defaults over PHP mail() only; comms not deployed; no SMTP)",
+    "wave1": "M18 REQUIRED_WAVE1",
+    "priority": "M18 P0"
+   }
   },
   {
    "feature_id": "crm",
@@ -1001,7 +1193,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 50
+   "current_pct": 50,
+   "board_v3": {
+    "modules": [
+     "M35"
+    ],
+    "status": "M35 PARTIAL (upselling MISSING)",
+    "wave1": "M35 NOT_REQUIRED_WAVE1",
+    "priority": "M35 P1"
+   }
   },
   {
    "feature_id": "upselling",
@@ -1041,7 +1241,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 45
+   "current_pct": 45,
+   "board_v3": {
+    "modules": [
+     "M35"
+    ],
+    "status": "M35 PARTIAL (upselling MISSING)",
+    "wave1": "M35 NOT_REQUIRED_WAVE1",
+    "priority": "M35 P1"
+   }
   },
   {
    "feature_id": "tours-activities",
@@ -1081,7 +1289,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 60
+   "current_pct": 60,
+   "board_v3": {
+    "modules": [
+     "M38"
+    ],
+    "status": "M38 PARTIAL (tours live)",
+    "wave1": "M38 NOT_REQUIRED_WAVE1",
+    "priority": "M38 P1"
+   }
   },
   {
    "feature_id": "hotels-packages",
@@ -1121,7 +1337,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 35
+   "current_pct": 35,
+   "board_v3": {
+    "modules": [
+     "M39"
+    ],
+    "status": "M39 PARTIAL (packages MISSING)",
+    "wave1": "M39 NOT_REQUIRED_WAVE1",
+    "priority": "M39 P1"
+   }
   },
   {
    "feature_id": "b2b-suppliers-agents",
@@ -1161,7 +1385,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 40
+   "current_pct": 40,
+   "board_v3": {
+    "modules": [
+     "M40"
+    ],
+    "status": "M40 MISSING (agent-portal mock)",
+    "wave1": "M40 NOT_REQUIRED_WAVE1",
+    "priority": "M40 P1"
+   }
   },
   {
    "feature_id": "drivers-suppliers-mgmt",
@@ -1201,7 +1433,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 55
+   "current_pct": 55,
+   "board_v3": {
+    "modules": [
+     "M14"
+    ],
+    "status": "M14 PARTIAL (fleet admin MISSING; registers presumably empty)",
+    "wave1": "M14 REQUIRED_WAVE1",
+    "priority": "M14 P0"
+   }
   },
   {
    "feature_id": "payments",
@@ -1241,7 +1481,16 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 55
+   "current_pct": 55,
+   "board_v3": {
+    "modules": [
+     "M11",
+     "M12"
+    ],
+    "status": "M11 PARTIAL (COD works; no gateway, no refunds); M12 PARTIAL",
+    "wave1": "M11 REQUIRED_WAVE1 (COD only); M12 NOT_REQUIRED_WAVE1",
+    "priority": "M11 P1; M12 P1"
+   }
   },
   {
    "feature_id": "revenue-profitability",
@@ -1281,7 +1530,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 50
+   "current_pct": 50,
+   "board_v3": {
+    "modules": [
+     "M37"
+    ],
+    "status": "M37 PARTIAL",
+    "wave1": "M37 NOT_REQUIRED_WAVE1",
+    "priority": "M37 P1"
+   }
   },
   {
    "feature_id": "kpis-reporting",
@@ -1321,7 +1578,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 55
+   "current_pct": 55,
+   "board_v3": {
+    "modules": [
+     "M37"
+    ],
+    "status": "M37 PARTIAL",
+    "wave1": "M37 NOT_REQUIRED_WAVE1",
+    "priority": "M37 P1"
+   }
   },
   {
    "feature_id": "ai-parser",
@@ -1361,7 +1626,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 45
+   "current_pct": 45,
+   "board_v3": {
+    "modules": [
+     "M34"
+    ],
+    "status": "M34 PARTIAL (parsing MISSING)",
+    "wave1": "M34 NOT_REQUIRED_WAVE1",
+    "priority": "M34 P1/P2"
+   }
   },
   {
    "feature_id": "ai-ops",
@@ -1401,7 +1674,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 40
+   "current_pct": 40,
+   "board_v3": {
+    "modules": [
+     "M36"
+    ],
+    "status": "M36 PARTIAL (AI CRM-upsell BUILT_NEEDS_REVIEW, not deployed)",
+    "wave1": "M36 NOT_REQUIRED_WAVE1",
+    "priority": "M36 P2"
+   }
   },
   {
    "feature_id": "ai-crm-upsell",
@@ -1441,7 +1722,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 35
+   "current_pct": 35,
+   "board_v3": {
+    "modules": [
+     "M36"
+    ],
+    "status": "M36 PARTIAL (AI CRM-upsell BUILT_NEEDS_REVIEW, not deployed)",
+    "wave1": "M36 NOT_REQUIRED_WAVE1",
+    "priority": "M36 P2"
+   }
   },
   {
    "feature_id": "multichannel-ingestion",
@@ -1481,7 +1770,16 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 45
+   "current_pct": 45,
+   "board_v3": {
+    "modules": [
+     "M02",
+     "M34"
+    ],
+    "status": "M02 ACCEPTED (not live); M34 PARTIAL (parsing MISSING)",
+    "wave1": "M02 REQUIRED_WAVE1; M34 NOT_REQUIRED_WAVE1",
+    "priority": "M02 P0; M34 P1/P2"
+   }
   },
   {
    "feature_id": "frontend-architecture",
@@ -1521,7 +1819,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 55
+   "current_pct": 55,
+   "board_v3": {
+    "modules": [
+     "M41"
+    ],
+    "status": "M41 PARTIAL (ACCEPTED live base; 5ec1b490 BUILT_NEEDS_REVIEW; reskin PARTIAL)",
+    "wave1": "M41 NOT_REQUIRED_WAVE1 (form mount is in M08)",
+    "priority": "M41 P1"
+   }
   },
   {
    "feature_id": "premium-ui",
@@ -1561,7 +1867,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 68
+   "current_pct": 68,
+   "board_v3": {
+    "modules": [
+     "M41"
+    ],
+    "status": "M41 PARTIAL (ACCEPTED live base; 5ec1b490 BUILT_NEEDS_REVIEW; reskin PARTIAL)",
+    "wave1": "M41 NOT_REQUIRED_WAVE1 (form mount is in M08)",
+    "priority": "M41 P1"
+   }
   },
   {
    "feature_id": "threejs",
@@ -1601,7 +1915,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 5
+   "current_pct": 5,
+   "board_v3": {
+    "modules": [
+     "M42"
+    ],
+    "status": "M42 POST_LAUNCH (MISSING)",
+    "wave1": "M42 NOT_REQUIRED_WAVE1",
+    "priority": "M42 P2"
+   }
   },
   {
    "feature_id": "sec1-hardening",
@@ -1641,7 +1963,19 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 50
+   "current_pct": 50,
+   "board_v3": {
+    "modules": [
+     "M24",
+     "M25",
+     "M26",
+     "M27",
+     "M28"
+    ],
+    "status": "M24 PARTIAL (package ready); M25 PARTIAL (package ready); M26 PARTIAL (contained (17 files return 403)); M27 PARTIAL (triaged); M28 BLOCKED (handshake fails)",
+    "wave1": "M24 REQUIRED_WAVE1; M25 REQUIRED_WAVE1; M26 REQUIRED_WAVE1 (stay contained); M27 F14 REQUIRED_WAVE1; F04–F13 do not block Public ON; M28 REQUIRED_WAVE1",
+    "priority": "M24 P0; M25 P0; M26 P0; M27 P0 (F14) / P1; M28 P0"
+   }
   },
   {
    "feature_id": "pii-privacy",
@@ -1681,7 +2015,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 60
+   "current_pct": 60,
+   "board_v3": {
+    "modules": [
+     "M33"
+    ],
+    "status": "M33 PARTIAL",
+    "wave1": "M33 NOT_REQUIRED_WAVE1",
+    "priority": "M33 P1"
+   }
   },
   {
    "feature_id": "monitoring-evidence",
@@ -1721,7 +2063,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 85
+   "current_pct": 85,
+   "board_v3": {
+    "modules": [
+     "M32"
+    ],
+    "status": "M32 PARTIAL (no alerting for a failed booking, email or payment)",
+    "wave1": "M32 REQUIRED_WAVE1 (manual procedure)",
+    "priority": "M32 P0 manual / P1"
+   }
   },
   {
    "feature_id": "w-runtime-readiness",
@@ -1761,7 +2111,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 65
+   "current_pct": 65,
+   "board_v3": {
+    "modules": [
+     "M31"
+    ],
+    "status": "M31 BLOCKED",
+    "wave1": "M31 REQUIRED_WAVE1",
+    "priority": "M31 P0"
+   }
   },
   {
    "feature_id": "w-rates-readiness",
@@ -1801,7 +2159,15 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 60
+   "current_pct": 60,
+   "board_v3": {
+    "modules": [
+     "M31"
+    ],
+    "status": "M31 BLOCKED",
+    "wave1": "M31 REQUIRED_WAVE1",
+    "priority": "M31 P0"
+   }
   },
   {
    "feature_id": "public-booking-readiness",
@@ -1841,8 +2207,17 @@
    "state_vocabulary": "PLANNED|BUILDING|FROZEN|REVIEW|READY|BLOCKED|DEPLOYED|ACCEPTED|null",
    "reason": "OWNER FEATURE COMPLETION BASELINE v1 (owner-approved initial estimate)",
    "evidence_state": "OWNER BASELINE (no new evidence-supported change)",
-   "current_pct": 61
+   "current_pct": 61,
+   "board_v3": {
+    "modules": [
+     "M31"
+    ],
+    "status": "M31 BLOCKED",
+    "wave1": "M31 REQUIRED_WAVE1",
+    "priority": "M31 P0"
+   }
   }
  ],
- "method": "OD-FEATURE-PCT-METHOD CLOSED (owner): baseline kept; current_pct (= progress_pct) changes only on objective evidence (scope closure, implementation, freeze, independent review, findings closed, gate, deployment, Production verification, operational acceptance); whole %; increase or decrease; every change logs previous/new/delta/reason/source/timestamp; state separate from %; never derived from ROADMAP COMPLETION ESTIMATE"
+ "method": "OD-FEATURE-PCT-METHOD CLOSED (owner): baseline kept; current_pct (= progress_pct) changes only on objective evidence (scope closure, implementation, freeze, independent review, findings closed, gate, deployment, Production verification, operational acceptance); whole %; increase or decrease; every change logs previous/new/delta/reason/source/timestamp; state separate from %; never derived from ROADMAP COMPLETION ESTIMATE",
+ "board_v3_note": "TRAVEL-HUB-COMPLETION-BOARD-v3.md is authoritative for module status (Lane B reconciliation 45/45, 2026-10-08). board_v3 adds the module mapping and status only; progress_pct is unchanged by this reconciliation (no new pct evidence) and stays under change_rule."
 }

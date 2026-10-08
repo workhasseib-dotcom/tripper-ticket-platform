@@ -493,3 +493,32 @@ OPEN OWNER QUESTIONS: none.
 - Any option adds a FRONT-ROW ELIGIBILITY GUARD + child age band (not in the current A2 / seats model) → a T1-lineage + G4 successor
   after seats (not widening Lane C). Verification upgrade (read full texts) can run on a lane on the owner's machine (open egress) when
   one frees up; closing the gate needs local counsel / MoTA / insurer written answers.
+
+## 40. Discovery adopted — board v3 AUTHORITATIVE; batch LIVE-2 (00:35Z tick, ~00:41Z)
+
+- Lane B system-discovery-20261008T002908Z (+ addendum 00:33:30Z): 45 / 45 registry items mapped, none dropped. Inputs were
+  hash-verified against the control_docs mirrors (feature-registry 879f6782, completion-board-v2 9b4db3ad). There are 44 final modules.
+  The controller adopted the result as TRAVEL-HUB-COMPLETION-BOARD-v3.md (AUTHORITATIVE) and added the blocker / next action /
+  evidence / owner / dependency columns. FEATURE-REGISTRY.json now carries a `board_v3` mapping per item; progress_pct is unchanged
+  (no new pct evidence).
+- Full system: NOT COMPLETE. Module counts: ACCEPTED 6 (live 3) · BUILT_NEEDS_REVIEW 4 · PARTIAL 23 · BLOCKED 4 · MISSING 5 ·
+  POST_LAUNCH 2.
+- Wave 1: NOT READY. Of 26 Wave-1-relevant modules, 2 are live-ready (M01, M10).
+- Missed event: the seats freeze (booking-seats-frozen-20261007T235921Z) was not seen by the 23:5x tick, because the event query used a
+  lower bound later than the event. The review was dispatched 00:36Z, about 37 min late.
+  Rule from now on: each tick queries events from (last processed − 5 min).
+- Dispatched 00:36Z (both fire 00:38Z):
+  - Lane E: seats review on e5deb884, with the owner's 14-point checklist.
+  - Lane B: Phase D order (prepare now; finalize after the seats REVIEW_GO).
+- Received:
+  - B2 plan (pricing-b2-plan-20261008T001017Z). It waits on owner inputs (a)–(c), then a G3 successor that lands inside W-RATES.
+  - SEC1 remediation packs (sec1-remediation-pack-20261008T001124Z). They go to Lane E review after seats.
+- Batch LIVE-2 (11 questions) is in OWNER-QUESTIONS-BATCH-LIVE-2.md.
+- Capacity constraint: the new Wave-1 P0 engineering items have no free writer lane. Lane V is offline since 22:17Z; Lanes C and F
+  are near their context limits. The items are:
+  - M13 Ops action surface (F admin UI into lineage) and M14 fleet admin;
+  - M19 manual WhatsApp number on surfaces;
+  - M32 failure-detection procedure;
+  - M04 typed driver projection;
+  - M08 G4 successor.
+  The owner is asked to reconnect Lane V or provide fresh lane sessions.
