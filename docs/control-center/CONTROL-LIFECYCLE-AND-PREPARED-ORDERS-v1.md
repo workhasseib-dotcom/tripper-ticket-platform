@@ -515,3 +515,15 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 - re-runs contracts on it;
 - then Lane E reviews it.
 
+## 27. PD-C3 dispatched on the owner's instruction (2026-10-08T16:57:59Z)
+
+- **Owner, in the controller chat (~16:58Z):** "proceed PD-C3".
+- **Order:** Lane B, trig_0168szLnV7bAjfo6mbscUiyw. Created 16:57:42Z; run_once 17:00:00Z; state SCHEDULED.
+  - New worktree and branch contracts/merge-105-106-107 on adca5006.
+  - Apply #106 (M04; Lane B must establish the source SHA, or STOP) and then #107 (303a5d8c), as separate commits.
+  - Record the merge plan. Re-run contracts / compat / regression / ownership on the merged tree.
+  - gitleaks; ONE freeze (contracts-merge-frozen-*); then STOP for the Lane E review.
+  - A slot only on request. Frozen candidates untouched. Local and non-Production.
+- **Expected events:** contracts-merge-ack-* first, then contracts-merge-frozen-* (or contracts-merge-blocked-*).
+- **G02** stays NOT ACCEPTED until PD-C3 closes through the Lane E review of the merged tree.
+
