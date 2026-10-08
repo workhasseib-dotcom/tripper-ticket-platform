@@ -207,3 +207,17 @@ None. (The 1.0A launch scope was REJECTED by the owner on 2026-10-05T02:20Z — 
 | F03-2FA (00:41Z) | Admin 2FA method | **OPEN** — B Two Factor + enforcement mu-plugin + D cPanel 2FA (rec) · C WP 2FA; window W-SEC1-2FA-1 with owner present (OWNER-QUESTIONS-BATCH-LIVE-2.md) |
 | SEATS-OQ-1 (01:29Z) | Generic engine widget / REST child-seat pricing from W-RUNTIME | **CONTROLLER DEFAULT B** (only T1 typed requests priced; engine untouched) — owner may override: A accept display-only charge · C hide the generic widget input |
 | SEC1-SSH-ACCESS-1 owner action (01:29Z) | Read-only security view | **OWNER ACTION** — view cPanel / WHM security pages read-only (Imunify360 incidents, cPHulk history, firewall deny list) for the SSH window 2026-10-07 21:30–23:00Z, or GO in the SEC-1 chat for read-only viewing; no unblock |
+| SEATS-OQ-1 (01:38Z) | LIVE-2 reclassification (OWNER-DIRECTIVE-V1-CRITICAL-PATH-v1.md) | **CLOSED — OWNER B** (01:36Z directive) |
+| SEATS-W1 (01:38Z) | LIVE-2 reclassification (OWNER-DIRECTIVE-V1-CRITICAL-PATH-v1.md) | **CLOSED** — seats proceed in Wave 1 subject to gates (directive) |
+| ROUTES-W1 (01:38Z) | LIVE-2 reclassification (OWNER-DIRECTIVE-V1-CRITICAL-PATH-v1.md) | **CLOSED** — existing fail-closed rule (mapped + non-permit auto; rest REQUEST_ONLY) |
+| DRIVER-W1 (01:38Z) | LIVE-2 reclassification (OWNER-DIRECTIVE-V1-CRITICAL-PATH-v1.md) | **DELEGATED / DECIDED** — M13 recorded assignment + manual WhatsApp job text; no driver accounts in Wave 1 |
+| EMAIL-W1 (01:38Z) | LIVE-2 reclassification (OWNER-DIRECTIVE-V1-CRITICAL-PATH-v1.md) | **DELEGATED** — technical mail-path test (clone first; Production proof needs window GO) |
+| FORM-W1 (01:38Z) | LIVE-2 reclassification (OWNER-DIRECTIVE-V1-CRITICAL-PATH-v1.md) | **DELEGATED** — public form technical equivalence report first; not an owner question until evidence exists |
+| F03-2FA (01:38Z) | LIVE-2 reclassification (OWNER-DIRECTIVE-V1-CRITICAL-PATH-v1.md) | **DELEGATED** — security team chooses (default B + D); owner only for enrollment / recovery custody / window |
+| B2-INPUTS (01:38Z) | LIVE-2 reclassification (OWNER-DIRECTIVE-V1-CRITICAL-PATH-v1.md) | **DATA INPUT REQUIRED** — actual fleet evidence |
+| REGISTERS-W1 (01:38Z) | LIVE-2 reclassification (OWNER-DIRECTIVE-V1-CRITICAL-PATH-v1.md) | **DATA INPUT REQUIRED** — operational records in the M14 admin |
+| WHATSAPP-W1 (01:38Z) | LIVE-2 reclassification (OWNER-DIRECTIVE-V1-CRITICAL-PATH-v1.md) | **DATA INPUT REQUIRED** — number + receiving role + coverage |
+| PAY-W1 (01:38Z) | LIVE-2 reclassification (OWNER-DIRECTIVE-V1-CRITICAL-PATH-v1.md) | **OPEN — GENUINE OWNER DECISION** |
+| INFANT-RESTRAINT-1 (01:38Z) | LIVE-2 reclassification (OWNER-DIRECTIVE-V1-CRITICAL-PATH-v1.md) | **OPEN — GENUINE OWNER DECISION** (interim business / safety policy only) |
+| SEC1-SSH-ACCESS-1 owner action (01:38Z) | LIVE-2 reclassification (OWNER-DIRECTIVE-V1-CRITICAL-PATH-v1.md) | **WITHDRAWN** — SEC-1 authorized for the read-only check; no owner investigation |
+| SEC1-F02-LOCAL-DELETE (01:38Z) | LIVE-2 reclassification (OWNER-DIRECTIVE-V1-CRITICAL-PATH-v1.md) | **PARKED** — approved in principle; not on the critical path |

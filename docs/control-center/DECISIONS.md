@@ -155,3 +155,17 @@ Only decisions verified in the Travel OS agent session are recorded here; decisi
 | DQ-SEATS-FREEZE-MISSED | 2026-10-08 | Control plane | Controller defect: the seats freeze event (23:59:21Z) was missed because the tick's event query used a lower bound later than the event; Lane E review dispatched 00:36Z (~37 min late). Fix: each tick queries from (last processed − 5 min). |
 | DQ-TS-CTL-0041 | 2026-10-08 | Control plane | Stamp correction: batch LIVE-2 heading drafted as "~00:42Z" while the clock read 00:41:40Z; corrected to ~00:41Z before commit. |
 | CTL-SEATS-OQ-1-B | 2026-10-08 | Transfer / seats | Controller default for SEATS-OQ-1 (Lane E 01:22Z): B — SeatAddOns prices only T1-originated typed requests (server-side marker, not a request parameter); generic engine REST / widget child_seats stays unpriced; engine untouched. Basis: owner rule "legacy generic seat input never authoritative" (OWNER-DIRECTIVE-TYPED-SEATS-REVIEW-v1). Owner may override to A (risk acceptance) or C (widget change). Folded into SEATS-S1 with M1 + L1. |
+| OWNER-V1-CRITICAL-PATH | 2026-10-08 | Program | Owner directive (verbatim in OWNER-DIRECTIVE-V1-CRITICAL-PATH-v1.md):
+- SEATS-OQ-1 = B is owner-decided; SEATS-S1 fixes M1 + L1, then Lane E re-review; Phase D final pin = accepted SEATS-S1 only.
+- SEC-1 is authorized for the read-only cPanel / WHM security-status check, no changes.
+- F02 local deletion is parked.
+- Fresh lanes for M13 / M14 / M04 / form-equivalence + G4.
+- M13 is hard P0 (recorded assignment + closure; WhatsApp only for communication). M14 uses real records only (unknown = UNKNOWN / REQUEST_ONLY).
+- LIVE-2 reclassified: delegated DRIVER / EMAIL / F03 / FORM; data B2 / REGISTERS / WHATSAPP; genuine PAY-W1 + INFANT-RESTRAINT-1 (interim policy).
+- Form equivalence report before any FORM-W1 owner question. Email tested technically. Security chooses the F03 solution.
+- Infant policy is a separate successor. Travel Hub first. No Production write. |
+| CTL-LIVE2-CLOSED-BY-RULES | 2026-10-08 | Program | Controller (under the owner directive):
+- SEATS-W1 closed: seats proceed in Wave 1 subject to their gates.
+- ROUTES-W1 closed by the reviewed fail-closed rule: auto-book only mapped non-permit routes, the rest REQUEST_ONLY; the owner may narrow.
+- DRIVER-W1 decided: assignment recorded in M13, the driver job text is sent by manual WhatsApp, no driver accounts in Wave 1.
+- EMAIL-W1: clone proof by the M13 lane; the Production TEST-DO-NOT-CONTACT order proof needs a window GO. |
