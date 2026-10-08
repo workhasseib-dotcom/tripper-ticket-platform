@@ -1596,3 +1596,18 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
   - Verdict REVIEW_STOP for 9ba809d0, NOT_ACCEPTED; S1-01 (P1, snapshot digest omits visible service / trip facts), S1-02, S1-03.
   - The owner-managed session's own summary (23:08Z) says "S1 fixes done, 133/133; awaiting Codex verdict". Awareness only; no dispatch.
 - **Next step:** NOT ordered. Returned to the owner as requested (smallest justified next step in the matrix file).
+
+## §72 — 2026-10-08T23:47Z: owner authorizes the G4-C1 local test-only successor
+
+- **Record:** OWNER-AUTHORIZATION-G4-C1-TEST-SUCCESSOR-v1.md (verbatim). DECISIONS row OWNER-G4-C1-TEST-SUCCESSOR.
+- **Writer:** Lane V (single writer; existing owner of branch transfer/pb-g4-s2-capinf).
+- **Orders:**
+  - trig_016ZVE8wHrr5jKNKgtGhqgWL (Lane V, run_once 23:47Z): the owner text verbatim, then:
+    - STEP 0: writer record v2 event with hash (ABSENT stays ABSENT; process self-logs are not execution records; a tool-gate refusal is quoted and the lane STOPs).
+    - STEP 1: verify identities and map every failure to a correction; undetermined / product items reported separately.
+    - STEP 2: test-only successor on b3409e4a: (a) six booking-status files = 45fda029; (b) C3 / C4c infant_seats absent; (c) E15 / G4-13 / S2-17 / C10 scoped to their own log segment and still failing on an in-suite fatal; optional g1 guard.
+    - STEP 3: server-less tests.
+    - STEP 4: freeze; g4-capinf4-e2e-harness-frozen-*; STOP. No server, no slot.
+  - trig_011AwVwJxBZB6rzaTVR9tB5B (Lane E, run_once 23:49Z): re-arm the read-only watcher; review the successor when the freeze posts (booking-e-review-g4-capinf4-harness-*).
+- **Next gate:** Lane E independent review of the frozen harness successor. ONLY on a pass does the controller issue a NEW exclusive local test-server grant. The re-run records preflight, grant ID, product + harness SHAs, start, every suite result + exit code, shutdown and slot release. Then Lane E evidence review → G4-C1 closure decision. A pass ≠ closure.
+- **Not authorized:** Production writes, deployment, activation, security windows, owner-policy changes.

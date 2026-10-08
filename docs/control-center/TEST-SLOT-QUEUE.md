@@ -1,4 +1,4 @@
-# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T23:00:00Z
+# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T23:47:00Z
 
 - **Rule.** One local test-server runtime at a time, on the lane machine.
   - A grant is a controller trigger order. A release is a lane event.
@@ -141,3 +141,5 @@ All three runtimes were confirmed idle, and only their processes were stopped. E
 **Grant re-issue, 2026-10-08T22:20:00Z.** The 22:12Z grant was replaced before it fired, twice, to add the owner's infant-seat case and Lane E's missing e2e coverage. The active grant is trig_01VSETsibQdGHxEFyvgufRxF. The slot is reserved for Lane V. No server may start before Lane V's Step-B preflight.
 
 **Failed-run record, 2026-10-08T23:00:00Z.** The G4 e2e under trig_01VSETsibQdGHxEFyvgufRxF ran without its required start / results / release events. Owner correction: the run FAILED and is preserved; G4-C1 is OPEN. No new grant until Lane E has classified the failures and a separate test-only harness successor is frozen. A rerun needs a new explicit exclusive grant.
+
+**Queue note, 2026-10-08T23:47:00Z.** Owner-authorized G4-C1 local test-only successor (OWNER-AUTHORIZATION-G4-C1-TEST-SUCCESSOR-v1). Lane V builds and freezes it WITHOUT a server. A NEW exclusive grant to Lane V is issued ONLY after Lane E's review passes. That grant requires records of preflight, grant ID, product + harness SHAs, start, every suite result + exit code, shutdown and slot release. No grant is open now.
