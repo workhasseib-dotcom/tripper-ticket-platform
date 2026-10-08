@@ -1573,3 +1573,12 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 **Slot:** no process running per Codex. Release record pending, so the slot shows HELD (release unrecorded). No other lane is queued. A rerun needs a NEW explicit exclusive grant after Lane E's classification and a test-only harness successor.
 
 **Communications (owner-managed; no dispatch):** the corrective successor for S1-01–S1-03 belongs to that session under the owner's direction. The controller only transports the report.
+
+## §70 — 2026-10-08T23:03Z: owner acknowledgement + transport sanitization rule
+
+- Owner ~23:02Z: the corrected workflow matches Codex; continue the read-only classification. New rule recorded: DECISIONS row OWNER-EVIDENCE-TRANSPORT-SANITIZE.
+- **Amendments (run_once 23:04Z):**
+  - trig_01JvxyWEF9qHH5b8UcjJaKRH (Lane E): replaces "headings only" with: preserve originals + hash; inspect before transport; a sanitized copy keeps every failed assertion / diagnostic / result, posted with original hash + sanitized hash + a redaction description (kind and count only); ABSENT stays ABSENT, never reconstructed. If the transport event was already posted, check it and post a correction event if needed; never delete.
+  - trig_01Jwf2cVyi7ZrzqeP1wUmn8Q (Lane V): the writer record reports only existing execution records; ABSENT otherwise; a present-time process check is labelled as such; no PII / tokens.
+- Dashboard at 23:02:51Z: no Lane E / Lane V event yet since the 23:02Z orders.
+- **Next:** on Lane E's classification event, the controller returns the failure matrix and the smallest justified next step to the owner.
