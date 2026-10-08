@@ -859,3 +859,41 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 - At 18:28Z the supplement told Lane C to route malformed input to REQUEST_ONLY.
 - At 18:37Z this was reversed to "keep the form error", after Lane C showed that the change would alter a pinned TIV payload row.
 - Both outcomes are fail-closed. The owner decides via the OQ.
+
+## §43 — 2026-10-08T18:50–18:56Z: OWNER CLARIFICATION — capacity, mandatory infant count, COD collection
+
+**Record:** OWNER-CLARIFICATION-TRANSFER-CAPACITY-COLLECTION-v1.md (verbatim, plus two owner answers given via AskUserQuestion).
+- Infants within capacity: NORMAL booking + dispatch.
+- Approved infant rules: the existing SEATS-S1 rules plus capacity.
+- DECISIONS rows: OWNER-INFANT-CAPACITY-RULE (supersedes OWNER-PD-OQ1-B and OWNER-PD-OQ1-B-OPS-PROCEED-NO) and OWNER-COD-DRIVER-COLLECTS.
+- OQ-T1-MALFORMED-INFANT and OQ-D22-COD-OPS-COLLECT are ANSWERED.
+
+**Holds (18:53Z), before the answers:**
+- Lane C: trig_01BNoL8wqCA8KyLdC5rBTxvJ. No freeze of the trig_01QVMdSXKR3PfuaAG37uaqxe scope; a read-only t1-capacity-inventory-* is requested.
+- Lane V: trig_01NpM2J7rZn5S6PjTCsWkNAt.
+- Lane B: trig_01AFNnU8S3eEnb7AYaUfhGvR.
+
+**Orders:**
+- Lane F COD proposal, doc only (18:54Z): trig_01E8AK7EZssdFFgq7PndAXKq.
+- Run_once 18:56Z:
+  - trig_01WcPLZxzDU4knVB3WbQCCF3 (Lane C) — T1-CAP-INF:
+    - capacity: lap infant 0, infant seat 1;
+    - mandatory count: missing / non-scalar → form error;
+    - all infant holds removed;
+    - one shared preview / final function;
+    - base chosen for the smallest delta vs the 10ee79e2 payload (likely 951fad32);
+    - boundary tests plus mutants; freeze once.
+  - trig_019CCimxVZXN8KYKcWchyfvn (Lane F) — M13-CAP-INF on top of 5812b82a, after the COD proposal:
+    - infant hold removed;
+    - unknown count → NOT READY until Ops records an explicit count;
+    - seat check via the shared rule only if M13 already checks seats.
+  - trig_01Bd4JmXw2GLpyFMgkx9A2wB (Lane E):
+    - T1-INF-RO review closed; review T1-CAP-INF when frozen;
+    - M13 review excludes the infant hold until the successor exists;
+    - review the COD proposal before any code.
+  - trig_01DCVcKh9KgupTfs9wJqhVqN (Lane V): G4 F5 (missing → correction, never "0") and F2 (preview = shared function). Freeze after T1-CAP-INF.
+  - trig_01GwWnBFwTHSzgugB8aQyeJZ (Lane B): probe expectations replaced; bind to the T1-CAP-INF shared function; data-driven cases.
+
+**Pins:** Phase D successor / W-RUNTIME pins PENDING. W-RUNTIME packet v1.2 (OPS RULE INF-1) must be revised later.
+
+**Controller interpretation (flagged):** the W-RUNTIME POST-CHECK probe expectation "infants ≥ 1 → REQUEST_ONLY" is superseded. The read-only and no-mutation requirements stand.
