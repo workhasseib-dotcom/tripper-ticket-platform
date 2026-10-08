@@ -595,3 +595,19 @@ OPEN OWNER QUESTIONS: none.
     (non-blocking).
   - Queued to SEC-1 after the SSH check and F14 (trig_01XZYabRsy43rmogPyZenv1x): the CONFIG-1 exact script and the F03 build +
     rehearsal. The security team chooses the plugin (default Two Factor).
+
+## 45. M14 scope collision resolved (~01:52Z)
+
+- ops-m14-plan-20261008T014627Z: STOP for scope collision (correct). Driver / vehicle / supplier already have canonical modules that are
+  ACTIVE in Production: travelhub-fleet 0.1.0, travelhub-field-personnel 0.1.0, travelhub-suppliers 0.2.0. Admin CRUD for suppliers /
+  field-personnel exists off-lineage (792f4e23, ab4d235b).
+- Controller decisions (M14 is technically delegated):
+  - D1: M14 is an ADDITIVE successor of the three modules, not a new module. Base 5048bc0f + cherry-pick 792f4e23 + ab4d235b only.
+    00f57fb4 (OperationsAdmin) stays with M13, which bases on the frozen M14 output.
+  - D2: additive schema via module Installers (schema_version bump; no drops / renames / rewrites); deployment in a later Production
+    window.
+  - R2: plate redaction from toArray / health / logs / REST is in scope (TH-1).
+  - Dispatched trig at 01:52Z (fires 01:54Z). The M13 bootstrap order is revised accordingly.
+- Lane F context dropped to ~128k after compaction. It is the natural M13 writer after M14 (same scope chain, sequential).
+- SEC-1 is still waiting for the owner's in-chat "GO SSH-CHECK / GO F14". Lane B: MariaDB 11.4.12 A3 rehearsal running. Lane C:
+  SEATS-S1 building. Lane E: idle (waiting for the SEATS-S1 freeze).

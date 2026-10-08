@@ -18,8 +18,9 @@ Collection / Payment State.
   M04 projection once it exists. Ops sends that text by WhatsApp. There are no driver accounts in Wave 1.
 
 **Inputs and dependencies.**
-- The F admin UI commits 00f57fb4, 792f4e23 and ab4d235b (branches backend/ops-finance, backend/m11-corrective) exist only off-lineage.
-  Bring the needed parts into the reviewed lineage as a successor; do not merge whole branches blindly.
+- REVISED 01:52Z (controller D1): 792f4e23 + ab4d235b (SupplierAdmin, FieldPersonnelAdmin) now belong to M14 (Lane F). M13 takes
+  only 00f57fb4 (OperationsAdmin board) and BASES ON THE FROZEN M14 OUTPUT. Bring it into the reviewed lineage as a successor; do not
+  merge whole branches blindly.
 - Drivers / vehicles / suppliers come only through the M14 read interface (Lane F; event ops-m14-plan-* / ops-m14-frozen-*).
   - Until M14 freezes, code against its published interface spec.
   - Vehicle eligibility UNKNOWN = not auto-assignable (REQUEST_ONLY).
@@ -35,7 +36,7 @@ If the current WooCommerce mail path fails, propose the smallest supported provi
 TEST-DO-NOT-CONTACT order) needs a window GO later.
 
 **Do not touch.** T1 lineage, the seats files, G3, the engine, the TB plugin, public-transfer, step15 / contracts / payload (Lane B),
-and the M14 module.
+and the M14 scope (travelhub-fleet / field-personnel / suppliers successor).
 
 **Steps.**
 1. Plan event "ops-m13-plan-<UTC>". Then build and test: unit, e2e on the clone, regression 13,967, #457 unchanged, gitleaks, PII.
