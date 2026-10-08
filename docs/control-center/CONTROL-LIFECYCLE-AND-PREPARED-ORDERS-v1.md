@@ -482,3 +482,36 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
   - **Machine:** no mysqld / mariadbd / php; no test-server listener. The slot is FREE and not granted.
 - **State:** the Lane E review is RESUMED (Step 2, static only). Phase D: FROZEN, NOT reviewed, NOT accepted.
 
+## 26. Phase D REVIEW_GO_CONDITIONAL; M13 build started; W-SEC1-CONFIG-1 preflight (2026-10-08T16:53:56Z)
+
+**Phase D:** booking-e-review-phase-d-20261008T164945Z (Lane E; also sent as a cross-session message).
+- Verdict: REVIEW_GO_CONDITIONAL on 10ee79e21c81027c1cd7203d08455469a1953b93.
+- Check classification:
+  - 1 tooling: re-run, PASS, VERIFIED;
+  - 2 lineage: re-run, PASS, VERIFIED;
+  - 3 payload rows: VERIFIED; PAYLOAD_TREE: REPORTED_NOT_VERIFIED;
+  - 4 evidence: hashes / versions / slot timing VERIFIED; tooling-unit: REPORTED_NOT_VERIFIED;
+  - 5 rulings: completed.
+- Conditions PD-C1 to PD-C4, lows PD-L1 to PD-L3, and owner question PD-OQ1 are recorded in G02 and in the questions register.
+- Evidence state: VERIFIED for items 1, 2 and 5; mixed for items 3 and 4 (lane-reported, not re-checked by the controller).
+- Acceptance state: NOT_ACCEPTED.
+  - Conditions open: PD-C3 (merge order + contracts re-run on the merged tree) before W-RUNTIME. PD-C1 / PD-C2 close only inside the window. PD-C4 is a launch gate.
+  - Optional evidence upgrade: PD-L3, an independent re-run under the slot.
+- No slot used.
+
+**M13:** ops-m13-started-20261008T164951Z (Lane F).
+- The build started on the owner's lane-local confirmation in the Lane F chat, as reported by Lane F.
+- Unit work only. Its clone e2e waits for a slot request.
+
+**W-SEC1-CONFIG-1:** w-sec1-config-1-preflight-20261008T165105Z (SEC-1).
+- SEC-1 reports the owner's GO typed in its chat. The read-only PREFLIGHT passed.
+- The controller comparison matches packet §3.2. Gap: xmlrpc 403 is not reported.
+- Lane E K1 review ordered: trig_01CsFp75NvoGNWCuBvaD7ETh, run_once 16:56:00Z, SCHEDULED.
+- **production_lock NOT set.** The owner GO is lane-reported, and the owner's 16:42Z controller directive said "Do not modify Production". The controller asks the owner to confirm the GO in the controller chat before setting WINDOW_AUTHORIZED for W-SEC1-CONFIG-1 only.
+
+**PD-C3** is prepared for Travel OS execution, not dispatched, because the 16:42Z directive scopes this round to verification / review / reconciliation. Prepared order: Lane B
+- records the CONTRACTS.md merge order #105 / #106 / #107 in the merge plan;
+- builds the merged contracts tree as a new local successor (frozen candidates untouched);
+- re-runs contracts on it;
+- then Lane E reviews it.
+
