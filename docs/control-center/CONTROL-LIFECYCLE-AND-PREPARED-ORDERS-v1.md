@@ -1248,3 +1248,16 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 - (4) The off-system correction closure (COD V3-A2), via the consolidated sheet.
 
 **Next gate:** Lane E review of 57c340f8 → Codex (owner relay) → the probe + G4 freezes → owner acceptance decision.
+
+## §58 — 2026-10-08T20:41Z: tick — T1-CAP-INF e2e started under the slot
+
+- **t1-cap-inf-e2e-start-20261008T204400Z** (Lane C, grant trig_01AHtRuTecRuVvxZ1GM48LBr; hold to ~21:33Z).
+  - Exact candidate 57c340f8 in a NEW detached worktree; the freeze is not amended.
+  - MariaDB 11.4.13; runtime D:/ecapinf; ports DB 3419 / web 8429.
+  - Preflight 20:36:40Z: 0 php / mysqld / mariadbd listeners.
+  - Another reviewer's CLI mutation run was in progress (no listener; not a test server). Free RAM was 971 MB.
+- **Declared expectation (Lane C):** the frozen e2e harness posts T1 WITHOUT an infants field (e2e-107 line 68; the g1 / a1 / region-s1 / r74 chains). At 57c340f8 that is a mandatory-count form error by design, so those scenarios are expected to FAIL on stale harness inputs. e2e-a2 may still encode the superseded 0.25 weighting.
+  - The failures will be reported as found; nothing is fixed inside the freeze.
+  - If confirmed, the e2e harness needs its own test successor (inputs with an explicit infant count; no fractional weighting) before the T1-CAP-INF e2e can count as acceptance evidence.
+- **Time anomaly (recorded, not inferred):** the event's at / doc id says 20:44:00Z. The controller read it at 20:40:54Z by this machine's clock. The value was apparently written ahead of time. The same pattern was seen earlier with Lane B, which corrected it.
+- **Pending:** Lane E review of 57c340f8 (trig_01UrPsLwc5w8YK26Q15g8P5A); the Lane V G4 freeze; the Lane B probe bind + slot request (next after Lane C).
