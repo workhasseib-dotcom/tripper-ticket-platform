@@ -527,3 +527,18 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 - **Expected events:** contracts-merge-ack-* first, then contracts-merge-frozen-* (or contracts-merge-blocked-*).
 - **G02** stays NOT ACCEPTED until PD-C3 closes through the Lane E review of the merged tree.
 
+## 28. W-SEC1-CONFIG-1 K1 review (2026-10-08T17:00:02Z)
+
+- **Result:** sec1-e-k1-preflight-20261008T165734Z (Lane E): K1_PASS_WITH_GAPS.
+  - EXPECT_WPCONFIG_SHA = 37467fd3cc2ac368451be3d68802fc2e3b9d83be776ef6ad2e643d1fbbeeaec9.
+- **Gaps:**
+  - G1: no xmlrpc 403 check.
+  - G2: SSH session log not kept.
+- **Proposed gap handling** (prepared, awaiting the owner):
+  - G1: SEC-1 runs a read-only HTTP check of xmlrpc.php immediately before APPLY, and STOPs for the owner if it is not 403.
+  - G2: SEC-1 keeps the SSH session log with the APPLY evidence.
+- **Lock state:** production_lock NOT set. Both are required:
+  - (a) the owner's GO confirmed in the controller chat;
+  - (b) the owner's acceptance of the gap handling.
+- **APPLY order:** prepared for Travel OS execution. Not dispatched.
+
