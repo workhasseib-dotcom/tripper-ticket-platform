@@ -655,3 +655,23 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 - **Orders** (created 17:32:25Z; run_once 17:35:00Z; state SCHEDULED):
   - Lane C, T1-INF-RO build: trig_01AqGRcWsZttrsbUXz7ZHJKQ.
   - Lane B, packet amendment to carry B (payload pin PENDING; no re-stage yet): trig_019hC913kTP21gXU3A9CV6fw.
+
+## 36. Owner decision OQ-PD-OQ1-B-OPS-PROCEED = NO (2026-10-08T17:37:19Z)
+
+- Recorded verbatim in OWNER-DECISION-PD-OQ1-B-OPS-PROCEED-v1.md and as DECISIONS OWNER-PD-OQ1-B-OPS-PROCEED-NO.
+- **M13 (Lane F, not yet frozen; e2e running under the slot):**
+  - the PROCEED path must not promote infant bookings;
+  - only investigation / proposed-arrangement recording is allowed;
+  - the affected unit and e2e steps are re-run under the slot Lane F already holds.
+- **The Phase D successor (T1-INF-RO, Lane C)** must also cover any manual release / confirm path in the payload. Controller observation: the booking-status Ops release page (OpsReleasePage fd67b9ac) is in the Phase D payload; whether it can release a REQUEST_ONLY booking is to be verified.
+- **The W-RUNTIME GO packet (Lane B):**
+  - procedural rule: Ops does not promote infant bookings in any tool, WooCommerce admin included;
+  - post-check: an infant booking cannot be released or confirmed.
+
+- **Orders** (created 17:37:51Z; run_once 17:40:00Z; state SCHEDULED):
+  - Lane F, M13 amendment: trig_01UQFQvbH1AwtW9K3qos7vT9.
+    - No infant promotion path; record-only actions allowed.
+    - Re-run the affected e2e steps under the slot it holds.
+    - The earlier infant-hold → PROCEED → assign e2e steps are INVALID as acceptance evidence.
+  - Lane C, T1-INF-RO amendment: trig_01MbFhd3KU1dunqgYpFtSo6M. Block the Ops release page and every in-payload manual path; out-of-payload paths reported as findings.
+  - Lane B, packet amendment 2: trig_01FRNNcmcU1fA6oJptfR1q45. Ops procedural rule (no promotion in any tool, WooCommerce admin included) plus release-page post-checks.
