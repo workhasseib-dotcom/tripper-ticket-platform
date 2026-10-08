@@ -266,3 +266,18 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 3. Lane E — M14 e2e reproduction.
 4. Lane C — M04 e2e.
 5. Lane F — M13 e2e.
+
+## 12. Slot log and results to 2026-10-08T04:46Z
+
+**Slot log:**
+- **Lane V released** at 04:34:17Z (public-booking-v-slot-released-20261008T043417Z). Its ONE run was the fresh runtime D:/eg4s2b, init 03:52:24Z.
+- **Lane B** had posted no slot request.
+  - Its session is RUNNING, with no event since 03:34Z.
+  - Its context usage has not changed since about 03:43Z, which may mean a long tool run or a waiting prompt (UNKNOWN).
+- **Lane E GRANTED** 2026-10-08T04:46:59Z (trig_01X4FJ6GW4NtR3y3c1GaNGoi, run_once 04:50:00Z) for the M14 e2e reproduction.
+- **Lane B** is next after Lane E: trig_01SVSwPNwRqTGjDzKUVPE2v5 (status request plus queue note).
+
+**Results:**
+- booking-e-review-m04-20261008T042920Z: M04 REVIEW_GO_CONDITIONAL, unit scope.
+- public-booking-g4-s2-e2e-20261008T043331Z: E2E_PASS_LOCAL; G4 NOT ACCEPTED.
+- ops-m14-m13-ack-20261008T042644Z: Lane F withdrew its re-run request; M13 waits for the owner's approval in the Lane F session.
