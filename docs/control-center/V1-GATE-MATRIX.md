@@ -1,4 +1,4 @@
-# V1 GATE MATRIX — AUTHORITATIVE (as of 2026-10-08T01:57:20Z)
+# V1 GATE MATRIX — AUTHORITATIVE (updated 2026-10-08T02:02:34Z; first issued 2026-10-08T01:57:20Z)
 
 Authority:
 - OWNER-GOVERNANCE-CORRECTION-V1-EVIDENCE-GATES-v1.md (§5);
@@ -30,7 +30,8 @@ Rules:
 | G14 | F03 PRIVILEGED 2FA (incl. hard gate F03-C1 /team/ ↔ validate_2fa) | NOT MET | REVIEWED (plan) / REPORTED_WORKING (build) | — | — | — | — | ✔ | — | owner: enrollment + recovery custody + window | P-F03 plan REVIEW_GO_CONDITIONAL (sec1-e-review-remediation-20261008T013516Z); build ORDER_SENT_AT 2026-10-08T01:41:59Z, fired 2026-10-08T01:50:58Z; SEC-1 session RUNNING at 2026-10-08T01:55:29Z (REPORTED_NOT_VERIFIED); no event |
 | G15 | F14 VULNERABILITY / VERSION REVIEW | PASS CLAIMED | REPORTED_NOT_VERIFIED | — | — | — | — | ✔ | — | no | sec1-f14-lookup-20261008T015236Z (EVENT_POSTED_AT 2026-10-08T01:52:36Z; owner chat 'GO F14'): blocks_public_on NO; core 7.1.3 / Woo 11.1.2 / MariaDB 11.4.13 / PHP CLI 8.2.34 VERIFIED_CLEAN (lane label); custom Travel Hub code + LiteSpeed / Imunify360 + web PHP SAPI UNKNOWN; PHP 8.2 security EOL 2026-12-31. Not yet independently reviewed |
 | G16 | PAY-W1 (Wave-1 payment / collection policy) | OPEN | BLOCKED (owner decision) | — | — | — | — | ✔ | final payment / collection behaviour | yes — decision | genuine owner decision; recommendation COD-only |
-| G17 | INFANT-RESTRAINT-1 (interim infant policy) | OPEN | BLOCKED (owner decision) | — | — | — | — | cond. | automatic handling of infant bookings | yes — decision | genuine owner decision. Interim behaviour verification ORDER_SENT_AT 2026-10-08T01:55:50Z (trig_01MpK2gUHnW6Vrk9jw5t2527, run_once 2026-10-08T01:59:00Z); current behaviour UNKNOWN. If any path auto-handles infants → PUBLIC ON blocker |
+| G17 | INFANT-RESTRAINT-1 (interim infant policy) | OPEN | REVIEWED (current behaviour) / BLOCKED (owner decision) | — | — | — | — | ✔ | automatic handling of infant bookings | yes — decision | infant-interim-behaviour-20261008T020016Z (EVENT_POSTED_AT 2026-10-08T02:00:16Z; Lane E, read-only, code paths + Lane E-run probes): the system does NOT fail closed. LIVE T1 (PRE pins, handler 050cc309) cannot record infants (party.infants hard 0) → AUTO for the party as entered. A3 0f32a15d: lap infants AUTO within the A2/A3 guards. SEATS e5deb884: AUTO and auto-priced with or without an Infant Seat. G4 22f4e846: refuses infants online (INFANTS_NOT_CARRIED_ONLINE) but still displays the price. Ops: no automatic conversion. → PUBLIC ON blocker: YES (unconditional) |
+| G22 | INFANT INTERIM FAIL-CLOSED RULE (T1 successor after SEATS-S1 is accepted; content set by INFANT-RESTRAINT-1) | NOT MET | PLANNED | — | — | — | — | ✔ | — | yes — via INFANT-RESTRAINT-1 | no interim 'infants > 0 → REQUEST_ONLY' rule exists in A3 / SEATS (INF-2). Owner §6 / §12: a separate successor after seats are accepted; SEATS-S1 is not modified. Writer: Lane C after SEATS-S1 (with M04), or another free lineage-aware writer |
 | G18 | CUSTOMER CONFIRMATION + OPS NOTICE EMAIL PROOF (M18) | NOT MET | PLANNED | — | — | — | — | ✔ | — | window GO (proof order) | delegated to the M13 writer (clone proof); Production TEST-DO-NOT-CONTACT order proof needs a window GO |
 | G19 | MANUAL WHATSAPP NUMBER ON EVERY SURFACE (M19) | NOT MET | BLOCKED (data input) | — | — | — | — | ✔ | — | yes — data input | owner number + receiving role + coverage; writer placement pending |
 | G20 | FAILURE-DETECTION PROCEDURE (failed booking / email / payment) (M32) | NOT MET | PLANNED | — | — | — | — | ✔ | — | no | not yet assigned — to the M13 writer with the Ops notification work |
@@ -41,7 +42,7 @@ Rules:
 - BLOCKS W-RUNTIME: G01, G02, G03
 - BLOCKS W-RATES: G01, G02, G03, G04
 - BLOCKS G4 SHADOW: G01, G02, G03, G04, G05, G10
-- BLOCKS PUBLIC ON: G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, G13, G14, G15, G16, G17, G18, G19, G20, G21
+- BLOCKS PUBLIC ON: G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, G13, G14, G15, G16, G17, G18, G19, G20, G21, G22
 
 ## Verified next gate
 G01 SEATS-S1 freeze event, then Lane E REVIEW_GO. Nothing downstream may final-pin e5deb884.
@@ -52,3 +53,9 @@ G01 SEATS-S1 freeze event, then Lane E REVIEW_GO. Nothing downstream may final-p
 - If any path auto-handles infant bookings, that is a PUBLIC ON blocker.
 - The M13 order must not let a manual workflow convert an unresolved infant case into an automatically approved service.
 - SEATS-S1 is not modified for this.
+
+## Live-risk note INF-1 (owner awareness, 2026-10-08T02:02:34Z)
+- The live T1 form cannot record infants. A journey with an infant can therefore be auto-confirmed and reach Ops without the system
+  knowing (Lane E, REVIEWED from code, not from Production data; whether any such booking has actually happened is UNKNOWN).
+- Mitigation available without any Production write: Ops checks every new transfer booking for children under 2 by phone or
+  WhatsApp before dispatch, until the G22 rule is live.

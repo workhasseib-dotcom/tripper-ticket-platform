@@ -627,3 +627,17 @@ OPEN OWNER QUESTIONS: none.
   - EVENT_POSTED_AT pending.
 - M13 order amended with the infant interim-safety rule and the failure-detection procedure (G20).
 - New sessions = EXTRA_WRITER_CAPACITY_WOULD_ACCELERATE (fallbacks exist).
+
+## 47. Infant interim behaviour verified — NOT fail-closed (recorded 2026-10-08T02:02Z)
+
+- Event: infant-interim-behaviour-20261008T020016Z. Existence and content were checked on the dashboard by the controller; the
+  evidence label is REVIEWED (Lane E code paths + Lane E-run probes; no Production access).
+- Result: the system does NOT fail closed.
+  - Live T1: infants cannot be recorded.
+  - A3 / SEATS: infant bookings are AUTO.
+  - G4: refuses infants online but displays the price.
+- Consequences:
+  - G17 is now an unconditional PUBLIC ON blocker.
+  - New gate G22 (interim fail-closed T1 successor, after SEATS-S1 acceptance; content set by INFANT-RESTRAINT-1).
+  - INF-1 live-risk note for the owner, with an Ops mitigation that needs no Production write.
+- SEATS-S1 is not modified.
