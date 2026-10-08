@@ -18,7 +18,7 @@ Collection / Payment State.
   M04 projection once it exists. Ops sends that text by WhatsApp. There are no driver accounts in Wave 1.
 
 **Inputs and dependencies.**
-- REVISED 01:52Z (controller D1): 792f4e23 + ab4d235b (SupplierAdmin, FieldPersonnelAdmin) now belong to M14 (Lane F). M13 takes
+- REVISED 01:51Z (controller D1): 792f4e23 + ab4d235b (SupplierAdmin, FieldPersonnelAdmin) now belong to M14 (Lane F). M13 takes
   only 00f57fb4 (OperationsAdmin board) and BASES ON THE FROZEN M14 OUTPUT. Bring it into the reviewed lineage as a successor; do not
   merge whole branches blindly.
 - Drivers / vehicles / suppliers come only through the M14 read interface (Lane F; event ops-m14-plan-* / ops-m14-frozen-*).
