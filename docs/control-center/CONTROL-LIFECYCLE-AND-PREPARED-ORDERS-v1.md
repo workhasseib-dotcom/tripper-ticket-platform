@@ -713,3 +713,41 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
     - Write guard + PROBE_RESULT / READ_ONLY_GUARD lines; DB checksum before = after; mutation test.
     - Freeze once, plus a CODEX REVIEW HANDOFF file.
   - Lane C, single side-effect-free classification entry point used by every path; named in the freeze event; no-side-effect unit test: trig_01A1ki2VuzbLZwQMZ8yvLDiS.
+
+## 39. T1 / probe review closure orders; completion audit (2026-10-08T18:09:50Z)
+
+**Owner directive** ("T1 / PROBE REVIEW CLOSURE AND WEBSITE COMPLETION AUDIT", controller chat ~18:05Z).
+
+**Events since §37:**
+- wruntime-gopacket-prepared-20261008T174136Z: packet v1.2, 756359e7.
+- T1-INF-RO freezes:
+  - t1-inf-ro-frozen-20261008T174423Z (d1c2f838): pre-amendment; history.
+  - t1-inf-ro-frozen-20261008T175434Z (217ec195): pre-probe-note; history.
+  - t1-inf-ro-frozen-20261008T180412Z (85482f5f, tree 02c522f8): FINAL, the review target.
+    - InfantInterim.php (new payload row, 0a560fb0); rows 13 / 15 / 18 / 19 / 29 changed.
+    - No CONTRACTS change. Tests 59 / 40 / 13; mutants 19/19; clean tree.
+- Lane C's corrections: t1-inf-ro-amendment-received-20261008T174611Z and t1-inf-ro-probe-note-received-20261008T175717Z. Both note that orders arrived after earlier freezes.
+- infant-probe-ack-20261008T175030Z.
+- ops-m13-amend-ack-20261008T175225Z: Lane F amendment; e2e on em13b.
+- infant-probe-slot-request-20261008T180100Z (with the out-of-slot disclosure).
+
+**Observation:** Lane C froze three times because orders arrived after the earlier freezes. All three are preserved; only 85482f5f is a review target.
+
+**Orders** (created 18:07:10Z; run_once 18:10:00Z; state SCHEDULED):
+- Lane C, input-class attestation: explicit 0 / unknown-new / historical-absent (A2). A successor is frozen once, only if needed. trig_01Y6Uw65b21u4n55PVJWk3vY.
+- Lane B, probe finalization: trig_01NYhFzFhArJMR5m8rogqAMK.
+  - Bind to InfantInterim::classify; no parallel pipeline.
+  - Document the guard scope.
+  - Out-of-slot runs are diagnostic only; re-run under a grant.
+  - Freeze once, plus the Codex handoff. No Phase D re-stage yet.
+- Lane E: trig_01TsEQmLsbTFSqujBxm9Jzrr.
+  - Review T1-INF-RO 85482f5f (exact frozen; includes the input-class scope).
+  - Out-of-slot impact check on the M14 e2e and PD-L3.
+
+**Pins:** the Phase D successor and W-RUNTIME payload pins stay PENDING until T1-INF-RO + the probe are reviewed and accepted.
+
+**Completion audit:** COMPLETION-AUDIT-20261008-v1.md.
+- A: implemented 11/44, accepted 5/44, deployed 3/44.
+- B: 3/22 at acceptance, 0/22 deployed.
+- C: PERCENTAGE_NOT_DEFENSIBLE.
+

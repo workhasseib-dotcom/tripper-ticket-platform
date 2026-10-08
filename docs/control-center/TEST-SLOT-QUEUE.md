@@ -1,4 +1,4 @@
-# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T17:11:56Z
+# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T18:09:50Z
 
 - **Rule.** One local test-server runtime at a time, on the lane machine.
   - A grant is a controller trigger order. A release is a lane event.
@@ -39,6 +39,21 @@
 **Grant record, 2026-10-08T17:11:56Z.** The slot is granted to Lane F (M13 e2e).
 - Lane C (#1) has no posted request, and its handoff e2e depends on the M13 candidate. Lane F is the only requester, so no lane is displaced.
 - Lane B's PD-C3 suites are pure PHP and need no slot (contracts-merge-ack-20261008T170200Z).
+
+**Queue update, 2026-10-08T18:09:50Z.**
+- Holder: Lane F (M13 e2e, now on fresh runtime em13b; amendment re-run).
+- Queue #1: Lane B infant probe. Request infant-probe-slot-request-20261008T180100Z, ~70 min:
+  - D:/epdip DB 3482 clone test;
+  - the epd13 zero-infant baseline;
+  - tooling-unit with a php -S fixture.
+- Next: Lane C M04 / M13 handoff (after the M13 freeze; no request yet).
+
+**OUT-OF-SLOT DISCLOSURE (Lane B, infant-probe-slot-request-20261008T180100Z).** tooling-unit ran with a local php -S fixture WITHOUT a slot grant:
+- ~04:40–05:09Z, overlapping Lane E's granted M14 e2e (04:50–05:11Z);
+- ~12:33–13:00Z (Phase D freeze; the slot was free but not granted).
+Per owner §10 both runs are INVALID as acceptance evidence and are kept as diagnostic history. Required re-runs come under the next Lane B grant.
+- Lane E PD-L3 had already marked tooling-unit REPORTED_NOT_VERIFIED.
+- The impact on the M14 e2e is being assessed by Lane E (trig_01TsEQmLsbTFSqujBxm9Jzrr, part B).
 
 ## Release log
 
