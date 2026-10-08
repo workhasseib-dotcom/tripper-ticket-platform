@@ -1157,3 +1157,19 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
   - Lane F's session summary says the owner should give a direct yes on Lane C's two refusals in the Lane C chat. That is Lane F's statement, NOT verified. The controller waits for Lane C's own verbatim report.
 - **Lane V / Lane B:** IDLE, waiting for T1-CAP-INF.
 - **SEC-1:** HOLD.
+
+## §55 — 2026-10-08T20:13Z: tick — PD-C5 reviewed; role proposal reviewed
+
+- **booking-e-review-phase3-test-c3-20261008T200915Z: REVIEW_GO_CONDITIONAL.**
+  - PD-C5 is CLOSED on the fix (c9e1888f; test-only; no product effect). The R3 deviation is acceptable because the wait is cause-independent.
+  - New condition PD-C5-1: run the FULL tooling-unit in-slot at c9e1888f or a descendant before its next acceptance use (the Phase D successor re-stage). The putenv line (:135) and the 151-check total have not yet been exercised.
+- **booking-e-review-role-assignment-proposal-20261008T201209Z: REVIEW_GO_CONDITIONAL** (design only; NO assignment authorized).
+  - RA-C1 (HIGH): 2FA live and every assigned user enrolled = a hard STOP pre-check.
+  - RA-C2: role-less designated accounts; F01 dependency (W-SEC1-CONFIG-1 first, or role-less accounts).
+  - RA-C3: the head-count depends on OQ-11.
+  - RA-C4: the commerce authorizer decides by ROLE. administrator / system_admin hold manage_finance via RoleProvisioner :33-38, so they must be refused.
+  - RA-C5 / C6: rollback details.
+  - Owner items: account creation and the designation of real people need a separate owner approval.
+- **Order:** trig_01NdjsPWxLQj1Me4Jc83e7s8 (Lane F, 20:16Z) — role proposal v2 folding RA-C1..C6 (design only).
+- **Lane C:** RUNNING (updated 20:12:46Z). Still neither t1-cap-inf-blocked-* nor t1-zero-flow-report-* (ordered 19:21Z, 19:54Z and 19:57Z). No inference about its refusals; the controller waits for its verbatim report.
+- **Slot:** FREE since 20:00:49Z; no request pending.
