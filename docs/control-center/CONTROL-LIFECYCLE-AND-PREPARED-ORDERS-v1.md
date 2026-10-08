@@ -573,3 +573,16 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
   - **Timestamp anomaly:** its "at" (17:10:00Z) is later than the controller clock at reading time (about 17:06Z). Recorded as is.
 - **Lock state:** production_lock NOT set. The owner's GO and the gap acceptance are lane-relayed, not stated in the controller chat. The controller requires both in the controller chat (§28).
 - The owner repeated "send msgs to lanes" at about 17:06Z. No duplicate messages were sent: all lanes have received their current messages.
+
+## 31. M13 e2e slot granted to Lane F (2026-10-08T17:11:56Z)
+
+- **Request:** ops-m13-slot-request-20261008T170945Z (Lane F). The unit stage is done; details are in G07.
+- **Grant:** trig_01PcrfWf35SZm5oHd2EvqtaR. Created 17:11:32Z; run_once 17:14:00Z; state SCHEDULED.
+  - Fresh runtime D:/em13. A conflict check comes first. Product SHA and test SHA are recorded separately. Email is capture-only.
+  - Release with 0 listeners proven, then freeze once, then the Lane E review.
+- **Reorder note:** Lane C (#1) has no request and depends on M13, so no lane is displaced. PD-C3 needs no slot.
+- **Observation for the M13 review:**
+  - contracts 9781/9787 on the M13 branch, with the 6 failures attributed to the inherited DEP-CONTRACTS-M14 rows; it resolves to 9864/0 once 303a5d8c is applied. This is consistent with PD-C3 (the merge order).
+  - Pre-existing OperationsCommands notify template ids are not in the comms registry (no change; Wave 1 has no driver accounts).
+- **sec1-owner-gap-acceptance-20261008T171000Z:** see §30. production_lock is still NOT set (the controller-chat confirmation is pending).
+

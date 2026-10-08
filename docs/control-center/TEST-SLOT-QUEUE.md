@@ -1,4 +1,4 @@
-# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T12:22:29Z
+# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T17:11:56Z
 
 - **Rule.** One local test-server runtime at a time, on the lane machine.
   - A grant is a controller trigger order. A release is a lane event.
@@ -8,7 +8,7 @@
 
 | Holder | Task | Granted | Release state |
 |---|---|---|---|
-| — (FREE) | — | — | Lane B RELEASED 11:58:33Z (phase-d-slot-released-20261008T115833Z) |
+| Lane F | M13 e2e on a fresh runtime D:/em13 (MariaDB 3423 / web 8433), SEATS recipe on 98068128 + M14 / M13 overlay, then e2e-m13 (est. 50–70 min) | trig_01PcrfWf35SZm5oHd2EvqtaR, created 17:11:32Z, run_once 17:14:00Z (SCHEDULED); request ops-m13-slot-request-20261008T170945Z | NOT RELEASED |
 
 **Overrun note (RESOLVED at 11:58:33Z: result + release posted), 2026-10-08T11:26:06Z.** Lane B is past its 60–90 min estimate: about 108 min since the 09:40:00Z run_once.
 - **Evidence:** Lane B's session is RUNNING (updated 11:21:43Z). No ack, result or release event has been posted since the grant. LANE_RECEIVED is NOT VERIFIED.
@@ -35,6 +35,10 @@
 - Lane F (#2) cannot start: the M13 build hasn't started.
 - Lane B's next step (the tooling unit run on 30534ac0) is unit-only and needs no test server.
 - No grant is made.
+
+**Grant record, 2026-10-08T17:11:56Z.** The slot is granted to Lane F (M13 e2e).
+- Lane C (#1) has no posted request, and its handoff e2e depends on the M13 candidate. Lane F is the only requester, so no lane is displaced.
+- Lane B's PD-C3 suites are pure PHP and need no slot (contracts-merge-ack-20261008T170200Z).
 
 ## Release log
 
