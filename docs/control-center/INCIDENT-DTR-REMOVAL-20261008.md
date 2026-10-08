@@ -40,3 +40,14 @@ Status: OPEN — ACTOR UNKNOWN. Recorded by the controller (Travel OS). No Produ
   - Lane F (trig_01B9YBvoVuvJvtFKjrHMspJU).
 - **Restore.** No restore and no further deletion. Re-creating the G2 runtime is not needed unless a later gate requires it.
 - **Owner question.** Did the owner remove D:/tr manually, or run a cleanup? If yes, this incident closes as OWNER_ACTION.
+
+## Attestations (update 2026-10-08T03:57:52Z)
+
+| Source | Event | Answer | Evidence basis |
+|---|---|---|---|
+| Lane B | machine-capacity-inventory-20261008T033326Z | NO | read-only measurement only |
+| Lane E | booking-e-seats-s1-timing-20261008T035131Z | NO | main + 21 subagent transcripts; D:/tr only read-only references; 4 tool calls in the window, none touching D: |
+| Lane F | ops-m14-dtr-attestation-20261008T034939Z | NO | 713 tool calls; D:/tr only read-only wp-cli.phar use on 2026-10-07; in the window it built D:/em14b (its only delete is D:/em14b/stage, guarded) — disk-heavy, but deleted nothing outside its runtime |
+| Lane C | booking-c-m04-overlap-20261008T035124Z | NO | zero tool calls 02:47:14Z–03:31:56Z |
+| Lane V | pending | — | ordered 2026-10-08T03:45:09Z |
+| Owner | pending | — | asked 2026-10-08T03:47Z |

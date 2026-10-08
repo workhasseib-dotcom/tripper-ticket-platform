@@ -174,3 +174,38 @@ Prepared for Travel OS execution.
 **Slot grant.** The single slot went to Lane V, deviating from the §7 priority because:
 - Lane B is blocked: the MariaDB download awaits an owner decision;
 - Lane F has not requested the slot.
+
+## 9. Results of the 03:48Z orders; follow-up orders (2026-10-08T03:57Z)
+
+**LANE_RECEIVED evidence:**
+- Lane E: booking-e-seats-s1-timing-20261008T035131Z — CONFIRMED, so G01 is ACCEPTED.
+- Lane C: booking-c-m04-overlap-20261008T035124Z — overlap 0; implementation proceeding; slot requested.
+- Lane F: ops-m14-dtr-attestation-20261008T034939Z (trigger fired 03:49:02Z).
+- Lane B: no event yet.
+- Lane V: no event yet. Its freeze (03:49:35Z) predates reading the slot grant.
+
+**Late receipts and freezes posted:**
+- Lane F ops-m14-f-ack-consolidated-20261008T034457Z: the 02:14Z and 03:31Z orders were both received only at about 03:44Z.
+- ops-m14-frozen-20261008T034256Z: M14 FROZEN f1abfd52.
+- public-booking-g4-s2-frozen-20261008T034935Z: G4 S2 FROZEN 775615df.
+
+**Follow-up orders.** All three were SENT and SCHEDULED, created 2026-10-08T03:57:09Z–03:57:10Z, run_once 04:00:00Z.
+
+| Lane | Trigger | Order |
+|---|---|---|
+| E | trig_01Nv9VEaLfmLpmJYa9HJE32S | M14 review 5048bc0f..f1abfd52 (static / unit now; e2e reproduction by slot request); then the G4 S2 review |
+| F | trig_014VRSNag7SoZ3Xz9uNFthqr | ORDER M13 on frozen M14 f1abfd52 + 00f57fb4 only; unit first; e2e by slot request |
+| B | trig_01SwaQS8pYXoKYXeNVJSGZ9L | G01 ACCEPTED; after the Phase D pin, DEP-CONTRACTS-M14 rows (contracts writer) |
+
+**Slot queue** (GLOBAL LOCAL TEST-SERVER CONCURRENCY = 1):
+1. Lane V — holder, G4 S2 e2e.
+2. Lane E — M14 e2e reproduction, if requested.
+3. Lane C — M04 e2e.
+4. Lane F — M13 e2e.
+5. Lane B — the MariaDB 11.4.13 rehearsal moves to the front only after the owner approves the download.
+
+**Concurrency deviations, both self-disclosed, both from orders not yet read:**
+- Lane F ran its D:/em14c runtime at about 03:30–03:40Z.
+- Lane V ran its D:/eg4s2 e2e at 03:36–03:38Z.
+
+The two overlapped each other. Lane E's runs had ended by 03:30:39Z. Lane V's run is INVALID. Whether Lane F's M14 e2e must be reproduced under the slot is Lane E's call.
