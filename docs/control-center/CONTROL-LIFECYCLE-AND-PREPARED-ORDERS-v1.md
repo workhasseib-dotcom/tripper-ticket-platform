@@ -1,0 +1,99 @@
+# Control lifecycle register + prepared orders (recorded 2026-10-08T02:53:30Z)
+
+Authority: OWNER-DIRECTIVE-EVIDENCE-RESOURCE-GATES-v1.md (sha256 of the dashboard mirror: fd8c0efd…).
+
+Lifecycle states: PREPARED → SENT → SCHEDULED → DELIVERED → STARTED → RESULT_POSTED → VERIFIED → ACCEPTED.
+
+## 1. Evidence sources
+
+| Lifecycle step | Evidence source |
+|---|---|
+| SENT / SCHEDULED | The create_trigger tool result (trigger id, created_at, run_once_at). |
+| DELIVERED | list_triggers / get_trigger: last_run.fired_at with status ROUTINE_RUN_STATUS_SUCCEEDED. This proves the message reached the session's queue; it does NOT prove work started. |
+| STARTED | Only a lane event or artifact. A session RUNNING status does not count. |
+| RESULT_POSTED | A dashboard event read back by the controller. |
+| VERIFIED | Independent check by Lane E or the controller. |
+| ACCEPTED | Lane E REVIEW_GO plus a controller record, or an owner acceptance where required. |
+
+## 2. Orders since 2026-10-08T01:29Z
+
+Sources: the trigger tool results; list_triggers read at ~2026-10-08T02:51Z for the delivery column.
+
+| Order | SENT (created_at) | SCHEDULED | DELIVERED (fired_at) | RESULT_POSTED | State |
+|---|---|---|---|---|---|
+| Lane C SEATS-S1 build | 2026-10-08T01:29:56Z | 01:32:00Z | 01:32:47Z | booking-seats-s1-frozen-20261008T022002Z | RESULT_POSTED (freeze) |
+| Lane E SEC1 packs review | 2026-10-08T01:29:56Z | 01:32:00Z | 01:32:52Z | sec1-e-review-remediation-20261008T013516Z | RESULT_POSTED |
+| Lane B Phase D target / status | 2026-10-08T01:29:57Z | 01:32:00Z | 01:32:47Z | release-phase-d-status-20261008T013357Z | RESULT_POSTED |
+| SEC-1 SSH RO + F14 | 2026-10-08T01:40:12Z | 01:42:00Z | 01:42:48Z | sec1-f14-lookup-20261008T015236Z; sec1-ssh-access-check-20261008T024138Z | RESULT_POSTED |
+| Lane F M14 (first order) | 2026-10-08T01:40:13Z | 01:42:00Z | 01:42:52Z | ops-m14-plan-20261008T014627Z (STOP: scope collision) | RESULT_POSTED |
+| Lane B #105 answer | 2026-10-08T01:41:58Z | 01:46:00Z | 01:46:20Z | — (no reply required) | DELIVERED |
+| SEC-1 CONFIG-1 script + F03 build | 2026-10-08T01:41:59Z | 01:50:00Z | 01:50:58Z | — | DELIVERED; STARTED not evidenced by an event |
+| Lane F M14 D1/D2 | 2026-10-08T01:51:11Z | 01:54:00Z | 01:54:52Z | ops-m14-status-20261008T020417Z (WORK_STARTED 02:04:17Z) | STARTED |
+| Lane E infant interim verification | 2026-10-08T01:55:50Z | 01:59:00Z | 01:59:11Z | infant-interim-behaviour-20261008T020016Z | RESULT_POSTED |
+| Lane C SEATS-S1 evidence closure | 2026-10-08T02:10:51Z | 02:13:00Z | 02:13:33Z | booking-seats-s1-frozen-20261008T022002Z | RESULT_POSTED |
+| Lane B resources / MariaDB / no final pin | 2026-10-08T02:10:51Z | 02:13:00Z | 02:13:38Z | machine-capacity-20261008T024003Z | RESULT_POSTED |
+| Lane F M14 evidence requirements | 2026-10-08T02:10:52Z | 02:14:00Z | 02:14:30Z | — | DELIVERED |
+| Lane E SEATS-S1 review (951fad32) | 2026-10-08T02:22:33Z | 02:25:00Z | 02:26:02Z | — (verdict pending) | DELIVERED; STARTED reported only by session summary (not evidence) |
+| Lane C freeze addendum | 2026-10-08T02:22:33Z | 02:25:00Z | 02:25:59Z | booking-seats-s1-freeze-addendum-20261008T022627Z | RESULT_POSTED |
+| Lane V FORM-EQ step 1 | 2026-10-08T02:33:44Z | 02:36:00Z | 02:36:58Z | public-form-equivalence-20261008T024042Z | RESULT_POSTED |
+| SEC-1 probe record | 2026-10-08T02:39:11Z | 02:41:00Z | 02:41:20Z | sec1-ssh-access-check-20261008T024138Z (covers it) | RESULT_POSTED |
+| Lane V FORM-EQ step 2 (G4 successor) | 2026-10-08T02:43:16Z | 02:46:00Z | 02:46:44Z | — | DELIVERED |
+| Lane C R12 answer | 2026-10-08T02:43:16Z | 02:46:00Z | 02:46:50Z | — (no reply required) | DELIVERED |
+| Lane B inventory + MariaDB prep | 2026-10-08T02:52:32Z | 02:55:00Z | not yet | — | SCHEDULED |
+| Lane E §5 addendum | 2026-10-08T02:52:32Z | 02:55:00Z | not yet | — | SCHEDULED |
+| Lane V §6 bounds | 2026-10-08T02:52:32Z | 02:55:00Z | not yet | — | SCHEDULED |
+| SEC-1 §2 / §10 labels | 2026-10-08T02:52:32Z | 02:55:00Z | not yet | — | SCHEDULED |
+
+## 3. Corrections — prior records preserved, not rewritten
+
+- **DQ-CTL-DELIVERED-BEFORE-EVIDENCE.** In owner reports at ~2026-10-08T02:12Z, ~02:34Z and ~02:44Z the controller wrote "delivered
+  <time>" for orders whose run_once time was still in the future (02:13 / 02:14; 02:36; 02:46). Those were SCHEDULED, not DELIVERED,
+  when reported. Actual delivery (fired_at, verified afterwards) is in the table above: 02:13:33Z / 02:13:38Z / 02:14:30Z; 02:36:58Z;
+  02:46:44Z / 02:46:50Z. The earlier report texts stay as they were.
+- **DQ-CTL-SSH-RATE-LIMIT-WORDING.** The controller's 02:44Z report said the SSH failure "looks like rate limiting". Root cause stays
+  UNKNOWN; the 1-minute spacing is a PROVISIONAL_MITIGATION.
+- **DQ-CTL-F14-PASS-WORDING.** Gate G15 said "PASS CLAIMED". It is now NO_KNOWN_FINDINGS_IN_CHECKED_SCOPE, with the unchecked
+  components UNKNOWN.
+- **DQ-CTL-G4-WORDING.** The controller reported "G4 IS REQUIRED". The recorded conclusion is now "T1 in its current state has not
+  demonstrated compliance with the required public acceptance criteria"; G4 is the selected successor for the Wave-1 path, not proven
+  to be the only possible architecture.
+
+## 4. PREPARED — M04 / G06 functional order (not sent; for Lane C after SEATS-S1 REVIEW_GO)
+
+Prepared for Travel OS execution.
+
+- **Scope.** Make the accepted typed-seat requirements reach the actual Wave-1 driver handoff, keeping the typed breakdown (Infant
+  Seat / Child Seat / Booster, with counts and legs) and never collapsing it into an ambiguous total.
+- **Projection.** A pure projection from the sealed booking record, built on the accepted SEATS-S1 contract. Its consumers:
+  - the M13 Ops dispatch / assignment view;
+  - the Wave-1 driver message used for manual WhatsApp dispatch (DRIVER-W1), which is part of the evidence: the exact message
+    template and its rendering tests;
+  - the TB driver sheet only if a TB successor is separately ordered (the TB-pinned files are untouched otherwise).
+- **Evidence.** implementation → tests (typed breakdown per leg, absent = none, round trip, mixed types, no generic child_seats
+  leakage) → freeze → Lane E review → acceptance.
+- G06 stays open until ACCEPTED.
+
+## 5. PREPARED — G22 infant enforcement successor (policy-neutral; activation only after INFANT-RESTRAINT-1 is closed)
+
+Prepared for Travel OS execution.
+
+- **Separation.** Enforcement mechanics are prepared separately from policy activation, which is the owner's decision. If
+  INFANT-RESTRAINT-1 = C is explicitly approved, every booking containing an infant becomes REQUEST_ONLY.
+- **Unresolved infant cases must not become:**
+  - automatically confirmed;
+  - manually confirmed as a bypass;
+  - assigned;
+  - dispatchable.
+- **Enforcement proof must cover every path:**
+  - the G4 public form;
+  - direct T1;
+  - API / intake paths (engine REST, channel imports);
+  - cart;
+  - checkout (Store API);
+  - manual Ops (WooCommerce admin manual order, Ops re-entry);
+  - M13 assignment;
+  - dispatch / driver message.
+- G4-only enforcement is insufficient.
+- Asking Ops about infants is supplementary detection only.
+- The frozen SEATS-S1 is not touched.
+- **Writer.** A lineage-aware writer after SEATS-S1 is accepted; the M13 hooks are coordinated with the M13 writer.

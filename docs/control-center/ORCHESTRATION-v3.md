@@ -717,3 +717,17 @@ OPEN OWNER QUESTIONS: none.
   - FORM-EQ step 2 (G4 successor) ordered to Lane V at 2026-10-08T02:43:16Z (one e2e runtime maximum; free disk ≥ 2 GB).
   - Lane E reviews the report after SEATS-S1.
 - Lane C told at 2026-10-08T02:43:16Z: TYPED_DRIVER_SEAT_PROJECTION is a hard launch gate (G06), per owner text. No change.
+
+## 54. Final owner directive (evidence / resource / gates) executed (recorded 2026-10-08T02:53:30Z)
+
+- Verbatim: OWNER-DIRECTIVE-EVIDENCE-RESOURCE-GATES-v1.md (commit ebd9eb1; mirror control_docs/owner-directive-evidence-resource-gates-v1,
+  sha256 fd8c0efd…).
+- Lifecycle register and corrections: CONTROL-LIFECYCLE-AND-PREPARED-ORDERS-v1.md.
+- Orders SENT 2026-10-08T02:52:32Z, SCHEDULED 02:55:00Z:
+  - Lane B: inventory + MariaDB 11.4.13 preparation (no delete / download);
+  - Lane E: §5 addendum;
+  - Lane V: §6 bounds;
+  - SEC-1: §2 / §10 labels + continue preparation.
+- PREPARED (not sent): the M04 / G06 functional order; the G22 enforcement spec.
+- Gate matrix rows G03, G06, G10, G15 and G22 were reworded per the directive.
+- No new writer sessions (§12).

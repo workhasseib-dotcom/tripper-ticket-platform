@@ -197,3 +197,16 @@ Only decisions verified in the Travel OS agent session are recorded here; decisi
 | DQ-TS-CTL-0233 | 2026-10-08 | Control plane | Stamp correction: §51 heading drafted as 2026-10-08T02:34Z while the clock read 02:33:59Z; corrected to 02:33Z. |
 | OWNER-SSH-PROBE-COMPLETE | 2026-10-08 | Production access | Owner state reconciliation: the direct read-only SSH probe COMPLETED after owner authorization — G03A connectivity PASS, G03B public-key authentication PASS, G03C Production write authorization NOT GRANTED, G03D session stability CONDITIONAL (window precheck). No Production mutation. No GO SSH-CHECK requested again; SEC1-SSH-ACCESS-1 closed as superseded; SEC-1 lane record = STATE RECONCILIATION PENDING. |
 | DQ-TS-CTL-0243 | 2026-10-08 | Control plane | Stamp correction: §53 heading drafted as 2026-10-08T02:44Z while the clock read 02:43:38Z; corrected to 02:43Z. Process fix: headings are stamped from the shell variable set by date -u, not typed by hand. |
+| OWNER-FINAL-EVIDENCE-RESOURCE-GATES | 2026-10-08 | Program | Owner final directive (verbatim in OWNER-DIRECTIVE-EVIDENCE-RESOURCE-GATES-v1.md):
+- Lifecycle states PREPARED → … → ACCEPTED, with evidence per claim.
+- SSH: stability UNRESOLVED, root cause UNKNOWN, spacing = PROVISIONAL_MITIGATION, password method offered ≠ login success.
+- Inventory before any deletion; no deletion.
+- MariaDB 11.4.13 capacity / package preparation only.
+- SEATS-S1 exact-candidate review incl. all findings + L3 runbook.
+- G4 bounded conclusion; G4 consumes backend contracts.
+- Infant policy vs enforcement separate (G22 covers all paths).
+- G06 needs functional proof.
+- M14 continues; F14 = NO_KNOWN_FINDINGS_IN_CHECKED_SCOPE.
+- No new writer sessions while capacity is constrained.
+- No Production / deployment / deletion / auth change. |
+| DQ-CTL-DELIVERED-BEFORE-EVIDENCE | 2026-10-08 | Control plane | Owner reports at ~02:12Z, ~02:34Z and ~02:44Z said "delivered <time>" for orders still SCHEDULED in the future. Actual fired_at times are recorded in CONTROL-LIFECYCLE-AND-PREPARED-ORDERS-v1.md §2; prior texts preserved. Rule: DELIVERED only from trigger fired_at evidence. |
