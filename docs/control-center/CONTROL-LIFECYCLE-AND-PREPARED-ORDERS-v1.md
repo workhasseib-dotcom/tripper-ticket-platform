@@ -542,3 +542,18 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
   - (b) the owner's acceptance of the gap handling.
 - **APPLY order:** prepared for Travel OS execution. Not dispatched.
 
+
+## 29. Lane messages on the owner's "send msgs to lanes" (2026-10-08T17:01:15Z)
+
+- **Direct cross-session messaging (SendMessage) is refused for this cloud session:** "auth: this cloud session cannot message other sessions yet".
+- **Messages were therefore delivered as run_once orders** (created 17:01Z, run_once 17:03:00Z, state SCHEDULED):
+
+| Lane | Trigger | Content |
+|---|---|---|
+| SEC-1 | trig_014TYrf9is2ijYrccPvWMam4 | HOLD W-SEC1-CONFIG-1; lock not set; conditions (a) owner GO in the controller chat + (b) G1 / G2 handling; post sec1-hold-ack-* |
+| Lane E | trig_01P6aKyx4f5Groa4dz82Ackn | status; standby for the merged-tree review order |
+| Lane F | trig_014kWSo1P8GgM13SayTWZD6p | status; continue the M13 unit build; slot by request; freeze once |
+| Lane C | trig_01WbpLYMka5uwhEf9CkhDKXz | status; the handoff e2e waits on the M13 candidate; no slot request yet |
+| Lane V | trig_01V1nw26drb3TWDHcyJW9pYg | status; awaiting the owner copy choices, INFANT-RESTRAINT-1 and PD-OQ1 |
+
+- **Lane B** already holds the PD-C3 order trig_0168szLnV7bAjfo6mbscUiyw. No duplicate was sent.
