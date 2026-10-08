@@ -1,4 +1,4 @@
-# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T21:10:00Z
+# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T21:25:00Z
 
 - **Rule.** One local test-server runtime at a time, on the lane machine.
   - A grant is a controller trigger order. A release is a lane event.
@@ -20,8 +20,12 @@
 
 | # | Lane | Task | Request evidence | Readiness |
 |---|---|---|---|---|
-| 1 | Lane C | M04 / M13 typed handoff e2e (G06) | none yet | depends on M13 |
-| 2 | Lane F | M13 e2e | none yet | M13 build not started |
+| 1 | Lane C | T1-CAP-INF e2e re-run: product 57c340f8 + harness successor 45fda029 (tests only), MariaDB 11.4.13, fresh runtime; closes Lane E TC-1 if it passes | t1-cap-inf-e2e-slot-request-20261008T211733Z (hold ≤ 45 min) | READY — granted when Lane B releases |
+| 2 | Lane V | G4 e2e at a21f5f9f (G4-S2-CAPINF-2) | none yet — not to be requested until Lane E's static review posts | after #1 |
+| 3 | Lane F | M13-CAP-INF e2e on 11.4.13 | none yet | M13-CAP-INF not frozen (waits for the owner's legacy-scope decision) |
+| 4 | Lane C | M04 / M13 typed handoff e2e (G06) | none yet | depends on M13 |
+
+Queue refresh 2026-10-08T21:25:00Z: the old rows (M04 / M13, M13 e2e) moved down; current requests above.
 
 **Grant record, 2026-10-08T06:51:32Z.** The slot was granted to Lane F, queue #1 as published. No reorder: Lane B had posted no phase-d-slot-request.
 

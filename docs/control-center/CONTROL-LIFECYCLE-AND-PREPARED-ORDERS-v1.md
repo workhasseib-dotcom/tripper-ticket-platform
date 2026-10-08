@@ -1294,3 +1294,30 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 **Prepared:** CODEX-HANDOFF-T1-CAP-INF-v1.md, for the owner to relay. Codex can review now in parallel; acceptance still waits for TC-1.
 
 **W-RUNTIME packet revision list:** TC-2 page-cache purge for [th_transfer_intake_t1] pages; OPS RULE INF-1 superseded; PD-C5-1 full tooling in-slot on the final successor.
+
+## §60 — 2026-10-08T21:25Z: G4 successor and e2e harness frozen; Lane E pre-read received; G4 review pulled forward
+
+**Correction to the 21:20Z lane check (ctl-lane-check-20261008T212000Z).** Two freezes were posted around that check and were missed:
+- Lane V was reported RUNNING. It had in fact FROZEN the G4 successor at 21:20:18Z and is now IDLE.
+- Lane C was reported REQUIRES_ACTION. At 21:22:43Z its session is IDLE (review_ready). It froze the harness successor and posted a slot request at 21:17:33Z. Whether its earlier question was answered is not visible to the controller; that is not inferred.
+
+**Events:**
+- **t1-cap-inf-e2e-harness-frozen-20261008T211733Z** (Lane C, AGENT_DIRECT): harness successor 45fda029 (tree 8656ff45), parent 57c340f8.
+  - Tests only: 7 paths under travelhub-booking-status/tests/e2e/ (6 changed, 1 new: e2e-t1-cap-inf.php).
+  - Payload rows unchanged (28 4ebd9f6d, 29 c58606b1, T1Decision ab86d123).
+  - php -l clean; gitleaks clean; NOT yet executed.
+- **t1-cap-inf-e2e-slot-request-20261008T211733Z** (Lane C): next slot after Lane B; hold ≤ 45 min; fresh runtime on MariaDB 11.4.13. Queued #1 in TEST-SLOT-QUEUE.md.
+- **public-booking-v-g4-s2-capinf2-frozen-20261008T212018Z** (Lane V, AGENT_DIRECT): G4-S2-CAPINF-2.
+  - SHA a21f5f9f (tree 9188d207); code candidate f42f24f4; a21f5f9f adds documents only. Predecessor d7fa27b9 stays as history.
+  - Claimed done: infants field EMPTY + required (no pre-filled 0); T1Rules::normalize() applies the handler sanitizer before decide(); TC-4 priced = ACTIVE transfer reference (was hard-coded true, so a route with no active reference could preview AUTO_CONFIRMED while T1 seals REQUEST_ONLY); TC-5 full 25-key whitelist.
+  - Tests at the exact candidate green, with live-gate regression 13972/13972 (43 suites). Mutants 26/27; S21 claimed EQUIVALENT. G4 e2e NOT run.
+  - Copy gaps listed only: dedicated EN + AR INFANTS_MISSING wording; the INFANTS_NOT_CARRIED_ONLINE line is now unreachable.
+- **Lane E G4 pre-read of 43d0b067..d7fa27b9** (cross-session message, CONTROLLER_RECEIVED; LOCAL_ARTIFACT_EXISTS in the Lane E scratchpad; no dashboard event; NOT a verdict).
+  - Confirmed independently: d7fa27b9 pre-filled infants = 0, and the file's own comment claimed the opposite.
+  - Raised the TC-4 priced / active-reference question.
+  - Both are addressed by Lane V's claims at a21f5f9f; Lane E will verify them.
+
+**Order (run_once 21:26Z):**
+- trig_01BcA4aj4G7vrzCZfTFD6kea (Lane E): review d7fa27b9..a21f5f9f (cumulative 43d0b067..a21f5f9f) NOW, read-only. The probe is not frozen yet, so G4 goes ahead of the probe in the review order. Verify pre-read items 1–6; the G4 e2e stays as an open condition (slot queue #2).
+
+**Slot:** Lane B still holds it (to ~21:56Z). On Lane B's release, the slot goes to Lane C (#1).
