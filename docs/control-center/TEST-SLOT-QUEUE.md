@@ -1,4 +1,4 @@
-# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T06:51:32Z
+# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T07:17:48Z
 
 - **Rule.** One local test-server runtime at a time, on the lane machine.
   - A grant is a controller trigger order. A release is a lane event.
@@ -8,7 +8,7 @@
 
 | Holder | Task | Granted | Release state |
 |---|---|---|---|
-| Lane F | M14-C1 real-DB mutation run; PRODUCT f1abfd52, TEST b799c719 | trig_01FRcGz3H7P56Q57Zru1QXMb, created 2026-10-08T06:51:07Z, run_once 06:54:00Z (SCHEDULED; LANE_RECEIVED pending) | NOT RELEASED |
+| Lane E | Optional independent reproduction for the M14-C1 closure; Lane E may decline and release at once | trig_019R2Ao5R7nnHS2eJgYgbieU, created 2026-10-08T07:17:26Z, run_once 07:20:00Z (SCHEDULED) | NOT RELEASED |
 
 ## Queue (in order)
 
@@ -33,3 +33,15 @@
 | Lane V (G4 S2 e2e) | 03:48Z–04:34Z | 04:34:17Z | public-booking-v-slot-released-20261008T043417Z |
 | Lane E (M14 e2e) | 04:50Z–05:11Z | 05:11:57Z | booking-e-slot-released-20261008T051157Z |
 | Lane E (G4 S2 e2e) | 05:39Z–06:32:37Z | 06:32:37Z | booking-e-slot-released-20261008T063554Z |
+| Lane F (M14-C1) | 06:55Z–07:04Z | 07:04:37Z | ops-m14-c1-slot-released-20261008T070437Z |
+
+**Grant record, 2026-10-08T07:17:48Z.** The slot was granted to Lane E for an optional C1 reproduction.
+- Reason: no queued lane had posted a request. Lane B (#1) has not requested, and Lane C (#2) depends on M13.
+- If Lane B posts phase-d-slot-request-* while Lane E holds the slot, Lane B is next.
+
+## Concurrency observation (open)
+
+- **What was reported.** Lane F (ops-m14-c1-slot-released-20261008T070437Z) reports that local ports 3416 / 3417 / 3471 / 8426 / 8427 / 8471 are LISTENING, owned by other lanes, with no slot grant.
+- **Likely owners** (Lane B inventory, UNVERIFIED): eseats4 (Lane C) and esec1 (SEC-1); 3471 / 8471 UNKNOWN.
+- **Action.** A read-only identification is ordered to Lane B (trig_01YBd3KNETq9wPSqYEAt6BKt). Only an owning lane may stop its own server, after confirming it idle.
+- **Evidence validity.** No evidence from these processes is used for any acceptance.

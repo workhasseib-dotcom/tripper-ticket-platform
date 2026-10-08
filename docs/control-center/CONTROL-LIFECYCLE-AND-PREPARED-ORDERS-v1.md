@@ -334,3 +334,17 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 - contracts-e-review-dep-m14-20261008T063554Z: M14-C2 CLOSED, with condition DEP-C1 (merge order).
 
 **Grant:** Lane F, M14-C1. trig_01FRcGz3H7P56Q57Zru1QXMb, created 2026-10-08T06:51:07Z, run_once 06:54:00Z. TEST-SLOT-QUEUE.md is updated.
+
+## 17. M14-C1 run; slot → Lane E; concurrency observation (2026-10-08T07:17Z)
+
+**Results:**
+- ops-m14-c1-e2e-20261008T070437Z: all green.
+- ops-m14-c1-slot-released-20261008T070437Z.
+
+**Orders:**
+- **Lane E** — trig_019R2Ao5R7nnHS2eJgYgbieU, created 07:17:26Z, run_once 07:20:00Z.
+  - C1 explicit closure + M14 acceptance-list statement.
+  - Slot granted for an optional reproduction.
+- **Lane B** — trig_01YBd3KNETq9wPSqYEAt6BKt, created 07:17:26Z, run_once 07:20:00Z.
+  - Read-only identification of the listening servers on 3416 / 3417 / 3471 / 8426 / 8427 / 8471.
+  - Phase D status.
