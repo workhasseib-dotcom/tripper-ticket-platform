@@ -1,4 +1,4 @@
-# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T19:29:30Z
+# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T19:47:30Z
 
 - **Rule.** One local test-server runtime at a time, on the lane machine.
   - A grant is a controller trigger order. A release is a lane event.
@@ -8,7 +8,7 @@
 
 | Holder | Task | Granted | Release state |
 |---|---|---|---|
-| — | FREE since 19:26:41Z | — | next by request: Lane F M13-CAP-INF e2e on 11.4.13 (after its freeze); Lane B probe clone (after T1-CAP-INF); Lane C M04 / M13 handoff |
+| Lane B | PD-C5 Phase 3 test successor runs (branch step15/p3-test-c3, WIP c9e1888f, test files only): php -S fixture only, no DB; R1 fixed / R2 slow start-up / R3 mutant / R4 marker missing | trig_01Xm8KgcBnJZ532y2HBsFLcq, created 19:46:54Z, run_once 19:48:00Z (SCHEDULED); request phase3-test-c3-slot-request-20261008T194002Z; hold ≤ 25 min (~20:13Z) | NOT RELEASED |
 
 **Overrun note (RESOLVED at 11:58:33Z: result + release posted), 2026-10-08T11:26:06Z.** Lane B is past its 60–90 min estimate: about 108 min since the 09:40:00Z run_once.
 - **Evidence:** Lane B's session is RUNNING (updated 11:21:43Z). No ack, result or release event has been posted since the grant. LANE_RECEIVED is NOT VERIFIED.

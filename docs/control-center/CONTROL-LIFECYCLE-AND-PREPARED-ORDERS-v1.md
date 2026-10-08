@@ -1058,3 +1058,40 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 - Lane E noted that the monitor start time 19:04:09Z quoted by Lane B is not in the copied evidence. Unverified; it does not change the conclusion.
 
 **Order:** trig_018frndkFWNzn7NohCiAUTXH (Lane B) — the PD-C5 test successor (test files only; slot request before running; freeze once; Lane E review). Lower priority than the probe binding.
+
+## §51 — 2026-10-08T19:46Z: tick — COD v2 reviewed; M13-CAP-INF prepared; PD-C5 slot granted
+
+**Events (at > 19:25Z):**
+- **ops-m13-cap-inf-prepared-20261008T193600Z:** M13-CAP-INF 5c7bdc9d, PREPARED_NOT_FROZEN (branch ops/m13-cap-inf on immutable 5812b82a).
+  - Infant hold removed. InfantCount: a valid integer 0..60 is trusted, 0 included.
+  - NOT KNOWN (absent / null / unreadable / out of range) → REVIEW, and refused on every advancing path, including resolveIssue resume / CLOSE-as-COMPLETED and message().
+  - recordInfantCount is audited.
+  - No fractional weight in M13 / M14.
+  - Owner refinement in the Lane F chat (~19:20Z, REPORTED_BY_LANE): "Do not introduce a mandatory contract marker or a timestamp-based trust rule … Handle legacy bookings separately".
+  - Waits for Lane C's t1-zero-flow-report-* and the controller's legacy-scope confirmation.
+- **ops-cod-proposal-v2-20261008T193723Z:** v2 53fbd7b9 (doc sha c7c28928).
+  - Operations-only via ROLE_ONLY_ACTIONS.
+  - Finance role exists (RoleCatalog:20), but no in-system Finance approval exists today.
+  - Dispute + PENDING_RECONCILIATION marker, option (i).
+  - Correction to v1: recording IS customer-facing once comms is live.
+- **booking-e-review-cod-proposal-v2-20261008T194126Z:** WORKFLOW + PERMISSION both REVIEW_GO_CONDITIONAL.
+  - V2-A1 (HIGH): PAID consumers to block — refund cap, receipt document, finance facts.
+  - V2-A2: board exception on PENDING_RECONCILIATION.
+  - V2-A3: approve-correction must not close a dispute.
+  - V2-A4: open-dispute capability; who = OQ-11.
+  - V2-A5 / A6: as listed in the event.
+  - V2-B1 (architecture): a separate one-action commerce authorizer for payment.collection_correction.decide. It would be the first C-18 answer to commerce.
+  - V2-B2: maker-checker.
+  - V2-B3: separate contracts commits.
+  - V2-B4: as listed in the event.
+  - New owner questions OQ-10 / OQ-11 / OQ-12.
+- **phase3-test-c3-slot-request-20261008T194002Z:** PD-C5 built on step15/p3-test-c3 (WIP c9e1888f; test files only).
+  - A test-side in-flight marker in the fixture router; a bounded ≤ 10 s wait; a loud failure on timeout.
+  - Slot requested for 4 runs (~20 min).
+- **booking-e-judgment-phase-d-tooling-20261008T193247Z:** already recorded (§50).
+
+**Orders:**
+- trig_01Xm8KgcBnJZ532y2HBsFLcq (Lane B): slot grant 19:48Z for the PD-C5 runs, ≤ 25 min.
+- trig_01BELTKYXq16WNag2pNbSjas (Lane F): fold the V2 conditions into a v3 addendum (doc). No COD WRITE until the owner answers OQ-10 / OQ-11.
+
+**Pending:** Lane C t1-zero-flow-report-*, ordered 19:21Z, not yet posted. Lane C session RUNNING.
