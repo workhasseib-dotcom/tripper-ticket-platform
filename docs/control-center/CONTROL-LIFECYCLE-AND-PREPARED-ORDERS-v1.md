@@ -1347,3 +1347,27 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 - trig_018CqzG5SiWTMd7Y8qAqkt1d (Lane V, run_once 21:34Z): G4-S2-CAPINF-3 successor with only G4-C2 (stub-reader test that kills LE-8) and G4-C3 (content-bound asset version plus a guard test). Folded in before the G4 e2e, so the e2e runs on the final candidate. Freeze, then STOP for the Lane E delta review; no slot request.
 
 **Awareness (owner-managed communications session, no dispatch):** proposals A–E documented; holding for the Codex verdict and owner calls on B, D and E.
+
+## §62 — 2026-10-08T21:36Z: tick — probe FROZEN; Lane C e2e re-run started
+
+The stored tick prompt (trig_01XajJAppRqHT2uJnQhvNP9B) describes an older slot state. The authoritative state is TEST-SLOT-QUEUE.md. Event window: at > 21:22Z (overlap ≥ 10 min).
+
+**Events:**
+- **infant-probe-frozen-20261008T213014Z** (Lane B, AGENT_DIRECT): the infant probe is FROZEN at 45f68289d8844f813362f93b0c70ea9aa2f87fc3.
+  - Tree 7775cf03; branch step15/infant-probe; review unit 10ee79e2..45f68289 (7 commits; tooling only).
+  - Bound to 57c340f8 through T1Decision::decide() (rows ab86d123 / 4ebd9f6d / c58606b1); no parallel pipeline claimed.
+  - Unit 117/0. In-slot run 2 PASS (see §61).
+  - gitleaks: 1 finding claimed FALSE POSITIVE (a synthetic postmeta key name). Lane E to confirm.
+  - Freeze record d9121b7d; SUMS 317279f2; Codex handoff note 8fb4e2d1, local to Lane B, for the owner to relay.
+  - Open (not probe conditions): PD-C5-1 full tooling-unit on the FINAL Phase D successor; GO packet v1.2 re-issue after T1-CAP-INF acceptance.
+- **t1-cap-inf-e2e-rerun-started-20261008T213400Z** (Lane C, AGENT_DIRECT): LANE_RECEIVED + STARTED under grant trig_011GrodXg5ziA4TGCWCgH178.
+  - Preflight at 21:33:29Z: 0 server processes.
+  - Fresh runtime D:/ecapinf2 (MariaDB 11.4.13).
+  - Product 57c340f8 unchanged (0 paths outside tests/e2e vs 45fda029). Hold to ~22:20Z.
+
+**Orders:**
+- trig_01NSpTpxfWNfd8unURdMDfKp (Lane E, run_once 21:39Z): read-only review of the probe 45f68289, 7 checks including the gitleaks false positive and a fresh-clone unit re-run.
+
+**Frozen-candidate list extended:** a21f5f9f (G4-S2-CAPINF-2), 45fda029 (e2e harness), 45f68289 (infant probe). All are do-not-touch.
+
+**Tick re-armed:** trig_01XajJAppRqHT2uJnQhvNP9B run_once 22:00Z.
