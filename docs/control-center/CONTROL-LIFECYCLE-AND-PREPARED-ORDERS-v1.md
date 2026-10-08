@@ -1582,3 +1582,17 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
   - trig_01Jwf2cVyi7ZrzqeP1wUmn8Q (Lane V): the writer record reports only existing execution records; ABSENT otherwise; a present-time process check is labelled as such; no PII / tokens.
 - Dashboard at 23:02:51Z: no Lane E / Lane V event yet since the 23:02Z orders.
 - **Next:** on Lane E's classification event, the controller returns the failure matrix and the smallest justified next step to the owner.
+
+## §71 — 2026-10-08T23:15Z: Lane E transport + classification received; failure matrix; comms report received
+
+- **g4-capinf3-e2e-evidence-transport-20261008T230738Z** and **booking-e-review-g4-capinf3-e2e-failed-run-20261008T230933Z** (Lane E): CONTROLLER_RECEIVED. Matrix and next step: G4-E2E-FAILED-RUN-MATRIX-v1.md.
+  - 47 failed assertions + 1 harness fatal: ALL HARNESS. 0 product / environment / undetermined.
+  - G4-C1 OPEN. The run is preserved.
+  - Sanitization: the scan found only benign hits. One DB error-log file name containing the host name is WITHHELD (kind: hostname). No customer data (synthetic only).
+  - Historical records: the DB shutdown is proven (mysqld.log 22:51:44Z). Web stop, slot release, preflight and grant id are ABSENT, not reconstructed.
+- **Lane V:** no writer-record event posted (latest Lane V event = 21:40:40Z freeze). Session summary claims a local writer record v2: LOCAL_FILES_PRESENT at most.
+- **Slot:** current process checks show 0 servers (Codex; Lane E). The historical release is ABSENT. No new grant until the successor is frozen and reviewed.
+- **codex-report-transport-comms-20261008T231009Z** (Lane E, transport only): CONTROLLER_RECEIVED. CUSTOMER-COMMS-S1-9ba809d0/INDEPENDENT-REVIEW.md, sha256 318a712a…bbe4d, 11259 bytes, clean.
+  - Verdict REVIEW_STOP for 9ba809d0, NOT_ACCEPTED; S1-01 (P1, snapshot digest omits visible service / trip facts), S1-02, S1-03.
+  - The owner-managed session's own summary (23:08Z) says "S1 fixes done, 133/133; awaiting Codex verdict". Awareness only; no dispatch.
+- **Next step:** NOT ordered. Returned to the owner as requested (smallest justified next step in the matrix file).
