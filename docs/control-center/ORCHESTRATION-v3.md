@@ -533,3 +533,27 @@ OPEN OWNER QUESTIONS: none.
   fires 01:18Z). Asked for the result or WAITING_OWNER_ACTION, with read-only steps only and no security-control change.
 - Lane B: RUNNING (Phase D preparation).
 - Next tick: 01:38Z.
+
+## 42. Seats review result; SSH check waiting on the owner (~01:29Z)
+
+- booking-e-review-seats-20261008T012220Z = REVIEW_GO_CONDITIONAL on e5deb884. 0 blocking findings, 2 medium, 3 low. The owner's
+  14-point checklist: 12 PASS, 2 FAIL.
+  - #7: M1, an array-valued typed seat field becomes 0 instead of INVALID.
+  - #12: L1, the TYPED_DRIVER_SEAT_PROJECTION token is missing.
+  - Phase D may NOT reconcile on e5deb884.
+- SEATS-OQ-1: the rule prices generic engine REST / widget child seats from W-RUNTIME, before the gate
+  LEGACY-GENERIC-SEAT-NOT-AUTHORITATIVE.
+  The controller applies default B under the existing owner rule (legacy generic seat input is never authoritative): the rule
+  prices only T1-originated typed requests, and the engine stays untouched. A (risk acceptance) and C (widget change) remain open
+  to the owner as an override.
+- Dispatched 01:29Z (all fire 01:32Z):
+  - Lane C: SEATS-S1 (M1 + L1 + OQ-1 B + L3 note). trig_01SXPyAAn62mGiUKvvnfd8dg.
+  - Lane E: SEC1 remediation-pack review. trig_01DF1bxjCUBQBgvUpxx95EeJ.
+  - Lane B: Phase D pins SEATS-S1; L3 goes into the runbook; status event requested (its session said "S4 staged for Lane E
+    review", but no event was posted). trig_01Ei1EbPQN5iW3mt5Tw4gHj4.
+- sec1-ssh-access-check-20261008T011858Z = WAITING_OWNER_ACTION.
+  - Nothing was inspected. The owner stopped the lane's cPanel navigation at ~00:19Z.
+  - Signals are consistent with rate-based SSH protection (UNVERIFIED).
+  - The owner can view cPanel / WHM security pages read-only (no unblock), or give a fresh GO in the SEC-1 chat for read-only viewing.
+  - Local F02 deletion is still PENDING: LOCAL-01 / LOCAL-02 17 / 17 present at 01:18:58Z.
+- Lane F: blocked on B2 owner inputs (LIVE-2 Q8). Lane V: disconnected (computer unreachable since 22:17Z).
