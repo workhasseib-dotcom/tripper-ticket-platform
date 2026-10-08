@@ -786,3 +786,36 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 - G02: unchanged at ACCEPTED_WITH_CONDITIONS. The tooling-unit evidence is to be re-run in-slot.
 - G04: pin PENDING; packet v1.2 not reviewed.
 - G17: the interim rule is decided, but its implementation is NOT accepted.
+
+## §41 — 2026-10-08T18:28Z: Lane E independently reproduces the Codex STOP on 85482f5f
+
+**Source:** Lane E message plus booking-e-review-t1-inf-ro-20261008T182156Z (v2). REVIEW_STOP; read-only, no server.
+
+**T1INF-B1 (blocking) reproduced at unit level on the candidate's own code:**
+- infants key absent → AUTO_CONFIRMED;
+- '' → AUTO_CONFIRMED;
+- infants[]=1 → the handler maps it to '' → AUTO_CONFIRMED;
+- '0' → AUTO;
+- '1' → REQUEST_ONLY.
+
+**Exposure (Lane E):**
+- submissions after W-RUNTIME from pages loaded before the deploy (the old form has no infants field);
+- clients or handoffs that omit the field;
+- crafted requests.
+
+**Confirmed sound:**
+- 17 paths; SUMS 16/16; suites 59 / 40 / 13; regression 13,967.
+- Lane E equivalence 648/648; mutants 19/19; gitleaks clean.
+- 5 admin-post handlers, no REST / AJAX; one rule.
+- Booking-status hold paths read correctly.
+
+**Successor items:**
+- M1: the role-override mutant survives; an admin-user behavioural test is needed.
+- M2: the Store API checkout-guard skip survives.
+- L1: malformed input gives a form error today. The successor routes it to REQUEST_ONLY, per the owner grouping "unknown / malformed → REQUEST_ONLY". Any alternative is to be posed as an open owner question.
+- L2: pre-A2 absent = never asked, not zero. State it in the pack.
+- L3: PermitWorkflow::requestJson() fails open when the order meta is unreadable. Make it fail closed.
+
+**Controller:** trig_019UFfuQXXErpBBnpuS83f65 (Lane C, run_once 18:29:00Z) is a supplement to the successor order: close B1 at the handler, plus M1, M2, L1, L2 and L3, with a Codex handoff mapping.
+
+**Two independent reviewers (Codex, Lane E) agree:** 85482f5f is NOT_ACCEPTED. Pins PENDING.
