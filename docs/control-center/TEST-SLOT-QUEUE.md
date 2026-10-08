@@ -55,6 +55,12 @@
   - The new grant covers target-independent runs only: (A) 10ee79e2 tooling-unit re-run (per booking-e-outofslot-impact-20261008T181210Z) and (B) the epd13 baseline.
   - The probe clone test and the probe-branch tooling-unit are re-requested after the corrected successor's freeze.
 
+**Overrun notice (Lane B, posted 18:54:16Z, before the 19:20Z hold).** infant-probe-slot-eta-20261008T185416Z:
+- (A) the 10ee79e2 tooling-unit has run since 18:22:41Z in a new detached worktree, with 0 FAIL so far. Its ETA is ~19:10–19:15Z.
+- (B) the epd13 baseline follows, ~10 min.
+- Release ETA ~19:30Z. Accepted; the slot is not revoked.
+- Next on request: the Lane B probe clone test (after T1-CAP-INF), the Lane F M13-CAP-INF e2e (after its freeze), the Lane C M04 / M13 handoff.
+
 **OUT-OF-SLOT DISCLOSURE (Lane B, infant-probe-slot-request-20261008T180100Z).** tooling-unit ran with a local php -S fixture WITHOUT a slot grant:
 - ~04:40–05:09Z, overlapping Lane E's granted M14 e2e (04:50–05:11Z);
 - ~12:33–13:00Z (Phase D freeze; the slot was free but not granted).

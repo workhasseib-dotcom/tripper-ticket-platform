@@ -897,3 +897,43 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 **Pins:** Phase D successor / W-RUNTIME pins PENDING. W-RUNTIME packet v1.2 (OPS RULE INF-1) must be revised later.
 
 **Controller interpretation (flagged):** the W-RUNTIME POST-CHECK probe expectation "infants ≥ 1 → REQUEST_ONLY" is superseded. The read-only and no-mutation requirements stand.
+
+## §44 — 2026-10-08T18:57Z: lane check after the owner clarification
+
+**Events (at > 18:28Z, overlap kept):**
+- **t1-inf-ro-frozen-20261008T184511Z** (52835ec2, tree 6d7376b0; 18:45:12Z).
+  - Frozen under trig_01QVMdSXKR3PfuaAG37uaqxe BEFORE the owner clarification.
+  - Tests: boundary 57/57, admin 17/17, checkout 16/16; mutants 35/35; L3 PermitWorkflow ee097454.
+  - HISTORY. It is not a review target, per the HOLD (t1-inf-ro-hold-received-20261008T185354Z, LANE_RECEIVED).
+- **t1-capacity-inventory-20261008T185534Z** (doc sha b04f87ba…, read-only).
+  - The owner's capacity model ALREADY exists as the A2 rule TransferIntakeValidation::capacity() lines 194–221:
+    - a positions guard: adults + children + infantSeats; lap infants count 0;
+    - a weighted guard: infant 0.25 for Sedan / Comfort.
+  - Capacity is per A1 vehicle category, plus live _thte_pax_capacity, plus the Red Sea zone. NO per-route table exists.
+  - The T1 form pre-fills infants="0".
+  - Missing → form error: option H (T1 handler only) recommended.
+- **public-booking-v-g4-s2-inf-prepared-20261008T185255Z** (232ddd9d, NOT frozen).
+  - F5 / F2 were prepared under the OLD rule (an unknown count is omitted → REQUEST_ONLY). This is superseded by trig_01NpM2J7rZn5S6PjTCsWkNAt / trig_01DCVcKh9KgupTfs9wJqhVqN: missing → correction.
+- **infant-probe-slot-eta-20261008T185416Z.**
+  - (A) The 10ee79e2 tooling-unit is re-running in-slot in a new detached worktree: started 18:22:41Z, 0 FAIL by 18:54Z.
+  - (B) follows after (A). The slot release ETA is ~19:30Z: an overrun of ~10 min, announced before 19:20Z as ordered.
+- **ops-e-review-m13-20261008T185530Z: REVIEW_STOP on 5812b82a** (2 blocking, 2 medium, 5 low).
+  - B1 / B2: openIssue / resolveIssue / message() move a held job without the infant check.
+  - M13-M1: upstream LineComposer.php:101 and QuoteLineBookingAdapter.php:72 cast (int)(infants ?? 0).
+  - D22 is confirmed pre-existing (OperationsScopedAuthorizer.php:58).
+
+**Controller orders (run_once 18:59Z):**
+- trig_0169erRwrJmGZMaww3tsGtpF (Lane C), T1-CAP-INF choices:
+  - option H;
+  - the infants field becomes EMPTY by default and required; the pre-filled 0 is removed;
+  - the existing A2 capacity rule is kept exactly, including the 0.25 weighted guard (surfaced to the owner as information);
+  - no per-route table is created;
+  - every downstream `?? 0` cast is inventoried and fixed or proven (M13-M1).
+- trig_01JPDCuPEhCPj7nxnjsBkP7R (Lane F), M13-CAP-INF:
+  - the unknown-count gate must hold on EVERY state path (the lesson of B1 / B2), including the issue workflow and message();
+  - an explicit count must be told apart from a 0 produced by a cast;
+  - L1 / L2 tests are replaced to fit the new rule.
+
+**Gate effect:** G07 — M13 5812b82a REVIEW_STOP (Lane E); successor M13-CAP-INF ordered. G17 — T1-CAP-INF in progress.
+
+**Not ours:** a session "Travel Hub customer communications design" (bridge; started 18:15Z) is running. The controller did not dispatch it and has given it no orders.
