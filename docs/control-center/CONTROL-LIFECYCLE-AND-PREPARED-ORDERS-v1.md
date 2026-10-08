@@ -1027,3 +1027,21 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 - trig_01XXr4VnWZQ8jWVirn3nEavH (Lane F): no blanket zero correction; the legacy-zero piece stays isolated; no freeze until the legacy scope is confirmed.
 
 **Correction to the controller's own record:** at 19:16Z, trig_01AP2haAqXTQgU3bRduSNmoT asked Lane C to choose a marker / version mechanism. The owner directive puts the flow inspection and the existing-contract question first. That earlier instruction is now superseded.
+
+## §49 — 2026-10-08T19:29Z: lane check — Phase D p3-v3 root cause; slot free
+
+- **phase-d-p3v3-rerun-20261008T192643Z:** targeted in-slot re-runs of p3-v3-gates.sh on 10ee79e2: 150/150 twice (19:21–19:23:47Z, 19:24–19:26:30Z).
+  - Machine load was recorded first. Lane B waited for another lane's CLI run to finish before starting.
+  - Classification: (a) TEST-TIMING DEFECT.
+    - p3-v3-gates.sh:224-227 waits a fixed 'sleep 2'. Under load, the monitor's first heartbeat (lib-phase3.sh:345-367) came 3 s late, so the stop arrived before any request. The monitor correctly exited within the bound, and the C3 check (which expects an escalation) failed.
+    - Product behaviour was correct.
+  - Evidence SHA256SUMS 13d50e3b.
+- **phase-d-slot-released-20261008T192643Z:** released 19:26:41Z; 0 listeners; data kept. **The slot is FREE.**
+- **Order:** trig_018jyRcCCz65QsxzpPQPrUkV (Lane E, 19:31Z) — judge whether G02 evidence is acceptable with the known test-timing defect, or whether a Phase 3 test successor is needed.
+- **Lanes:**
+  - Lane C RUNNING: t1-zero-flow-report pending.
+  - Lane F RUNNING: M13-CAP-INF build + COD v2.
+  - Lane V IDLE: waits for T1-CAP-INF.
+  - Lane B IDLE.
+  - Lane E IDLE: the order above, then COD v2.
+  - SEC-1 HOLD.
