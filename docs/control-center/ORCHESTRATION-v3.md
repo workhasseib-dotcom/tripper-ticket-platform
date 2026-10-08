@@ -575,3 +575,23 @@ OPEN OWNER QUESTIONS: none.
 - New M13 and FORM / G4 lanes: the orders are ready in LANE-BOOTSTRAP-M13-FORM-v1.md. They need Remote Control sessions on the
   owner's machine (the controller can create only cloud sessions, which cannot reach the platform code).
   - Fallbacks: Lane F takes M13 after M14; Lane B takes FORM-EQ after Phase D.
+
+## 44. Phase D status + SEC1 pack review received (~01:42Z)
+
+- release-phase-d-status-20261008T013357Z: preparation on A3 (WIP, not frozen).
+  - Payload: 27 rows re-pinned from git blobs.
+  - step15 pins plus new read-only commands (seat-fee, f01-caps, db-version).
+  - I-B sole-answerer guard; W0 / W2 preflight assertions; SEATS-L3 switch-over handling; doc 17 draft.
+  - The "S4" in its session summary was the already-adopted G5 docs (nothing is awaiting review).
+  - The only freeze dependency is SEATS-S1.
+  - Answered at 01:41Z (trig_018p8d9MduxKtyozCCLYg1PD): #105 is committed by Lane B as ONE contracts-only commit on the reviewed
+    SEATS-S1; condition 10 stays outside Phase D; the MariaDB 11.4.12 lineage rerun is accepted.
+- sec1-e-review-remediation-20261008T013516Z:
+  - P-F01 REVIEW_GO_CONDITIONAL (F01-C1 / C2 wording); no customer impact found.
+  - W-SEC1-CONFIG-1 NOT READY: F04 / F11 need exact scripted steps (CFG-C1..C3), then a delta review.
+  - P-F03 plan GO_CONDITIONAL, with HARD gate F03-C1: the /team/ internal-login redirect may block the Two Factor validate_2fa flow;
+    a fixture rehearsal is required, and a minimal internal-login successor if it is blocked.
+  - Triage agreed: F04–F13 are not blockers. F14 must complete before PUBLIC ON. F07 inventory is recommended before ON
+    (non-blocking).
+  - Queued to SEC-1 after the SSH check and F14 (trig_01XZYabRsy43rmogPyZenv1x): the CONFIG-1 exact script and the F03 build +
+    rehearsal. The security team chooses the plugin (default Two Factor).
