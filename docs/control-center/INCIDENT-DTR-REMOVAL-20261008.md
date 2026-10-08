@@ -1,6 +1,6 @@
 # INCIDENT — unauthorized removal of D:/tr on the lane machine (2026-10-08)
 
-Status: OPEN — ACTOR UNKNOWN. Recorded by the controller (Travel OS). No Production impact.
+Status: OPEN — VERIFICATION PENDING; ACTOR NOT ATTRIBUTED (see owner statement, 2026-10-08T04:06:26Z). Recorded by the controller (Travel OS). No Production impact.
 
 ## Facts (source: Lane B event machine-capacity-inventory-20261008T033326Z, AGENT_DIRECT)
 
@@ -51,3 +51,20 @@ Status: OPEN — ACTOR UNKNOWN. Recorded by the controller (Travel OS). No Produ
 | Lane C | booking-c-m04-overlap-20261008T035124Z | NO | zero tool calls 02:47:14Z–03:31:56Z |
 | Lane V | pending | — | ordered 2026-10-08T03:45:09Z |
 | Owner | pending | — | asked 2026-10-08T03:47Z |
+
+## Owner statement (OWNER-DECISIONS-NEXT-GATE-CONTROL-v1 §2, received about 2026-10-08T04:06:26Z)
+
+- **What the owner wrote.** "I confirm that I personally removed D:\tr. Do not attribute that deletion to any lane." The same section also
+  says: "Do not attribute the deletion to any lane or to me without evidence. I will separately confirm whether I personally removed D:\tr."
+- **Controller record.**
+  - OWNER_STATEMENT_RECEIVED. The owner will confirm separately.
+  - The deletion is attributed to NO lane.
+  - The lane attestations above stay in the historical record. They are not attributions.
+  - The incident is not closed as OWNER_ACTION until the owner's separate confirmation arrives.
+- **Verification ordered** (read-only) to Lane B, trig_01CtgyCVhxb5y3NzVFuBP7ng, run_once 04:08:00Z. Expected event
+  machine-dtr-verification-*, covering:
+  - whether D:\tr exists;
+  - the exact missing paths;
+  - the effect on frozen candidates, unique evidence, rollback data, active worktrees, fixtures and current dependencies;
+  - the retained copies and their integrity.
+- **Rules.** No further deletion is authorized. Nothing is restored without an order.

@@ -209,3 +209,30 @@ Prepared for Travel OS execution.
 - Lane V ran its D:/eg4s2 e2e at 03:36–03:38Z.
 
 The two overlapped each other. Lane E's runs had ended by 03:30:39Z. Lane V's run is INVALID. Whether Lane F's M14 e2e must be reproduced under the slot is Lane E's call.
+
+## 10. Owner decisions / next-gate control (2026-10-08T04:04Z) — orders SENT → SCHEDULED
+
+All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
+
+| Lane | Trigger | run_once | Order |
+|---|---|---|---|
+| B | trig_01CtgyCVhxb5y3NzVFuBP7ng | 04:08:00Z | MariaDB 11.4.13 download (owner APPROVED, local rehearsal only; dual-hash verify; isolated; no PATH / service); D:\tr read-only verification |
+| F | trig_019CH2VzdiJ7SvnUddJB1EzW | 04:08:00Z | M14 e2e INVALID (owner §10) → re-run under the slot; owner acceptance list; M13 continues policy-neutral |
+| V | trig_01PkV6mWW9ivxVprTaVeFCsk | 04:08:00Z | G4 UNACCEPTED (owner list); ONE fresh e2e under the slot; Arabic copy draft for owner review |
+| E | trig_01HVeGib1kCsSrJC8hW6xVCX | 04:08:00Z | No M14 verdict on the invalid e2e; owner acceptance lists |
+| SEC-1 | trig_01Bsyz7oCrGBDV1N4misp4Y2 | 04:12:00Z | Verify the two GO packets against local artifacts; read-only; NO execution |
+
+**Slot queue:**
+1. Lane V (holder).
+2. Lane B — MariaDB 11.4.13 rehearsal, owner-approved.
+3. Lane F — M14 e2e re-run.
+4. Lane E — reproduction, if requested.
+5. Lane C — M04 e2e.
+6. Lane F — M13 e2e.
+
+**Evidence validity (owner §10):**
+- The concurrency rule is active from about 2026-10-08T03:25Z.
+- Runs made without the slot after that time are INVALID as acceptance evidence:
+  - Lane F D:/em14c, about 03:30–03:40Z;
+  - Lane V D:/eg4s2, 03:36–03:38Z.
+- Lane E's SEATS-S1 runs were made as the designated slot holder and remain valid.
