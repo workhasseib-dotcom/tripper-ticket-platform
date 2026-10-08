@@ -1,4 +1,4 @@
-# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T22:02:00Z
+# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T22:12:00Z
 
 - **Rule.** One local test-server runtime at a time, on the lane machine.
   - A grant is a controller trigger order. A release is a lane event.
@@ -8,7 +8,7 @@
 
 | Holder | Task | Granted | Release state |
 |---|---|---|---|
-| — (FREE since 21:56:43Z) | — | Last holder Lane C (grant trig_011GrodXg5ziA4TGCWCgH178), released t1-cap-inf-e2e-rerun-slot-released-20261008T215830Z | RELEASED |
+| Lane V | G4 e2e (Lane E G4-C1) at G4-S2-CAPINF-3 69060ef5 (code bd40ebca) on T1-CAP-INF 57c340f8, new runtime, MariaDB 11.4.13 | trig_01UfBGNmUVaKc7egDfHz8J11, created 22:11:23Z, run_once 22:14:00Z (SCHEDULED); hold ≤ 60 min (~23:15Z) | NOT RELEASED |
 
 **Overrun note (RESOLVED at 11:58:33Z: result + release posted), 2026-10-08T11:26:06Z.** Lane B is past its 60–90 min estimate: about 108 min since the 09:40:00Z run_once.
 - **Evidence:** Lane B's session is RUNNING (updated 11:21:43Z). No ack, result or release event has been posted since the grant. LANE_RECEIVED is NOT VERIFIED.
@@ -20,9 +20,8 @@
 
 | # | Lane | Task | Request evidence | Readiness |
 |---|---|---|---|---|
-| 1 | Lane V | G4 e2e (Lane E G4-C1) at G4-S2-CAPINF-3 69060ef5 (code bd40ebca; FROZEN 21:40:40Z) | none needed — controller grants after Lane E's delta review (trig_016hAbgmyFthpMUtiNzWLPbK) | waiting on the delta review |
-| 2 | Lane F | M13-CAP-INF e2e on 11.4.13 | none yet | M13-CAP-INF not frozen (waits for the owner's legacy-scope decision) |
-| 3 | Lane C | M04 / M13 typed handoff e2e (G06) | none yet | depends on M13 |
+| 1 | Lane F | M13-CAP-INF e2e on 11.4.13 | none yet | M13-CAP-INF not frozen (waits for the owner's legacy-scope decision) |
+| 2 | Lane C | M04 / M13 typed handoff e2e (G06) | none yet | depends on M13 |
 
 Queue refresh 2026-10-08T21:25:00Z: the old rows (M04 / M13, M13 e2e) moved down; current requests above.
 
@@ -136,3 +135,5 @@ All three runtimes were confirmed idle, and only their processes were stopped. E
 - GRANTED to Lane C, queue head (request posted 21:17:33Z): trig_011GrodXg5ziA4TGCWCgH178, run_once 21:33:00Z.
 
 **Release record, 2026-10-08T22:02:00Z.** Lane C RELEASED; held 21:33Z–21:57Z, within the ~22:20Z grant. Stop proof at 21:56:43Z: clean MariaDB shutdown, php -S stopped, 0 listeners and 0 server processes. D:/ecapinf2 and D:/ecapinf kept. The slot is FREE. Queue head (Lane V, G4 e2e) is granted after Lane E's delta review. Nobody else holds or has requested the slot.
+
+**Grant record, 2026-10-08T22:12:00Z.** Granted to Lane V (the queue head) after Lane E's delta review booking-e-review-g4-s2-capinf3-20261008T221030Z (REVIEW_GO_CONDITIONAL; G4-C1 remaining). The slot had been free since 21:56:43Z.

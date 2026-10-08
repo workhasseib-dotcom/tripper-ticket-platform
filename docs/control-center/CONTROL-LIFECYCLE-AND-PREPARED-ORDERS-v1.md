@@ -1417,3 +1417,31 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 **Probe Codex note:** CODEX-REVIEW-HANDOFF.md (8fb4e2d1) is LOCAL_ARTIFACT_EXISTS on the Lane B machine, for the owner to relay together with T1-CAP-INF.
 
 **Frozen-candidate list extended:** 69060ef5, bd40ebca. **Tick re-armed:** 22:25Z.
+
+## §64 — 2026-10-08T22:12Z: TC-1 CLOSED; G4-CAPINF-3 reviewed; slot to Lane V
+
+**Events** (EVENT_POSTED, and also received as a cross-session message → CONTROLLER_RECEIVED):
+- **booking-e-review-t1-cap-inf-tc1-20261008T220930Z** (Lane E): **TC-1 CLOSED** for T1-CAP-INF 57c340f8. Verified from the evidence files:
+  - OUTPUT-SHA256SUMS 6f864f48, 23/23 OK; suite outputs 166/166 + legacy 2/2.
+  - Runtime hashes = pins; upgrade mismatches 0; #457 fp s0 = s1 = s2.
+  - Harness 45fda029: 7 files, tests only, NOT weakened. It only ADDs explicit infants; A2-4 is re-expected per the owner rule, with 3 new over-limit checks.
+  - Absent sealed key = explicit 0 is CONSISTENT with the A2 sealing contract (TIV seals only ≥ 1; the handler refuses a missing count first). It is a verified zero on the NEW sealed-T1 path ONLY. TransferQuoteRequest:77 still fabricates 0 on non-T1 paths (TC-3), and pre-fix sealed lines (L1) stay indistinguishable.
+  - LOW: the Ops projection consumer was invoked directly from the harness, not through the async outbox / cron.
+  - **Remaining T1-CAP-INF conditions:**
+    - TC-2 OPEN: page-cache purge; W-RUNTIME revision list.
+    - TC-3 OPEN: ENTRY-ZERO-1 not started; M13-CAP-INF must not trust a non-T1 integer 0.
+    - TC-4 / TC-5: addressed at unit level; runtime proof = G4-C1.
+  - T1-CAP-INF stays REVIEW_GO_CONDITIONAL. NOT acceptance.
+- **booking-e-review-g4-s2-capinf3-20261008T221030Z** (Lane E): **REVIEW_GO_CONDITIONAL** on 69060ef5.
+  - The delta is one source file (Plugin.php assetVersion) plus tests and the mutation runner.
+  - G4-C2 CLOSED: LE-8 killed with the real reader class and the default closure.
+  - G4-C3 CLOSED: 3 independent asset-version mutants killed.
+  - Suites re-run; runner re-run 29/30 (S21 equivalent).
+  - Remaining: G4-C1 e2e (BLOCKING), now also checking the served ?ver=.
+  - LOW: the stylesheet still has the fixed '0.2.0-g4' version.
+  - Deploy carry: TC-2 purge, a CDN purge / bypass for public-transfer.js, TC-3, copy gaps.
+
+**Order:**
+- trig_01UfBGNmUVaKc7egDfHz8J11 (Lane V, run_once 22:14Z): SLOT GRANT for the G4 e2e at 69060ef5. Hold ≤ 60 min. The six G4-C1 proofs over real HTTP, plus the existing G4 e2e suites. Report defects, do not fix in the grant.
+
+**Owner-facing:** T1-CAP-INF 57c340f8 has passed Lane E review with TC-1 closed. The Codex review via the owner is the remaining independent step. TC-3 (ENTRY-ZERO-1) is an owner decision and is open.
