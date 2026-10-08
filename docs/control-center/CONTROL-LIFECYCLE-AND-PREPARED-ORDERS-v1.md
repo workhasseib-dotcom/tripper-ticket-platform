@@ -557,3 +557,19 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 | Lane V | trig_01V1nw26drb3TWDHcyJW9pYg | status; awaiting the owner copy choices, INFANT-RESTRAINT-1 and PD-OQ1 |
 
 - **Lane B** already holds the PD-C3 order trig_0168szLnV7bAjfo6mbscUiyw. No duplicate was sent.
+
+## 30. Lane message delivery and acks (2026-10-08T17:06:52Z)
+
+- **Delivery:** all 5 orders from §29 were delivered (last_run SUCCEEDED):
+  - Lane F 17:03:54Z;
+  - Lane E 17:03:58Z;
+  - SEC-1 17:04:01Z;
+  - Lane V 17:04:01Z;
+  - Lane C 17:04:05Z.
+- **Acks:**
+  - contracts-merge-ack-20261008T170200Z (Lane B, PD-C3): LANE_RECEIVED. Suites are pure PHP, so no slot is needed.
+  - sec1-hold-ack-20261008T170420Z (SEC-1): HOLD acknowledged.
+- **sec1-owner-gap-acceptance-20261008T171000Z** (SEC-1, RELAYED_STILL_ON_HOLD) relays an owner statement typed in the SEC-1 chat: "I accept the G1 and G2 gap handling".
+  - **Timestamp anomaly:** its "at" (17:10:00Z) is later than the controller clock at reading time (about 17:06Z). Recorded as is.
+- **Lock state:** production_lock NOT set. The owner's GO and the gap acceptance are lane-relayed, not stated in the controller chat. The controller requires both in the controller chat (§28).
+- The owner repeated "send msgs to lanes" at about 17:06Z. No duplicate messages were sent: all lanes have received their current messages.
