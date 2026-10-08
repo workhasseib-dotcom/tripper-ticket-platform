@@ -1190,3 +1190,61 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 - trig_016wSEieh8CLUkCPR1BjMcu9 (Lane B): PD-C5-1 / owner requirement — the full tooling suite in-slot on the FINAL successor.
 
 **Next executable gate:** the T1-CAP-INF final coherent freeze → Lane E → Codex (owner relay).
+
+## §57 — 2026-10-08T20:29–20:33Z: Lane C delivered; T1-CAP-INF FROZEN 57c340f8
+
+**Events received (EVENT_POSTED + CONTROLLER_RECEIVED):**
+- **t1-cap-inf-blocked-20261008T202000Z** (= event-blocked.json, sha 624a2c20).
+  - Refusals R-1 and R-3: writes to row 28 TIV, refused by the Claude Code auto-mode classifier ([Modify Shared Resources] / [Auto-Mode Bypass]).
+  - Refusal R-2: dashboard access, also refused by the auto-mode classifier.
+  - All three were cleared by the Lane C session user in the Lane C chat at ~20:05Z. No bypass was attempted.
+- **t1-zero-flow-report-20261008T202000Z** (sha f55c3ebf).
+  - Contract answer: ONLY-IF. party.v1 already requires infants int 0..99, so no new field is needed. A post-fix 0 is real only if EVERY writer refuses a missing count.
+  - T1 is fixed. Still open:
+    - F-G4: Lane V.
+    - F-C2: TransferQuoteRequest.php:77.
+    - F-C4: RestServer.php:70.
+    - F-B2: GenericChannelPayloadParser.php:61.
+    - F-B3: QuoteLineBookingAdapter.php:72.
+  - Recommendation: freeze T1 rows only; F-G4 to Lane V; F-C2 / C4 / B2 / B3 as a separate declared unit ENTRY-ZERO-1. Until then M13 must not treat an integer 0 as verified for non-T1-origin bookings. No marker / version / contract change.
+  - Legacy classes:
+    - L1: pre-fix T1 lines;
+    - L2: legacy widget orders before guard 04d46622;
+    - L3: channel imports without infants;
+    - L4: quote conversions without a party;
+    - L5: REST /quotes omitting infants.
+  - Identified by origin.kind + price_evidence_ref + raw evidence. An audited Ops count correction applies only to FUTURE jobs in L1–L5 with infants = 0. A Production count is an owner read-only query item (not run).
+- **t1-cap-inf-frozen-20261008T202252Z:** 57c340f8546ad0e83f248e0e304dbeed5f24c5a8, tree c02277ff.
+  - Review unit adca5006..57c340f8 (base adca5006 = 951fad32 + #105; payload identical to 10ee79e2).
+  - Rows:
+    - row 28 TIV-CAP-INF 4fd2e8d4 (historical) → 4ebd9f6d;
+    - row 29 87e8eb1c → c58606b1;
+    - NEW T1Decision.php ab86d123 (payload 29 → 30);
+    - the other 27 rows byte-identical (including every booking-status row and CONTRACTS f158a810).
+  - Exact-candidate tests at 57c340f8: t1-cap-inf 41/41; mutants 24/24; regression 13967/13967; contracts 9738; gitleaks clean.
+  - Pack 9db15f50; SUMS dfd04ffc (19 OK).
+  - Copy gaps: CG-1 (EN missing-infant message), CG-2 (AR / RU).
+  - The e2e has not yet been run.
+- **booking-e-review-cod-proposal-v3-20261008T202138Z:** both verdicts REVIEW_GO_CONDITIONAL.
+  - V3-A1 (HIGH): fail closed on RECORDING, never on opening a dispute.
+  - V3-A2: after APPROVE_CORRECTION, CONFIRM_ORIGINAL / REJECT are refused.
+  - V3-A3: registry rows for the new dispute table.
+  - V3-A4: refund guard at request / approve / execute.
+  - V3-A5: as listed in the event.
+  - B1: tests.
+  - Possible new owner question: how an off-system correction closes under option (i).
+- **ops-role-assignment-proposal-v2-20261008T201826Z:** d8560af3 (sha 1e6cdcc6). RA-C1..C6 folded in. Design only.
+
+**Orders (run_once 20:33Z):**
+- trig_01UrPsLwc5w8YK26Q15g8P5A (Lane E): review T1-CAP-INF 57c340f8 (priority 1), then role proposal v2.
+- trig_01AHtRuTecRuVvxZ1GM48LBr (Lane C): slot grant for the T1-CAP-INF e2e at the exact candidate (≤ 60 min). No ENTRY-ZERO-1 until the owner decides.
+- trig_01AtWXqjKcJTmyNPvXDEL6oY (Lane V): G4 F-G4 on 57c340f8 + T1Decision::decide(); freeze once.
+- trig_01DWKShAKKQ3pCZxZACnoidQ (Lane B): bind the probe to T1Decision::decide(); slot request; next after Lane C.
+
+**Owner decisions surfaced (not ordered):**
+- (1) ENTRY-ZERO-1 as a separate unit.
+- (2) Legacy scope L1–L5, future jobs with infants = 0 only.
+- (3) The Production read-only count query.
+- (4) The off-system correction closure (COD V3-A2), via the consolidated sheet.
+
+**Next gate:** Lane E review of 57c340f8 → Codex (owner relay) → the probe + G4 freezes → owner acceptance decision.

@@ -42,3 +42,13 @@ No Production changes or role assignments.
   - then the FINAL COHERENT FREEZE of T1-CAP-INF (including 7fafc230 or a descendant): clean tree, full SHA + tree, refreshed pack / SHA256SUMS at the exact candidate, payload rows vs 10ee79e2 (row 28 = TIV-CAP-INF; the old pin historical), exact-candidate re-run of every suite + mutant, gitleaks, lineage, Codex handoff, copy gaps;
   - then STOP for Lane E → Codex.
 - **trig_016wSEieh8CLUkCPR1BjMcu9 (Lane B):** Lane E's conditional Phase 3 decision is preserved (PD-C5 closed; PD-C5-1). Before acceptance, the FULL updated tooling-unit must run under a slot grant on the FINAL successor (the Phase D successor re-stage carrying T1-CAP-INF + c9e1888f). Earlier-commit runs do not count.
+
+## Update 2026-10-08T20:30Z — delivered
+
+| Artifact | LOCAL_ARTIFACT_EXISTS | EVENT_POSTED | CONTROLLER_RECEIVED |
+|---|---|---|---|
+| event-blocked.json (sha256 624a2c20…) | YES | YES — t1-cap-inf-blocked-20261008T202000Z (v2; posted ~20:19Z) | YES (20:29Z) |
+| T1-ZERO-FLOW-REPORT.md (sha256 f55c3ebf…) | YES | YES — t1-zero-flow-report-20261008T202000Z (v2) | YES (20:29Z) |
+| T1-CAP-INF freeze | YES (freeze record 97c8e1c7) | YES — t1-cap-inf-frozen-20261008T202252Z | YES (20:29Z) |
+
+**Delivery discrepancy, preserved.** The blocked event records refusal R-2. At ~19:47Z the Lane C session's dashboard access was refused by the Claude Code auto-mode classifier ("[Modify Shared Resources]"). That explains why the local artifacts were not posted. The session user cleared R-1 / R-2 / R-3 in the Lane C chat at ~20:05Z.
