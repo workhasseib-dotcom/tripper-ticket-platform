@@ -1482,3 +1482,30 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 **Unchanged:** TC-2 stays in the W-RUNTIME deploy packet, now with explicit page + CDN purge (incl. public-transfer.js) and post-purge verification. OQ-10 / OQ-11 / OQ-12 and the SEC-1 GOs are unresolved; no direct answer exists.
 
 **Consolidated owner update:** due after the G4 e2e result.
+
+## §66 — 2026-10-08T22:25Z: tick — Codex reports CONTROLLER_RECEIVED; Lane V Step A running
+
+**codex-report-transport-20261008T222246Z** (Lane E, transport only, not a review): 3 of 3 reports found, read in place, scanned CLEAN, posted verbatim. Evidence state: **CONTROLLER_RECEIVED** (full text on the dashboard).
+
+| Report | sha256 | bytes | mtime (UTC) | Verdict (verbatim scope) |
+|---|---|---|---|---|
+| GATEKEEPER-20261008-2209-TC1-G4-DELTA.md | d8e28801…a366d4 | 2718 | 22:10:54Z | REVIEW_GO for the submitted local TC-1 runtime-evidence scope. Not a runtime rerun, integrated acceptance or deploy authorization. G4 runtime / browser acceptance outstanding; G4 mutation not independently rerun. |
+| T1-CAP-INF-57c340f8-INDEPENDENT-REVIEW.md | eda0112e…ca66e9b | 3619 | 20:33:52Z | REVIEW_GO_CONDITIONAL, local T1 source / unit scope. NOT_ACCEPTED as an integrated release. |
+| GATEKEEPER-20261008-2139-PROBE-CHECKPOINT.md | c849590e…5b42d1 | 1585 | 21:40:44Z | Verification checkpoint, not full probe acceptance or a Production GO. Its "TC-1 remains open" predates the corrected run; it is superseded by the 22:09Z report. |
+
+**Codex conditions on T1-CAP-INF before integrated acceptance (source / unit report), with current state:**
+1. Exact-code runtime evidence + final review: **DONE.** Lane E TC-1 CLOSED; Codex 22:09Z REVIEW_GO (runtime-evidence scope).
+2. G4 must consume T1Decision, preserve explicit counts at handoff, and prove preview / final equivalence with the same facts: **IN PROGRESS.** G4-S2-CAPINF-3 unit-reviewed; G4 e2e (G4-C1) running under trig_01VSETsibQdGHxEFyvgufRxF.
+3. Bind the final probe and a REBUILT Phase D payload to the accepted T1 files (rows 28 / 29 + NEW T1Decision); refresh payload manifests; 10ee79e2 stays historical: **NOT STARTED.** Phase D successor re-stage follows owner acceptance of T1-CAP-INF.
+4. ENTRY-ZERO-1 + bounded legacy reconciliation remain separate: **OPEN, owner decisions** (packets EZ-1..8, LC-1..8).
+5. Full updated Phase D tooling suite under an explicit slot on the final release successor (= PD-C5-1): **NOT STARTED.**
+
+**Controller wording correction (recorded per the owner's correction rule).** Codex notes that the controller's wording "all tests rerun on exact freeze commit" for 57c340f8 was imprecise. The writer tested code commit 9a866afd. The diff 9a866afd..57c340f8 is four evidence files + pack + manifest only; runtime and executable tests are identical. Correct statement: exact-candidate evidence = tested-code identity 9a866afd + a verified documentation-only diff to 57c340f8.
+
+**Lane V:**
+- trig_01VSETsibQdGHxEFyvgufRxF FIRED 22:19:20Z (run SUCCEEDED).
+- Lane V session RUNNING (updated 22:25:32Z).
+- No g4-capinf3-e2e-harness-frozen-* or started event yet, so LANE_RECEIVED is not verified by an event.
+- The disabled grants trig_01UfBGNmUVaKc7egDfHz8J11 / trig_01Nzbcp6UjgKvDm9PAiPKhSU never fired.
+
+**Tick re-armed:** 22:50Z.
