@@ -675,3 +675,26 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
     - The earlier infant-hold → PROCEED → assign e2e steps are INVALID as acceptance evidence.
   - Lane C, T1-INF-RO amendment: trig_01MbFhd3KU1dunqgYpFtSo6M. Block the Ops release page and every in-payload manual path; out-of-payload paths reported as findings.
   - Lane B, packet amendment 2: trig_01FRNNcmcU1fA6oJptfR1q45. Ops procedural rule (no promotion in any tool, WooCommerce admin included) plus release-page post-checks.
+
+## 37. W-RUNTIME GO packet v1 / v1.1 prepared; T1-INF-RO received (2026-10-08T17:41:34Z)
+
+**t1-inf-ro-ack-20261008T173526Z** (Lane C): LANE_RECEIVED. Plan: inventory every T1-fed path, add a minimal fail-closed guard, run the unit tests, freeze once.
+
+**Packet events** (Lane B, documents only, 0 SSH):
+- wruntime-gopacket-prepared-20261008T173622Z: v1 (f79658f1).
+- wruntime-gopacket-prepared-20261008T173921Z: v1.1 (003cdb52). v1 is kept.
+- Location: D:/travelhub-production-gates/wruntime-gopacket-20261008/.
+
+**Lane B open points, with controller handling:**
+- (a) If T1-INF-RO changes CONTRACTS.md, it conflicts with CTL-CM-C1-PIN-A.
+  - Handling: Lane C is told T1-INF-RO must not change CONTRACTS.md or the registries. If that is unavoidable, it posts a question before freezing (trig_01Dx6PACiVb2Rnr4irBR2a7W).
+- (b) The infant post-check needs a READ-ONLY T1 classification probe that does not exist in 10ee79e2.
+  - Handling: the Phase D successor re-stage order will include a reviewed read-only step15.php probe command.
+  - Lane C is asked to name any read-only classification helper.
+  - Without the probe the post-check cannot run, so the window does not execute.
+  - A real TEST submission writes an Inquiry and would need its own owner decision. It is NOT planned.
+- (c) A new T1 support file would change the T group size and the rollback material. Lane C must report any new file in its freeze event.
+- (d) The T1 suites need re-running on the successor lineage on 11.4.13. Scoped by the Lane E delta review.
+
+**Lane E packet review:** deferred until v1.2, which carries the Ops PROCEED = NO amendment (trig_01FRNNcmcU1fA6oJptfR1q45). It is then a structural review (pin PENDING), followed by a delta review once the payload is pinned.
+
