@@ -1,4 +1,4 @@
-# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T08:06:43Z
+# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T09:37:13Z
 
 - **Rule.** One local test-server runtime at a time, on the lane machine.
   - A grant is a controller trigger order. A release is a lane event.
@@ -8,15 +8,14 @@
 
 | Holder | Task | Granted | Release state |
 |---|---|---|---|
-| — | FREE (no holder; no pending request) | — | Lane E released 07:36:38Z |
+| Lane B | Phase D final compatibility on MariaDB 11.4.13: lineage e2e at adca5006, then the clone rehearsal of 09094790 (est. 60–90 min) | trig_01N5ibdnNNrzNtCxTxhYpQiP, created 2026-10-08T09:36:55Z, run_once 09:40:00Z (SCHEDULED); request phase-d-slot-request-20261008T091800Z | NOT RELEASED |
 
 ## Queue (in order)
 
 | # | Lane | Task | Request evidence | Readiness |
 |---|---|---|---|---|
-| 1 | Lane B | Phase D lineage e2e + clone rehearsal on MariaDB 11.4.13 | none yet | NOT READY: lane-local download confirmation still pending in the Lane B chat (phase-d-status-20261008T072228Z) |
-| 2 | Lane C | M04 / M13 typed handoff e2e (G06) | none yet | depends on M13 |
-| 3 | Lane F | M13 e2e | none yet | M13 build not started |
+| 1 | Lane C | M04 / M13 typed handoff e2e (G06) | none yet | depends on M13 |
+| 2 | Lane F | M13 e2e | none yet | M13 build not started |
 
 **Grant record, 2026-10-08T06:51:32Z.** The slot was granted to Lane F, queue #1 as published. No reorder: Lane B had posted no phase-d-slot-request.
 
@@ -73,3 +72,5 @@ All three runtimes were confirmed idle, and only their processes were stopped. E
 | D:\esec1 | SEC-1, 07:45Z | sec1-servers-stopped-20261008T074531Z | 3471 / 8471 | clean InnoDB |
 
 **Slot state.** The single slot is FREE, and no other local test server is running (REPORTED by the lanes).
+
+**Grant record, 2026-10-08T09:37:13Z.** Granted to Lane B, the queue head. Request posted at 09:18:00Z; the slot had been free since 07:36:38Z.

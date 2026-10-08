@@ -370,3 +370,11 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 
 - **Slot:** FREE; no requests pending.
 - **Lane B:** still blocked on the lane-local MariaDB confirmation.
+
+## 20. MariaDB 11.4.13 ready; Phase D slot grant (2026-10-08T09:36Z)
+
+**Results:**
+- phase-d-mariadb-11413-ready-20261008T091800Z.
+- phase-d-slot-request-20261008T091800Z.
+
+**Grant:** Lane B, trig_01N5ibdnNNrzNtCxTxhYpQiP, created 09:36:55Z, run_once 09:40:00Z.
