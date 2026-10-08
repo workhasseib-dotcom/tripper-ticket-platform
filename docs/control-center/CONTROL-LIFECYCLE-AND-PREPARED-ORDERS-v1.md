@@ -1173,3 +1173,20 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 - **Order:** trig_01NdjsPWxLQj1Me4Jc83e7s8 (Lane F, 20:16Z) — role proposal v2 folding RA-C1..C6 (design only).
 - **Lane C:** RUNNING (updated 20:12:46Z). Still neither t1-cap-inf-blocked-* nor t1-zero-flow-report-* (ordered 19:21Z, 19:54Z and 19:57Z). No inference about its refusals; the controller waits for its verbatim report.
 - **Slot:** FREE since 20:00:49Z; no request pending.
+
+## §56 — 2026-10-08T20:14–20:18Z: OWNER — reconcile Lane C (local evidence exists)
+
+**Record:** OWNER-DIRECTIVE-RECONCILE-LANE-C-v1.md (verbatim + delivery-state table). DECISIONS row OWNER-RECONCILE-LANE-C.
+
+**Delivery states:**
+- Both Lane C files: LOCAL_ARTIFACT_EXISTS = YES (REPORTED by Codex via the owner); EVENT_POSTED = NO; CONTROLLER_RECEIVED = NO.
+- The controller cannot reach D:\ from the cloud. The files are unavailable to the controller, not invalid.
+- 7fafc230 corrections: REPORTED verified by Codex; no freeze event.
+
+**Correction to the controller's own record:** the earlier "no report" wording meant no dashboard event. The local artifacts did exist.
+
+**Orders:**
+- trig_01AL7MeAru18sBGsWtt4NN5s (Lane C): post the file contents as events (or a post-error event), then the final coherent freeze.
+- trig_016wSEieh8CLUkCPR1BjMcu9 (Lane B): PD-C5-1 / owner requirement — the full tooling suite in-slot on the FINAL successor.
+
+**Next executable gate:** the T1-CAP-INF final coherent freeze → Lane E → Codex (owner relay).
