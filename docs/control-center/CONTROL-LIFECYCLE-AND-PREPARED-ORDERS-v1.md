@@ -417,3 +417,21 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 - Read-only. No slot is granted; a runtime reproduction needs a posted request first.
 - Expected events: booking-e-phase-d-review-ack-*, then booking-e-review-phase-d-*.
 
+## 23. Lane E received the Phase D review; lane machine unreachable (2026-10-08T13:12:21Z)
+
+- **Receipt.** booking-e-phase-d-review-ack-20261008T125239Z puts the order trig_015vxPyqrxCwfyV3dg62wunT at LANE_RECEIVED.
+  - Plan: a read-only static review. No runtime has started.
+- **Lane E session (get_session).**
+  - IDLE since 12:59:41Z;
+  - connection_status: disconnected;
+  - last_init_error: computer_unreachable at 13:04:41Z (recoverable).
+  - No verdict event has been posted, so whether the review finished is UNKNOWN.
+- **Same symptom on two more lanes:**
+  - Lane B: disconnected, computer_unreachable at 13:01:45Z;
+  - SEC-1: disconnected, computer_unreachable at 13:10:42Z.
+  - Lanes C, F and V still show connected.
+- **Controller action:** none. No re-dispatch, because a duplicate order would follow the receipt.
+  - When Lane E reconnects, the existing order stands.
+  - If no verdict arrives after it reconnects, a single resume prompt follows.
+- **State:** G02 is unchanged (FROZEN 10ee79e2, NOT reviewed). The slot is FREE and no request is pending. No Production change.
+
