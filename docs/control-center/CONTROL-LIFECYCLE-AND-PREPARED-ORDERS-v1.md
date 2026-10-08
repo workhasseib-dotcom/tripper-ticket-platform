@@ -303,3 +303,16 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 **Orders:**
 - Lane F, M14-C1 tests-only successor: trig_01L1WZxahctuT4iNGLSp3MLA, run_once 05:39:00Z.
 - **Controller decision:** the common.v1 subject types (vehicle / field_person / supplier) are DEFERRED, because they need a travelhub-system-foundation runtime change and a test update. The module-local audit tables are the interim, as accepted by Lane E.
+
+## 14. Owner consolidated delivery follow-up (2026-10-08T06:07Z) — orders SENT → SCHEDULED
+
+| Lane | Trigger | Created | run_once | Order |
+|---|---|---|---|---|
+| V | trig_01Bg3wVvJ3mPLP2aDN1cWqR4 | 06:09:03Z | 06:12:00Z | One bilingual EN / AR copy review sheet: G4 strings, PROPOSED O1–O6, DRIVER-W1 in English-only and bilingual versions |
+| F | trig_01FKXeUPbLyLuLxfygsVq4gy | 06:09:04Z | 06:12:00Z | C1 run evidence rules (product SHA f1abfd52 ≠ test SHA b799c719, product diff = 0); M13 worktree spec + overlap check + exact creation prompt |
+
+- **Published:** the slot queue (TEST-SLOT-QUEUE.md) and the owner decision table (OWNER-DECISION-TABLE-v1.md).
+- **No new orders:**
+  - Lane E: G4 reproduction in progress; DEP-CONTRACTS-M14 review already ordered at 05:36Z.
+  - Lane B: waiting on the lane-local confirmation.
+  - Lane C: waiting on M13.

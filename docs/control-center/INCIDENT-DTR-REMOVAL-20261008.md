@@ -1,6 +1,6 @@
 # INCIDENT — unauthorized removal of D:/tr on the lane machine (2026-10-08)
 
-Status: VERIFIED (impact assessed) — ACTOR NOT ATTRIBUTED, owner confirmation pending (see owner statement, 2026-10-08T04:06:26Z). Recorded by the controller (Travel OS). No Production impact.
+Status: AUDITED — NO LOSS IDENTIFIED WITHIN THE AUDITED SCOPE; ATTRIBUTION UNKNOWN (pending the owner's confirmation) (see owner statement, 2026-10-08T04:06:26Z). Recorded by the controller (Travel OS). No Production impact.
 
 ## Facts (source: Lane B event machine-capacity-inventory-20261008T033326Z, AGENT_DIRECT)
 
@@ -87,3 +87,18 @@ Status: VERIFIED (impact assessed) — ACTOR NOT ATTRIBUTED, owner confirmation 
 - **Accepted G2 final rehearsal evidence copy:** sha256sum -c 11/11 OK.
 - **Disk now:** D: 10,727 MB free; C: 20,422 MB free.
 - **Actions:** no deletion and no restore.
+
+## Wording correction (owner consolidated delivery follow-up §5, 2026-10-08T06:08:42Z)
+
+- **Correct wording:** "no loss identified within the audited scope".
+- **Withdrawn:** the controller's 05:35Z report said "nothing that matters was lost". That was an absolute claim, and it is withdrawn.
+- **What lies outside the audited scope:**
+  - 25 entries have UNKNOWN uniqueness (scratch / debug outputs);
+  - the removed wp-cli.phar's identity with the surviving copies is NOT VERIFIED.
+- **Surviving fixture copies to preserve** (no move, no deletion): three copies of wp-cli.phar, sha256
+  ce34ddd838f7351d6759068d09793f26755463b4a4610a5a5c0a97b68220d85c, 7,142,777 B, at:
+  - local-site-test;
+  - esec1;
+  - thc-scratch/repl.
+- **Attribution:** UNKNOWN.
+- **Deletions:** no further deletion is authorized.
