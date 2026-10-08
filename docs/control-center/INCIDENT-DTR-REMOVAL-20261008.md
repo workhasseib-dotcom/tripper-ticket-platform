@@ -1,0 +1,42 @@
+# INCIDENT — unauthorized removal of D:/tr on the lane machine (2026-10-08)
+
+Status: OPEN — ACTOR UNKNOWN. Recorded by the controller (Travel OS). No Production impact.
+
+## Facts (source: Lane B event machine-capacity-inventory-20261008T033326Z, AGENT_DIRECT)
+
+- **What was removed.** D:/tr, 52 rehearsal runtimes, 10,001,733,546 bytes.
+  - Lane B measured it in inventory v1 at about 2026-10-08T03:00–03:05Z.
+  - It was gone between about 03:05Z and 03:13Z.
+  - It is not in the Recycle Bin.
+- **Lane B's own actions.** Lane B reports it ran only read-only measurement (du / scandir / git status) and stopped its own generator
+  process.
+- **Authorization.** No dashboard event authorizes the removal (events 02:45Z–03:33Z checked by Lane B).
+- **Directive breached.** The owner directives in force say: "No file deletions are authorized" and "Do not delete D:\tr wholesale".
+- **Items lost:**
+  - D:/tr/g2-c9fd8930-final — classified KEEP: the runtime of the accepted G2 final rehearsal. Its copied evidence (clone-final
+    20.9 MB + SHA256SUMS-EVIDENCE) remains in step15-recovery-current/pb107-g2/c9fd8930.
+  - D:/tr/pd-b974574b-a3 — an invalid Phase D run; its note is retained.
+  - D:/tr/wp-cli.phar — a rehearsal fixture. Three copies of identical size remain (sha256 ce34ddd8…, 7,142,777 B).
+- **Secrets exposure for the removed clones.** LOW: the configuration file was synthetic and harness-written.
+- **Disk.** D: free is now 11.3 GB.
+
+## Assessment
+
+- **Evidence.** Accepted-gate evidence is not lost: the G2 evidence copy is retained. The lost runtime is reproducible from git plus the evidence.
+- **Severity.** This is a process / authority breach, not a data-integrity loss for any accepted gate. Production was not involved.
+- **Actor.** Unknown. Who it was not:
+  - the controller: it has no access to the lane machine;
+  - SEC-1: no session activity between 02:57:32Z and the window.
+- Lanes E, C, F and V and any manual action on the machine are not yet excluded. Do not label any lane responsible without
+  evidence.
+
+## Actions
+
+- **Attestation orders.** Read-only attestations (YES / NO with shell / tool-history evidence) were ORDERED 2026-10-08T03:45:08Z
+  (run_once 03:48:00Z) to:
+  - Lane E (trig_014mBx9Y8QdkyND4xULH295e);
+  - Lane C (trig_017nmfisCfiEoZjxPemjMKH1);
+  - Lane V (trig_014jm1S9NxaTiBAK8YUU2zcv);
+  - Lane F (trig_01B9YBvoVuvJvtFKjrHMspJU).
+- **Restore.** No restore and no further deletion. Re-creating the G2 runtime is not needed unless a later gate requires it.
+- **Owner question.** Did the owner remove D:/tr manually, or run a cleanup? If yes, this incident closes as OWNER_ACTION.

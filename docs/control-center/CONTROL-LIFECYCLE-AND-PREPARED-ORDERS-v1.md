@@ -142,3 +142,35 @@ Prepared for Travel OS execution.
   - The next grant is by controller order after Lane E posts the release.
   - Grant priority: Lane B MariaDB rehearsal (only if capacity-evidenced and any download is owner-approved), then Lane F, then Lane V.
 - **Tick.** trig_01XajJAppRqHT2uJnQhvNP9B (next 2026-10-08T03:30:00Z): prompt updated to this register. Frequency unchanged (20–30 min).
+
+## 8. Receipts and results for the §7 orders; follow-up orders (2026-10-08T03:45Z)
+
+**§7 orders: scheduler fired, then lane received.**
+
+| Lane | Scheduler fired (from the lane's citation) | LANE_RECEIVED evidence | Result |
+|---|---|---|---|
+| E | about 03:31Z | booking-e-ack-consolidated-20261008T033156Z | booking-e-review-seats-s1-20261008T033302Z (REVIEW_GO_CONDITIONAL); sec1-e-review-delta-20261008T033632Z (REVIEWED) |
+| B | 03:31:44Z | phase-d-b-ack-consolidated-20261008T033426Z | machine-capacity-inventory-20261008T033326Z (RESULT_POSTED, incident) |
+| C | about 03:31Z | booking-c-ack-consolidated-20261008T033209Z | booking-c-m04-prep-20261008T033709Z (RESULT_POSTED, documents only, sha 3ad6c3f4) |
+| V | 03:31:59Z | public-booking-v-ack-consolidated-20261008T033858Z | self-reported e2e 03:36–03:38Z before reading the order (INVALID run, not evidence); own runtime stopped |
+| F | — | none seen at 03:43Z (session RUNNING) | — |
+
+- The earlier SCHEDULER_FIRED-only orders in §6 are now LANE_RECEIVED where the events above cite them:
+  - Lane B inventory;
+  - Lane E §5 addendum;
+  - Lane E security delta;
+  - Lane V §6 bounds (Lane V lists it as received).
+
+**Follow-up orders.** All five were SENT and SCHEDULED, created 2026-10-08T03:45:08Z–03:45:09Z, run_once 03:48:00Z.
+
+| Lane | Trigger | Order |
+|---|---|---|
+| E | trig_014mBx9Y8QdkyND4xULH295e | Evidence-timing confirmation (66 s between the ack and the verdict); correct "Production 11.4.12" to 11.4.13; D:/tr attestation |
+| B | trig_01F5LYMfy5Az7Btr828AaiND | G01 ACCEPTED_WITH_CONDITIONS → Phase D final pin 951fad32 + #105 (git / unit only); C1 + C2 docs; no MariaDB until the owner decides |
+| C | trig_017nmfisCfiEoZjxPemjMKH1 | M04: overlap check first; implementation only if overlap = 0; O1 accepted / O2 after the Phase D pin / O3 to M13; C3 addendum; D:/tr attestation |
+| V | trig_014jm1S9NxaTiBAK8YUU2zcv | Test-server SLOT GRANTED for G4 S2 e2e after §6 alignment; G4-TYPED-SEATS carried; D:/tr attestation |
+| F | trig_01B9YBvoVuvJvtFKjrHMspJU | Slot held by Lane V; request it via an event; post the missing ack; D:/tr attestation |
+
+**Slot grant.** The single slot went to Lane V, deviating from the §7 priority because:
+- Lane B is blocked: the MariaDB download awaits an owner decision;
+- Lane F has not requested the slot.
