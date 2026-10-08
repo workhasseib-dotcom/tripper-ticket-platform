@@ -641,3 +641,14 @@ OPEN OWNER QUESTIONS: none.
   - New gate G22 (interim fail-closed T1 successor, after SEATS-S1 acceptance; content set by INFANT-RESTRAINT-1).
   - INF-1 live-risk note for the owner, with an Ops mitigation that needs no Production write.
 - SEATS-S1 is not modified.
+
+## 48. Owner SEATS-S1 evidence-closure directive; Phase D machine-capacity blocker (recorded 2026-10-08T02:11Z)
+
+- Verbatim record: OWNER-DIRECTIVE-SEATS-S1-EVIDENCE-CLOSURE-v1.md.
+- Orders sent at 2026-10-08T02:10:51Z–02:10:52Z:
+  - Lane C: SEATS-S1 evidence closure;
+  - Lane B: no final pin before REVIEW_GO, MariaDB 11.4.13 target, stop idle closed-unit runtime servers (no deletion), machine-capacity report;
+  - Lane F: M14 acceptance evidence.
+  The Lane E review is dispatched only when the frozen SHA exists.
+- release-phase-d-blocker-20261008T020755Z: the A3 clone rehearsal was INVALID because the machine ran out of memory.
+  11 mysqld and 12 php processes from kept e2e runtimes were running; D: is 97% full (2.7 GB free).

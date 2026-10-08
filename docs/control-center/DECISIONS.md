@@ -183,3 +183,12 @@ Only decisions verified in the Travel OS agent session are recorded here; decisi
 - New A–J output format. No Production authorization. |
 | DQ-CTL-SSH-OVERSTATED | 2026-10-08 | Control plane | Controller defect: the lane check at ~2026-10-08T01:52Z reported SEC-1 as "now running" and implied the SSH check might have started; the lane evidence (sec1-f14-lookup-20261008T015236Z) shows the SSH check NOT RUN (owner GO covered F14 only). Corrected to ORDER_RECEIVED / EXECUTION_NOT_STARTED / WAITING_DIRECT_OWNER_GO. |
 | DQ-CTL-SESSION-STATUS-NOT-EXECUTION | 2026-10-08 | Control plane | The controller cited "Lane F session RUNNING at 2026-10-08T01:55:35Z" as M14 work evidence; the lane's own event (ops-m14-status-20261008T020417Z) shows nothing was built until 2026-10-08T02:04:17Z (the local permission check held it until the owner confirmed in chat). Rule: a session RUNNING / WORKING status is never treated as WORK_STARTED evidence; only a lane event or artefact counts. |
+| OWNER-SEATS-S1-EVIDENCE | 2026-10-08 | Transfer / seats | Owner (verbatim in OWNER-DIRECTIVE-SEATS-S1-EVIDENCE-CLOSURE-v1.md):
+- ad3eab6c proves SEATS-S1 implementation only. The same candidate must be frozen with full evidence (SHA, clean tree, per-file hashes, tests on the exact SHA, regression, e2e, #457, R7 / R12 closure proofs, S1 pack, pins).
+- Lane E then reviews exactly that SHA (REVIEW_GO / REVIEW_GO_CONDITIONAL / REVIEW_STOP).
+- Phase D: no final pin, freeze or compatibility acceptance before REVIEW_GO; MariaDB target 11.4.13.
+- M14 evidence requirements.
+- Infant policy separate. If INFANT-RESTRAINT-1 = C, infant bookings are REQUEST_ONLY, with no automated or manual bypass.
+- SSH not running until a direct owner GO. |
+| CTL-MACHINE-RUNTIMES | 2026-10-08 | Control plane | Controller authorizes Lane B to stop SERVER PROCESSES ONLY (no data deletion) of closed-unit e2e runtimes (ea1, epi, ers1, ea2, er74, ea3; eseats / eseats2 / eseats3 only if confirmed idle and unreferenced). Not eseats4 (Lane C) or esec1 (SEC-1). Any disk deletion is an owner decision (D: at 97%). |
+| DQ-CTL-MARIADB-TARGET | 2026-10-08 | Control plane | At 2026-10-08T01:41Z the controller accepted Lane B's plan to rerun on the MariaDB 11.4.12 binary, although SEC-1 F14 evidence (and earlier packs) recorded Production 11.4.13. Corrected by the owner: the final compatibility evidence targets 11.4.13. |
