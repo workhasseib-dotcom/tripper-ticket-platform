@@ -1,4 +1,4 @@
-# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T19:47:30Z
+# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T20:05:00Z
 
 - **Rule.** One local test-server runtime at a time, on the lane machine.
   - A grant is a controller trigger order. A release is a lane event.
@@ -8,7 +8,7 @@
 
 | Holder | Task | Granted | Release state |
 |---|---|---|---|
-| Lane B | PD-C5 Phase 3 test successor runs (branch step15/p3-test-c3, WIP c9e1888f, test files only): php -S fixture only, no DB; R1 fixed / R2 slow start-up / R3 mutant / R4 marker missing | trig_01Xm8KgcBnJZ532y2HBsFLcq, created 19:46:54Z, run_once 19:48:00Z (SCHEDULED); request phase3-test-c3-slot-request-20261008T194002Z; hold ≤ 25 min (~20:13Z) | NOT RELEASED |
+| — | FREE since 20:00:49Z | — | next by request: Lane F M13-CAP-INF e2e on 11.4.13 (after its freeze); Lane B probe clone (after T1-CAP-INF); Lane C M04 / M13 handoff |
 
 **Overrun note (RESOLVED at 11:58:33Z: result + release posted), 2026-10-08T11:26:06Z.** Lane B is past its 60–90 min estimate: about 108 min since the 09:40:00Z run_once.
 - **Evidence:** Lane B's session is RUNNING (updated 11:21:43Z). No ack, result or release event has been posted since the grant. LANE_RECEIVED is NOT VERIFIED.
@@ -84,6 +84,7 @@ Per owner §10 both runs are INVALID as acceptance evidence and are kept as diag
 | Lane B (Phase D 11.4.13 rehearsal) | 09:40Z–11:58Z | 11:58:33Z | phase-d-slot-released-20261008T115833Z (0 LISTEN; 0 mysqld / mariadbd / php; data kept) |
 | Lane B (reduced grant: 10ee79e2 tooling-unit re-run + epd13 baseline) | 18:21Z–19:05:35Z | 19:05:35Z | infant-probe-slot-released-20261008T190542Z (0 php / mysqld / mariadbd; 3481 stopped; data kept). Results: phase-d-toolingunit-inslot-20261008T190542Z FAIL 853/855 (p3-v3 C3); infant-probe-baseline-inslot-20261008T190542Z (111 tables checksum-identical; probe session-check false positive, fixed 8d162ac8) |
 | Lane B (targeted p3-v3 re-run, 10ee79e2) | 19:18Z–19:26:41Z | 19:26:41Z | phase-d-slot-released-20261008T192643Z (0 php / mysqld / mariadbd listeners; data kept). Result: phase-d-p3v3-rerun-20261008T192643Z 150/150 × 2; C3 = test-timing defect (fixed sleep 2) |
+| Lane B (PD-C5 Phase 3 test runs R1–R4) | 19:48Z–20:00:49Z | 20:00:49Z | phase3-test-c3-slot-released-20261008T200103Z (0 listeners, 0 php processes; data kept; SHA256SUMS 0652877b) |
 | Lane F (M13 e2e, em13b) | ~17:51Z–18:14Z | 18:14:30Z | ops-m13-slot-released-20261008T181430Z (3424 / 8434: 0 listeners; machine-wide php / mysqld / mariadbd: 0; data kept). e2e result: separate event, not yet posted |
 
 **Grant record, 2026-10-08T07:17:48Z.** The slot was granted to Lane E for an optional C1 reproduction.

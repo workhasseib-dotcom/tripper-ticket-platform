@@ -1138,3 +1138,22 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 4. T1-CAP-INF (+ TIV-CAP-INF) freeze.
 5. Lane E review → Codex (owner relay).
 6. The probe, G4 and M13-CAP-INF follow.
+
+## §54 — 2026-10-08T20:04Z: lane check — PD-C5 frozen; role proposal ready; slot free
+
+- **phase3-test-c3-frozen-20261008T200103Z:** c9e1888f (tree c04b1d71; parent 10ee79e2 untouched). Test files only: p3-v3-gates.sh 57695a04, tooling-unit.php 69a482b3.
+  - R1: 151/0.
+  - R2: 151/0 (waited 4 s for the marker).
+  - R3: mutant, exit 1, caught by the new in-flight check.
+    - Deviation stated by Lane B: the escalation check passed for the wrong reason. The shim delayed the maintenance step, not the pre-heartbeat start, so the original timing was not reproduced exactly.
+  - R4: exit 1, loud failure.
+- **Slot:** released 20:00:49Z; FREE.
+- **ops-role-assignment-proposal-20261008T195904Z:** 76932614 (sha c6eeb698), design only.
+  - Roles: operations (RoleCatalog:18) and finance (:20).
+  - Placeholders OPS-USER-1 / FIN-USER-1 (+ -2); minimum 2 distinct people; dedicated accounts.
+  - Every step NOT AUTHORIZED. No assignment.
+- **Order:** trig_01U8s9uvwt5gYmYyhYgdUHBQ (Lane E, 20:06Z) — review PD-C5 (including the R3 deviation), then the role proposal. T1-CAP-INF has priority if it posts.
+- **Lane C:** RUNNING (updated 20:03:57Z). Neither t1-cap-inf-blocked-* nor t1-zero-flow-report-* is posted yet.
+  - Lane F's session summary says the owner should give a direct yes on Lane C's two refusals in the Lane C chat. That is Lane F's statement, NOT verified. The controller waits for Lane C's own verbatim report.
+- **Lane V / Lane B:** IDLE, waiting for T1-CAP-INF.
+- **SEC-1:** HOLD.
