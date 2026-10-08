@@ -987,3 +987,33 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
   - trig_011vP5w2RDDtPnhbFVvW647o (Lane F): proposal v2, design only.
   - trig_01UGXzsG5qNshh1gkvYjUdDv (Lane E): delta review of v2.
 - **Lane E priority:** T1-CAP-INF > COD v2 > M13-CAP-INF > G4.
+
+## §47 — 2026-10-08T19:16Z: tick; slot results; Lane F unblocked by the owner; targeted re-run granted
+
+**Events (at > 19:00Z):**
+- **Slot** (Lane B, reduced grant), released at 19:05:35Z: infant-probe-slot-released-20261008T190542Z. 0 listeners; data kept.
+- **phase-d-toolingunit-inslot-20261008T190542Z: FAIL 853/855.**
+  - Run on a NEW detached worktree of 10ee79e2 (10ee79e2 unchanged); g2-unit 203/0 inside it.
+  - The failing check is p3-v3 C3 ("a monitor that does not exit within the bound → exit 1, MONITOR_STOP_ESCALATED") plus its suite total. The next check (TERM / KILL ended the monitor) passed.
+  - Every other line matches the frozen evidence.
+  - The C3 check passed only in the out-of-slot runs, which are INVALID.
+  - NOT declared a flake. G02 evidence note added.
+- **infant-probe-baseline-inslot-20261008T190542Z:** database READ-ONLY PROVEN (CHECKSUM TABLE EXTENDED on 111 base tables, identical before and after).
+  - Baseline 10ee79e2: in-zone cases AUTO_CONFIRMED, including infants; permit routes REQUEST_ONLY; ENTRY_POINT_ABSENT as expected.
+  - READ_ONLY_GUARD=VIOLATION with violations=[] is a probe defect: the WC session existed before the probe. Fixed outside the slot in 8d162ac8 (unit 42/0).
+- **infant-probe-retarget-ack-20261008T190916Z:** the probe waits for t1-cap-inf-frozen-*. Doc 19 §0a / §0b updated to the owner capacity rule (9d6a55c6).
+- **public-booking-v-g4-s2-inf-prepared-20261008T191232Z:** G4 waits for T1-CAP-INF.
+- **ops-m13-cap-inf-started-20261008T191300Z: BLOCKER 1 CLEARED.** The owner confirmed directly in the Lane F chat (~19:10Z), as quoted verbatim by the lane; REPORTED_BY_LANE, not seen by the controller. The quoted text includes:
+  - "Accept an explicitly entered and validated infant count of 0 as known zero."
+  - "A zero synthesized from missing input is NOT verified zero."
+  - "If a legacy booking's zero cannot be distinguished from a defaulted value, require an audited count correction before operational promotion."
+  - M13-CAP-INF is now RUNNING. The owner's Lane F text refines the controller's option B.
+
+**Orders:**
+- trig_01BvhoFPYhrTcB8cciAv9YDU (Lane B, slot 19:18Z, ≤ 30 min):
+  - targeted p3-v3-gates.sh re-run on 10ee79e2 (≤ 2 runs), with a machine-load record;
+  - root-cause analysis and classification;
+  - no test or candidate change.
+- trig_01AP2haAqXTQgU3bRduSNmoT (Lane C): the owner's Lane F text. T1-CAP-INF must let consumers tell a post-fix explicit 0 from a legacy defaulted 0 (marker / version, smallest; declared widening if a contract changes).
+
+**Slot queue:** holder Lane B (targeted). Next by request: the Lane F M13-CAP-INF e2e on 11.4.13 (after its freeze); the Lane B probe clone (after T1-CAP-INF).
