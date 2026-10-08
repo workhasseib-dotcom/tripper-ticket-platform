@@ -281,3 +281,25 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 - booking-e-review-m04-20261008T042920Z: M04 REVIEW_GO_CONDITIONAL, unit scope.
 - public-booking-g4-s2-e2e-20261008T043331Z: E2E_PASS_LOCAL; G4 NOT ACCEPTED.
 - ops-m14-m13-ack-20261008T042644Z: Lane F withdrew its re-run request; M13 waits for the owner's approval in the Lane F session.
+
+## 13. Slot log and results to 2026-10-08T05:35Z
+
+**Slot log:**
+- **Lane E released** at 05:11:57Z, after the M14 reproduction; the slot was held 04:50Z–05:11Z.
+- **Lane B is BLOCKED** (phase-d-mariadb-11413-blocked-20261008T051335Z). The download needs the owner's direct yes in the Lane B chat.
+- **Lane E GRANTED** 2026-10-08T05:36:14Z (trig_012hsHZDKRkeq4iy7SDTMQiW, run_once 05:39:00Z) for the G4 S2 e2e reproduction. Lane E's request was booking-e-slot-request-20261008T052035Z.
+- **Queue:**
+  1. Lane B, once unblocked;
+  2. Lane F, for the M14-C1 real-DB run;
+  3. Lane C, for the M04 / M13 handoff e2e.
+
+**Results:**
+- ops-e-review-m14-20261008T051157Z: M14 REVIEW_GO_CONDITIONAL.
+- booking-e-review-g4-s2-20261008T052035Z: REVIEW_INCOMPLETE.
+- contracts-dep-m14-20261008T051910Z: 303a5d8c.
+- machine-dtr-verification-20261008T051335Z.
+- phase-d-final-pin-20261008T050943Z.
+
+**Orders:**
+- Lane F, M14-C1 tests-only successor: trig_01L1WZxahctuT4iNGLSp3MLA, run_once 05:39:00Z.
+- **Controller decision:** the common.v1 subject types (vehicle / field_person / supplier) are DEFERRED, because they need a travelhub-system-foundation runtime change and a test update. The module-local audit tables are the interim, as accepted by Lane E.

@@ -1,6 +1,6 @@
 # INCIDENT — unauthorized removal of D:/tr on the lane machine (2026-10-08)
 
-Status: OPEN — VERIFICATION PENDING; ACTOR NOT ATTRIBUTED (see owner statement, 2026-10-08T04:06:26Z). Recorded by the controller (Travel OS). No Production impact.
+Status: VERIFIED (impact assessed) — ACTOR NOT ATTRIBUTED, owner confirmation pending (see owner statement, 2026-10-08T04:06:26Z). Recorded by the controller (Travel OS). No Production impact.
 
 ## Facts (source: Lane B event machine-capacity-inventory-20261008T033326Z, AGENT_DIRECT)
 
@@ -68,3 +68,22 @@ Status: OPEN — VERIFICATION PENDING; ACTOR NOT ATTRIBUTED (see owner statement
   - the effect on frozen candidates, unique evidence, rollback data, active worktrees, fixtures and current dependencies;
   - the retained copies and their integrity.
 - **Rules.** No further deletion is authorized. Nothing is restored without an order.
+
+## Verification result (machine-dtr-verification-20261008T051335Z, Lane B, AGENT_DIRECT, read-only, recorded 2026-10-08T05:36:42Z)
+
+- **D:\tr does not exist.**
+- **Missing:** 52 paths, 10,001,733,546 bytes.
+  - Inventory v1 had 6 more rows that only matched the `D:/tr` prefix. They are not under D:\tr and they still exist.
+- **Frozen candidates:** NONE affected; all are git commits and present.
+- **Active worktrees:** NONE affected.
+- **Rollback data:** NONE affected. The staged copies are regenerated from git blobs, and no Production rollback material was there.
+- **Unique evidence:**
+  - 27 NO: retained elsewhere, or the run was INVALID and its note is retained;
+  - 25 UNKNOWN: freeze-gate scratch / debug outputs. No accepted gate depends on them.
+- **Test fixture:** 1 affected (wp-cli.phar).
+  - 3 surviving copies, all sha256 ce34ddd8…, 7,142,777 B.
+  - The removed copy's hash was never recorded, so its identity with them is NOT VERIFIED.
+- **Current dependency:** WAS 1. Lane B's chain-clone-pd.sh is repointed by reference to the local-site-test copy.
+- **Accepted G2 final rehearsal evidence copy:** sha256sum -c 11/11 OK.
+- **Disk now:** D: 10,727 MB free; C: 20,422 MB free.
+- **Actions:** no deletion and no restore.
