@@ -702,3 +702,18 @@ OPEN OWNER QUESTIONS: none.
 - Lane C asked whether TYPED_DRIVER_SEAT_PROJECTION is a HARD launch gate and what it blocks. Both are already settled by owner text:
   - V1 directive §1: "explicitly recorded and carried as a hard launch gate";
   - governance correction §5: M04 blocks Public Booking / Transfer Booking ON when typed seats are offered = gate G06.
+
+## 53. Lane results: SSH check record, machine capacity, form equivalence = G4_REQUIRED (recorded 2026-10-08T02:44Z)
+
+- sec1-ssh-access-check-20261008T024138Z: the SEC-1 lane record now exists, closing STATE RECONCILIATION PENDING.
+  - Probe: 2 of 3 runs OK with publickey; 1 timed out at banner exchange; the follow-up session was OK.
+  - Panel check not possible; cause UNKNOWN (inferred rate limiting).
+  - The server offers password authentication too: an owner-awareness hardening item, not a blocker.
+- machine-capacity-20261008T024003Z:
+  - 8 closed-unit runtime servers stopped (data kept); free commit 6.4 GB.
+  - D: is 97% full. Deletion candidates (about 15 GB) are listed; the owner decides.
+  - The MariaDB 11.4.13 binary download needs the owner's yes in the Lane B chat.
+- public-form-equivalence-20261008T024042Z: verdict G4_REQUIRED.
+  - FORM-EQ step 2 (G4 successor) ordered to Lane V at 2026-10-08T02:43:16Z (one e2e runtime maximum; free disk ≥ 2 GB).
+  - Lane E reviews the report after SEATS-S1.
+- Lane C told at 2026-10-08T02:43:16Z: TYPED_DRIVER_SEAT_PROJECTION is a hard launch gate (G06), per owner text. No change.
