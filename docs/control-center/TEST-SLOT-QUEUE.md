@@ -1,4 +1,4 @@
-# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T22:12:00Z
+# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T22:20:00Z
 
 - **Rule.** One local test-server runtime at a time, on the lane machine.
   - A grant is a controller trigger order. A release is a lane event.
@@ -8,7 +8,7 @@
 
 | Holder | Task | Granted | Release state |
 |---|---|---|---|
-| Lane V | G4 e2e (Lane E G4-C1) at G4-S2-CAPINF-3 69060ef5 (code bd40ebca) on T1-CAP-INF 57c340f8, new runtime, MariaDB 11.4.13 | trig_01UfBGNmUVaKc7egDfHz8J11, created 22:11:23Z, run_once 22:14:00Z (SCHEDULED); hold ≤ 60 min (~23:15Z) | NOT RELEASED |
+| Lane V | G4 e2e (G4-C1) at G4-S2-CAPINF-3 69060ef5 + a test-only e2e harness successor (Step A, built first without a server); infant-seat case added | trig_01VSETsibQdGHxEFyvgufRxF, created 22:16:14Z, run_once 22:19:00Z (SCHEDULED); EXCLUSIVE; window ≤ 60 min from Lane V's preflight; expiry → STOP and request renewal. trig_01UfBGNmUVaKc7egDfHz8J11 and trig_01Nzbcp6UjgKvDm9PAiPKhSU DISABLED before firing. | NOT RELEASED (reserved; no server until Step B) |
 
 **Overrun note (RESOLVED at 11:58:33Z: result + release posted), 2026-10-08T11:26:06Z.** Lane B is past its 60–90 min estimate: about 108 min since the 09:40:00Z run_once.
 - **Evidence:** Lane B's session is RUNNING (updated 11:21:43Z). No ack, result or release event has been posted since the grant. LANE_RECEIVED is NOT VERIFIED.
@@ -137,3 +137,5 @@ All three runtimes were confirmed idle, and only their processes were stopped. E
 **Release record, 2026-10-08T22:02:00Z.** Lane C RELEASED; held 21:33Z–21:57Z, within the ~22:20Z grant. Stop proof at 21:56:43Z: clean MariaDB shutdown, php -S stopped, 0 listeners and 0 server processes. D:/ecapinf2 and D:/ecapinf kept. The slot is FREE. Queue head (Lane V, G4 e2e) is granted after Lane E's delta review. Nobody else holds or has requested the slot.
 
 **Grant record, 2026-10-08T22:12:00Z.** Granted to Lane V (the queue head) after Lane E's delta review booking-e-review-g4-s2-capinf3-20261008T221030Z (REVIEW_GO_CONDITIONAL; G4-C1 remaining). The slot had been free since 21:56:43Z.
+
+**Grant re-issue, 2026-10-08T22:20:00Z.** The 22:12Z grant was replaced before it fired, twice, to add the owner's infant-seat case and Lane E's missing e2e coverage. The active grant is trig_01VSETsibQdGHxEFyvgufRxF. The slot is reserved for Lane V. No server may start before Lane V's Step-B preflight.

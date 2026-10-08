@@ -1445,3 +1445,40 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 - trig_01UfBGNmUVaKc7egDfHz8J11 (Lane V, run_once 22:14Z): SLOT GRANT for the G4 e2e at 69060ef5. Hold ≤ 60 min. The six G4-C1 proofs over real HTTP, plus the existing G4 e2e suites. Report defects, do not fix in the grant.
 
 **Owner-facing:** T1-CAP-INF 57c340f8 has passed Lane E review with TC-1 closed. The Codex review via the owner is the remaining independent step. TC-3 (ENTRY-ZERO-1) is an owner decision and is open.
+
+## §65 — 2026-10-08T22:14–22:20Z: owner Codex reconciliation; G4 grant re-issued with harness + infant-seat case; packets prepared
+
+**Owner directive** OWNER-DIRECTIVE-CODEX-RECONCILIATION-v1.md (verbatim). DECISIONS row OWNER-CODEX-RECONCILIATION.
+
+**Review states (kept separate from acceptance):**
+
+| Candidate | Lane E | Codex (owner-relayed) | Acceptance |
+|---|---|---|---|
+| T1-CAP-INF 57c340f8 | REVIEW_GO_CONDITIONAL; TC-1 CLOSED (22:09Z); TC-2 / TC-3 OPEN | Source / unit: REVIEW_GO_CONDITIONAL. TC-1 runtime-evidence scope: REVIEW_GO (23/23, 166/166 + 2/2, #457 identical) | NOT accepted |
+| Probe 45f68289 | REVIEW_GO_CONDITIONAL (PR-C1 / PR-C2 LOW) | Verification checkpoint (117/117, 7/7, 34/34); remaining Codex review continues; not final | NOT accepted |
+| G4 69060ef5 | REVIEW_GO_CONDITIONAL; G4-C2 / G4-C3 CLOSED; G4-C1 e2e open | 37/37 manifest; priced 10/10; assets 6/6 | NOT accepted; Public ON not implied |
+
+**Codex reports: evidence state = RELAYED_BY_PATH (owner).** Not CONTROLLER_RECEIVED; the controller cannot read local paths.
+- Transport ordered: trig_01DpJ9i7pwbtBcUtATz84tPf (Lane E, run_once 22:21Z). Read-only. Post the full text only if clean, else hash + headings. One event codex-report-transport-*.
+- Until that event posts, the Codex verdicts above are recorded as the OWNER'S RELAY, not as verified reports.
+
+**G4 e2e grant: re-issued twice, before either earlier version fired.**
+- trig_01UfBGNmUVaKc7egDfHz8J11 (22:14Z) was DISABLED at 22:15:28Z, before firing (no last_fired_at). Reason: add the owner's dedicated infant-seat case.
+- trig_01Nzbcp6UjgKvDm9PAiPKhSU (22:18Z) was DISABLED at 22:15:54Z, before firing. Reason: Lane E's read-only pre-read (cross-session, CONTROLLER_RECEIVED; not a verdict) found the frozen e2e scripts at 69060ef5 do NOT cover:
+  - ' 0 ' trim;
+  - the no-active-reference route on the real reader;
+  - the served ?ver= check;
+  - and do not state preview == final for an AUTO infant party.
+- **ACTIVE:** trig_01VSETsibQdGHxEFyvgufRxF (Lane V, run_once 22:19Z).
+  - STEP A: a test-only e2e harness successor on top of 69060ef5 (tests/e2e only; product byte-identical), covering checks 1–7 including the infant-seat case (at limit → AUTO; one over because of the Infant Seat → REQUEST_ONLY; lap contrast). Freeze; post g4-capinf3-e2e-harness-frozen-*.
+  - STEP B: EXCLUSIVE slot grant; window ≤ 60 min from preflight. If expired: STOP, post *-window-expired-*, wait for a renewed grant. Results + release events.
+  - A passing e2e closes G4-C1 only, after Lane E reviews it. It is not Public ON.
+
+**Packets prepared (no owner choice made):**
+- ENTRY-ZERO-1-DECISION-PACKET-v1.md: F-C2 / F-C4 / F-B2 / F-B3; future-writes only; audit behaviour; EZ-1..EZ-8.
+- LEGACY-INFANT-COUNT-CORRECTION-PACKET-v1.md: L1–L5 by existing fields; future jobs only; append-only Ops-recorded count; Production read-only count as an owner item; LC-1..LC-8.
+- Both are registered in OWNER-QUESTIONS-REGISTER.md. COPY-INF-1 is registered (wording available, no sign-off).
+
+**Unchanged:** TC-2 stays in the W-RUNTIME deploy packet, now with explicit page + CDN purge (incl. public-transfer.js) and post-purge verification. OQ-10 / OQ-11 / OQ-12 and the SEC-1 GOs are unresolved; no direct answer exists.
+
+**Consolidated owner update:** due after the G4 e2e result.
