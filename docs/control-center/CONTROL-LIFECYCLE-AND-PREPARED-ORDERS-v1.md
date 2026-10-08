@@ -637,3 +637,21 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 - **Rules:** no SSH, no Production access; frozen candidates untouched.
 - **Expected event:** wruntime-gopacket-prepared-*, then the Lane E review.
 - **This is not a W-RUNTIME GO** and not a lock.
+
+## 35. Owner decision PD-OQ1 = B (2026-10-08T17:32:00Z)
+
+- Recorded verbatim in OWNER-DECISION-PD-OQ1-B-v1.md and as DECISIONS OWNER-PD-OQ1-B.
+- **Consequence 1: a T1 interim successor (T1-INF-RO) is required.**
+  - The frozen Phase D payload's T1 (87e8eb1c, from SEATS-S1 951fad32) auto-confirms lap infants after W-RUNTIME (Lane E, PD-OQ1).
+  - Path: Lane C writes the successor on a new branch from 951fad32 → test → freeze → Lane E review.
+  - Then Lane B re-stages a Phase D SUCCESSOR payload (T1 row replaced; all else identical to 10ee79e2) → freeze → Lane E delta review → the W-RUNTIME packet pins that successor.
+  - 10ee79e2 / 951fad32 / adca5006 stay unmodified.
+- **Consequence 2: the W-RUNTIME GO packet** (Lane B, in preparation) carries B in §11 and pins the Phase D successor once it is reviewed.
+- **Consequence 3: "no manual bypass" applies to M13 / Ops.**
+  - M13 (Lane F, under test) has an infant hold: assign / confirm / ready are blocked until an explicit, audited Ops PROCEED with a reason.
+  - Whether that PROCEED is an allowed resolution of the REQUEST_ONLY case, or a forbidden bypass while INFANT-RESTRAINT-1 is open, is NOT inferred.
+  - It is recorded as owner question OQ-PD-OQ1-B-OPS-PROCEED and carried to the Lane E M13 review.
+
+- **Orders** (created 17:32:25Z; run_once 17:35:00Z; state SCHEDULED):
+  - Lane C, T1-INF-RO build: trig_01AqGRcWsZttrsbUXz7ZHJKQ.
+  - Lane B, packet amendment to carry B (payload pin PENDING; no re-stage yet): trig_019hC913kTP21gXU3A9CV6fw.
