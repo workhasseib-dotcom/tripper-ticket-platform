@@ -1,4 +1,4 @@
-# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T07:41:38Z
+# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T08:06:43Z
 
 - **Rule.** One local test-server runtime at a time, on the lane machine.
   - A grant is a controller trigger order. A release is a lane event.
@@ -61,3 +61,15 @@ machine-listening-servers-20261008T072228Z (Lane B, read-only): all 6 listeners 
 - **Stop orders** (owner-lane, process stop only, data kept), created 2026-10-08T07:41:11Z, run_once 07:44:00Z:
   - Lane C: trig_01VjVJxeJ9mVYPdW9rmWceNZ;
   - SEC-1: trig_01ALuDxxQNYFT4e2YovZE8xQ.
+
+## Concurrency observation — RESOLVED (2026-10-08T08:06:43Z)
+
+All three runtimes were confirmed idle, and only their processes were stopped. Every port is now NOT LISTENING, and no data was deleted, moved or modified.
+
+| Runtime | Stopped by | Event | Ports | Shutdown |
+|---|---|---|---|---|
+| D:\eseats3 | Lane C, 07:45Z | booking-c-servers-stopped-20261008T074541Z | 3416 / 8426 | clean InnoDB |
+| D:\eseats4 | Lane C, 07:45Z | booking-c-servers-stopped-20261008T074541Z | 3417 / 8427 | clean InnoDB |
+| D:\esec1 | SEC-1, 07:45Z | sec1-servers-stopped-20261008T074531Z | 3471 / 8471 | clean InnoDB |
+
+**Slot state.** The single slot is FREE, and no other local test server is running (REPORTED by the lanes).

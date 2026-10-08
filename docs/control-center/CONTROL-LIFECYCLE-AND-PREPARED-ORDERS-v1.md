@@ -360,3 +360,13 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 **Orders** (process stop only, data kept):
 - Lane C: trig_01VjVJxeJ9mVYPdW9rmWceNZ.
 - SEC-1: trig_01ALuDxxQNYFT4e2YovZE8xQ.
+
+## 19. Idle servers stopped (to 2026-10-08T08:06Z)
+
+| Lane | Event | What was stopped | Data |
+|---|---|---|---|
+| Lane C | booking-c-servers-stopped-20261008T074541Z | eseats3 and eseats4 processes | kept |
+| SEC-1 | sec1-servers-stopped-20261008T074531Z | esec1 processes | kept |
+
+- **Slot:** FREE; no requests pending.
+- **Lane B:** still blocked on the lane-local MariaDB confirmation.
