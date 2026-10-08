@@ -975,3 +975,15 @@ All orders were created 2026-10-08T04:04:57Z–04:04:58Z.
 **Orders:** in the directive file (trig_01Krnxc8N8pCBKdwTAiWUqzf, trig_018TK8AMWSQFrTCut4FewQfG, trig_012hUoikqduiz8Evt1oz9Vp9, trig_01RhkyzWLhSFtyb7JLe4kgFb, trig_01QLfbrzVkmqBZS3mws4MDTQ).
 
 **Slot:** Lane B holds it; release ETA ~19:30Z. Next by request: the Lane F M13-CAP-INF e2e on 11.4.13 (after its freeze), then the Lane B probe clone test (after T1-CAP-INF).
+
+## §46 — 2026-10-08T19:09–19:15Z: COD proposal reviewed; owner answers OQ-4 / OQ-5 / OQ-9; proposal v2 ordered
+
+- **Lane E** booking-e-review-cod-proposal-20261008T190917Z: WORKFLOW + PERMISSION both REVIEW_GO_CONDITIONAL.
+- **Owner answers** recorded verbatim in OWNER-DECISIONS-COD-COLLECTION-v1.md (DECISIONS row OWNER-COD-OQ4-OQ5-OQ9).
+  - OQ-4: PAID when Ops records it.
+  - OQ-9: Operations role only.
+  - OQ-5: Finance-approved, linked, audited correction. If the system cannot apply it: a visible DISPUTED / PENDING_RECONCILIATION marker that blocks reliance on PAID. Never delete or overwrite.
+- **Orders:**
+  - trig_011vP5w2RDDtPnhbFVvW647o (Lane F): proposal v2, design only.
+  - trig_01UGXzsG5qNshh1gkvYjUdDv (Lane E): delta review of v2.
+- **Lane E priority:** T1-CAP-INF > COD v2 > M13-CAP-INF > G4.
