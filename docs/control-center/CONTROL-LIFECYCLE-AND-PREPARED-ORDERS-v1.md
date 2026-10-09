@@ -2991,3 +2991,38 @@ No Production write, deployment, activation, acceptance, pin promotion or Owner 
 **No new dispatch;** the §118 orders stand.
 
 No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.
+
+## §120 — 2026-10-09T16:16Z tick: CORRECTION to §118 — Lane B had posted; D-REG clone run HALTED / INVALID; slot FREE; lanes' machine unreachable
+
+**Correction (controller error).** §118 and the 15:52Z report said Lane B had posted "NO start, results or release event". **That was wrong.** Lane B posted 3 events at the time, with a non-standard field layout (`ts` / `lane` / `type` instead of `at` / `source` / `step`). The controller's event query filtered on `at` and missed them:
+- dreg-d3-slot-ack-20261009T152621Z;
+- dreg-d3-clone-start-20261009T153224Z;
+- dreg-d3-clone-slot-release-20261009T153809Z.
+
+The slot was in fact released at 15:38:09Z. Rule from now on: every event read also queries `ts`. A layout mismatch is a lane-format issue, not a missing record.
+
+**Events (at / ts > 15:45Z; top-level `events` empty). CONTROLLER_RECEIVED:**
+1. **dreg-clone-halted-20261009T155733Z** (Lane B): **HALTED at step 3, INVALID; the chain never started.**
+   - PREFLIGHT 15:30:17Z (file names the grant; D: free 2.04 GB).
+   - Steps 1 (init-db) and 2 (mysqld 11.4.13) rc 0. Step 3 (PHASE=build) rc 1: "Could not open input file: …/ops/scripts/phase3-provision.php".
+   - Root cause (Lane B): **operator defect.** Only the setup-local.sh blob was extracted from c23d25ce, without its tests/e2e siblings, which it calls via `$(dirname "$0")`.
+   - **Frozen files unchanged** (c3911e31 / e766ff7f / c23d25ce; worktrees porcelain 0).
+   - The V2-1 guard was NOT installed. **Steps 1-3 (15:32:58Z-15:37:10Z) were UNGUARDED.**
+   - No OUT / OUTPUT-SHA256SUMS. Operator evidence is sealed by OPS-SHA256SUMS.
+   - Runtime D:/edreg: partial build, 355 MB, KEPT.
+   - Preflight deviation: transient server-less g2-unit.php CLI processes belonged to Lane E's U1' review (no listener).
+2. **dreg-clone-slot-released-20261009T155822Z** (Lane B): mysqld was stopped at 15:37:12Z (rc 0); php -S never started. The 15:58:14Z check showed 0 processes and 0 listeners on 3491 / 8491. **Slot FREE.**
+   - Nothing was rerun, no new path was created and nothing was deleted.
+
+**Sessions (16:16Z):** Lanes B, C and E all show `connection_status: disconnected`, with `last_init_error computer_unreachable` at ~16:03Z (recoverable). **The lanes' machine is unreachable.**
+- Lane C last updated at 16:02:53Z. **No t1-st1-e2e-harness-v3-frozen-* event**, so v3 stays PREPARED_UNFROZEN (046c246c).
+
+**Dispatched:** **Lane E — trig_01RqbgBEsSHHe8ftxNGDsw6Y** (16:22Z). Review the halted run (static), covering: records adequacy, root cause, whether the operator fix needs a procedure change, the runtime-path question (the procedure says D:/edreg "NEW; must not exist"), the setup-window guard, and D: footprint. Verdict: GO with conditions / successor / NO_GO. It is delivered when the machine reconnects.
+
+**Slot queue:** FREE. Next grants:
+- (1) the ST1-3 rerun, after the v3 freeze plus Lane E's delta GO;
+- (2) the Lane B D-REG rerun, after Lane E's halted-run review.
+
+**U2-I1:** remains queued for Lane B (tool owner); owner question U2-I1-ONHOLD-ROLLBACK is open (deployment-only).
+
+No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.

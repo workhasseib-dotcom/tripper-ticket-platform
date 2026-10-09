@@ -211,3 +211,13 @@ The first item to pass review gets the exclusive grant; the other waits for its 
 - **Queue after release:**
   1. S-T1 ST1-3 rerun (harness v3 freeze + Lane E delta GO required);
   2. Lane B D-REG rerun (after Lane E reviews the halted run).
+
+**Release record (CORRECTED), 2026-10-09T16:16Z.** Grant trig_01EXfxvMGpSYiVUhWg4wmSHz (Lane B) was RELEASED at 15:38:09Z (dreg-d3-clone-slot-release-20261009T153809Z, non-standard `ts` layout) and restated at 15:58:22Z (dreg-clone-slot-released-20261009T155822Z).
+- The 15:52Z status note ("no start / release event") was a controller query error.
+- **Run:** HALTED at step 3, INVALID (operator defect: missing tests/e2e siblings). The chain never started.
+- **Shutdown:** mysqld stopped at 15:37:12Z; 0 processes and 0 listeners at 15:58:14Z.
+- D:/edreg (partial build) is kept.
+- **Slot: FREE.**
+- **Queue:**
+  1. ST1-3 rerun (v3 freeze + Lane E delta GO);
+  2. Lane B D-REG rerun (Lane E halted-run review trig_01RqbgBEsSHHe8ftxNGDsw6Y; runtime path to be decided).
