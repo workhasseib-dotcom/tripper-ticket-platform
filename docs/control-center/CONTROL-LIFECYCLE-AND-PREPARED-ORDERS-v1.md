@@ -3298,3 +3298,39 @@ The gate requires a person typing DELETE at the console. The controller draws no
 - No worktree recreation, restore or repair is ordered.
 
 No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.
+
+## §130 — 2026-10-09T19:35Z: OWNER RECONCILIATION AFTER CLEANUP — incident closed; local runtime hold lifted; package restore ordered; INFANT POLICY CONFLICT recorded
+
+**Owner (verbatim points):**
+1. The D: cleanup WAS authorized by the owner and has STOPPED. No further deletion, cleanup or pruning is authorized unless the owner asks again. The incident is **OWNER_AUTHORIZED and CLOSED**.
+2. The local test-runtime hold is LIFTED for LOCAL / NON-PRODUCTION testing only. Every run is PRECHECK → exclusive grant → run → release.
+3. A re-download of WordPress 7.1.2 and WooCommerce 11.1.2 is authorized as local test fixtures, under these conditions:
+   - official upstream only;
+   - verify against the FULL recorded SHA-256 (prefixes are insufficient), else HASH_EVIDENCE_INCOMPLETE;
+   - no newer versions;
+   - no unverified local copy.
+4. Infant policy restated: ≥ 1 infant = REQUEST_ONLY; unknown → fail closed; unresolved is never CONFIRMED / READY / ASSIGNED / DISPATCHABLE; Ops PROCEED is not a bypass; any candidate with a different state = POLICY_CONFLICT.
+5. **Operating model reset:** ONE Claude primary builder / integrator plus ONE Codex independent gatekeeper. The old lanes are retired (history only). One product writer.
+6. ST1-3 path: restore → worktree → precheck → grant → rerun → freeze → Codex. No duplicate Lane E harness review.
+7. Objective: within the release window, READY_FOR_OWNER_PRODUCTION_GO or NO_GO with ONE exact blocker. Travel Hub Egypt V1 / Transfer safety only.
+
+**Controller actions:**
+- **FULL hashes recovered** from existing evidence, in D:/eg4c1/upstream.txt (transported in g4-capinf3-e2e-evidence-transport-20261008T230738Z):
+  - wordpress-7.1.2.zip = 8fc96c59a78b7219e4a130222b7fadb51b03e503e8b0123beaa7e28961c21ce2;
+  - woocommerce.11.1.2.zip = 9de9350a1cf5671b9960afb3151f40f7980e223217a441bf2ea5921b5fce8e9e.
+  - The same record says upstream_checksums = NOT_RUN (no network), so these are the hashes of the historical local copies. Nine other events carry the matching prefixes.
+  - HASH_EVIDENCE = COMPLETE (one full source).
+- The controller's cloud container cannot reach wordpress.org (egress denied), so the download and verification must run on the owner's machine.
+- **Order ctl-order-local-20261009T194000Z** (dashboard full text) + trigger trig_01JpTMvLKA3idVnqmJGNKfAb (19:33Z) went to the one connected local session (session_019Ezx5B…, the single machine-side writer):
+  - download into the recreated D:/travelhub-t1-parity-20260928;
+  - FULL-hash verify;
+  - git worktree add of the 11e29222 harness;
+  - PRECHECK;
+  - report, then STOP.
+  - No runtime until a fresh grant.
+- **INFANT POLICY CONFLICT** recorded in POLICY-CONFLICT-INFANT-BOOKING-STATE-v1.md:
+  - The owner's verbatim 2026-10-08 ~18:50Z / 18:53Z answer ("Normal booking + dispatch") and the ~19:03Z directive superseded PD-OQ1-B in the records.
+  - Every candidate since then (57c340f8, 41591feb, 69060ef5, ee2ea9de / 1653bc7f, 31fcbff0) implements that rule. Under today's restatement they are **POLICY_CONFLICT**.
+  - **This is the exact launch blocker** until the owner confirms which rule governs Wave-1.
+
+No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.
