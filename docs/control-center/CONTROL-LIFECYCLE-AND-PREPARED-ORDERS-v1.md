@@ -3074,3 +3074,30 @@ No Production write, deployment, activation, acceptance, pin promotion or Owner 
 **Slot:** FREE. Queue: (1) ST1-3 rerun (Lane C, after Lane E GO); (2) D-REG rerun (Lane B, after Lane E review).
 
 No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.
+
+## §123 — 2026-10-09T17:32Z: owner "check all lanes" — 5 lane sessions ARCHIVED; lanes report ready from sessions the controller cannot reach; orders posted in full text on the dashboard
+
+**Sessions (17:27Z).** Lane B (session_01RQx7br…), Lane E (session_01MtA7se…), Lane F (session_015Cp81Q…), Lane V (session_015t8Q4g…) and SEC-1 (session_01DcUwzY…) are **ARCHIVED**, at 17:25:25Z-17:25:41Z.
+- Only Lane C (session_019Ezx5B…) remains active and connected.
+- No replacement lane sessions are visible to the controller: `list_sessions` shows none, and `ListAgents` shows no reachable agents.
+
+**Events (at > 17:10Z; ts none; top-level `events` empty). CONTROLLER_RECEIVED — lane-ready requests, all idle, no server, no slot held:**
+- **lane-v-ready-request-task-20261009T172513Z:** G4-C1 rerun evidence still awaits Lane E review.
+- **lane-b-ready-request-task-20261009T172536Z:** the halted-run records are done; it waits for Lane E's review plus a new grant. PD-C5-1 needs a slot.
+- **lane-e-ready-20261009T172604Z:** queue trig_01MeLLRc… complete (4/4). **trig_01RqbgBE… and trig_01Xda5kc… never reached it.** It asks for the FULL order text and will not act on a summary.
+- **lane-c-ready-20261009T172611Z:** v3 frozen; it stands by for the ST1-3 grant.
+- **sec1-ready-request-task-20261009T172615Z:** W-SEC1-CONFIG-1 on HOLD; 2FA NO GO.
+- **lane-d-ready-request-task-20261009T172618Z** (Theme): the THEME-G1 FINAL pack 5ec1b490 awaits a Lane E final-pack review; the theme workstream is on HOLD.
+- **lane-f-ready-request-task-20261009T172619Z:** it offers the BC3-C4 / C-10 matrix re-run against the real U2p provider (unit, no server).
+
+**Delivery change.** Scheduled orders cannot reach sessions the controller cannot see. Orders are therefore posted as **full-text dashboard events**, and a `ctl-order-*` event IS the order. Lane E requested exactly this. This lasts until the owner gives the new session ids.
+- **ctl-order-lane-e-20261009T173200Z:** v3 delta review, then the halted D-REG run review (full text; replaces trig_01RqbgBE… and trig_01Xda5kc…).
+- **ctl-order-lane-f-20261009T173200Z:** the BC3-C4 / C-10 matrix against the real frozen U2p. Unit only; frozen candidates untouched; facts only on OI-P4 / BC3-C1.
+- **ctl-lane-assignments-20261009T173200Z:** C, B, D, V and SEC-1 STAND BY, with reasons:
+  - Theme is on HOLD, so its pack review is not dispatched;
+  - G4-C1 evidence is queued for Lane E after its 2 current items;
+  - SEC-1 remains on HOLD (no GO typed or inferred).
+
+**Slot:** FREE. Queue: (1) ST1-3 rerun (Lane C) after Lane E's v3 GO; (2) D-REG rerun (Lane B) after Lane E's halted-run review; (3) PD-C5-1 (Lane B).
+
+No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.
