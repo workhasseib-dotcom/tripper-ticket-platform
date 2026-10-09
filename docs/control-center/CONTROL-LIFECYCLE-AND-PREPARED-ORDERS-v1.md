@@ -3026,3 +3026,19 @@ The slot was in fact released at 15:38:09Z. Rule from now on: every event read a
 **U2-I1:** remains queued for Lane B (tool owner); owner question U2-I1-ONHOLD-ROLLBACK is open (deployment-only).
 
 No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.
+
+## §121 — 2026-10-09T16:42Z tick: no lane activity; the lanes' machine is still unreachable
+
+**Events:** none new (queried `at` > 16:05Z and `ts` > 16:05Z; top-level `events` empty).
+
+**Sessions:** Lanes B, C and E all show `connection_status: disconnected`, with `last_init_error computer_unreachable` at ~16:03Z (recoverable).
+- Lane E's session touched 16:22:18Z, when trig_01RqbgBEsSHHe8ftxNGDsw6Y fired, but shows no progress and no event.
+- Lane C: no progress since 16:02:53Z; harness v3 stays PREPARED_UNFROZEN 046c246c.
+
+**No dispatch.** Re-delivering orders to unreachable sessions would only duplicate them. The standing orders are:
+- Lane C trig_01MTtKecWRJkcJiBgVgfKJkX (complete and freeze v3);
+- Lane E trig_01RqbgBEsSHHe8ftxNGDsw6Y (halted-run review).
+
+If either is not acted on after reconnection, re-issue it ONCE, marked as a re-delivery. **Slot:** FREE.
+
+No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.
