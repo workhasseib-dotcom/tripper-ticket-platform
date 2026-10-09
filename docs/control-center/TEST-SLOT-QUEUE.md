@@ -157,3 +157,11 @@ All three runtimes were confirmed idle, and only their processes were stopped. E
 The rows dated 2026-10-08 are superseded by this list.
 
 **Queue note, 2026-10-09T02:19:00Z.** Owner directive OWNER-RECONCILE-CODEX-STOP. The ENTRY-ZERO e2e (#1) is DEFERRED: ENTRY-ZERO 5fa494bb may be superseded by the joint Lane C / Lane F evidence-provider successor. No grant is issued until that successor is frozen and reviewed by Lane E, and the harness is confirmed or rebased. M13 e2e (#2) is unchanged. The slot is FREE.
+
+**Queue note, 2026-10-09T12:27:00Z.** The slot is FREE; no grant is open. New queue item:
+1. **Lane B — D-REG D-3 e2e (c23d25ce) + rollback-tool clone cases C1-C8 (2f503db4)**, including the MB-4 and RT-3 rehearsals, on a local MariaDB 11.4.13 clone. Neither depends on Lane C.
+   - Lane B is ordered (trig_013LtwWDEFhv4t6q1pMfHR7S) to freeze the harness and post a slot request. NO server start.
+   - The grant is issued ONLY after Lane E reviews that harness.
+   - Required run records: start event, every suite result + exit code, shutdown proof, release event. A run without them is INVALID.
+
+The ENTRY-ZERO e2e stays DEFERRED. The M13 / cross-component e2e waits for U2p and the Lane C successors.

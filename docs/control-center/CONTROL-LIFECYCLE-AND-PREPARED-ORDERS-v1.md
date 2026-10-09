@@ -2612,3 +2612,16 @@ Then freeze. Lane E will then review 89b7c4b3..<new> diff-only.
 **DREG-RB-1 fact refined (owner register):** the comeback is "about 2 h 09 min after maintenance ON, possibly a few minutes earlier".
 
 **No new orders.** **Slot:** FREE; no grant.
+
+## §108 — 2026-10-09T12:27Z: tick — slot request preparation ordered (D-REG D-3 + rollback C1-C8); Lane C still BLOCKED
+
+**Events (status/current/events, at > 11:45Z; the top-level `events` collection is empty):** none from lanes.
+
+**Lane C:** get_session at 12:27Z — still **BLOCKED** on AskUserQuestion (last update 08:14:00Z).
+
+**Controller action.** At 11:58Z I told the owner the slot would be granted to Lane B this tick unless the owner objected. No owner message has arrived.
+- I am NOT issuing the grant directly. The standing slot rule (G4-C1 precedent, TEST-SLOT-QUEUE 2026-10-08T23:47Z) requires a frozen harness reviewed by Lane E BEFORE any grant, and neither the D-3 procedure nor the C1-C8 clone-cases script has an independent review on record.
+- Order (12:31Z): Lane B trig_013LtwWDEFhv4t6q1pMfHR7S — freeze the harness and post slot-request-dreg-d3-rollback-c1c8-<UTC> with SHAs, commands, duration, preflight, mandatory run records and data handling. NO server start.
+- Lane E reviews the harness next, then the controller issues the exclusive grant.
+
+**TEST-SLOT-QUEUE:** queue note added. **Slot:** FREE; no grant.
