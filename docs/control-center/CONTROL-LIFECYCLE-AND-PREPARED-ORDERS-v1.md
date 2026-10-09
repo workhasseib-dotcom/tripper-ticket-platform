@@ -3171,3 +3171,19 @@ No Production write, deployment, activation, acceptance, pin promotion or Owner 
 - No V1 gate closed.
 
 No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.
+
+## §126 — 2026-10-09T18:01Z: SPACE_PRECHECK PASS → ST1-3 exclusive grant issued to Lane C
+
+- **lane-c-precheck-20261009T175248Z** (acked_order_id ctl-order-lane-c-20261009T175000Z): **SPACE_PRECHECK = PASS**.
+  - D: 1,664,307,200 bytes at 17:52:24Z vs required 1,073,741,824. Margin 590,565,376 bytes.
+  - Run-1 footprint: D:/est1 385,165,312 allocated + evidence 936,960.
+  - 0 processes; 0 listeners on 3424 / 8434; est1b absent. Record sha256 4b413d46.
+- **GRANT trig_01JYdtEs3CBiHumjicYqsapq** → Lane C (fires 18:05Z), with dashboard ctl-order-lane-c-20261009T180300Z.
+  - LANE = C, PURPOSE = ST1-3, HARNESS = 11e29222 (exact), START = PREFLIGHT (≥ 18:05Z), EXCLUSIVE = YES, HOLD = 50 min.
+  - NEW D:/est1b; in-run space abort below 1 GiB; 5 records required.
+  - Then release, freeze the evidence, and independent review.
+- **Lane E / F:** no ACK of ctl-order-lane-e-20261009T175000Z / ctl-order-lane-f-20261009T173200Z. State stays **DELIVERY_UNCONFIRMED**. Their remote records are ARCHIVED, so the wake-up must reach them where they run (owner).
+- **RUNTIME_SLOT:** GRANTED to Lane C (RESERVED until its PREFLIGHT; RUNNING after its start event).
+- **ST1-3:** OPEN. No V1 gate changed.
+
+No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.

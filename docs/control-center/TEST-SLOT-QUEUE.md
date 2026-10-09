@@ -231,3 +231,13 @@ The first item to pass review gets the exclusive grant; the other waits for its 
   2. D-REG rerun (Lane B);
   3. PD-C5-1 (Lane B).
 - Lane F's matrix is serverless and does not use the slot.
+
+**Grant record, 2026-10-09T18:01:23Z.** FRESH EXCLUSIVE slot GRANTED to **Lane C**: grant **trig_01JYdtEs3CBiHumjicYqsapq** (fires 18:05Z; dashboard ctl-order-lane-c-20261009T180300Z).
+- **Grant:** LANE = C, PURPOSE = ST1-3 rerun, PRODUCT = 41591feb, HARNESS = 11e29222 (exact), START = PREFLIGHT (not before 18:05Z), EXCLUSIVE = YES, HOLD = 50 min.
+- **Runtime:** NEW D:/est1b; 127.0.0.1:3424 / 8434.
+- **Basis:**
+  - HARNESS_V3_REVIEW = SATISFIED_BY_CODEX (GO_CONDITIONAL_FOR_TOOLING_TESTS; guard scope = WP HTTP paths only).
+  - **SPACE_PRECHECK = PASS** (lane-c-precheck-20261009T175248Z): D: 1,664,307,200 bytes free at 17:52:24Z vs 1,073,741,824 required (max(1 GiB, 2 × 386,102,272 run-1 footprint)); 0 processes; 0 listeners; est1b absent.
+- **In-run:** abort if D: < 1 GiB at PREFLIGHT. The 5 records are required.
+- **After:** release, then freeze the evidence, then independent review. **No deletion.**
+- **Forecast (not a precheck):** after this run (~386 MB), D: ≈ 1.28 GB remains. The D-REG rerun's own SPACE_PRECHECK will apply the same rule to its estimate (≤ 0.7 GB per Lane B) and may FAIL. That would need an owner decision; no deletion is authorized.
