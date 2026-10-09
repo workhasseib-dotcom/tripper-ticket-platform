@@ -2414,3 +2414,41 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 - **Lane C:** get_session at 07:31Z — still **BLOCKED** on AskUserQuestion (last update 04:51:12Z).
 
 **No new orders.** **Slot:** FREE; no grant.
+
+## §98 — 2026-10-09T07:57Z: tick — rollback tool FROZEN 89b7c4b3; D-REG successor FROZEN c23d25ce; Lane C still BLOCKED
+
+**Events (status/current/events, at > 07:20Z; the top-level `events` collection is empty). Both CONTROLLER_RECEIVED; neither is independently reviewed yet:**
+
+1. **rollback-tool-frozen-20261009T073554Z** (Lane B): **FROZEN 89b7c4b344a13f08a1424f6b1cfb05338e4d78e7** (tree bb49ba0e).
+   - **Branch:** step15/rollback-unit from 98f1457a. **Lineage:** 3df41428 → b22d3c8c → bd57720e → 06d460ee → ca43510a → 1d70a71f → 89b7c4b3 (docs only: item 3 RESOLVED).
+   - **Conditions covered:**
+     - RB-1..RB-6;
+     - BC3-C3: U3 PRE ref 8fb22f70 only; ee2ea9de FORBIDDEN in every profile;
+     - DREG-RB-1 + MB-1..MB-4: a read-only probe; STOP_DREG_RB1_HANDOVER (exit 5) only for the exact recorded state, anything else FAILED; maintenance left ON; full withheld list; no ledger, installer, option, DROP or row write;
+     - the reverse sequence per O9.
+   - **Results:** harness 88/88; static 99/0; server-less suites g2-unit 206/0, t1-probe-unit 117/0, p4-t1t2 30/0, p4-stage 13/0; stage-wruntime PASS; stager DREG 75/75 + 37/37; gitleaks clean (one known false positive outside this branch).
+   - **Evidence:** SHA256SUMS 9d17a7b8 (3537 entries); record cbb2f79c.
+   - **Not run (needs a grant):** tooling-unit.php; clone cases C1-C8, including the MB-4 rehearsal.
+   - **Pending:** U3 / U2P / U2 profiles, until their allowlists (and Lane C's S2 export) freeze. The DREG profile pins f681fd2a, which needs a re-pin to the successor.
+2. **d-reg-successor-frozen-20261009T075447Z** (Lane B): **FROZEN c23d25ce6e95fa40bba1ea556cf803d50fe95bb5** (tree 69758722), on top of 60e90df3, which is unchanged.
+   - **Lineage:** 6bc7bb80 (DR-1) → ba3f9df2 (DR-2) → 0a42cd5a (DR-3) → c23d25ce (pack + allowlist).
+   - **Diff:** 5 files, 0 runtime PHP; patch f94ab566.
+   - **Findings addressed:**
+     - DR-1: mutants record_match 8/8.
+     - DR-2: checker committed (f12d3536; 11/0).
+     - DR-3: changes_1_0_8 wording, the only string changed.
+     - DR-4: pack §8.
+   - Lane F's fixtures 67ef0d90 are referenced by hash, not merged.
+   - **Allowlist 8ee4c2dd:** exactly one row differs from f681fd2a (the contracts.v1.json TARGET).
+   - **Results:** contracts 9863/0; compat 1831/0; M04 39/39 + 8/8; regression 14092/0; gitleaks clean; SUMS 74b68fba (63 entries).
+   - Still needed for acceptance: DR-5 (the D-3 e2e under a grant, including the MB-4 rehearsal) and the owner's DREG-RB-1 decision.
+3. **Lane C:** get_session at 07:57Z — still **BLOCKED** on AskUserQuestion (last update 04:51:12Z).
+
+**Orders:**
+
+| Lane | Trigger | Order |
+|---|---|---|
+| E | trig_01NeQVhCaFiB3Pdc3q4TRc6s (08:02Z) | Full review of rollback tool 89b7c4b3; diff-only review of D-REG successor c23d25ce |
+| B | trig_01Rp2mfuSNUwy48fUtUuuXR4 (08:03Z) | Tooling successor re-pinning the DREG profile to 8ee4c2dd / c23d25ce (nothing else); freeze; then STOP. U1' is not ordered: it waits for the Lane C S-T1 freeze and review |
+
+**Slot:** FREE; no grant.
