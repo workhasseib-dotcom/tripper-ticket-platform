@@ -1850,3 +1850,39 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 2. M13 e2e (Lane F) — after the addendum and the provider are reviewed.
 
 **Not authorized:** Production writes or reads, deployment, activation, bulk legacy rewrite, inferred Owner GO.
+
+## §82 — 2026-10-09T02:14Z: Lane B Phase D successor PREPARED_NOT_ACCEPTED; ENTRY-ZERO placement decision
+
+**phase-d-successor-prepared-20261009T021140Z** (Lane B; relayed by a peer message and verified by reading the dashboard event): **CONTROLLER_RECEIVED.**
+- **Candidate:** 51f33b5caee84a79090055a9a74de75015cc0642 (tree 7fd2473c), not frozen.
+  - Lineage: 10ee79e2 (unchanged) → c9e1888f → merge 476859b4 (probe 45f68289) → 5e3f9a4d → d91743ab → 51f33b5c.
+- **Payload:** 30 rows at 57c340f8 on adca5006.
+  - Changed versus 10ee79e2: row 27 NEW T1Decision ab86d123, row 29 TIV 4ebd9f6d, row 30 handler c58606b1.
+  - The other 27 rows are byte-identical.
+  - Groups C 6 / B 19 / T 5. The probe is bound to the same T1 rows.
+- **G4 69060ef5:** a bound dependency, not payload.
+- **ENTRY-ZERO 5fa494bb:** its 7 rows are PREPARED only, in entry-zero-prepared-rows.txt (6b7dc874), which no tool reads.
+- **Server-less checks:** g2-unit 206/0, t1-probe-unit 117/0, p4-t1t2 30/30, p4-stage 13/13, stage-wruntime PASS.
+  - PAYLOAD_TREE e5213a1e is a reference, not a pin.
+  - gitleaks has 1 claimed false positive; Lane E is to confirm it.
+  - Evidence SUMS be0b2246 (164 files).
+- **GO packet:** v1.3 (20d92235) is new; v1.2 is untouched. INF-1 is withdrawn and the INF-2 draft is offered to the owner. The old 10ee79e2 evidence is marked HISTORICAL.
+- **Preflight records:**
+  - TC-2 purge (OG-12 / X3a).
+  - EZ-F1: guard a42a92ff, identical in every commit; kill constant undefined.
+  - EZ-F2: _deployed/mu-plugins/thc/thc-transfer-search.php (2e1a7ebb, loaded by thc-loader) registers the **public nopriv AJAX thc_ts_add** (nonce thc_ts). It adds a transfer cart item without an infant count. It is in no Step 15 deploy set. Its guard comment cites "S0 guard G3", which is **absent from the repo**.
+- **Disclosure:** Lane B's acknowledgement of the 01:12Z order was posted late (01:47Z).
+
+**Controller decision (ENTRY-ZERO placement, asked by Lane B):**
+- ENTRY-ZERO stays a SEPARATE PREPARED unit, outside the 30-row W-RUNTIME payload.
+- Its window, group order, rollback and pin moves (S15_CANDIDATE Phase 1 pins E2 dd9bd403 / E6 50f048d8) are decided only after all three:
+  1. Lane E has reviewed the EZ-R1 e2e;
+  2. the Lane C evidence provider is frozen and reviewed;
+  3. the owner has answered EZ-1.
+- No pin is moved; W-RUNTIME pins stay PENDING.
+
+**Orders (run_once 02:18Z):**
+- Lane B trig_01JHzm7pSbb4kaQHrdgv1GWu: acknowledgement plus the decision; STOP stays.
+- Lane E trig_01B8E6fHJS3NxVqeVYsBbVnC: queue item 4, a short consistency note on 51f33b5c (payload hashes, probe binding, leftover old-rule references, no reused evidence, gitleaks false positive, EZ-F2 repo fact).
+
+**Production-risk flag to the owner (not verified on Production):** if thc-loader's "search" module is active on Production, a public, unauthenticated-capable (nopriv) cart action may be adding transfer items without an infant count today. The guard it cites is not in the repo. The owner must say whether it is reachable (EZ-F2). The controller does not check Production.
