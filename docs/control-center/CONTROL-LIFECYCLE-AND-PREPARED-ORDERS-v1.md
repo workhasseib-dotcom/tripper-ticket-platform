@@ -2384,3 +2384,23 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 **D-REG acceptance now waits for:** the D-3 e2e on 11.4.13 under a grant, and the owner's DREG-RB-1 choice.
 
 **Slot:** FREE; no grant.
+
+## §96 — 2026-10-09T07:04Z: tick — Lane B folds MB-1..MB-5; controller error in the D-REG reverse-sequence rule corrected
+
+**Events (status/current/events, at > 06:25Z; the top-level `events` collection is empty). CONTROLLER_RECEIVED:**
+
+1. **dreg-rb1-mb-ack-20261009T065345Z** (Lane B): LANE_RECEIVED for trig_01TVkUcRSJMBPodpj3vd6jAv (fired 06:42:27Z; read 06:52:56Z, a 10-minute delay disclosed: a long local test run).
+   - **MB-2:** terminal state STOP_DREG_RB1_HANDOVER. It is reached only for EXACTLY the recorded state: per module, ledger latest = M14 and isCurrent FALSE; every other module's ledger = baseline and isCurrent TRUE; suppliers writersReady consistent. Any other state → FAILED. Maintenance is left as it is (held ON by the tool's own maintenance step); the hand-over says leaving it is part of DREG-RB-1. Both branches and CLEAN → PASS are tested.
+   - **MB-1:** the full withheld list is in the hand-over.
+   - **MB-3:** the tool's D-REG path runs NO installer (static proof), so it performs no options write. The options write of a manual baseline installer re-run is recorded in doc 22.
+   - **MB-4:** the rehearsal requirement is recorded in doc 22, not run.
+   - **MB-5:** no ledger compensation, no ledger write, no DROP, no row change.
+   - **State:** NOT frozen. step15/rollback-unit 06d460ee (DREG-RB-1 fold: harness 87/87, static 94/0) is superseded by the MB fold.
+   - **Discrepancy raised by Lane B:** order item 3 ("D-REG refused while U3 or U2' is live") conflicts with the reviewed O9 (U2' is rolled back last). Lane B kept O9 and recorded the discrepancy in doc 22 §5b.
+2. **Lane C:** get_session at 07:04Z — still **BLOCKED** on AskUserQuestion (last update 04:51:12Z).
+
+**Controller error, corrected.** The reviewed deploy sequence (BOUNDARY-INTEGRATION-PACKET-v1 :56) is U1' → U2' → D-REG → U3, so rollback runs U3 → D-REG → U2' → U1', and U2' is EXPECTED to be live when D-REG is rolled back. The "or U2'" clause in trig_01Wsprdcd3xxR9dGYRtMFKbt item 3 (§94) was wrong. **Correct rule:** D-REG rollback is refused only while U3 is live. Lane B's decision to keep O9 was right.
+
+**Order (07:08Z):** Lane B trig_01GxMf9ZchT1ZHxXGoL4aLci — the correction: remove any "U2' live" refusal from the D-REG path and its tests; mark doc 22 §5b RESOLVED; then freeze, then Unit 2b.
+
+**Slot:** FREE; no grant.
