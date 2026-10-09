@@ -2800,3 +2800,29 @@ The grant order follows readiness. Concurrency is 1.
 - **Lane B** trig_016te4DCjJNuhxkDdEVcsuLN (14:02Z) — the U1' precondition is MET; build after the HC-1 freeze; ST1-F1 row format; carry Codex's release conditions into the doc 21 record.
 
 **Slot:** FREE; no grant. Queue: Lane C ST1-3 (harness review ordered) and Lane B D-REG / rollback v2 (HC-1 fix in progress). The first to pass review is granted.
+
+## §114 — 2026-10-09T14:23Z: tick — HC-1 tool frozen; ST1-3 harness GO_CONDITIONAL → slot granted to Lane C; Lane B v2 to delta review
+
+**Events read BEFORE dispatch (at > 13:45Z; top-level `events` empty). CONTROLLER_RECEIVED:**
+1. **rollback-tool-hc1-frozen-20261009T140020Z** (Lane B): **tool FROZEN c3911e31525a335888efb97f09af314682c18087** (tree 75afbb46). Diff vs 2f503db4: 5 files +58 / -9; patch d2247143.
+   - **HC-1 (Lane B claim):** `--skip-update-check` on BOTH `plugin list` calls (R0, R3). Static P3 requires it; 4 negative controls.
+   - **WP-CLI audit:** plugin get reads the transient only; maintenance-mode touches the file only; probes are SELECT / SHOW. The boot-write residual (RT-3) is recorded.
+   - Also in the commit: the RT5-2 line; doc 22 §9b (a D-REG window needs a reviewed installer step).
+   - **Results:** static 115/0; harness 95/95; stager 75/75 + 37/37; gitleaks clean.
+   - **Controller note (owner, ~13:32Z):** this closes the update-check path ONLY. Actual WordPress boot writes still require the clone rehearsal. Independent verification of both calls is ordered from Lane E.
+2. **u1p-order-ack-20261009T140020Z** (Lane B): U1' received; it starts after the HC-1 freeze plus the precondition check, which is now met.
+3. **slot-request-dreg-d3-rollback-c1c8-v2-20261009T140105Z** (Lane B): v2 on tool c3911e31 and harness e766ff7f (tools/ byte-identical to c3911e31); hold 90 min; no server.
+4. **booking-e-review-t1-st1-e2e-harness-20261009T140544Z** (Lane E): **GO_CONDITIONAL for a grant**, no blocking finding.
+   - All 19 script hashes verified. The cases prove ST1-3 non-vacuously.
+   - Safety: loopback only; no WP-CLI at all; writes confined; the runner refuses without a preflight; SUMS on any exit.
+   - **E-2 (MED):** guard canary, else ST1-g is UNPROVEN. **E-1 (LOW):** assert REQUEST_ONLY in b2. **E-3 / E-4:** recorded residuals.
+
+**Dispatched:**
+- **GRANT** trig_01FWXmf7XXHsMoFu8HC9Q9wd → Lane C (14:30Z, 45 min). E-2 / E-1 are folded as one test-only frozen commit BEFORE any server; full run records required.
+  - The first grant trigger, trig_01DdSPh2ogrfyv4LVKzdPeuc, was created with a placeholder and could not be edited from this session ("a routine's instructions … can be changed only from the conversation or thread the routine posts into"). It was DISABLED before firing; the grant was re-issued as trig_01FWXmf7XXHsMoFu8HC9Q9wd.
+  - Lane E's order text cites the disabled id as the grant; the correct grant is trig_01FWXmf7XXHsMoFu8HC9Q9wd.
+- **Lane E** trig_018624dfiRpztpD6khDsqtgL (14:28Z): delta review of HC-1 tool c3911e31 + D-REG harness v2 e766ff7f. Lane B's grant follows Lane C's release and Lane E's GO.
+
+**In progress (no re-issue):**
+- Lane C: S2 / S-TB / U2p build (trig_01DWySatRwj1FTsyGszjeRVg), paused while it holds the slot.
+- Lane B: U1' after the HC-1 freeze; the precondition is met.

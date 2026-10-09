@@ -176,3 +176,12 @@ The ENTRY-ZERO e2e stays DEFERRED. The M13 / cross-component e2e waits for U2p a
 2. **Lane C** — S-T1 runtime e2e (ST1-3, product 41591feb): harness ordered (trig_01Kci5FmyPCkgffQTzSm3hKn); waits for the harness freeze and Lane E's review.
 
 The first item to pass review gets the exclusive grant; the other waits for its release. A local rehearsal resolves no owner question and authorizes nothing on Production.
+
+**Grant record, 2026-10-09T14:25:00Z.** Exclusive slot GRANTED to **Lane C**, the S-T1 runtime e2e (ST1-3): grant **trig_01FWXmf7XXHsMoFu8HC9Q9wd**, fires 14:30Z, hold 45 min (end ~15:15Z).
+- **Product:** 41591feb. **Harness:** bd959e12 plus ONE test-only commit folding Lane E's E-2 (guard canary) / E-1 (REQUEST_ONLY assert), frozen before any server starts.
+- **Runtime:** new D:/est1; 127.0.0.1:3424 / 8434; MariaDB 11.4.13; synthetic data only.
+- **Basis:** Lane E booking-e-review-t1-st1-e2e-harness-20261009T140544Z = GO_CONDITIONAL.
+- **Required records:** start, per-step rc, SUMS, shutdown proof, release; a run without them is INVALID.
+- An earlier placeholder trigger, trig_01DdSPh2ogrfyv4LVKzdPeuc, was DISABLED before firing and is NOT a grant.
+- **Next in queue:** Lane B D-REG D-3 + rollback C1-C8 v2 (tool c3911e31, harness e766ff7f). It is granted only after Lane C's release AND Lane E's delta review (trig_018624dfiRpztpD6khDsqtgL) passes.
+- A local rehearsal resolves no owner question and authorizes nothing on Production.
