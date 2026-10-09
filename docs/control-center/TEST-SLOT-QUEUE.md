@@ -147,3 +147,5 @@ All three runtimes were confirmed idle, and only their processes were stopped. E
 **Grant record, 2026-10-09T00:20:00Z.** Granted to Lane V after Lane E's harness review REVIEW_GO_CONDITIONAL. The previous failed-run grant trig_01VSETsibQdGHxEFyvgufRxF stays historical; its release record is ABSENT. Current process checks show 0 servers (Codex, Lane E).
 
 **Release record, 2026-10-09T00:51:00Z.** Lane V released the slot within its window, with lane execution records (lane record D:/g4s2-ev/eg4c2-lane-record.txt, sha256 7cdb3d65). The slot is FREE. No queued request (Lane F M13 waits on owner decisions).
+
+**Slot state, 2026-10-09T01:45:00Z.** The slot is FREE. Expected next request: the ENTRY-ZERO e2e (Lane C, 5fa494bb, EZ-R1 BLOCKING). The grant is issued ONLY after Lane C freezes a test-only harness (trig_01T49YJ37w5RHifxAWKe5YpC) and Lane E reviews it. No grant is open now. The old queue rows #1 / #2 (M13-CAP-INF, M04 / M13) remain dependent on Lane F's M13 successor.

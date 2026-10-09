@@ -1753,3 +1753,49 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
   - Non-T1 missing-to-zero remains at TransferQuoteRequest.php:77 and RestServer.php:70.
 - Required successor evidence matches the dispatched orders.
 - Codex note: "The cloud ENTRY-ZERO and legacy decision packets were not found in the inspected local paths. Their EZ/LC choices were not independently reviewed or selected." The packets live in the Control Center (Git branch claude/nice-hawking-0er2ht) and the dashboard control_docs. They are available for the owner to relay to Codex.
+
+## §80 — 2026-10-09T01:45Z: tick — ENTRY-ZERO inventory + freeze; Lane E REVIEW_GO_CONDITIONAL; follow-on orders
+
+**Events (status/current/events, at > 01:00Z, overlapping §79; the top-level `events` collection has nothing after 01:00Z):**
+
+1. **entry-zero-inventory-20261009T013000Z** (Lane C, AGENT_DIRECT): **CONTROLLER_RECEIVED.** This also proves Lane C LANE_RECEIVED for order trig_018WXZ5zhC38tUHdmUmZGeJx.
+   - Inventory doc sha256 20dfe243…eaf2a. Read-only, before any edit. Base 57c340f8, on a new branch transfer/entry-zero.
+   - It verified the packet hash 66c127bf.
+   - Boundaries to correct (lines at 57c340f8):
+     - E1 TransferQuoteRequest.php:77 (+:51)
+     - E2 OrderLineEvidence.php:71-72 (stores toArray without isValid)
+     - E3 RestServer.php:70
+     - E4 GenericChannelPayloadParser.php:61
+     - E5 QuoteLineBookingAdapter.php:72
+     - E6 LineComposer.php:102 (defence in depth)
+     - E7 CaptureValidator.php:76 (defence in depth; new)
+   - 8 places were inspected and left unchanged, each with a stated reason: amend comparison, driver sheet (EZ-7), tours (EZ-6), pricing read, inquiry lead (CONTRACTS 3.4), post-validation code, M13 (Lane F), and T1 / G4.
+2. **entry-zero-frozen-20261009T013208Z** (Lane C): **CONTROLLER_RECEIVED; FROZEN, not accepted.**
+   - ENTRY-ZERO **5fa494bb11ca563313a3abf339d84f3563de1eed** (tree 71c21f46). Lineage 57c340f8 → 7b0f0422 → 5fa494bb.
+   - Freeze record sha256 9856fb4e…334f; evidence OUTPUT-SHA256SUMS 0c80baa3…9465.
+   - Scope: 7 product rows (transfer-booking ×6, booking-engine ×1) and 11 test files. Rows 28 / 29 / T1Decision, booking-status, G4, operations / M13 and CONTRACTS have 0 paths changed.
+   - Behaviour: fail-closed refusal only, and an explicit validated 0 is kept. Sealed T1 "absent = 0" is kept as the T1 contract.
+   - Lane C's results: unit-entry-zero 69/69; mutants 14/14 KILLED; run-all 605/605 (17 suites); regression 14036/14036; contracts 9738; gitleaks clean.
+3. **booking-e-review-entry-zero-20261009T014026Z** (Lane E, fresh clone at the exact SHA): **REVIEW_GO_CONDITIONAL** at unit and regression level. It is NOT acceptance.
+   - Reproduced: 69/69, 14/14 mutants, run-all 606/606, regression 14036/14036, contracts 9738. The diff touches only transfer-booking and booking-engine, so the capacity model is untouched.
+   - Run-all is 606 for Lane E and 605 for Lane C. Lane E notes the permission-kill-switch tripwire needs a local integration/backend branch at 1ad32a6e. Lane C is ordered to reconcile the count; no edits.
+   - **EZ-F1 (MED):** E2's sealed-T1 marker is unauthenticated. It is safe only while the legacy-cart guard (zzz-th-transfer-legacy-cart-guard.php) is active. **Deploy-packet preflight condition:** the guard is present at its reviewed hash and TH_TRANSFER_LEGACY_CART_GUARD_OFF is undefined. Optional hardening: bind E2 to the T1 snapshot.
+   - **EZ-F2 (MED):** _deployed/mu-plugins/thc/thc-transfer-search.php adds cart items without infants. Under ENTRY-ZERO those paid orders get no booking. This flow is missing from the compatibility table. **Owner question (read-only):** is it reachable on Production?
+   - **EZ-X1 (MED):** E2 maps pre-fix sealed-T1 zeros (L1) to 0 as well. Lane F must classify them by provenance.
+   - **EZ-O1:** EZ-2..EZ-5 are built as fail-closed code defaults, not switches. E5 breadth is built for ALL quote domains, so a hotel or tour line without party infants now refuses conversion. The owner must confirm.
+   - **EZ-R1 (BLOCKING for acceptance):** runtime e2e on the 11.4.13 clone under a separate exclusive grant.
+
+**Lanes B / F:** no event since their 01:12Z orders. LANE_RECEIVED is NOT proven (SCHEDULER_FIRED only).
+
+**Orders (run_once 01:47:00Z):**
+
+| Lane | Trigger | Order |
+|---|---|---|
+| C | trig_01T49YJ37w5RHifxAWKe5YpC | Test-only e2e harness from 5fa494bb (product paths byte-identical). Cases EZ-R1 a–f plus EZ-F2 (g, if present) and EZ-F1 (h, assertion only). Fresh fixtures; run-scoped logs; 605/606 reconcile. NO server. Freeze, then entry-zero-e2e-harness-frozen-*, then STOP |
+| F | trig_01PXbbqE9xKNVj7aHqYTcwBj | Ack event; align M13 with the ENTRY-ZERO contract; EZ-X1 provenance key stated with its evidence source; Codex items kept; only the precise owner choices |
+| B | trig_01BmN1C2yiLzpqPYWpppPdzZ | Ack event; stage the 7 ENTRY-ZERO rows as PREPARED; record TC-2, EZ-F1 (with the guard hash) and EZ-F2 (deploy-set membership, repo only) as deploy-packet preflight items; no final freeze until the M13 review and the ENTRY-ZERO e2e |
+| E | trig_01XJPRpDbNswbiHvagicNwxD | Review the e2e harness when posted (G4-style checks); review the M13 freeze including EZ-X1 |
+
+**Next gate:** Lane C's harness freeze, then Lane E's harness review, then the controller's exclusive grant for the ENTRY-ZERO e2e (slot FREE). No grant is issued now.
+
+**Not authorized:** Production writes or reads, deployment, activation, bulk legacy rewrite, inferred Owner GO.
