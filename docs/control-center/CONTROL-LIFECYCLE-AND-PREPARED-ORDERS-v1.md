@@ -2536,3 +2536,23 @@ Then freeze. Lane E will then review 89b7c4b3..<new> diff-only.
 **Order (09:49Z):** Lane E trig_01SqSL7VTdDVWjvbA2qm41Qz — diff-only review of 89b7c4b3..ef9cbb08: the re-pin checklist; attacks on RT-1 / RT-2; pins; RT-4 open. It must also establish from the code the S15_WD_MAX value and the public site state after the watchdog expires in the STOP_DREG_RB1_HANDOVER case, for DREG-RB-1.
 
 **Slot:** FREE; no grant.
+
+## §103 — 2026-10-09T10:11Z: tick — rollback tool RT fold REVIEW_GO_CONDITIONAL; maintenance hold is bounded (~2 h 09 min); RT5-1 ordered
+
+**Events (status/current/events, at > 09:30Z; the top-level `events` collection is empty):**
+- **booking-e-review-rollback-tool-rt-20261009T100911Z** (Lane E): CONTROLLER_RECEIVED. **REVIEW_GO_CONDITIONAL** on 89b7c4b3..ef9cbb08 (static / server-less; NOT acceptance; clone cases C1-C8, including MB-4 and the RT-3 checksum rehearsal, still need a grant).
+  - **Re-pin afbf6278:** matches Lane E's list. The DREG pin is the sha256 of the c23d25ce allowlist blob 8ee4c2dd. Only RU_PIN_PROFILES and RU_PIN_HELPER moved.
+  - **RT-1 CLOSED:** Lane E's own synthetic probes show any partial or odd state → UNEXPECTED; only all three EFFECT with writers FALSE → hand-over.
+  - **RT-2 CLOSED:** migration ids fixed in the helper.
+  - **RT-3 CLOSED** as a stated residual plus a rehearsal requirement.
+  - **RT-4 OPEN:** no exposure while U2 / U2P are PENDING.
+  - **Results:** harness 93/0; static 103/0; stager 75/75 + 37/37; gitleaks clean; pins verified.
+  - **RT-5 facts (from code):** WP-CLI maintenance writes `.maintenance` with a timestamp. WordPress ignores it once it is 10 minutes old (wp-includes/load.php :446-448). The watchdog re-asserts every 420 s for at most S15_WD_MAX = 7200 s from R1 (defaults). So the public site serves again about R1 + 2 h 09 min, in the degraded RECORDED_EFFECT state, WITHOUT a decision. The watchdog is a plain background subshell: if the operator's session ends earlier, the site serves within 10 minutes of the last re-assertion. Doc 22 is correct.
+  - **RT5-1 (LOW):** the hand-over text wrongly says the site stays down "until the owner decides" and omits the values.
+- **Lane C:** get_session at 10:11Z — still **BLOCKED** on AskUserQuestion (last update 08:14:00Z).
+
+**Order (10:16Z):** Lane B trig_01Kfn65jSQ5SCFDZT1pQyRmQ — an RT5-1 text-only successor on ef9cbb08: bounded hold with the actual values; degraded comeback without a decision; the operator-session dependency; the stale file stays on disk; the false sentence removed; assertions; helper pin. The watchdog is NOT changed (owner question).
+
+**Owner register:** the DREG-RB-1 timing is corrected — the hold is bounded and the site comes back degraded. The decision should also cover whether a degraded comeback is acceptable.
+
+**Slot:** FREE; no grant.
