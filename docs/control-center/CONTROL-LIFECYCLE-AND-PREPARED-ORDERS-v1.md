@@ -2322,3 +2322,39 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 - Lane F trig_01Sts7dQ1LGVRcKQVrUhFZUG: the M14 backward-compatibility fixture set, test-only, as a separate commit.
 
 **Slot:** FREE; no grant.
+
+## §94 — 2026-10-09T06:08Z: tick — D-REG REVIEW_GO_CONDITIONAL; M14 backward-compatibility fixtures delivered (D-REG rollback degrades suppliers); Lane C still BLOCKED
+
+**Events (status/current/events, at > 05:30Z; the top-level `events` collection is empty). All CONTROLLER_RECEIVED:**
+
+1. **booking-e-review-d-reg-20261009T055403Z** (Lane E): **REVIEW_GO_CONDITIONAL** on D-REG 60e90df3 (unit / static level; NOT acceptance; no tag).
+   - **Reproduced:** contracts 9863/0, compat 1831/0, DEP-M14 11/0; M04 39/39 + 8/8; M14 units 114 / 99 / 139 / 39 / 74 / 20; regression 14092/0; gitleaks clean; allowlist f681fd2a 75/75 rows against blobs and the live record (68/68 non-contracts PRE = 4def31b7).
+   - **D-1 MET** (24 S6 checks on the frozen tree; vacuous at ff2516f1). **D-2 MET** (finding DR-1). **D-3 PREPARED** (e2e not run). **D-4 MET.** **C-19 MET** (1.0.8 unique; no G1-lineage contracts bytes).
+   - **DR-1 (LOW):** re-created M04 mutants MUT-5 / MUT-8 differ from the 98068128 record; Lane E's own mutant reproduces the recorded MUT-8 exactly and the suite catches it.
+   - **DR-2 (LOW):** the DEP_M14_ROWS checker is outside the repo; record its hash in SUMS or commit it.
+   - **DR-3 (LOW):** changes_1_0_8 says "no schema changes" although #107 adds 3 migrations / 6 tables; use the 1.0.7 phrasing.
+   - **DR-4 (LOW):** freeze.previous names tags v1.0.6 / v1.0.7 that do not exist.
+   - **DR-5 (BLOCKING for acceptance):** the M14 backward-compatibility fixtures and the D-3 e2e on 11.4.13.
+2. **m14-backcompat-fixtures-20261009T055555Z** (Lane F): **DELIVERED_TEST_ONLY_STOP 67ef0d908cada48c9fb325b02b6da8f076c61bc7** (tree 6173615d; branch ops/m14-backcompat-fixtures from 1653bc7f; 5 files under tests/backcompat-m14/ only; frozen candidates unchanged; regression 14102/0; gitleaks clean; OUTPUT-SHA256SUMS 122ef6c2).
+   - **FORWARD:** PASS ×5 (D-REG installers accept the live ledger checksums).
+   - **Old code on new data:** 19/0 — reads without error; M14 tables untouched and unread.
+   - **RECORDED_EFFECT (material):** after a code-only D-REG rollback that keeps tables / rows / ledger, `Installer::isCurrent()` is FALSE for fleet, field-personnel and suppliers (ledger latest = M14 versions), so health STORAGE_READY is false and **suppliers `Plugin::writersReady()` is FALSE — supplier request / cost writers are withheld**. Fail-closed, no data loss, but a functional regression of the live suppliers module for the rollback window. Re-running the baseline installers does not restore it.
+   - Lane F lists options (a) accept the degraded state, (b) a reviewed, audited ledger compensation step (a ledger write), (c) never roll back M14 alone. None chosen or built.
+   - Not yet independently reviewed.
+3. **rollback-tool-bc3-ack-20261009T060131Z** (Lane B): LANE_RECEIVED for trig_01Nxwu6ucBGZ3o6bBCg3U4MG, **late by 42 min (disclosed)**; nothing was frozen in between. BC3-C3 folds into the tool before its freeze (U3 PRE refs must be 8fb22f70; ee2ea9de FORBIDDEN as a target); BC3-C2 goes into doc 21's next revision as a new commit. The rollback tool is built, not frozen.
+4. **Lane C:** get_session at 06:08Z — still **BLOCKED**, "Waiting on permission: AskUserQuestion" (last update 04:51:12Z). Owner action in Lane C's chat.
+
+**Controller decisions:**
+- The RECORDED_EFFECT is an owner question (DREG-RB-1). The rollback tool must surface it as a known post-rollback state and STOP for a hand-over; it must not perform any ledger compensation (option b is a Production write and is not authorized).
+- DR-1..DR-4 are LOW; they go into ONE D-REG docs / tests successor built after the rollback tool freezes, so the frozen 60e90df3 stays immutable and the successor is re-reviewed diff-only.
+
+**Orders (06:15Z):**
+
+| Lane | Trigger | Order |
+|---|---|---|
+| E | trig_01HvukPANyELqaVTo2mVc7qW | Independent review of the M14 backward-compatibility fixtures 67ef0d90 (reproduce on a fresh clone; confirm the RECORDED_EFFECT root cause and the harness's refused-statement scope) |
+| B | trig_01Wsprdcd3xxR9dGYRtMFKbt | Fold DREG-RB-1 into the rollback tool before its freeze (STOP / hand-over on D-REG rollback; no ledger write); after the tool freezes, the D-REG docs / tests successor for DR-1..DR-4 |
+
+**Owner register:** DREG-RB-1 (new).
+
+**Slot:** FREE; no grant.
