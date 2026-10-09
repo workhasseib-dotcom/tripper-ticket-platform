@@ -2650,3 +2650,23 @@ Then freeze. Lane E will then review 89b7c4b3..<new> diff-only.
 **Owner register:** LANE-C-BLOCKED-ASKUSERQUESTION → RESOLVED. **LANE-C-SCOPE-CONFIRM (new):** confirm the narrower S-T1-only scope against A3. Until confirmed, no S2 / U2p / S-TB build orders.
 
 **Slot:** FREE; no grant. It will be granted to Lane B only on Lane E's GO / GO_CONDITIONAL.
+
+## §110 — 2026-10-09T13:19Z: owner clarification — S-T1 sequencing; decision brief returned
+
+**Owner clarification (~13:00Z), verbatim in OWNER-CLARIFICATION-S-T1-SEQUENCING-v1.md; DECISIONS row OWNER-S-T1-SEQUENCING.**
+- S-T1 is the priority, with line 40 and lines 104–105.
+- A3 is NOT cancelled. S2 / U2p / S-TB wait on their own prerequisites and review conditions; prepared work is preserved, not frozen, not promoted.
+
+**Controller correction.** My 12:54Z report said S2 / U2p / S-TB "stay unbuilt". That was inaccurate: prepared, unfrozen work exists (at least f796f8ad and the drafted addendum's S-TB spec). The owner register is corrected.
+
+**Orders:**
+- Lane C trig_014o8fafS6R8XKTofe5BuF1u (13:22Z) — the owner clarification relayed: post the addendum; build S-T1 (line 40 + lines 104–105, row 28 only) from 57c340f8; test; freeze once with a note that :40 is included; STOP for Lane E and Codex. Preserve prepared work; report it as "prepared, unfrozen".
+- Lane B: unchanged. No server until Lane E's review of 706d7c20 (trig_01D3nnxdbF1qcxGDzdhmgidc) AND a controller grant. The grant text will state that a local rehearsal does not resolve DREG-RB-1 and authorizes nothing on Production.
+
+**Decision brief:** OWNER-DECISION-BRIEF-DREG-BC3-A6-A5-v1.md, with options, a recommendation, the consequence and local-vs-deployment for each item:
+- **DREG-RB-1:** recommend (a)+(c), no pre-authorized (b). Does not block local work; blocks scheduling a D-REG window.
+- **BC3-C1:** recommend lap infants ≤ adults, otherwise hold for Ops. Does not block local work; decide before U3 / Public ON.
+- **A6 / LC-4:** recommend keeping today's audited set for Wave 1 and revisiting LC-4 with OQ-12 provisioning. Does not block local work; must be settled before U3 holds real bookings.
+- **A5:** recommend authorizing a local runner build plus a clone dry-run, with Production as a separate GO. Does not block local work.
+
+**Slot:** FREE; no grant.
