@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.svg text eol=lf
+# Brand lock: supplied logo files are stored byte-for-byte (no EOL normalization)
+brand/logo/** binary
+*.png binary
+*.jpg binary
+*.pdf binary
+*.woff2 binary
