@@ -2023,3 +2023,27 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 **Owner decisions crystallised:**
 - **S-T1** (LC-6 (d)) and **S-TB**. Without them, proof 1 is not met for T1 / G4 / TB zeros: they stay held (fail-safe).
 - **Read-only Production window for thc_ts_add** (v2 draft pending).
+
+## §86 — 2026-10-09T02:59Z: owner — boundary integration; complete the reviewable packet
+
+**Record:** OWNER-DIRECTIVE-BOUNDARY-INTEGRATION-PACKET-v1.md (verbatim). DECISIONS row OWNER-BOUNDARY-INTEGRATION-PACKET.
+
+**Withdrawn before firing (02:57:24Z, enabled = false):**
+- trig_01CW6rqaJVbf5B4kdus2Tyrs (Lane C: build regime (i) after AGREE). Owner: "Avoid freezing another deployment candidate that still cannot satisfy the new-zero rule."
+- trig_01NbuhuxDZ1tDehpbAp46ztk (Lane V: R2 v2 with --skip-plugins). Owner: skipping does not prove the guard is active.
+
+**Lane F status at 02:57Z:** ack only (ops-m13-boundary-ack-20261009T024303Z). No provider-boundary-concurrence-* yet.
+
+**Orders (run_once 03:01Z). Spec sections only — no build, no freeze:**
+
+| Lane | Trigger | Deliverable |
+|---|---|---|
+| F | trig_017sG6vMo23seWiXobPzsiEF | provider-boundary-concurrence-* (FINAL AGREE / OBJECT, incl. "correct booking AND line"), then packet-section-m13-consumer-* (U3: changes, which historical zeros stay KNOWN vs held, allowlist without G1-lineage T1 / CONTRACTS bytes, pins, rollback, M13-side cross-component tests) |
+| C | trig_01SdpHSuikMoLHraQe8Mo1cN | lane-c-timestamp-correction-*; packet-section-entry-zero-provider-* (S-T1, S-TB, U2p, U2 S2: exact change, allowlist with hashes, owner requirements 1–5 incl. the exact booking + line binding and its fail-closed mismatches, pins, rollback incl. records written under S-T1 / S-TB, cross-component test plan, P-C1..C4). Existing unfrozen work kept, not frozen |
+| B | trig_01CLrhBp39cBpXMRA7xavgM3 | doc 21 v2 = release section: per unit U1' / U2' / U2p / U3, the exact allowlist (baseline → target hash), PROPOSED pins and order, rollback, an honest "reviewed rollback tool" status plus the required tool / test, Production preflight facts (listed only) → phase-d-boundary-packet-release-section-* |
+| E | trig_016BL4MhPxnGKxF9sYEFrKHj | booking-e-boundary-conditions-consolidated-* (ONE list: P-C1..C4 + B1–B6 + EZH + M13L + EZ-F1 / G3, plus anything the owner requirements add); then booking-e-review-boundary-packet-sections-* (per-section completeness, gaps, on-paper satisfaction) |
+| V | trig_01PjRRhTTqSzHiHSEsEz4Mdw | thc-ts-add-verification-design-v2-*: bootstrap / MU / drop-in load behaviour; the CLI vs HTTP admin-ajax context gap; possible writes per check; a CLAIMS TABLE (R1 / R2-CLI / R3 / optional H1 non-writing sibling endpoint); the minimum combination for "not anonymously reachable now", with its residual. NOT executed |
+
+**Assembly:** the controller writes BOUNDARY-INTEGRATION-PACKET-v1.md in the Control Center from the posted sections, with their hashes, plus Lane E's consolidated conditions and section review. It is returned to the owner with a precise approval request.
+
+**Slot:** FREE; no grant; nothing frozen.
