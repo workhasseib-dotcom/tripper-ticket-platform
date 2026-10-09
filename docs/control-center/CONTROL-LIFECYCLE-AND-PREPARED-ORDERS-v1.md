@@ -2849,3 +2849,23 @@ The grant order follows readiness. Concurrency is 1.
 - Lane B U1' freeze.
 
 **Slot:** HELD by Lane C (grant trig_01FWXmf7XXHsMoFu8HC9Q9wd) until its release event; Lane B v2 next.
+
+## §116 — 2026-10-09T15:08Z: owner "check all again" — full lane check; extension approved; Lane B harness GO
+
+**Events (at > 14:40Z; top-level `events` empty). CONTROLLER_RECEIVED:**
+- **slot-extension-request-t1-st1-e2e-20261009T145528Z** (Lane C): +30 min to 15:45Z. All setup steps rc 0; the upgrade to 41591feb is verified (1495 files, 0 mismatches); 10 e2e suites remain. **APPROVED** — trig_015TVmP16sph6AnhFRASjGUa.
+- **booking-e-review-rollback-hc1-dreg-harness-v2-20261009T150354Z** (Lane E): **GO for a grant** after Lane C's release.
+  - **HC-1 CLOSED** for the update-check path only: rollback-unit.sh R0 :166 and R3 :245 both carry `--skip-update-check`; static P3 + 3 HC-1 checks + 4 negative controls are each caught.
+  - H-1..H-6 and H-8 are folded; 13/13 hashes match; static 115/0; stager 75/75 + 37/37; no leaks.
+  - Non-blocking: V2-1 (optional outbound guard) and V2-2 (strict-log policy). The RT-3 boot-write residual is measured by the clone run.
+
+**Sessions (get_session, 15:07Z):**
+
+| Lane | State | Notes |
+|---|---|---|
+| B | RUNNING | U1' evidence (step15/u1p, not frozen) |
+| C | IDLE between steps, holding the slot | last action "e2e-a3 passed 19/19" (session summary; results event pending) |
+| E | IDLE | HC-1 / harness v2 review posted |
+| F | IDLE | since 05:56Z |
+| V | IDLE | since 13:37Z; Codex review transported |
+| SEC-1 | BLOCKED | its summary says it awaits "GO W-SEC1-CONFIG-1" in the controller chat. W-SEC1-CONFIG-1 is on owner HOLD; the controller does not act or type a GO |
