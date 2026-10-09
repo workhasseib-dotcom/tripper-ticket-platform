@@ -155,3 +155,5 @@ All three runtimes were confirmed idle, and only their processes were stopped. E
 2. **Lane F — M13 e2e (M13L-C6).** On the M13 addendum successor, once it and the Lane C evidence provider have been reviewed by Lane E. No request yet.
 
 The rows dated 2026-10-08 are superseded by this list.
+
+**Queue note, 2026-10-09T02:19:00Z.** Owner directive OWNER-RECONCILE-CODEX-STOP. The ENTRY-ZERO e2e (#1) is DEFERRED: ENTRY-ZERO 5fa494bb may be superseded by the joint Lane C / Lane F evidence-provider successor. No grant is issued until that successor is frozen and reviewed by Lane E, and the harness is confirmed or rebased. M13 e2e (#2) is unchanged. The slot is FREE.

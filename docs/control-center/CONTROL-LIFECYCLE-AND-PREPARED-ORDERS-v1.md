@@ -1886,3 +1886,26 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 - Lane E trig_01B8E6fHJS3NxVqeVYsBbVnC: queue item 4, a short consistency note on 51f33b5c (payload hashes, probe binding, leftover old-rule references, no reused evidence, gitleaks false positive, EZ-F2 repo fact).
 
 **Production-risk flag to the owner (not verified on Production):** if thc-loader's "search" module is active on Production, a public, unauthenticated-capable (nopriv) cart action may be adding transfer items without an infant count today. The guard it cites is not in the repo. The owner must say whether it is reachable (EZ-F2). The controller does not check Production.
+
+## §83 — 2026-10-09T02:19Z: owner — reconcile the Codex STOP before release acceptance
+
+**Record:** OWNER-DIRECTIVE-RECONCILE-CODEX-STOP-v1.md (verbatim). DECISIONS row OWNER-RECONCILE-CODEX-STOP.
+
+**The conflict, as the controller understands it (to be confirmed by Lane E's review of the Codex report):**
+- ENTRY-ZERO 5fa494bb E2(i) maps a keyless sealed-T1 line to infants 0 whenever the args carry booking_status.contract = travelhub.transfer-booking-status.v1. Historical T1 records carry that contract name too. The mapping therefore launders a historical or defaulted zero into an apparently validated booking 0.
+- M13 ee2ea9de (LC-6 default (b)) holds every keyless sealed-T1 zero. That includes genuine zeros from the corrected path, because T1-CAP-INF seals `infants` only when it is >= 1.
+- **Neither successor alone satisfies both owner proofs 1 and 2.** The fix needs one stored fact that separates a new validated zero from a historical one, and both modules must read the same fact.
+
+**Orders (run_once 02:21Z; existing writers; no duplicate assignment):**
+
+| Lane | Trigger | Order |
+|---|---|---|
+| E | trig_01MgjAwfTqVuyohGWiyg5dPR | FIRST: transport D:\product-delivery-control\reviews\ENTRY-ZERO-5fa494bb\DEPENDENCY-REVIEW.md (hash, sanitize rule) → codex-report-transport-entry-zero-dependency-*. Then review it → booking-e-review-codex-entry-zero-dependency-*, including whether EZ-X1 "CONSISTENT" is revised. The rest of its queue is unchanged. |
+| C | trig_01AyGnEtsTBY5VF6vmigEUT6 | Refocuses trig_01CdKUjr82vh9wCMn3v2uS1e. Post provider-boundary-proposal-* BEFORE building: (a) the distinguishing stored fact, with file:line, its absence in historical records and forgery resistance — or "none exists", plus the minimal change (LC-6 (d) is owner-only); (b) the E2(i) change, as a successor of 5fa494bb; (c) the provider contract; (d) a proof matrix of proofs 1–3 × booking shapes. Build only after Lane F posts AGREE. Then provider-frozen-*, then STOP. |
+| F | trig_01W4Qw9fF5pCirZTd7RZrrw8 | Its SUMS / 303a5d8c addendum continues. Post provider-boundary-concurrence-* (AGREE / OBJECT, naming the cell). After AGREE, build the dependent M13 consumer successor if needed → ops-m13-provider-consumer-frozen-*. If the lanes disagree, both STOP and the controller raises it to the owner. |
+| V | trig_015vRDkhPFyjdCP7QGLgtafu | thc_ts_add local verification (action, nonce / capability, loader enablement, "S0 guard G3" search, downstream checkout and booking enforcement at the baseline and at 5fa494bb; a code-path verdict only). Activation from EXISTING authorized evidence only. If undetermined, a draft of a narrow read-only Production verification request (NOT executed). → thc-ts-add-verification-* |
+| B | trig_018bcMupbeLYpnt3nuMDHYH4 | Draft doc ENTRY-ZERO-DEPLOY-DEPENDENCY-SEQUENCE-ROLLBACK on a new commit after 51f33b5c: dependencies (MET / OPEN / OWNER), candidate sequences and their exposures, PROPOSED pin moves only, per-unit rollback, Production verification needs listed. → phase-d-entry-zero-deploy-doc-draft-* |
+
+**Slot:** the ENTRY-ZERO e2e grant is DEFERRED until the boundary is agreed and the successor is frozen and reviewed. Harness ba581f7d stays frozen and may need rebasing onto the successor. M13 e2e remains #2. The slot is FREE; no grant.
+
+**Not authorized:** deployment, Production access or writes, pin promotion, LC-6 (d) or any T1 row change, inferred Owner GO.
