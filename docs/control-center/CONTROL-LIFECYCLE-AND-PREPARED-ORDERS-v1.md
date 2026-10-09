@@ -2475,3 +2475,36 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 **D-REG unit state:** the successor c23d25ce is the D-REG candidate (60e90df3 is superseded for release purposes but kept immutable). Acceptance waits for DR-5 under a grant and the owner's DREG-RB-1 decision.
 
 **No new orders.** **Slot:** FREE; no grant.
+
+## §100 — 2026-10-09T08:51Z: tick — rollback tool REVIEW_GO_CONDITIONAL (RT-1 MED); re-pin FROZEN afbf6278; RT fold ordered
+
+**Events (status/current/events, at > 08:14Z; the top-level `events` collection is empty). CONTROLLER_RECEIVED:**
+
+1. **rollback-tool-repin-frozen-20261009T082807Z** (Lane B): **FROZEN afbf6278120893dae42bee8cc096f7072bb123f9** (tree 79b30d16), one commit on 89b7c4b3, which is unchanged.
+   - **Diff:** 5 files, +14 / -7; patch 3951890b.
+   - **Changes:** DREG RU_ALLOWLIST_SHA256 → 8ee4c2dd and FROM → c23d25ce; RU_PIN_PROFILES; harness default commit; a new static pin check; doc 22.
+   - **Results:** harness 88/88 (real c23d25ce allowlist); static 100/0; stager 75/75 + 37/37; gitleaks clean; SUMS 0db648af.
+   - Doc 21 v3 still names f681fd2a for its own time.
+2. **booking-e-review-rollback-tool-20261009T083426Z** (Lane E): **REVIEW_GO_CONDITIONAL** on 89b7c4b3 (static / server-less; NOT acceptance; not usable on Production until clone cases C1-C8, including the MB-4 rehearsal, run under a grant and are reviewed).
+   - **MET:** RB-1..RB-6, BC3-C3, and the reverse sequence. An independent grep found no DB-writing construct in the tool. Static 99/0, including the 8 negative controls; harness 88/88; stager 75/75 + 37/37; all pins verified.
+   - **RT-1 (MED):** the D-REG hand-over also fires on a PARTIAL module state (one or two modules EFFECT). It should be FAILED: D-REG writes all three ledger rows together.
+   - **RT-2 (LOW):** EFFECT matches on the version only, not the migration id.
+   - **RT-3 (LOW):** WP-CLI bootstrap effects (cron, WooCommerce version check, thc-loader breaker) are a residual to state and measure in the clone rehearsal.
+   - **RT-4 (LOW):** U2 lacks the U2p markers until U2p freezes; not exploitable while U2 / U2P are PENDING.
+   - **RT-5 (LOW):** the hand-over leaves the site in maintenance (503) until the owner decides DREG-RB-1.
+   - **Re-pin checklist:** matches what afbf6278 changed.
+   - **Timing:** Lane E's review posted at 08:34Z, after the re-pin froze at 08:28Z, so the RT fixes need a further commit.
+3. **Lane C:** get_session at 08:51Z — still **BLOCKED** on AskUserQuestion (last update 08:14:00Z).
+
+**Order (08:56Z):** Lane B trig_01Vxm7L9z6zUE1BJJodTeME3 — a tooling successor on afbf6278:
+- RT-1: RECORDED_EFFECT only when all three modules are EFFECT; partial → FAILED; with negative cases;
+- RT-2: require the M14 migration id; with a negative case;
+- the helper pin;
+- RT-3 / RT-5 recorded in doc 22 and the hand-over;
+- RT-4 kept open.
+
+Then freeze. Lane E will then review 89b7c4b3..<new> diff-only.
+
+**Owner register:** DREG-RB-1 now records the timing — decide before any D-REG rollback window (RT-5).
+
+**Slot:** FREE; no grant.
