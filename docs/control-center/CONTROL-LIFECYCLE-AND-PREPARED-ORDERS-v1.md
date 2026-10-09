@@ -1709,3 +1709,26 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
   The conditions are deploy / acceptance items outside G4-C1. NOT Public ON; NOT acceptance.
 - **Consolidated update** returned to the owner: CONSOLIDATED-UPDATE-AFTER-G4-v1.md.
 - **Next gate:** the owner's T1-CAP-INF acceptance decision (gates the Phase D successor re-stage). The slot is FREE.
+
+## §78 — 2026-10-09T01:09Z: owner dispatch — next local successors (Lanes C / F / B / E)
+
+**Record:** OWNER-DISPATCH-NEXT-LOCAL-SUCCESSORS-v1.md (verbatim). DECISIONS row OWNER-DISPATCH-LOCAL-SUCCESSORS.
+
+**Orders (all run_once 01:11Z; single writer per unit; no duplicate assignment):**
+
+| Lane | Trigger | Unit | First deliverable | Freeze event |
+|---|---|---|---|---|
+| C | trig_018WXZ5zhC38tUHdmUmZGeJx | ENTRY-ZERO successor (travelhub-transfer-booking / booking-engine; base 57c340f8, new branch) | entry-zero-inventory-* (exact paths, compatibility impact) before editing | entry-zero-frozen-* |
+| F | trig_016mCwun2QUuiFTzLE5L88Kt | M13 / legacy successor on 5c7bdc9d (provenance-based zero, enforced hold, audited correction, SupplementPolicy fix) | — | ops-m13-legacy-frozen-* (with only the precise remaining owner choices) |
+| B | trig_01XBN34P2opXAaLDqBiCaJcQ | Phase D successor payload + manifests around 57c340f8 rows (+ G4 binding, c9e1888f, probe 45f68289); superseded rule references updated | phase-d-successor-prepared-* (PREPARED_NOT_ACCEPTED; no final freeze until the dependency set is fixed) | later, on controller order |
+| E | trig_01V6f1vFEivVYX8mwCn4uoH2 | Transport the Codex M13 checkpoint; standing independent reviews of each frozen successor | codex-report-transport-m13-* | booking-e-review-<unit>-* |
+
+**Dependency order:**
+1. ENTRY-ZERO inventory (C) → M13 provenance alignment (F).
+2. ENTRY-ZERO freeze → Lane E review; M13 freeze → Lane E review (cross-dependency checked).
+3. Phase D successor re-staged with the ENTRY-ZERO rows (+ M13 if in payload) → controller-ordered freeze → Lane E → PD-C5-1 under an exclusive grant.
+4. Runtime e2e for ENTRY-ZERO / M13 only under separate exclusive grants (concurrency 1).
+
+**Codex M13 checkpoint:** RELAYED_BY_PATH. NOT received until Lane E's transport event posts.
+
+**Not authorized:** Production writes, deployment, activation, bulk legacy rewrite, inferred Owner GO.
