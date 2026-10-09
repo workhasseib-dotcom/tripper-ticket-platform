@@ -2452,3 +2452,26 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 | B | trig_01Rp2mfuSNUwy48fUtUuuXR4 (08:03Z) | Tooling successor re-pinning the DREG profile to 8ee4c2dd / c23d25ce (nothing else); freeze; then STOP. U1' is not ordered: it waits for the Lane C S-T1 freeze and review |
 
 **Slot:** FREE; no grant.
+
+## §99 — 2026-10-09T08:24Z: tick — D-REG successor c23d25ce REVIEW_GO_CONDITIONAL (DR-1..DR-4 CLOSED); re-pin in progress; Lane C active at 08:14Z, BLOCKED again
+
+**Events (status/current/events, at > 07:45Z; the top-level `events` collection is empty). CONTROLLER_RECEIVED:**
+
+1. **rollback-tool-repin-ack-20261009T080413Z** (Lane B): LANE_RECEIVED for trig_01Rp2mfuSNUwy48fUtUuuXR4 (fired 08:04:05Z, read 08:04:08Z).
+   - Plan: the DREG profile pin plus the implied RU_PIN_PROFILES pin, doc 22, and the static pin test; re-run stager / harness / static / gitleaks; freeze; then STOP.
+2. **booking-e-review-d-reg-successor-20261009T082419Z** (Lane E): **REVIEW_GO_CONDITIONAL** on c23d25ce (diff-only vs 60e90df3; NOT acceptance; no tag).
+   - **DR-1 CLOSED:** mutants record_match 8/8 by assertion name. Lane E independently parsed the 98068128 evidence (42446e08).
+   - **DR-2 CLOSED:** checker byte-identical (f12d3536); not an allowlist row; 11/0.
+   - **DR-3 CLOSED:** only freeze.changes_1_0_8 changed.
+   - **DR-4 CLOSED** as a record; no tag.
+   - **Allowlist 8ee4c2dd:** the same 75 paths; PRE identical; exactly one TARGET differs; 75/75 blobs.
+   - **Suites:** contracts 9863/0; compat 1831/0; M04 39/39; regression 14092/0; gitleaks clean.
+   - **DR-5 (D-3 e2e under a grant) stays BLOCKING for acceptance.**
+   - The rollback-tool review (booking-e-review-rollback-tool-*) has not posted yet.
+3. **Lane C:** get_session at 08:24Z. `updated_at` moved from 04:51:12Z to **08:14:00Z** and context grew by about 41k tokens, so Lane C ran a turn. It is again **BLOCKED** on "Waiting on permission: AskUserQuestion".
+   - No Lane C event has posted since 03:26:55Z.
+   - The controller cannot see whether the first question was answered or what the new question is. Owner action is still needed in Lane C's chat.
+
+**D-REG unit state:** the successor c23d25ce is the D-REG candidate (60e90df3 is superseded for release purposes but kept immutable). Acceptance waits for DR-5 under a grant and the owner's DREG-RB-1 decision.
+
+**No new orders.** **Slot:** FREE; no grant.
