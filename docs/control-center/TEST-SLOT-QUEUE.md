@@ -221,3 +221,13 @@ The first item to pass review gets the exclusive grant; the other waits for its 
 - **Queue:**
   1. ST1-3 rerun (v3 freeze + Lane E delta GO);
   2. Lane B D-REG rerun (Lane E halted-run review trig_01RqbgBEsSHHe8ftxNGDsw6Y; runtime path to be decided).
+
+**Rule record, 2026-10-09T17:40Z (owner correction).**
+- The slot is exclusive. A FREE slot authorizes nothing. Every runtime needs PRECHECK → an explicit fresh exclusive grant → run → release.
+- **D:** MEASURED_FREE_SPACE ≈ 1.55 GB (17:16Z), NOT classified as sufficient.
+- SPACE_PRECHECK = PASS / FAIL is required before each disk-consuming run. No deletion, cleaning or pruning.
+- **Queue:**
+  1. ST1-3 rerun (Lane C), after Lane E's explicit GO on 11e29222;
+  2. D-REG rerun (Lane B);
+  3. PD-C5-1 (Lane B).
+- Lane F's matrix is serverless and does not use the slot.

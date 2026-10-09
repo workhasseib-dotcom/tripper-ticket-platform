@@ -3101,3 +3101,42 @@ No Production write, deployment, activation, acceptance, pin promotion or Owner 
 **Slot:** FREE. Queue: (1) ST1-3 rerun (Lane C) after Lane E's v3 GO; (2) D-REG rerun (Lane B) after Lane E's halted-run review; (3) PD-C5-1 (Lane B).
 
 No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.
+
+## §124 — 2026-10-09T17:40Z: OWNER CONTROL-PLANE STATE CORRECTION applied
+
+**Owner (verbatim headings):** "TRAVEL HUB — CONTROL-PLANE STATE CORRECTION". Codex checked the local records:
+- B, E, F, V, D and C produced their READY events from their **existing** session IDs. They are not to be classified as new or replacement sessions without further evidence.
+- SEC-1 appears under a different identity and is reconciled separately.
+
+**§123 corrected:**
+- Its "new sessions / replacement" wording is withdrawn.
+- The facts it observed stay recorded: the remote session records for B / E / F / V / the SEC-1 record are ARCHIVED (17:25:25-41Z), and the READY events carry no session_id.
+- Both views are kept side by side in CONTROL-REPORT-20261009T1740Z.md.
+
+**Rules adopted:**
+- A posted ctl-order proves only ORDER_AVAILABLE. Until an ACK names the exact order ID: **ORDER_POSTED / DELIVERY_UNCONFIRMED**.
+- READY ≠ ACK ≠ RUNNING.
+- If no ACK arrives, ask for a direct wake-up of the existing session to read the exact ctl-order ID. No replacement sessions; no duplicate writers.
+- D: free space is recorded as MEASURED_FREE_SPACE ≈ 1.55 GB, not "sufficient". SPACE_PRECHECK = PASS / FAIL is required before each disk-consuming run. No deletion, cleaning or pruning.
+- The slot is exclusive. A free slot authorizes nothing: PRECHECK → fresh exclusive grant → run → release.
+
+**Posted / dispatched:**
+- `ctl-ack-request-20261009T174000Z` (ACK format; the exact order ID per lane).
+- Lane C ACK request trig_01EsVNRt8sNotKcFQittZZNF (17:42Z).
+- Kept unchanged: ctl-order-lane-e-20261009T173200Z, ctl-order-lane-f-20261009T173200Z, ctl-lane-assignments-20261009T173200Z.
+
+**Execution order confirmed:**
+1. Lane E: the v3 11e29222 review with an explicit GO / NO_GO, then the halted D-REG review.
+2. The ST1-3 rerun, only after E's GO + a passing PRECHECK incl. SPACE_PRECHECK + a fresh grant.
+3. The D-REG rerun.
+4. PD-C5-1.
+
+**Lane F:** the serverless matrix runs independently of the slot; test-only and fact-only; no OI-P4 option.
+
+**Report:** CONTROL-REPORT-20261009T1740Z.md.
+- CONTROL_PLANE = DEGRADED.
+- RUNTIME_SLOT = FREE.
+- SPACE_PRECHECK_STATUS = NOT_RUN.
+- **No V1 launch gate changed.**
+
+No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.
