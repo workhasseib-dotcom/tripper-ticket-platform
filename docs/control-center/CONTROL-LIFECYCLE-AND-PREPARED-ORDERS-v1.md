@@ -2556,3 +2556,11 @@ Then freeze. Lane E will then review 89b7c4b3..<new> diff-only.
 **Owner register:** the DREG-RB-1 timing is corrected — the hold is bounded and the site comes back degraded. The decision should also cover whether a degraded comeback is acceptable.
 
 **Slot:** FREE; no grant.
+
+## §104 — 2026-10-09T10:38Z: tick — Lane B received RT5-1; Lane C still BLOCKED
+
+**Events (status/current/events, at > 10:00Z; the top-level `events` collection is empty):**
+- **rollback-tool-rt5-ack-20261009T101646Z** (Lane B): CONTROLLER_RECEIVED. LANE_RECEIVED for trig_01Kfn65jSQ5SCFDZT1pQyRmQ (the RT5-1 hand-over text successor on ef9cbb08). Not yet frozen.
+- **Lane C:** get_session at 10:38Z — still **BLOCKED** on AskUserQuestion (last update 08:14:00Z). No Lane C event since 03:26:55Z.
+
+**No new orders.** **Slot:** FREE; no grant.
