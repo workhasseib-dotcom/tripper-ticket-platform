@@ -2564,3 +2564,18 @@ Then freeze. Lane E will then review 89b7c4b3..<new> diff-only.
 - **Lane C:** get_session at 10:38Z — still **BLOCKED** on AskUserQuestion (last update 08:14:00Z). No Lane C event since 03:26:55Z.
 
 **No new orders.** **Slot:** FREE; no grant.
+
+## §105 — 2026-10-09T11:05Z: tick — rollback tool RT5-1 FROZEN 2f503db4; diff review ordered; Lane C still BLOCKED
+
+**Events (status/current/events, at > 10:25Z; the top-level `events` collection is empty):**
+- **rollback-tool-rt5-frozen-20261009T103802Z** (Lane B): CONTROLLER_RECEIVED. **FROZEN 2f503db4d614c440b0eefd591df2367cf264596d** (tree d876a9cd). Lineage 89b7c4b3 → afbf6278 → ef9cbb08 → 2f503db4; earlier freezes unchanged.
+  - **Diff vs ef9cbb08:** 5 files, +47 / -11, patch eaffe192. **Cumulative from 89b7c4b3:** 6 files, +120 / -27, patch 17c9200e.
+  - **Hand-over now states:** the bounded hold with the run's actual values and UTCs (defaults ~R1 + 7740 s ≈ 2 h 09 min); degraded serving without a decision; the operator-session dependency; the stale file stays on disk; decide DREG-RB-1 before any window. The false sentence is removed (static-checked).
+  - **Not text-only:** rollback-unit.sh now passes RU_R1_EPOCH (= maintenance-last-assert) to the helper. Lane B states classification, the watchdog and write paths are unchanged.
+  - **Results:** harness 95/95; static 107/0; stager 75/75 + 37/37; gitleaks clean; SUMS fa4caa7d.
+  - **Open:** RT-4; DREG-RB-1 (including whether the hold should outlive the operator session).
+- **Lane C:** get_session at 11:05Z — still **BLOCKED** on AskUserQuestion (last update 08:14:00Z).
+
+**Order (11:10Z):** Lane E trig_01MicrbtpnVvym4vWuMk36m5 — diff-only review of ef9cbb08..2f503db4. It must verify the RU_R1_EPOCH plumbing is read-only and that "maintenance-last-assert" equals the watchdog start the hold is counted from (otherwise the stated UTCs would be wrong).
+
+**Slot:** FREE; no grant.
