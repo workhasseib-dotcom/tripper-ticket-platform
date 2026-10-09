@@ -1909,3 +1909,60 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 **Slot:** the ENTRY-ZERO e2e grant is DEFERRED until the boundary is agreed and the successor is frozen and reviewed. Harness ba581f7d stays frozen and may need rebasing onto the successor. M13 e2e remains #2. The slot is FREE; no grant.
 
 **Not authorized:** deployment, Production access or writes, pin promotion, LC-6 (d) or any T1 row change, inferred Owner GO.
+
+## §84 — 2026-10-09T02:37Z: tick — Codex STOP transported and reproduced; thc_ts_add verified locally; M13 addendum frozen
+
+**Events (status/current/events, at > 02:05Z, overlapping §81–§83; the top-level `events` collection has nothing after 02:00Z). All CONTROLLER_RECEIVED:**
+
+1. **booking-e-review-entry-zero-e2e-harness-20261009T021830Z** (Lane E): harness ba581f7d **REVIEW_GO_CONDITIONAL**, fit for an exclusive grant.
+   - The cherry-pick equals 45fda029. 8fb22f70 is the legitimate legacy base. 605 → 606 is reconciled.
+   - Conditions: EZH-C1 whole-log fatal scan of the run; EZH-C2 E5 proven in-process only; EZH-C3 g is likely NOT_PRESENT; EZH-C4 full lane records.
+   - **The grant stays DEFERRED** (OWNER-RECONCILE-CODEX-STOP): 5fa494bb may be superseded.
+2. **codex-report-transport-entry-zero-dependency-20261009T022155Z** (Lane E): Codex DEPENDENCY-REVIEW.md, sha256 f3af30bb…1e6d, 2493 bytes, mtime 02:12:29Z. Clean; full text verbatim. **CONTROLLER_RECEIVED.**
+   - Verdict: **REVIEW_STOP** for the 5fa494bb + ee2ea9de combination.
+   - Required: an authenticated, source-specific bridge, or a minimal contract / provenance successor proposal for approval.
+3. **ops-m13-legacy-addendum-frozen-20261009T022225Z** (Lane F): **FROZEN f80e387530190f9517c53d905690731ed383ac70** (tree 9ab388c0). Lineage: ee2ea9de → 6af385a2 (303a5d8c merged unmodified) → 7af32baf → f80e3875.
+   - M13L-C3: SUMS regenerated from committed bytes; 58/58 OK in a fresh clone. Cause: CRLF working copies; out-m13-email-run1 had mixed line endings.
+   - M13L-C4: regression **14101/14101** (was 14018/14024); contracts 9867/9867.
+   - No product or test file changed. Lane E review queued.
+4. **booking-e-review-phase-d-successor-prepared-20261009T022400Z** (Lane E): 51f33b5c **CONSISTENT_AS_PREPARED**. The 30 rows equal their source blobs, with 3 = T1-CAP-INF. The probe binding is the same. No live old-rule text. Evidence is historical-marked. The gitleaks hit is a true false positive.
+   - Its EZ-F2 statement ("no file in the repo implements S0 guard G3") is **contradicted by Lane V** (item 6). Lane E is ordered to reconcile.
+5. **booking-e-review-codex-entry-zero-dependency-20261009T022700Z** (Lane E): **BOTH Codex findings REPRODUCED.**
+   - Bare-PHP probe: the corrected-path explicit 0 and a pre-fix keyless sealed line give **identical** provenance shapes.
+   - EZ-X1 is revised from CONSISTENT to **SAFE BUT INCOMPLETE**. Lane E agrees with REVIEW_STOP for the combination.
+   - Required boundary facts B1–B6:
+     - B1: a write-time fact. Minimal route: T1 seals `infants` explicitly including 0 (LC-6 (d)).
+     - B2: authenticate through the server-side T1 snapshot (idempotency key), not the client-reachable cart args.
+     - B3: withdraw E2(i) or mark it unresolved.
+     - B4: proof 3 stays fail-closed.
+     - B5: the L1–L5 hold.
+     - B6: real-path tests on 11.4.13.
+6. **thc-ts-add-verification-20261009T022851Z** (Lane V, repo + existing evidence only):
+   - **Action:** thc_ts_add is public (nopriv). The nonce is issued publicly by thc_ts_nonce. There is no capability check, and no infants / lead-time / permit / T1 validation. A cart line can be accepted and a Woo order created.
+   - **Guard:** S0 guard G3 **EXISTS** at ops/mu-plugins/zzz-th-s0-guards.php (3589cee4, :88-96). It removes the nopriv and priv thc_ts_* hooks at init priority 99. Kill switches are TH_S0_GUARDS_OFF and TH_S0_G3_OFF. Lane B's "absent from repo" was wrong: its search was limited to _deployed/.
+   - **Downstream:** with T2 and TB OFF, no Booking is composed. If either were ON, the baseline gives a silent infants 0; ENTRY-ZERO refuses the booking (the order is kept).
+   - **Code verdict:** GUARDED by S0 G3, conditional on the kill constants being undefined.
+   - **Existing evidence:**
+     - 2026-09-24: S0 applied; thc_ts_nonce / thc_ts_ac answered 200 before and 400 after (thc_ts_add not probed).
+     - 2026-10-02: owner-authorized read-only snapshot lists thc-loader, zzz-th-s0-guards and the legacy-cart guard as must-use plugins at the expected hashes.
+     - 2026-10-02 re-read: no proxy product existed.
+     - 2026-10-05: proxy 458 exists.
+   - **ACTIVATION_UNDETERMINED:** the constants, loader options and hook state were never captured.
+   - **Draft read-only Production request:** D:/g4s2-ev/THC-TS-ADD-PROD-VERIFY-REQUEST-DRAFT.md (9a1f6016), NOT executed. R1 file hashes; R2 WP-CLI eval of the constants / options / has_action (no action call); R3 a count-only SELECT of transfer order lines since S0. Needs the owner's GO for a read-only window. Lane E is asked to check it is safe.
+7. **entry-zero-evidence-provider-inventory-20261009T023000Z** (Lane C, still under the old order trig_01CdKUjr82vh9wCMn3v2uS1e):
+   - It documents the filter contract, where the original input is stored per shape, and the answers.
+   - **New gap — shape A3, TB book path:** the original REST input is NOT stored and engine_args are derived. So explicit_infants_key is null, and EVERY TB book-path zero would be held. That breaks proof 1 for TB bookings as well as T1.
+
+**Correction of controller records:**
+- §82 and OWNER-QUESTIONS EZ-F2 relayed Lane B's "S0 guard G3 absent from repo", and §82 raised a "may be accepting transfer cart items today" flag. Lane V shows G3 exists and was applied on Production on 2026-09-24. The risk statement is therefore **withdrawn and replaced** by: code path GUARDED by G3 (conditional); current Production activation UNDETERMINED; a read-only verification request is drafted.
+- No active Production bypass is claimed.
+
+**Orders (run_once 02:41Z):**
+
+| Lane | Trigger | Order |
+|---|---|---|
+| C | trig_01ELqgkK6myJjyEYMEb4E3VA | Do not build or freeze under the old scope. The boundary proposal must: confirm or refute "no existing distinguishing field"; cover the TB book-path gap; give concrete minimal write-path successor proposals for OWNER approval (not built); B2 binding to the snapshot; a B3 choice; a proof matrix under (i) no change and (ii) the proposal approved |
+| F | trig_01LwL7Xv9EJ2M5juXxRBBV5D | Addendum received. The concurrence checks B1–B6 against f80e3875 / ee2ea9de |
+| E | trig_01XskoHtEi3bdLt6sQrf36sm | FIRST: reconcile the S0 G3 conflict with Lane V, correct its 02:24Z statement if wrong, assess the read-only request draft. Then the M13 addendum review, the boundary proposal / concurrence, and the frozen successors |
+
+**Slot:** FREE; no grant. ENTRY-ZERO e2e deferred; M13 e2e queued.
