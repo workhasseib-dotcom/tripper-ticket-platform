@@ -165,3 +165,8 @@ The rows dated 2026-10-08 are superseded by this list.
    - Required run records: start event, every suite result + exit code, shutdown proof, release event. A run without them is INVALID.
 
 The ENTRY-ZERO e2e stays DEFERRED. The M13 / cross-component e2e waits for U2p and the Lane C successors.
+
+**Queue note, 2026-10-09T13:30:00Z.** Lane E's harness review booking-e-review-dreg-clone-harness-20261009T130357Z found **HC-1 (MED, blocks the grant)**: the rollback tool's 'wp plugin list' forces an update check, which writes an options transient and makes an outbound HTTPS request. The slot is NOT granted.
+- Lane B (trig_01TecFrMRFfXFu87MTZQq24k) fixes the tool (new commit on 2f503db4) and the harness H-1..H-6, then re-requests (v2).
+- The grant follows Lane E's delta review. A local rehearsal does not resolve DREG-RB-1 and authorizes nothing on Production.
+- Slot FREE.

@@ -2670,3 +2670,56 @@ Then freeze. Lane E will then review 89b7c4b3..<new> diff-only.
 - **A5:** recommend authorizing a local runner build plus a clone dry-run, with Production as a separate GO. Does not block local work.
 
 **Slot:** FREE; no grant.
+
+## §111 — 2026-10-09T13:30Z: owner directive "END THE REPEATED APPROVAL LOOP"; S-T1 FROZEN; review dispatched; HC-1 blocks the slot grant
+
+**Owner directive (~13:28Z), summarized; the owner's message is in the conversation record:**
+- S-T1 is frozen at 41591feb. Stop issuing build instructions for completed work; dispatch Lane E's review now and make the handoff available to Codex.
+- States: S-T1 FROZEN awaiting review; f796f8ad PREPARED_UNFROZEN; S2 / S-TB NOT_STARTED. Review approval ≠ acceptance.
+- After reviews pass, dispatch the next authorized local successor once its prerequisites close, without a new GO. One writer per unit; frozen predecessors preserved.
+- Escalate only unresolved owner policy, new scope or an explicit permission rejection (quoted exactly; never bypassed).
+- Lane B's rehearsal: only after Lane E passes the frozen procedure and a controller grant. Do not block local testing on Production-only decisions.
+
+**Controller error, recorded.** At 13:19Z I ordered Lane C (trig_014o8fafS6R8XKTofe5BuF1u) to build S-T1, although t1-st1-frozen-20261009T131041Z had already posted at 13:10:41Z. I acted before re-reading events. Lane C acknowledged the order, changed nothing and stopped. **Rule going forward:** read events immediately before every dispatch.
+
+**Events (status/current/events, 12:45Z–13:28Z). CONTROLLER_RECEIVED:**
+1. **packet-section-entry-zero-provider-addendum-20261009T125516Z** (Lane C; doc 8508a718):
+   - the STB-1 / STB-2 fix spec; proof 4 checked at the composer, provider and M13; successor plan and freeze conditions;
+   - open owner policy **OI-P4** (count ≥1 mismatch).
+2. **booking-e-review-dreg-clone-harness-20261009T130357Z** (Lane E):
+   - **HC-1 (MED, blocks the clone grant):** the tool's `wp plugin list` forces an update check (options transient write + outbound HTTPS to api.wordpress.org). This also corrects Lane E's earlier rollback-tool reviews, which did not catch it.
+   - Non-blocking: H-1..H-8.
+   - D-3 / C1-C8 otherwise sound.
+   - Observation: M14 migrations run only from activation hooks, so a D-REG Production window needs an explicit installer step (deployment planning).
+   - RB-6 strict-vs-fatal-class log policy for Production logs routed to Lane E.
+3. **t1-st1-frozen-20261009T131041Z** (Lane C): **S-T1 FROZEN 41591febafe36b623c6272dc9354d1ddc0845b35** (tree c4bab5fc; base 57c340f8, one commit).
+   - TIV :39-41 (missing / invalid → null → INVALID, never 0) and :105-107 (seal ≥ 0).
+   - Mutants 9/9 + 24/24; backcompat 10/10; regression 13967/0; gitleaks clean; SUMS 1ff7cb37 (56).
+4. **lane-c-sequencing-ack-20261009T132747Z** (Lane C):
+   - States: S-T1 FROZEN awaiting review; f796f8ad PREPARED_UNFROZEN; S2 and S-TB NOT_STARTED (no drafts exist).
+   - Review handoff to Lane E and Codex. Lane C has STOPPED.
+5. **t1-st1-price-neutrality-supplement-20261009T132747Z** (Lane C): the engine reads no `infants`.
+
+**Reconciled states:**
+
+| Unit | State |
+|---|---|
+| S-T1 | FROZEN 41591feb, awaiting Lane E + Codex review (approval ≠ acceptance) |
+| Old provider f796f8ad | PREPARED_UNFROZEN, preserved |
+| S2 | NOT_STARTED |
+| S-TB | NOT_STARTED; Lane E re-mark pending |
+| U2p | NOT_STARTED as a successor; the earlier provider work is f796f8ad |
+| D-REG c23d25ce | REVIEW_GO_CONDITIONAL; D-3 pending |
+| Rollback tool 2f503db4 | REVIEW_GO_CONDITIONAL; HC-1 fix ordered |
+
+**Dispatched:**
+- Lane E trig_01Rhj1PWyPZe1hSS5WmZNYJu (13:33Z): Part 1, the independent review of S-T1 41591feb; Part 2, the build-gate re-mark of S-TB / S2 / U2p from the addendum, including whether OI-P4 blocks building.
+- Lane B trig_01TecFrMRFfXFu87MTZQq24k (13:34Z): the HC-1 tool successor (+ RT5-2) and harness H-1..H-6 / H-8; freeze; slot request v2.
+- Codex handoff: CODEX-HANDOFF-S-T1-41591feb.md (control_docs mirror), for the owner to pass to Codex.
+
+**Next local successor, pre-authorized under A1–A3:**
+- After S-T1 passes Lane E (+ Codex), Lane B builds U1' (the Phase D successor with S-T1 and new evidence).
+- After Lane E's re-mark marks S2 / U2p / S-TB READY_TO_BUILD, Lane C (the single writer) builds them.
+- No new GO is requested for that scope.
+
+**Owner register:** OI-P4-COUNT-MISMATCH (new, owner policy).
