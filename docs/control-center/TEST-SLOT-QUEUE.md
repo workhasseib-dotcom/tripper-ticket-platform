@@ -170,3 +170,9 @@ The ENTRY-ZERO e2e stays DEFERRED. The M13 / cross-component e2e waits for U2p a
 - Lane B (trig_01TecFrMRFfXFu87MTZQq24k) fixes the tool (new commit on 2f503db4) and the harness H-1..H-6, then re-requests (v2).
 - The grant follows Lane E's delta review. A local rehearsal does not resolve DREG-RB-1 and authorizes nothing on Production.
 - Slot FREE.
+
+**Queue note, 2026-10-09T13:35:00Z.** Slot FREE; no grant. Queue:
+1. **Lane B** — D-REG D-3 + rollback C1-C8: waits for the HC-1 tool fix, harness v2 and Lane E's delta review.
+2. **Lane C** — S-T1 runtime e2e (ST1-3, product 41591feb): harness ordered (trig_01Kci5FmyPCkgffQTzSm3hKn); waits for the harness freeze and Lane E's review.
+
+The first item to pass review gets the exclusive grant; the other waits for its release. A local rehearsal resolves no owner question and authorizes nothing on Production.

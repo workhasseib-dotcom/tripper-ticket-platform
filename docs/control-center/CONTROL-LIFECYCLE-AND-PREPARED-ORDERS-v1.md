@@ -2723,3 +2723,35 @@ Then freeze. Lane E will then review 89b7c4b3..<new> diff-only.
 - No new GO is requested for that scope.
 
 **Owner register:** OI-P4-COUNT-MISMATCH (new, owner policy).
+
+## §112 — 2026-10-09T13:35Z: Codex S-T1 review relayed by the owner; local critical path advanced; OI-P4 corrected
+
+**Owner message (~13:32Z), summarized:**
+- **Codex reviewed S-T1 41591feb independently:** REVIEW_GO_CONDITIONAL for code / unit / backward-reader compatibility, NOT release acceptance. 380 passed / 0 failed; 56/56 evidence hashes matched; worktree clean.
+- **Receive and publish:** `D:/product-delivery-control/reviews/S-T1-41591feb-INDEPENDENT-REVIEW.md`.
+- **After Lane E's verdict, continue:** Lane B prepares U1' with the exact S-T1 files; Lane C builds each boundary successor that Lane E confirms; prepare the S-T1 runtime harness and request a slot. No rebuild; no repeated authorization request.
+- **OI-P4** remains unresolved. Do not record (a) as approved. Present the audited correction / hold workflow.
+- **HC-1:** verify both plugin-list calls use --skip-update-check. That closes only this update-check path; WordPress boot writes still need the clone rehearsal.
+
+**Evidence state of the Codex review:**
+- Owner-reported: the verdict and counts above.
+- The file is on the owner's machine (D:), which the controller cannot read. It is NOT yet CONTROLLER_RECEIVED.
+- Transport ordered: Lane V trig_0132oSjFi4f7sEYpMpE5gdv3 (13:36Z) reads it read-only, checks it for secrets / PII, and posts codex-review-s-t1-41591feb-<UTC> with sha256, bytes, mtime and the full text. The controller then publishes it to the Control Center and control_docs.
+
+**Events read before dispatch (13:32Z):** no Lane E S-T1 verdict yet (order fired 13:33Z); no new lane events.
+
+**Dispatched:**
+- **Lane C** trig_01Kci5FmyPCkgffQTzSm3hKn (13:37Z): the ST1-3 runtime harness, a test-only successor of 45fda029, targeting 41591feb. Freeze it, post slot-request-t1-st1-e2e-*, then STOP. S2 / U2p / S-TB only on a controller order after Lane E's re-mark.
+- **Lane B** trig_01SxUZ1JKMCj7km8qWAYwrKZ (13:50Z): U1', gated. It first checks for booking-e-review-t1-st1-* GO / GO_CONDITIONAL with no blocking finding, and runs after the HC-1 freeze (single writer). Base: 51f33b5c (immutable) with the exact S-T1 files; new Phase D evidence; freeze; STOP for Lane E.
+- **HC-1:** on rollback-tool-hc1-frozen-*, the controller verifies both `plugin list` calls carry `--skip-update-check` (and Lane E checks it in the delta review). Recorded scope: this closes only that update-check path. WordPress boot writes (cron, the WooCommerce version check, etc.) still need the clone rehearsal (RT-3).
+
+**OI-P4:**
+- The controller's (a) recommendation is withdrawn.
+- The workflow document is OI-P4-AUDITED-CORRECTION-HOLD-WORKFLOW-v1.md: detect (a policy-neutral COUNT_MISMATCH in U2p), hold, Ops queue, verify, audited append-only correction, capacity re-check, release. It includes the impact table.
+- Unresolved. It does not block local work.
+
+**Slot queue (single slot; FREE; no grant):**
+1. Lane B: D-REG D-3 + rollback C1-C8 — v2 after the HC-1 fix plus Lane E's delta review.
+2. Lane C: S-T1 runtime e2e — after the harness freeze plus Lane E's review.
+
+The grant order follows readiness. Concurrency is 1.
