@@ -3334,3 +3334,38 @@ No Production write, deployment, activation, acceptance, pin promotion or Owner 
   - **This is the exact launch blocker** until the owner confirms which rule governs Wave-1.
 
 No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.
+
+## §131 — 2026-10-09T19:33Z: OLD CONTROL CENTER STAND-DOWN (owner) — FINAL ENTRY
+
+**Owner (verbatim points):**
+- Travel Hub V1 execution has moved to ONE Claude primary builder / integrator session + ONE Codex independent reviewer session.
+- Effective immediately:
+  - stop issuing lane orders;
+  - stop scheduled lane wake-ups;
+  - do not recreate deleted worktrees;
+  - do not start runtimes;
+  - do not create new candidates;
+  - preserve the existing dashboard / history / evidence read-only.
+- Old B / C / D / E / F / V / SEC-1 lane orchestration is retired.
+- Remain READ-ONLY / ARCHIVED_FOR_REFERENCE unless explicitly reactivated by the owner.
+- No Production action is authorized.
+
+**Controller actions (tool evidence):**
+- **trig_01JpTMvLKA3idVnqmJGNKfAb** (the package restore / worktree / precheck order to session_019Ezx5B…) was DISABLED at 19:32:51Z, **before** its 19:33:00Z fire time. It never fired, and the order was NOT delivered.
+  - Its dashboard text ctl-order-local-20261009T194000Z remains as history only; it is **withdrawn**.
+  - No download, worktree or precheck happened under it.
+- **trig_01XajJAppRqHT2uJnQhvNP9B** (the orchestration tick) was DISABLED at 19:32:52Z. No scheduled routine remains enabled.
+- No runtime started, no candidate created, no worktree recreated.
+
+**Final state, carried for reference:**
+- Incident: CLOSED (owner-authorized cleanup).
+- ST1-3: OPEN (no valid rerun).
+- Harness v3 11e29222: Codex GO_CONDITIONAL_FOR_TOOLING_TESTS.
+- U1' 31fcbff0 / U2' 231eab0b / U2p 6c021d4f: Lane E REVIEW_GO_CONDITIONAL.
+- **INFANT POLICY CONFLICT** recorded in POLICY-CONFLICT-INFANT-BOOKING-STATE-v1.md, for the new primary session.
+- Full WP 7.1.2 / WC 11.1.2 sha256 recovered in §130.
+- No Production change, deployment, activation, acceptance or pin promotion occurred.
+
+The control center is now READ-ONLY / ARCHIVED_FOR_REFERENCE.
+
+No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized.
