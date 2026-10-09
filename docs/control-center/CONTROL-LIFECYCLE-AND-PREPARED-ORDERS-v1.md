@@ -2180,3 +2180,47 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 - Lane B trig_016u4Z42T77VepDFZNcxWFDB: finish the release section + D-REG with the corrected scope + rollback forward-compatibility list; RS-1 reconcile.
 
 **Slot:** FREE; no grant.
+
+## §90 — 2026-10-09T04:18Z: Lane B release section + D-REG proposal posted → first BUILD-GATE orders
+
+**Events (status/current/events, at > 03:42Z; the top-level `events` collection is empty). All CONTROLLER_RECEIVED:**
+
+1. **phase-d-boundary-packet-release-section-20261009T040123Z** (Lane B; 98f1457a; tree d3778796; doc 21 v2 b1f75cc6; spec only):
+   - **Units and order:** U1' (Phase D + S-T1; NEW evidence; 51f33b5c immutable) → U2' (S2 + S-TB) + U2p → D-REG → U3 → Public Booking ON. Rollback in the reverse order. Constraints O1–O9.
+   - **Allowlists:** U1' 30 rows; U2' + U2p 15 paths + the STB-1 rows; D-REG 75; U3 22 (operations only). TARGET = git blob at the frozen SHA, by script.
+   - **Live baseline:** manifest 21bf4220 + the Phase 1 rows = recorded POST 4def31b7.
+   - **PROPOSED pins only;** nothing moved.
+   - **Rollback:**
+     - tool spec rollback-unit.sh (dry run first, maintenance on, restore, verify, never maintenance-off on a mismatch);
+     - a backward-compatibility matrix; the S2 rollback refuses while the deferred-but-uncomposed list is non-empty, because the PRE LineComposer would compose null as 0;
+     - **status:** the U1' tool was reviewed for 10ee79e2 only and needs re-rehearsal; **U2' / U2p / D-REG / U3 have NO tool and NONE is reviewed.**
+   - **A3 rules:** allowlist rows listed by script; backward-compatibility fixtures named; no pin moves.
+   - **Checks:** g2-unit 206/0, t1-probe 117/0, stage-wruntime PASS (PAYLOAD_TREE = 51f33b5c); gitleaks shows only the known false positive.
+2. **d-reg-proposal-20261009T040158Z** (Lane B; A4 ENGINEERING PROPOSAL):
+   - DispatchGuard is NOT in D-REG (it is U1 row 14).
+   - **M04:** 98068128 / ddc2019f → 2 NEW booking-status files (TypedSeatProjection 847e3c56, DriverSeatText bc899845), as a booking-status successor unit inside D-REG, not a U1' re-preparation.
+   - **M14:** f1abfd52, 66 files incl. RS-1 — home = D-REG.
+   - **Contracts:** the integration ecfe8bcd (303a5d8c rows + M04 #106 onto U1's f158a810; one conflict resolved; contracts 9815/0, compat 1831/0).
+   - **PROPOSED contracts version 1.0.8.** Rationale: U1' ships the released 1.0.7 (f158a810); the other "1.0.7" trees were never released; D-REG only adds rows, so the next patch step. Uniqueness: no 1.0.8 value or tag exists anywhere.
+   - **Allowlist 75;** rollback keeps the M14 tables (no DROP); no tool exists.
+   - Status: PROPOSED_FOR_LANE_E_REVIEW.
+3. **packet-section-m13-consumer-addendum-20261009T040204Z** (Lane F; doc 57e7a313; TSV v2 af3f751d):
+   - U3-F1 / F2 / F3 corrected; RS-1 reconciled (4 field-personnel rows MODIFIED with live PRE 5e24b1f8).
+   - M14 home = D-REG (agrees with Lane B).
+   - U3-2: recommend aligning InfantCount::MAX 60 → 99.
+
+**Lane C addendum:** NOT posted at 04:16Z (ordered 03:36Z and 03:56Z).
+
+**BUILD-GATE decision:**
+- The owner's A3 preconditions are met for the units Lane E marked READY_TO_BUILD: Lane C's section and Lane B's section are complete, and Lane E's conditions are folded into the orders together with Lane B's A3 rules and writer items.
+- Lane E is asked to post booking-e-gate-reopen-* immediately if Lane B's section changes any verdict.
+
+| Lane | Trigger (04:21Z) | BUILD-GATE |
+|---|---|---|
+| C | trig_01EuxgwaxwNowKbVrtScxRG6 | Addendum first, then **BUILD + FREEZE S-T1** from 57c340f8 (ST1-1..4, Lane B rules, mutants, regression) → t1-st1-frozen-*. **IMPLEMENT** U2 S2 + U2p from 5fa494bb but **DO NOT FREEZE** until S-TB is re-marked, so U2' freezes with S-TB (no frozen candidate that fails the TB new-zero rule) |
+| F | trig_01VjB7vZXog5Rso6Zdh1hP5h | **BUILD + FREEZE the M13 consumer BC-3** from f80e3875 (U3-1..3 incl. MAX 99 alignment, group 5 → null, matrix as a unit test, held-job export, backward-compatibility fixtures, Lane B rules) → ops-m13-consumer-bc3-frozen-* |
+| E | trig_01EYe6vWP36FMEzdmZKojXLx | Review the Lane B release section (rollback-tools verdict), D-REG + 1.0.8 (verdict), the Lane F addendum, the Lane C addendum (S-TB re-mark), design v3; then the two freezes |
+
+**Not ordered yet:** S-TB (NOT_READY), D-REG and the rollback tools (awaiting Lane E), U1' (after S-T1 is frozen and reviewed), and any runtime grant.
+
+**Slot:** FREE.
