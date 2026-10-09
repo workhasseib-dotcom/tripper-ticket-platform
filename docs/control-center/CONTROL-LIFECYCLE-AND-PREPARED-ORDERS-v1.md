@@ -2047,3 +2047,55 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 **Assembly:** the controller writes BOUNDARY-INTEGRATION-PACKET-v1.md in the Control Center from the posted sections, with their hashes, plus Lane E's consolidated conditions and section review. It is returned to the owner with a precise approval request.
 
 **Slot:** FREE; no grant; nothing frozen.
+
+## §87 — 2026-10-09T03:28Z: tick — Lane F AGREE_WITH_CONDITIONS; consolidated conditions; packet v1 assembled
+
+**Events (status/current/events, at > 02:50Z; the top-level `events` collection is empty). All CONTROLLER_RECEIVED:**
+
+- **booking-e-review-entry-zero-deploy-doc-draft-20261009T030112Z** (Lane E): doc 21 sound as a DRAFT; S-A and the rollback order accepted. 51f33b5c is unchanged (80/80 SUMS). Findings:
+  - DOC21-1 (MED): S-A's end state needs S-T1 / S-TB, and S-T1 should be decided before the U1 freeze.
+  - DOC21-2 (MED): the S-T1 file is TIV :104-105 (row 28), not the handler.
+  - DOC21-3 (MED): stale "no G3".
+  - DOC21-4 (LOW): U2 pins provisional.
+  - DOC21-5 (LOW): U3 omits module.php (22 files).
+  - DOC21-6 (LOW): forward-compatibility of U3 rollback.
+  - Integration finding confirmed and sharpened: **contracts 1.0.7 version collision** (57c340f8 / 303a5d8c / f80e3875).
+- **booking-e-boundary-conditions-consolidated-20261009T030513Z** (Lane E): ONE list C-01..C-20 mapped to owner requirements R1–R7. NEW items:
+  - C-04: booking + line binding. B2 alone does not prove R3; handoffToCart stamps one snapshot id on every line (verified at 5fa494bb).
+  - C-17: cache purge as an S-T1 gate.
+  - C-18: reviewed rollback per unit with a forward-compatibility test.
+  - C-19: exact allowlists + the contracts version.
+  - On paper: R1 depends on S-T1 / S-TB; R3 and R6 are not yet met.
+- **provider-boundary-concurrence-20261009T030652Z** (Lane F): **AGREE_WITH_CONDITIONS.**
+  - It agrees on: S-T1 / S-TB as owner proposals, the B2 chain, B3 "mark unresolved", and the matrix (probe v2: 22 shapes + 7 invalid, 0 mismatches).
+  - Conditions:
+    - BC-1: the item belongs to the booking's source order.
+    - BC-2: a T1 snapshot holds exactly one sealed line.
+    - BC-3: value binding — the provider returns `original_infants`, and M13 trusts a booking 0 only if explicit and original == 0. Lane F demonstrated the gap at f80e3875: a seal of 2 against a booking 0 is trusted today.
+- **thc-ts-add-verification-design-v2-20261009T030952Z** (Lane V; doc 8efdfd6d; NOT executed):
+  - `--skip-plugins` leaves the MU plugins, drop-ins and core init loaded.
+  - A thc-loader breaker trip risk exists, so R2b is DROPPED.
+  - R2a reads with no WordPress bootstrap.
+  - Minimum for the live claim = R1 + R1b + H1 (one anonymous GET of the non-writing sibling thc_ts_nonce → 400 "0").
+  - It also corrects the thc-loader line numbers cited earlier.
+- **packet-section-m13-consumer-20261009T030957Z** (Lane F; doc 9c0f3f51; allowlist TSV 5cfb8f4f): spec only.
+  - The only M13 change is BC-3.
+  - KNOWN vs HELD is enumerated.
+  - The U3 allowlist is 84 runtime files (48 added, 36 modified) and excludes the G1-lineage T1 / contracts / booking-status bytes.
+  - **D-REG gap:** DispatchGuard (booking-status G1), M04 ddc2019f, M14 f1abfd52 and the contracts rows are in NO unit.
+  - U3-O1: re-projection of pre-U3 jobs.
+  - No U3 rollback tool exists.
+
+**Not yet posted:** Lane C packet-section-entry-zero-provider-* and lane-c-timestamp-correction-*; Lane B phase-d-boundary-packet-release-section-*. Both triggers fired at 03:01Z with SUCCEEDED (get_trigger); LANE_RECEIVED is NOT proven.
+
+**Assembled:** BOUNDARY-INTEGRATION-PACKET-v1.md (sha256 bed3a30b…, 15263 bytes). It covers:
+- the section status;
+- the units;
+- R1–R7 paper status;
+- the sequence (U1 + S-T1 before the U1 freeze → U2 / S2 / S-TB / U2p → D-REG → U3 → Public Booking ON);
+- the thc_ts_add design summary;
+- the approval request A1–A7.
+
+**Order:** Lane E trig_01YRGBonPPd6XPmaWdNmZJqi (03:33Z): review design v2, then packet v1, then the C / B sections when posted.
+
+**Slot:** FREE; no grant; nothing built or frozen.
