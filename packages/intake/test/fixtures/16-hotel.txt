@@ -1,0 +1,9 @@
+Booked via: Synthetic Travel Agency
+Reference: SYN-B2B-3016
+Hotel: Hotel Zeta, Sharm El Sheikh
+Check-in: 2026-11-03
+Check-out: 2026-11-07
+Nights: 4
+Room type: double, half board
+Guest name: TEST GUEST 016
+Adults: 2

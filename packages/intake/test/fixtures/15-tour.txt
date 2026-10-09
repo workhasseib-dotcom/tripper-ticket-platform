@@ -1,0 +1,9 @@
+Booked via: Intui
+Order ID: SYN-INT-1015
+Excursion: Luxor day tour from Hurghada
+Date: 2026-11-10
+Pickup time: 05:00
+Hotel: Hotel Alpha, Hurghada
+Lead name: TEST GUEST 015
+Adults: 2
+Price: 120.00 EUR

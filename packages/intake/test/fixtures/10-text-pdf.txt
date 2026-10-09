@@ -1,0 +1,11 @@
+Intui order printout
+Order ID: SYN-INT-1010
+Type: Departure
+Date: 2026-11-08
+Pickup time: 05:30
+Flight: XX322
+From: Hotel Epsilon, Marsa Alam
+To: Marsa Alam Airport (RMF)
+Lead name: TEST GUEST 010
+Adults: 1
+Price: 52.00 EUR

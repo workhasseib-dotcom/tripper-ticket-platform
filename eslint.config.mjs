@@ -97,7 +97,7 @@ export default tseslint.config(
   },
   {
     // domain-kernel holds pure, reusable primitives only (money/time/identity/validation helpers): it imports no
-    // other workspace package. Partner, channel and file-format logic live in connectors / migration-kit.
+    // other workspace package. Partner, channel, file-format, AI and OCR logic live in intake/connectors/migration-kit.
     files: ['packages/domain-kernel/**/*.ts'],
     rules: {
       'no-restricted-imports': [

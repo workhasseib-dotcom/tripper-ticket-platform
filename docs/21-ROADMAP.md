@@ -49,6 +49,7 @@ weighting model is introduced later.
 | ID | Name | Delivers | Lands in / depends on |
 |---|---|---|---|
 | P14-J | Partner Connectivity / Integration Gateway | Capability matrix with evidence, canonical connector contract (draft, not frozen), capability ≠ policy model, credential binding + scope, read-only = no business-state mutation, reconciliation strategies, Travel Hub Partner API v1 (design only), connector lab; gates G0–G9 per connector (`docs/integrations/`) | P3/P13 for real connectors; live connectors after G7; Partner API after the Transfer go-live |
+| UOI-1 | Universal Order Intake & AI Recognition | One canonical intake boundary for every channel (paste, WhatsApp, e-mail, PDF, CSV/XLSX, manual, partner API): deterministic recognition/extraction, validation, confidence, duplicate/conflict, review policy, provenance, tenant isolation — architecture + synthetic proofs (`docs/intake/`, `packages/intake`) | product build in **P3** (non-AI intake) and **P7** (AI); not part of P14 migration completion; P0 Transfer go-live keeps priority |
 
 Adapters (P13) are pulled earlier as soon as a provider's official interface is confirmed —
 the Integration Hub from P3 makes that a contained piece of work.

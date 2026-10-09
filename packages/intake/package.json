@@ -1,0 +1,29 @@
+{
+  "name": "@travel-os/intake",
+  "version": "0.0.0",
+  "private": true,
+  "description": "UOI-1 universal order intake \u2014 Text Intake baseline: one canonical intake boundary for text (paste, manual entry, e-mail body, WhatsApp body); CSV / XLSX / PDF uploads, e-mail attachments and partner-API events are HOLD (not ingested). Deterministic recognition and extraction, validation, confidence, duplicate/conflict, review policy, provenance, canonical booking draft. Synthetic fixtures only.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@travel-os/connectors": "workspace:*",
+    "@travel-os/domain-kernel": "workspace:*",
+    "@travel-os/migration-kit": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "ajv": "8.20.0",
+    "typescript": "6.0.3",
+    "vitest": "5.0.3"
+  }
+}

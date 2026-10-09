@@ -1,0 +1,12 @@
+Intui — new transfer order
+Order ID: SYN-INT-1001
+Type: Arrival
+Date: 2026-11-03
+Time: 11:00
+Flight: XX123
+From: Hurghada Airport (HRG)
+To: Hotel Alpha, Hurghada
+Lead name: TEST GUEST 001
+Adults: 2
+Children: 1
+Price: 45.00 EUR

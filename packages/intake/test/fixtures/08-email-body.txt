@@ -1,0 +1,8 @@
+Hello,
+new booking for our guest below.
+Reference: SYN-B2B-3008
+Client name: TEST GUEST 008
+Departure 07/11/2026 pick up 09:30 from Hotel Delta, Sharm El Sheikh to Sharm El Sheikh Airport, flight XX790
+2 adults
+Net rate: 30.00 EUR
+Synthetic Travel Agency

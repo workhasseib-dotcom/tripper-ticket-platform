@@ -1,0 +1,6 @@
+OnWayTransfers booking confirmation
+Booking ref: SYN-OW-2001
+Arrival on 03/11/2026 at 14:30 flight XX456 from Hurghada Airport to Hotel Beta, El Gouna.
+2 adults
+Guest name: TEST GUEST 004
+Total: EUR 38.50

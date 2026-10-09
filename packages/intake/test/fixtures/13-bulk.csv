@@ -1,0 +1,8 @@
+Booking Ref,Type,Date,Pickup Time,Flight,From,To,Lead Name,Adults,Price,Currency
+SYN-CSV-1,Arrival,2026-11-03,10:20,XX123,Hurghada Airport,Hotel Alpha Hurghada,TEST GUEST 101,2,45.00,EUR
+SYN-CSV-1,Departure,2026-11-10,06:00,XX124,Hotel Alpha Hurghada,Hurghada Airport,TEST GUEST 101,2,45.00,EUR
+SYN-CSV-2,Arrival,2026-11-04,12:00,XX125,Hurghada Airport,Hotel Gamma Makadi,TEST GUEST 102,3,50.00,EUR
+SYN-CSV-2,Arrival,2026-11-04,12:00,XX125,Hurghada Airport,Hotel Gamma Makadi,TEST GUEST 102,3,50.00,EUR
+SYN-CSV-3,Arrival,2026-11-05,15:40,XX126,Hurghada Airport,Hotel Alpha Hurghada,TEST GUEST 103,2,45.00,
+SYN-CSV-4,Arrival,2026-11-06,08:00,XX127,Hurghada Airport,Hotel Alpha Hurghada,TEST GUEST 104,2,45.00,EUR
+SYN-CSV-4,Arrival,2026-11-06,09:30,XX127,Hurghada Airport,Hotel Alpha Hurghada,TEST GUEST 104,2,45.00,EUR

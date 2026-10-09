@@ -1,6 +1,6 @@
 /**
- * Parsing of values as written by external sources (exports, partner payloads). Shared primitive used by the
- * connectors package — currency-rules.md and timezone-rules.md apply:
+ * Parsing of values as written by external sources (exports, partner payloads, pasted text). The single
+ * implementation used by migration-kit, connectors and intake — currency-rules.md and timezone-rules.md apply:
  * the original text is kept, a missing currency is never filled in, `$` is never assumed, nothing is rounded.
  */
 import { CURRENCY_EXPONENT } from './money.js';

@@ -1,0 +1,11 @@
+Intui voucher
+Order ID: SYN-INT-1009
+Type: Arrival
+Date: 2026-11-04
+Time: 16:45
+Flight: XX321
+From: Marsa Alam Airport (RMF)
+To: Hotel Epsilon, Marsa Alam
+Lead name: TEST GUEST 009
+Adults: 2
+Price: 52.00 EUR

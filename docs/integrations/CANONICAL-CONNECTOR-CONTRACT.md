@@ -50,6 +50,9 @@ the mock lab (`packages/connectors`).
     connector code or canonical fields.
 11. **Credentials** are bindings with scope (`CREDENTIAL-MODEL.md`); **reconciliation** is selected by capability
     and production readiness needs a safe strategy (`RECONCILIATION-STRATEGIES.md`).
+12. **One intake boundary:** connector events enter the same canonical intake boundary as every other channel
+    (`../intake/UOI-1-ARCHITECTURE.md`): CANONICAL INTAKE → VALIDATION → DUPLICATE/CONFLICT → REVIEW POLICY →
+    CANONICAL BOOKING DRAFT → DOMAIN. Structured API data is mapped deterministically, never by AI.
 
 Open points: service areas and vehicle classes have no capability of their own in the owner's list (mapped to
 `AVAILABILITY_PUSH` for now); the approved `ProviderAdapter` v1 boolean capabilities become a projection of the
