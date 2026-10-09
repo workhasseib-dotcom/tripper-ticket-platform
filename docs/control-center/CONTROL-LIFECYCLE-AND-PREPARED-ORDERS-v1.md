@@ -2298,3 +2298,27 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 **Owner register:** BC3-C1 lap-infant plausibility bound (new); Lane C blocked on an AskUserQuestion (owner action in Lane C's chat).
 
 **Slot:** FREE; no grant.
+
+## §93 — 2026-10-09T05:41Z: tick — D-REG FROZEN 60e90df3; Lane C still BLOCKED
+
+**Events (status/current/events, at > 05:00Z; the top-level `events` collection is empty):**
+
+- **d-reg-frozen-20261009T051543Z** (Lane B): **CONTROLLER_RECEIVED. FROZEN 60e90df3a58ab6c0b08564d71547274f551b39a6** (tree 38897c4a).
+  - **Lineage:** 57c340f8 → ddc559e0 (merge ecfe8bcd) → fbece5d6 (contracts 1.0.8) → ff2516f1 (M04) → 4f9c5446 (M14) → 60e90df3.
+  - **D-1:** contracts 9863/0 on the tree WITH the M14 migrations. 24 S6 checks on the 6 M14 tables, all PASS; the checks are vacuous before M14.
+  - **D-2:** M04 39/39 + 8/8 mutants on the U1 lineage. The mutants were re-created by name because the original runner was never committed.
+  - **D-3:** prepared.
+  - **D-4:** no tag.
+  - **Contracts 1.0.8:** declared; S26; compat 1831/0; DEP-M14 11/0.
+  - **M14:** 6 unit suites all 0 failures; regression 14092/0; gitleaks clean.
+  - **Allowlist:** f681fd2a, 75 rows; the 66 M14 rows equal Lane F TSV v2.
+  - **Integration proofs:** no G1-lineage bytes; CONTRACTS.md 7344ada7; _deployed T1 = U1.
+  - **Backward-compatibility fixtures:** named; the M14 set is requested from Lane F.
+  - **Next:** rollback tool (Unit 1).
+- **Lane C:** get_session at 05:40Z shows it still **BLOCKED**, "Waiting on permission: AskUserQuestion" (last update 04:51:12Z). It needs OWNER action in Lane C's chat.
+
+**Orders (05:45Z):**
+- Lane E trig_01DMuwGvEh7yPPdheRxaVfFK: review D-REG 60e90df3.
+- Lane F trig_01Sts7dQ1LGVRcKQVrUhFZUG: the M14 backward-compatibility fixture set, test-only, as a separate commit.
+
+**Slot:** FREE; no grant.
