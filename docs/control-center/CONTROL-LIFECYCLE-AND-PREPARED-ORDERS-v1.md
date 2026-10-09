@@ -2358,3 +2358,29 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 **Owner register:** DREG-RB-1 (new).
 
 **Slot:** FREE; no grant.
+
+## §95 — 2026-10-09T06:36Z: tick — M14 backward-compatibility fixtures ACCEPTED as test evidence; D-REG rollback impact wider (MB-1); Lane B folding DREG-RB-1
+
+**Events (status/current/events, at > 05:58Z; the top-level `events` collection is empty). All CONTROLLER_RECEIVED:**
+
+1. **dreg-rb1-ack-20261009T062853Z** (Lane B): LANE_RECEIVED for trig_01Wsprdcd3xxR9dGYRtMFKbt (fired 06:25:03Z, read 06:28Z).
+   - Plan: a read-only post-rollback probe; STOP with hand-over when the ledger latest is the M14 version; no ledger write; reverse-sequence marker check; tests; then freeze. Unit 2b (DR-1..DR-4) after the freeze.
+   - State at receipt: rollback tool NOT frozen; built on step15/rollback-unit at 3df41428 (tools + tests) + b22d3c8c (doc 22 + doc 21 v3 with BC3-C2 / BC3-C3); static 71/0; gitleaks clean; stager DREG PASS (75/75 target, 37/37 PRE). These are pre-fold evidence only.
+2. **booking-e-review-m14-backcompat-20261009T063408Z** (Lane E): **FIXTURE SET ACCEPTED as test evidence** for 67ef0d90 — the DR-5 fixture part is CLOSED. Not acceptance of D-REG.
+   - **Reproduced:** runner rc 0; FORWARD 5/5; rollback state 19/0; controls 18/0 + 18/0; no drift; regression 14102/0; gitleaks clean; SUMS 4/4.
+   - **Root cause confirmed from baseline source:** `isCurrent()` compares the ledger's latest version (ORDER BY applied_at DESC) with the baseline Schema::VERSION; after D-REG the M14 rows are latest, so all three modules are not current, and suppliers `writersReady()` is false.
+   - **Harness:** adequate for what it claims; update_option is stubbed (MB-3).
+   - **MB-1 (MED):** the withheld set is wider — also the supplier directory / cost-catalogue / request-reader contract seams and the suppliers event consumers, so **finance supplier-settlement recording is unavailable**.
+   - **MB-2 (MED):** the rollback tool's health verify would end FAILED with maintenance ON in this by-design state.
+   - **MB-3 (LOW):** a baseline installer re-run writes the per-module schema_version options.
+   - **MB-4 (LOW):** request-time paths are covered statically only; the 11.4.13 rehearsal must reproduce the effect.
+   - **Options, facts only:** (b) is not possible through the ledger API (primary key module + migration id) and would be a direct ledger write changing migration history; (c) narrows when a D-REG rollback happens but cannot cover a failure caused by D-REG's own 37 modified runtime files.
+3. **Lane C:** get_session at 06:36Z — still **BLOCKED** on AskUserQuestion (last update 04:51:12Z).
+
+**Order (06:42Z):** Lane B trig_01TVkUcRSJMBPodpj3vd6jAv — addendum before the freeze: a distinct STOP_DREG_RB1_HANDOVER terminal state (MB-2; maintenance left as-is; any other health failure stays FAILED); the full withheld list in the hand-over (MB-1); options write recorded in doc 22 (MB-3); rehearsal requirement recorded (MB-4); still no ledger write.
+
+**Owner register:** DREG-RB-1 updated with MB-1 impact, the option facts, and the maintenance-mode consequence (MB-2).
+
+**D-REG acceptance now waits for:** the D-3 e2e on 11.4.13 under a grant, and the owner's DREG-RB-1 choice.
+
+**Slot:** FREE; no grant.
