@@ -167,11 +167,13 @@ packages/  domain-kernel · contracts · database · observability (shared, fram
 
 51 features in FEATURE-REGISTRY-v1.md:
 - **WORKING:** 3 (repo / CI, kernel, contracts).
-- **PARTIAL:** 8 (DB foundation, intake, connectors, fail-closed validation, privacy redaction, API / worker skeletons, release practice).
-- **SPEC:** 15 (A / B docs, including the SQL-proven ledger and payments).
-- **MISSING:** 22.
-- **Placeholder / prototype:** 4 (web / field / portal shells, website prototype).
-- **Alpha-critical (A0 / A1):** 33 features.
+- **PARTIAL:** 7 (DB foundation, fail-closed validation, intake, connectors, privacy redaction, API skeleton, worker skeleton).
+- **SPEC:** 19 (A / B designs, including the SQL-proven ledger and payments).
+- **MISSING:** 17.
+- **PLACEHOLDER:** 3 (web / field / portal shells).
+- **PROTOTYPE:** 1 (website).
+- **PRACTICE:** 1 (release safety, not yet tooled).
+- **Alpha-critical (A0 / A1):** 32 features.
 
 ## 9. Top 10 product gaps
 
