@@ -3247,3 +3247,54 @@ No Production write, deployment, activation, acceptance, pin promotion or Owner 
 - No V1 gate changed.
 
 No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.
+
+## §129 — 2026-10-09T19:27Z: integrity inventory received — frozen code and evidence INTACT; worktrees and test runtimes removed by an interactive console cleanup; ST1-3 inputs (WP / WC zips) deleted
+
+**integrity-inventory-20261009T190659Z** (Lane C; acked_order_id ctl-order-lane-c-20261009T190200Z). READ-ONLY. Evidence: INTEGRITY-INVENTORY-20261009T190537Z.txt (sha256 e1f06b90…) plus the ADDENDUM-TRACES (84f602e8…).
+
+**Not critical (verified by the lane):**
+- **All 24 frozen / recorded SHAs RESOLVE** in D:/travelhub-platform (MISSING = 0).
+  - Branch refs are intact. 7 new refs `archive/d-cleanup/*` were created by the cleanup to preserve detached HEADs.
+- **Evidence intact:** D:/travelhub-production-gates still has 60 entries, and **5/5 SUMS verify** with 0 failures:
+  - t1-st1 run-1: 181;
+  - entry-zero-s2 231eab0b: 55;
+  - entry-zero-s2 6c021d4f: 55;
+  - u1p: 228;
+  - d-reg ops: 16.
+- D:/est1, D:/edreg, D:/ecapinf and D:/ecapinf2 are PRESENT.
+
+**Removed:**
+- **14/14 recorded worktrees ABSENT:** u1p, d-reg, ops-m13, rollback-unit-hc1, theme-final, transfer-entry-zero(-e2e / -evidence-provider / -s2 / -s2-at-stb), transfer-g4-s2-capinf, transfer-t1-st1(-e2e / -e2e-v3).
+  - Still registered: main, backend-core/lane-c, backend-core/lane-f, theme-visual-port-0.4.0.
+- **Test runtimes now ABSENT ("Phase 2A"):**
+  - D:/epi, ers1, er74, eseats, eseats2-4, eseats-ev;
+  - ea1-3(+ev), er74-ev, ers1-ev, p4b / p4c / p4d / p4e (+ev), fg-*;
+  - D:/tmp, D:/thc-scratch;
+  - **D:/travelhub-t1-parity-20260928**.
+- The D: Recycle Bin was cleared, so the removed items are not recoverable from it.
+
+**Traces, facts only:** the interactive PowerShell console history (Administrator user, PSReadLine; mtime 19:04:43Z) contains:
+- (a) "=== TRAVEL HUB CONTROLLED WORKTREE CLEANUP ===":
+  - a snapshot to C:/travelhub-d-cleanup-snapshot;
+  - detached HEADs archived as refs;
+  - `git worktree remove` of clean non-canonical worktrees, then `git worktree prune`;
+  - Remove-Item D:/tmp and D:/thc-scratch;
+  - Clear-RecycleBin -DriveLetter D.
+- (b) a "PHASE 2A DELETE MANIFEST" of 35 D:/ paths behind a `Read-Host 'Type DELETE to permanently remove'` gate, then Remove-Item -Recurse -Force. The manifest header is 19:00:31Z, so deletion activity continued until about 19:00Z, close to the time the controller raised the incident (19:02Z).
+
+The gate requires a person typing DELETE at the console. The controller draws no conclusion about identity. Lane C ran none of it.
+
+**Impact on ST1-3:**
+- The runner's default WP / WC packages (D:/travelhub-t1-parity-20260928/wordpress-7.1.2.zip and woocommerce.11.1.2.zip) are DELETED. No copy was found on D: or in Downloads.
+- A rerun needs the exact packages back. The previously recorded hashes (g4-capinf3-e2e-results-20261008T225300Z) are WP 7.1.2 zip sha 8fc96c59… and WC 11.1.2 zip sha 9de9350a….
+- The runner honours WP_ZIP / WC_ZIP.
+- **Re-downloading is a download: "No pending downloads are authorized"**, so restoring them is an OWNER decision.
+- Other lanes' setup-local runs that default to that dir are affected in the same way.
+
+**State:**
+- RUNTIME HOLD continues.
+- ST1-3 OPEN.
+- The incident stays OPEN until the owner confirms that the cleanup was theirs (or names the actor) and that it has stopped.
+- No worktree recreation, restore or repair is ordered.
+
+No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.
