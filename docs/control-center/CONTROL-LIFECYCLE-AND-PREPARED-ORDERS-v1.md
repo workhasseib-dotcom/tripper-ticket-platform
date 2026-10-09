@@ -2518,3 +2518,21 @@ Then freeze. Lane E will then review 89b7c4b3..<new> diff-only.
 - **Lane C:** get_session at 09:18Z — still **BLOCKED** on AskUserQuestion (last update 08:14:00Z). No Lane C event since 03:26:55Z.
 
 **No new orders.** **Slot:** FREE; no grant.
+
+## §102 — 2026-10-09T09:44Z: tick — rollback tool RT fold FROZEN ef9cbb08; diff review ordered; Lane C still BLOCKED
+
+**Events (status/current/events, at > 09:05Z; the top-level `events` collection is empty):**
+- **rollback-tool-rt-frozen-20261009T093517Z** (Lane B): CONTROLLER_RECEIVED. **FROZEN ef9cbb0863a5837d260e6d17dc54468264d72ed4** (tree 5d45b192). Lineage 89b7c4b3 → afbf6278 (re-pin) → ef9cbb08; both earlier commits unchanged.
+  - **Diff vs afbf6278:** 5 files, +69 / -19, patch 7b2c383c.
+  - **Diff 89b7c4b3..ef9cbb08:** 6 files, +82 / -25, patch cb72ef88.
+  - **RT-1:** RECORDED_EFFECT only when all three modules are EFFECT; partial → FAILED, tested in the helper and end-to-end.
+  - **RT-2:** migration ids fixed in the helper; x-9999-other → UNEXPECTED.
+  - **RT-3:** the residual and a checksum rehearsal requirement are in doc 22; not run.
+  - **RT-4:** OPEN.
+  - **RT-5:** hand-over and doc 22 text added. **New fact claimed by Lane B, not yet independently verified:** the watchdog holds maintenance only up to S15_WD_MAX; after that WordPress ignores the stale .maintenance file. If true, the site leaves maintenance on its own and runs in the degraded state.
+  - **Results:** harness 93/93; static 103/0; stager 75/75 + 37/37; gitleaks clean; SUMS 5aaa5638 (133 entries).
+- **Lane C:** get_session at 09:44Z — still **BLOCKED** on AskUserQuestion (last update 08:14:00Z).
+
+**Order (09:49Z):** Lane E trig_01SqSL7VTdDVWjvbA2qm41Qz — diff-only review of 89b7c4b3..ef9cbb08: the re-pin checklist; attacks on RT-1 / RT-2; pins; RT-4 open. It must also establish from the code the S15_WD_MAX value and the public site state after the watchdog expires in the STOP_DREG_RB1_HANDOVER case, for DREG-RB-1.
+
+**Slot:** FREE; no grant.
