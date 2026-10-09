@@ -1732,3 +1732,24 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 **Codex M13 checkpoint:** RELAYED_BY_PATH. NOT received until Lane E's transport event posts.
 
 **Not authorized:** Production writes, deployment, activation, bulk legacy rewrite, inferred Owner GO.
+
+## §79 — 2026-10-09T01:13Z: dispatch delivery evidence; Codex M13 checkpoint received
+
+**Scheduler delivery (get / list_triggers; all ROUTINE_RUN_STATUS_SUCCEEDED):**
+- Lane E trig_01V6f1vFEivVYX8mwCn4uoH2 fired 01:11:36Z.
+- Lane B trig_01XBN34P2opXAaLDqBiCaJcQ fired 01:12:00Z.
+- Lane F trig_016mCwun2QUuiFTzLE5L88Kt fired 01:12:03Z.
+- Lane C trig_018WXZ5zhC38tUHdmUmZGeJx fired 01:12:04Z.
+- Lane E: LANE_RECEIVED proven by its event (below).
+- Lanes B / C / F: SCHEDULER_FIRED. LANE_RECEIVED not yet proven by an event; their first events are pending (phase-d-successor-prepared-*, entry-zero-inventory-*, ops-m13-legacy-frozen-*).
+
+**codex-report-transport-m13-20261009T011202Z** (Lane E, transport only): **CONTROLLER_RECEIVED.**
+- M13-ENTRY-ZERO-LEGACY-CHECKPOINT.md, sha256 49852cf6…45cd9, 2259 bytes, mtime 01:05:32Z, clean, full text posted.
+- Verdict: **REVIEW_INCOMPLETE**; M13 5c7bdc9d is not a frozen acceptance candidate.
+- Findings:
+  - InfantCount::bookingCount returns 0 for both a validated and a defaulted zero (bare-PHP probe).
+  - SupplementPolicy::evaluateKey refuses an infant_count correction when bookingCount is numeric.
+  - The legacy proposal leaves the system hold unimplemented.
+  - Non-T1 missing-to-zero remains at TransferQuoteRequest.php:77 and RestServer.php:70.
+- Required successor evidence matches the dispatched orders.
+- Codex note: "The cloud ENTRY-ZERO and legacy decision packets were not found in the inspected local paths. Their EZ/LC choices were not independently reviewed or selected." The packets live in the Control Center (Git branch claude/nice-hawking-0er2ht) and the dashboard control_docs. They are available for the owner to relay to Codex.
