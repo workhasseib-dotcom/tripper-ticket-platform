@@ -1693,3 +1693,19 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
   - D:/eg4c2 kept; D:/eg4c1 untouched.
 - **Slot: RELEASED** (lane record). No grant open.
 - **Order:** trig_01YbZRhXVkv2XtFVosf1NfCQ (Lane E, run_once 00:53Z): independent rerun-evidence review → a G4-C1 closure decision. Pass ≠ closure until that review; closure ≠ Public ON.
+
+## §77 — 2026-10-09T01:00Z: G4-C1 CLOSED_WITH_CONDITIONS; consolidated owner update
+
+- **booking-e-review-g4-capinf4-e2e-rerun-20261009T005554Z** (Lane E; EVENT_POSTED + cross-session → CONTROLLER_RECEIVED): **G4-C1 CLOSED_WITH_CONDITIONS.** Verified from the files:
+  - 56/56 SUMS;
+  - lane record 7cdb3d65;
+  - identity (7 seeded synthetic data files, not drift);
+  - every suite exit 0 with 0 FAIL;
+  - E7b a pre-existing conditional exclusion;
+  - whole debug.log clean, no rotation;
+  - C1–C10 per the owner rule with preview == final;
+  - web + DB stop as lane records;
+  - hygiene clean; D:\eg4c1 unchanged.
+  The conditions are deploy / acceptance items outside G4-C1. NOT Public ON; NOT acceptance.
+- **Consolidated update** returned to the owner: CONSOLIDATED-UPDATE-AFTER-G4-v1.md.
+- **Next gate:** the owner's T1-CAP-INF acceptance decision (gates the Phase D successor re-stage). The slot is FREE.
