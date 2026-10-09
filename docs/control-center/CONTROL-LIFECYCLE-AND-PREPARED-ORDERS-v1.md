@@ -2224,3 +2224,51 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 **Not ordered yet:** S-TB (NOT_READY), D-REG and the rollback tools (awaiting Lane E), U1' (after S-T1 is frozen and reviewed), and any runtime grant.
 
 **Slot:** FREE.
+
+## §91 — 2026-10-09T04:47Z: tick — M13 consumer FROZEN 1653bc7f; Lane E: D-REG + rollback tools READY; BUILD-GATE 2
+
+**Events (status/current/events, at > 04:05Z; the top-level `events` collection is empty). All CONTROLLER_RECEIVED:**
+
+1. **booking-e-review-release-section-d-reg-20261009T042529Z** (Lane E): **no gate reopen.**
+   - Release section verified: allowlists, the live-baseline record 4def31b7, PROPOSED pins, O1–O9; O8 must use the design-v3 claims wording.
+   - **Rollback tools: READY_TO_BUILD** with:
+     - RB-1: a MIXED-recovery mode;
+     - RB-2: the S2 refusal list includes re-composable / amended orders, with an owner-approved alternative documented;
+     - RB-3: named cart source;
+     - RB-4: restore sets from the frozen allowlist;
+     - RB-5: no DB writes, named maintenance mechanism;
+     - RB-6: whole-log scan.
+   - **D-REG: READY_TO_BUILD**, contracts 1.0.8 unique. Conditions:
+     - D-1: S6 at ecfe8bcd is vacuous for the M14 tables; it must run on the integrated tree;
+     - D-2: M04 re-proof on the U1 lineage;
+     - D-3: e2e ledger / charset / idempotency items;
+     - D-4: no tag except on the review-PASS SHA.
+   - Lane F addendum: U3-F1..F3 CLOSED.
+2. **booking-e-review-thc-ts-add-design-v3-20261009T042652Z** (Lane E): SOUND as an analysis; no "conclusive" language.
+   - V3-1: add an H0 negative control (a random unregistered action), because a server-wide nosniff header can confound the fingerprint.
+   - V3-2: check Action Scheduler due actions immediately before H1.
+   - V3-3..5: N9 is indicative only; carry the DV2 refinements; WooCommerce 11.1.1 vs 11.1.2.
+   - A7 stays NOT authorized.
+3. **ops-m13-consumer-bc3-frozen-20261009T043249Z** (Lane F): **FROZEN 1653bc7f1f607f52e7b444d7f05a535295ba514c** (tree 701bb9a0). Lineage: f80e3875 → bd9f6a24 → 8bfd8bf5 → c423a90d → 1653bc7f.
+   - Diff: 22 files, operations only.
+   - BC-3 built.
+   - U3-2: MAX 99 — a behaviour change, documented.
+   - U3-3: stated.
+   - Group 5: unresolvable snapshot → whole null.
+   - A read-only held-infant-jobs export (cap 2000).
+   - Tests: m13-legacy-infant 122/0; proof-matrix 136/0; mutants 44/44 + 22/22; regression 14102/14102; contracts 9868.
+   - **Backward compatibility:** BCF-1 vs ee2ea9de 19/0 (a rollback loses BC-3); BCF-2 vs baseline 8fb22f70 11/0 (a rollback lifts every hold, so the held-job export runs first).
+   - 23 allowlist rows (PRE = live record); no pin moved; SUMS 64/64.
+   - **Lane E review ordered.**
+
+**Lane C:** no event since 03:26:55Z, although orders fired at 03:36Z, 03:56Z and 04:21Z (S-T1 BUILD-GATE). LANE_RECEIVED is NOT proven; a status acknowledgement is ordered.
+
+**Orders (04:50Z):**
+
+| Lane | Trigger | Order |
+|---|---|---|
+| B | trig_01BLZCGvSUBihriDXyfjjyd1 | **BUILD-GATE 2:** UNIT 1 rollback tool (rollback-unit.sh + contracts-group step; RB-1..6) → rollback-tool-frozen-*. UNIT 2 D-REG (contracts successor from ecfe8bcd at 1.0.8 + M04 integration + M14 unit; D-1..4; no tag) → d-reg-frozen-*. U1' not yet ordered |
+| C | trig_013vWXRd9ESZN8H8LdxutU3h | Status acknowledgement now; then addendum → S-T1 freeze → S2 / U2p implementation (no freeze); RB-2 export scope |
+| E | trig_01ER1oy7eH1S2i4HjH8nkkNV | Review 1653bc7f (incl. the MAX 99 behaviour change and the capacity gates); then S-T1 and the Lane C addendum |
+
+**Slot:** FREE; no grant.
