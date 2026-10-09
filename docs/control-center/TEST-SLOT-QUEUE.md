@@ -246,3 +246,12 @@ The first item to pass review gets the exclusive grant; the other waits for its 
 - The in-run PREFLIGHT PASSED. D: free was 7,025,602,560 bytes, up from 1,664,307,200 at 17:52:24Z: an UNEXPLAINED external change, and not by Lane C. The owner is asked to confirm its source.
 - **Hold until 18:56:58Z.**
 - The Lane C remote session has been disconnected since 18:09:30Z. Records and release are pending.
+
+**Release record, 2026-10-09T18:49:21Z.** Grant trig_01JYdtEs3CBiHumjicYqsapq (Lane C) is **CONSUMED: ABORTED AT LAUNCH**. The harness worktree had been removed by an unknown actor before launch. The runner was not invoked, so there is **no run and no runtime evidence**. Released before the hold end: 0 processes; 0 listeners; est1b absent.
+
+**RUNTIME HOLD, 2026-10-09T19:02Z.** Slot = FREE_UNGRANTED, but **no runtime grant will be issued** until the owner identifies the worktree-removal actor and confirms it has stopped (§128).
+- **Queue, unchanged:**
+  1. ST1-3 rerun (Lane C; it needs a NEW worktree of 11e29222 under a new order);
+  2. D-REG rerun (Lane B);
+  3. PD-C5-1.
+- **D: free 14.85 GB at 18:49Z.** The cause is unexplained, so it is not counted as a planning basis.

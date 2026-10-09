@@ -3207,3 +3207,43 @@ No Production write, deployment, activation, acceptance, pin promotion or Owner 
 - **Lane E / F:** no ACK; DELIVERY_UNCONFIRMED.
 
 No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.
+
+## §128 — 2026-10-09T19:02Z: INCIDENT — worktrees removed by an unknown actor; ST1-3 rerun ABORTED AT LAUNCH; RUNTIME HOLD
+
+**Events (at > 18:20Z; ts none; top-level `events` empty):**
+- **t1-st1-e2e-results-20261009T184921Z** (Lane C): **ABORTED_AT_LAUNCH.**
+  - PREFLIGHT passed at 18:06:58Z. At launch (18:07:2xZ), `cd D:/travelhub-platform-worktrees/transfer-t1-st1-e2e-v3` returned "No such file or directory". The runner was never invoked (rc 1, 18:07:27Z).
+  - **NO RUN; no runtime evidence.** Abort record ABORT-AT-LAUNCH-20261009T180806Z.txt (sha256 f3de6c2d…).
+- **t1-st1-e2e-slot-released-20261009T184921Z** (Lane C): released at 18:49:21Z, before the hold end. 0 processes, 0 listeners; est1b absent; no server was ever started. **The grant is consumed.**
+
+**INCIDENT (Lane C's account; the controller cannot see the machine):**
+- Between ~18:06Z and 18:08Z, the worktree transfer-t1-st1-e2e-v3 and **most other worktrees** under D:/travelhub-platform-worktrees were **removed and unregistered**.
+  - `git worktree list` now shows only: main, backend-core/lane-c, backend-core/lane-f, theme-visual-port-0.4.0.
+- D: free went from 1.66 GB (17:52Z) to 7.03 GB (18:06:58Z), 13.91 GB (18:08Z) and **14.85 GB** (18:49Z).
+- Lane C deleted, cleaned or pruned nothing. **The actor is unknown.**
+- **Intact per Lane C:**
+  - the branch refs for 41591feb, 1ff7bab0, 11e29222, 6c021d4f, 5fa494bb, ba581f7d and f796f8ad (the frozen commits resolve);
+  - D:/travelhub-production-gates (60 entries; the t1-st1 records);
+  - the kept runtimes (est1, epi, ers1, er74, eseats*, ecapinf*) at 18:08:15Z.
+- **This conflicts with standing owner rules:** "Do not checkout, reset, clean, or otherwise alter a shared or active worktree"; "Do not remove frozen candidates, active worktrees, unique evidence, rollback material or recovery evidence"; "No deletion is authorized. Do not clean, prune or remove evidence/worktrees to create space."
+- **Unknown risk:** any uncommitted or untracked content that was in the removed worktrees.
+
+**Controller actions:**
+- **RUNTIME HOLD.** No runtime grant until the owner identifies the actor and confirms it has stopped.
+- Lane C — **ctl-order-lane-c-20261009T190200Z** (trigger trig_01B71A2T1FHpSKdYJMK1kMRq, 19:04Z): a **read-only** integrity inventory covering:
+  - worktrees present / absent vs those recorded;
+  - all 24 frozen / recorded SHAs RESOLVES or MISSING;
+  - gates entries + sha256sum -c of 5 evidence SUMS;
+  - the kept runtimes;
+  - traces of the actor (facts only).
+  - No worktree add / prune / repair, gc or checkout.
+- Dashboard: **ctl-incident-worktree-removal-20261009T190200Z.**
+
+**State:**
+- ST1-3 = **OPEN** (no valid run yet).
+- RUNTIME_SLOT = **FREE_UNGRANTED + RUNTIME HOLD**.
+- Lane E / F = DELIVERY_UNCONFIRMED.
+- CONTROL_PLANE = DEGRADED.
+- No V1 gate changed.
+
+No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.
