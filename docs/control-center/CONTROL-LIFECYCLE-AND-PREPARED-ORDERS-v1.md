@@ -2293,7 +2293,7 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
    - Under the standing rule, a lane's in-chat question or tool gate is cleared only by the owner, in that lane's chat. The controller does not answer it or work around it.
    - The question's content is not visible to the controller.
 
-**Order:** Lane B trig_01RX… — see the event mirror for the id. It folds BC3-C2 / BC3-C3 into the rollback-tool freeze and doc 21's next revision.
+**Order:** Lane B trig_01Nxwu6ucBGZ3o6bBCg3U4MG (05:18Z). It folds BC3-C2 / BC3-C3 into the rollback-tool freeze and doc 21's next revision.
 
 **Owner register:** BC3-C1 lap-infant plausibility bound (new); Lane C blocked on an AskUserQuestion (owner action in Lane C's chat).
 
