@@ -1671,3 +1671,25 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
   - Records: start (preflight, grant id, SHAs, runtime, MariaDB, pins, T1_HARNESS), per-suite pass / total + exit code, C1–C10 preview / final side by side, OUTPUT-SHA256SUMS incl. debug.log, whole-log fatal count, no-rotation statement, web + DB stop as lane records, slot release.
   - Window expiry → STOP and wait for renewal. No fixes inside the grant. A pass does not close G4-C1.
 - First attempt to create the grant was refused by the scheduler (run_once_at already past: 00:18Z requested at 00:19:4xZ). Recreated for 00:21Z. No other grant exists.
+
+## §76 — 2026-10-09T00:51Z: tick — G4 full-chain rerun complete (claimed all pass); Lane E evidence review ordered
+
+**Events (Lane V, AGENT_DIRECT, in status/current/events, CONTROLLER_RECEIVED; claims NOT yet independently reviewed):**
+- **g4-capinf4-e2e-started-20261009T003432Z:**
+  - Grant trig_01BSsB6Ay9JRJMjuiWFpgfQf. Preflight 00:21:39Z (0 processes / listeners); window to 01:36:39Z.
+  - Runtime D:/eg4c2: MariaDB 11.4.13 on 3460, php -S 8460. Base 8fb22f70 (0 mismatches). Upgrade to 17d56e93: overlaid 463, checked 1633, mismatches 0.
+  - T1 pins equal.
+  - G4: 46 code / asset files equal to 69060ef5. 4 data/geo files differ; the claim is that they are synthetic seed copies by design. To be verified by Lane E.
+  - T1_HARNESS UNSET (CAP4-C2).
+- **g4-capinf4-e2e-results-20261009T004832Z:**
+  - Every suite exit 0: 107 28/28; g1 30/30; a1 13/13; region-s1 11/11; a2 19/19; r74 11/11; a3 19/19; seats 16/16; public 19/19 (+1 NOT_IN_STACK E7b); g4 19/19; g4s2 17/17; g4-c1 12/12.
+  - C1–C10 PASS with preview / final side by side. C4b: Infant Seat over the limit → REQUEST_ONLY on both sides. C5: inactive real reference → REQUEST_ONLY on both sides, then re-activated.
+  - Whole-log fatal count 0. debug.log 595baf0c is in OUTPUT-SHA256SUMS 3fb68cb7 (56 files). No rotation; segment arithmetic stated.
+  - #457 fd7838a0 equal at s0 / s1 / s2.
+- **g4-capinf4-e2e-slot-released-20261009T004910Z:**
+  - Web stop 00:48:03–04Z (PID / cmdline verified). DB SHUTDOWN 00:48:11Z, connect refused 00:48:15Z.
+  - Release check 00:49:10Z: 0 / 0. Inside the window.
+  - Lane execution record D:/g4s2-ev/eg4c2-lane-record.txt, sha256 7cdb3d65, 66 lines, stamped at execution.
+  - D:/eg4c2 kept; D:/eg4c1 untouched.
+- **Slot: RELEASED** (lane record). No grant open.
+- **Order:** trig_01YbZRhXVkv2XtFVosf1NfCQ (Lane E, run_once 00:53Z): independent rerun-evidence review → a G4-C1 closure decision. Pass ≠ closure until that review; closure ≠ Public ON.

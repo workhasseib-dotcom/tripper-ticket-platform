@@ -1,4 +1,4 @@
-# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-09T00:20:00Z
+# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-09T00:51:00Z
 
 - **Rule.** One local test-server runtime at a time, on the lane machine.
   - A grant is a controller trigger order. A release is a lane event.
@@ -8,7 +8,7 @@
 
 | Holder | Task | Granted | Release state |
 |---|---|---|---|
-| Lane V | G4 full-chain rerun: product 69060ef5 on 57c340f8 + frozen harness 17d56e93, new runtime, MariaDB 11.4.13 | trig_01BSsB6Ay9JRJMjuiWFpgfQf, created 00:19:55Z, run_once 00:21:00Z (SCHEDULED); EXCLUSIVE; ≤ 75 min from preflight; basis: Lane E booking-e-review-g4-capinf4-harness-20261009T001200Z + OWNER-AUTHORIZATION-G4-C1-TEST-SUCCESSOR-v1 | NOT RELEASED |
+| — (FREE since 00:49:03Z) | — | Last holder Lane V (grant trig_01BSsB6Ay9JRJMjuiWFpgfQf; preflight 00:21:39Z; window to 01:36:39Z), released g4-capinf4-e2e-slot-released-20261009T004910Z (lane record: web stop 00:48:04Z, DB SHUTDOWN 00:48:11Z, 0 / 0 at 00:49:10Z) | RELEASED |
 
 **Overrun note (RESOLVED at 11:58:33Z: result + release posted), 2026-10-08T11:26:06Z.** Lane B is past its 60–90 min estimate: about 108 min since the 09:40:00Z run_once.
 - **Evidence:** Lane B's session is RUNNING (updated 11:21:43Z). No ack, result or release event has been posted since the grant. LANE_RECEIVED is NOT VERIFIED.
@@ -145,3 +145,5 @@ All three runtimes were confirmed idle, and only their processes were stopped. E
 **Queue note, 2026-10-08T23:47:00Z.** Owner-authorized G4-C1 local test-only successor (OWNER-AUTHORIZATION-G4-C1-TEST-SUCCESSOR-v1). Lane V builds and freezes it WITHOUT a server. A NEW exclusive grant to Lane V is issued ONLY after Lane E's review passes. That grant requires records of preflight, grant ID, product + harness SHAs, start, every suite result + exit code, shutdown and slot release. No grant is open now.
 
 **Grant record, 2026-10-09T00:20:00Z.** Granted to Lane V after Lane E's harness review REVIEW_GO_CONDITIONAL. The previous failed-run grant trig_01VSETsibQdGHxEFyvgufRxF stays historical; its release record is ABSENT. Current process checks show 0 servers (Codex, Lane E).
+
+**Release record, 2026-10-09T00:51:00Z.** Lane V released the slot within its window, with lane execution records (lane record D:/g4s2-ev/eg4c2-lane-record.txt, sha256 7cdb3d65). The slot is FREE. No queued request (Lane F M13 waits on owner decisions).
