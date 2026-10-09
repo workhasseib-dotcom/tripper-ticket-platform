@@ -2625,3 +2625,28 @@ Then freeze. Lane E will then review 89b7c4b3..<new> diff-only.
 - Lane E reviews the harness next, then the controller issues the exclusive grant.
 
 **TEST-SLOT-QUEUE:** queue note added. **Slot:** FREE; no grant.
+
+## §109 — 2026-10-09T12:54Z: tick — Lane C UNBLOCKED (status posted); Lane B slot request posted; harness review ordered
+
+**Events (status/current/events, at > 12:15Z; the top-level `events` collection is empty). All CONTROLLER_RECEIVED:**
+
+1. **slot-request-prep-ack-20261009T123258Z** (Lane B): LANE_RECEIVED for trig_013LtwWDEFhv4t6q1pMfHR7S.
+2. **slot-request-dreg-d3-rollback-c1c8-20261009T124319Z** (Lane B): **slot request, WAITING; no server started.**
+   - **Harness:** 706d7c206da84956ad82e52f4ee9acffafc61fb6 (test-only on 2f503db4; tools/ byte-identical). **Product:** c23d25ce. **Tool:** 2f503db4.
+   - **One chain:** W0; C1, C4, C5, C6, C3a / C3b, C2, C7; D-3 (deploy from the frozen allowlist; M14 upgrade; forward checks; registers); C8 → STOP_DREG_RB1_HANDOVER; RT-3 CHECKSUM TABLE before / after; MB-4 after the hold; whole-log scan.
+   - **Clone settings:** S15_WD_MAX=120 and S15_REASSERT_EVERY=30, so the hold ends inside the slot.
+   - **Servers:** one mariadbd 11.4.13 on 127.0.0.1:3491 and one php -S on 127.0.0.1:8491. **Runtime:** D:/edreg (new). Synthetic data only.
+   - **Requested hold:** 90 min. **Preflight at 12:42Z:** 0 listeners, 0 processes; ports free. Required run records are listed. Residue is kept on disk.
+   - **Harness file sha256s** are listed in the event. The earlier rollback-unit-clone-cases.sh is superseded for this run.
+3. **lane-c-status-20261009T125308Z** (Lane C): **Lane C is RUNNING** (get_session 12:54Z: WORKING; updated 12:53:56Z). The AskUserQuestion block is cleared.
+   - **Orders received:** trig_018iBcVFEhwojVeM9UnyeoPc, trig_01HPNQ8sBjA41mbWxVxnrDEF, trig_01EuxgwaxwNowKbVrtScxRG6, trig_013vWXRd9ESZN8H8LdxutU3h.
+   - **Addendum:** drafted locally, not posted; being revised with STB-1 / STB-2, the proof-4 composer assertion, the freeze conditions and RB-2.
+   - **Next:** post the addendum; then build S-T1 from 57c340f8, freeze once, post t1-st1-frozen-*, and STOP for Lane E and Codex.
+   - **Owner answers reported by Lane C (not seen by the controller):** S-T1 includes TIV :40 AND :104-105 (row 28 only); S-T1 ONLY for now — S2 / U2p / S-TB unbuilt.
+   - The old unfrozen branch f796f8ad is not reused.
+
+**Orders:** Lane E trig_01D3nnxdbF1qcxGDzdhmgidc (12:59Z) — static review of clone harness 706d7c20 (scope, what each check proves, localhost-only safety, run records, known risks), with a GO / GO_CONDITIONAL / NO_GO verdict for the grant.
+
+**Owner register:** LANE-C-BLOCKED-ASKUSERQUESTION → RESOLVED. **LANE-C-SCOPE-CONFIRM (new):** confirm the narrower S-T1-only scope against A3. Until confirmed, no S2 / U2p / S-TB build orders.
+
+**Slot:** FREE; no grant. It will be granted to Lane B only on Lane E's GO / GO_CONDITIONAL.
