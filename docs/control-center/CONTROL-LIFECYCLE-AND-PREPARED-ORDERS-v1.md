@@ -1631,3 +1631,22 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 - **Lane V:** RUNNING (updated 23:59:06Z), Steps 1–4 of trig_016ZVE8wHrr5jKNKgtGhqgWL. No harness-successor freeze yet.
 - **Lane E:** IDLE, watching Lane V's branches (trig_011AwVwJxBZB6rzaTVR9tB5B received; summary "will review harness update").
 - **Slot:** no grant open; none until Lane E's review passes.
+
+## §74 — 2026-10-09T00:06Z: tick — G4 harness successor FROZEN 17d56e93; awaiting Lane E review
+
+- **g4-capinf4-e2e-harness-frozen-20261008T235931Z** (Lane V, AGENT_DIRECT, CONTROLLER_RECEIVED): test-only successor **17d56e935d82c48a88f3477b657e8d08f921d105**.
+  - Tree 692930a9; parent b3409e4a, unmodified.
+  - SUMS c729e195 (29 files).
+  - Diff vs 69060ef5: 19 test paths, **0 product files**.
+  - **Contents:**
+    - (a) six booking-status files byte-identical to 45fda029 (8e2f2e5f / 0196fbb8 / 03488fef / 37f49354 / 27d3fb28 / 52af7d41);
+    - (b) C3 / C4c expect infant_seats absent;
+    - (c) E15 / G4-13 / S2-17 / C10 scoped to their own log segment, with self-test g4-c1-log-segment-selftest 26/26 and 8/8 self-test mutants (M6 tightened before the freeze).
+  - **Also changed (beyond a/b/c):** tests/g4-protected.php now admits ONLY files 45fda029 changed under booking-status tests/e2e with 45fda029-identical bytes, and only if 45fda029 is a direct child of the lineage tip. Probes FAIL as designed; 15/15 clean. Flagged to Lane E for a narrowness check.
+  - Not added: e2e-t1-cap-inf (optional); the e2e-g1 guard (to keep byte identity).
+  - Correction table: 48 rows = 47 assertions + the g1 fatal. **0 undetermined, 0 product.**
+  - Server-less tests: G4 suites green; live-gate regression 13972/13972; product mutation 29/30 (S21 equivalent); gitleaks clean. No server, no slot.
+- **g4-capinf3-e2e-evidence-transport-correction2-20261009T000100Z** (Lane E): corrects a hand-typed hash in its first correction. The OUTPUT-SHA256SUMS sha256 is 7001a5fb…e0e9bd, as originally transported. The evidence is unaffected.
+- **Order:** trig_018iPwcN9Ttr4QQ6NPwjKs3s (Lane E supplement, 00:08Z): review the g4-protected.php relaxation for narrowness, the log-segment self-test, and Lane V's input lookup. Main review order trig_011AwVwJxBZB6rzaTVR9tB5B stands.
+- **Next gate:** booking-e-review-g4-capinf4-harness-*. Only a pass leads to a new exclusive local grant to Lane V. No grant is open.
+- **Frozen list extended:** 17d56e93. **Tick re-armed:** 00:25Z.
