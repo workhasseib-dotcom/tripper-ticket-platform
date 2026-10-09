@@ -2122,3 +2122,61 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 **Correction:** packet v1 §6 "minimum for the claim" wording is WITHDRAWN (v1.1 §6).
 
 **Slot:** FREE; no grant. Nothing built or frozen.
+
+## §89 — 2026-10-09T03:52Z: tick — Lane E build-gate verdicts; A5 / A6 returned; thc_ts_add design v3
+
+**Events (status/current/events, at > 03:20Z; the top-level `events` collection is empty). All CONTROLLER_RECEIVED:**
+
+1. **booking-e-review-thc-ts-add-design-v2-20261009T033648Z** (Lane E): SOUND DESIGN WITH REFINEMENTS (DV2-1..6).
+   - "Sound" here means a strong inference with listed residuals, not proof (aligned with the owner).
+   - H1 has the write profile of an admin-ajax call (Action Scheduler lock; a possible due-action run).
+2. **phase-d-boundary-ack-20261009T033657Z** (Lane B): LANE_RECEIVED; the missed acknowledgement is disclosed. Doc 21 v2 is being written. Findings:
+   - **RS-1:** 4 field-personnel files are live at 5e24b1f8, not 8fb22f70.
+   - **RS-2:** DispatchGuard is U1 row 14 (66f542c4).
+3. **m13-a5-a6-20261009T033859Z** (Lane F; doc 96529267):
+   - **A5:**
+     - Scope: non-terminal line jobs with booking infants 0 and no provenance / correction.
+     - Bound: a read-only pre-count with key-list hash; N_max set in the owner GO; abort on mismatch; batches ≤ 50.
+     - Mechanism: the existing LineJobProjector, which writes only job facts / readiness / JOB_AMENDED and never bookings; abort on JOB_CREATED / STATUS_CHANGED.
+     - **No runner exists**: a reviewed WP-CLI runner with --dry-run is required.
+     - Preconditions: U2p + U3 live, LC-2, backup, lock. Dry-run on the clone.
+     - Evidence: selection hashes, fact diffs, event ids, CHECKSUM TABLE of booking / snapshot / status / Woo tables equal.
+     - A separate owner GO is needed for any Production write window.
+   - **A6:**
+     - Today: recordInfantCount → job.supplement → the dispatch capability is held by administrator, system_admin, owner_management and operations (+ the System actor).
+     - Under LC-4: administrator / system_admin / owner_management LOSE it; nobody gains.
+     - LC-4 needs a DISTINCT action. Putting job.supplement in ROLE_ONLY would strip other supplements.
+     - **OQ-9 does NOT extend** to it (it covers COD collection only).
+     - OQ-12: nobody holds operations on Production, so under LC-4 no correction is possible until users are provisioned.
+4. **booking-e-review-boundary-packet-sections-20261009T034244Z** (Lane E) — **GATE VERDICTS:**
+
+   | Unit | Verdict | Freeze conditions / missing items |
+   |---|---|---|
+   | S-T1 | **READY_TO_BUILD** | ST1-1..4. Price neutrality verified: the engine has no infant reference |
+   | U2 S2 | **READY_TO_BUILD** | S2-1..5. Composition-time authentication verified correct |
+   | U2p provider | **READY_TO_BUILD** | P-1..4 |
+   | U3 consumer code | **READY_TO_BUILD** | U3-1..3; findings U3-F1 (DispatchGuard is U1), U3-F2 (labels), U3-F3 (RS-1 TSV) |
+   | S-TB | **NOT_READY** | STB-1 HIGH: a re-quote stamps the flag on a stored, possibly pre-ENTRY-ZERO defaulted request; the fix is caller-supplied key presence + source-flag propagation. STB-2: read the top-level flag only |
+   | D-REG | NOT_READY | waits for Lane B. Corrected scope: M04 ddc2019f (booking-status) + M14 with one home + contracts under a new version |
+   | Rollback tools | NOT_READY | waits for Lane B. C-18 forward-compatibility list |
+   | U3 package | NOT_READY | — |
+
+   - Owner proofs 1–5, 7 and 8 are covered on paper; proof 2 only after STB-1. **Proof 6 is not met.**
+   - Lane E's A3 note: Lane B's section can add no build requirement except the C-18 hooks. "Whether to issue build orders before Lane B posts is the controller's call."
+5. **thc-ts-add-verification-design-v3-20261009T034343Z** (Lane V; doc b54e12cf; NOT executed; A7 not authorized):
+   - H1 400 "0" has **7 alternative causes**.
+   - **H1 is NOT write-free:** an Action Scheduler option-row lock is CERTAIN in the admin-ajax context unless the lock is held, and the async queue runner may run due jobs.
+   - Excluded by code: a WooCommerce guest session (cookieless), core update checks, MU admin hooks.
+   - Possible: WC install on a version mismatch, schedule-if-missing cron writes, the thte migrator, error logs, WP-Cron if DISABLE_WP_CRON is not really true.
+   - Unknown: Monarx / host logging, LiteSpeed rules, new MU files, the WP-CLI version.
+   - R2a cannot write data.
+   - Write-free narrowing checks N1–N10 are proposed. Lane E is to review v3.
+
+**Controller gate decision:** build orders are **NOT issued yet**. The owner's A3 text requires Lane B's section completed "before the affected work begins", and the packet v1.1 gate names it. Lane B is IN_PROGRESS. When it posts and Lane E confirms that it adds no build requirement, the controller issues BUILD-GATE orders for S-T1, S2, U2p and the U3 consumer code. S-TB waits for STB-1 / STB-2 and a re-mark by Lane E.
+
+**Orders (run_once 03:56Z):**
+- Lane C trig_01HPNQ8sBjA41mbWxVxnrDEF: fold STB-1 / STB-2, ST1 / S2 / P conditions and the proof-4 composer assertion into the addendum.
+- Lane F trig_019pW8RhBrxsYv2j8nKPErxA: U3 addendum (U3-F1..F3, corrected TSV, U3-1..3, test group 5 → null, M14 one home).
+- Lane B trig_016u4Z42T77VepDFZNcxWFDB: finish the release section + D-REG with the corrected scope + rollback forward-compatibility list; RS-1 reconcile.
+
+**Slot:** FREE; no grant.
