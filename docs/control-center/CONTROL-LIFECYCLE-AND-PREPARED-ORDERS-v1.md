@@ -2579,3 +2579,16 @@ Then freeze. Lane E will then review 89b7c4b3..<new> diff-only.
 **Order (11:10Z):** Lane E trig_01MicrbtpnVvym4vWuMk36m5 — diff-only review of ef9cbb08..2f503db4. It must verify the RU_R1_EPOCH plumbing is read-only and that "maintenance-last-assert" equals the watchdog start the hold is counted from (otherwise the stated UTCs would be wrong).
 
 **Slot:** FREE; no grant.
+
+## §106 — 2026-10-09T11:31Z: tick — Lane E reports the RT5 review done in its session summary only; event NOT received
+
+**Events (status/current/events, at > 10:55Z):** none from any lane. The top-level `events` collection is empty. A step query for booking-e-review-rollback-tool-rt5-* returns 0.
+
+**Lane E session state (get_session, 11:31Z):** IDLE / completed; updated_at 11:22:35Z. The post_turn_summary says: the hand-over fix is verified on a fresh clone of 2f503db4 (static 107/0, stager 75/75 + 37/37, no leaks), with a LOW finding **RT5-2** — watchdog cycles overrun the 7-minute sleep, so the site may return up to ~6 minutes earlier than stated; an extra caveat line is recommended.
+- **Evidence state:** this is a session-summary claim only. It is **NOT EVENT_POSTED and NOT CONTROLLER_RECEIVED**. The review is not recorded as received until the event is transported.
+
+**Order (11:35Z):** Lane E trig_01GvNjVcq6Cb94wcqP9uFRRo — post the review as booking-e-review-rollback-tool-rt5-<UTC> in status/current/events, with the verdict, the RT5-2 facts and the answer on RU_R1_EPOCH versus the watchdog start.
+
+**Lane C:** get_session at 11:31Z — still **BLOCKED** on AskUserQuestion (last update 08:14:00Z).
+
+**Slot:** FREE; no grant.
