@@ -2592,3 +2592,23 @@ Then freeze. Lane E will then review 89b7c4b3..<new> diff-only.
 **Lane C:** get_session at 11:31Z — still **BLOCKED** on AskUserQuestion (last update 08:14:00Z).
 
 **Slot:** FREE; no grant.
+
+## §107 — 2026-10-09T11:58Z: tick — rollback tool RT5 review received; 2f503db4 is the rollback-tool candidate (REVIEW_GO_CONDITIONAL)
+
+**Events (status/current/events, at > 11:15Z; the top-level `events` collection is empty):**
+- **booking-e-review-rollback-tool-rt5-20261009T113621Z** (Lane E): **CONTROLLER_RECEIVED** (event version 2). The posted event closes the §106 transport gap.
+  - **Timing note:** the 11:22Z session summary was ahead of the evidence. The harness was still running when the event first posted (77/95); the final line, 95/0, was added at 11:39:09Z.
+  - **Verdict:** **REVIEW_GO_CONDITIONAL** on 2f503db4 (static / server-less; NOT acceptance; clone cases C1-C8 still need a grant). **RT5-1 CLOSED.**
+  - **RU_R1_EPOCH:** read-only plumbing. maintenance-last-assert is written only by s15_mon at the R1 confirmation. The watchdog clock starts immediately before R1, so R1 is slightly AFTER the watchdog start. Classification, watchdog and write paths are unchanged; lib-portable.sh is byte-identical; only the helper pin moved.
+  - **RT5-2 (LOW, text only):** the stated times are nominal. Per-cycle WP-CLI drift can drop the 17th re-assertion, and R1 is after the watchdog start. The real comeback falls between about 6 minutes earlier and about 1 minute later than stated. Lane E recommends one precision line; no gate reopens.
+  - **Results:** static 107/0; harness 95/0; stager 75/75 + 37/37; gitleaks clean; all pins verified.
+- **Lane C:** get_session at 11:58Z — still **BLOCKED** on AskUserQuestion (last update 08:14:00Z).
+
+**Controller decision:**
+- The rollback-tool candidate is **2f503db4** (lineage 89b7c4b3 → afbf6278 → ef9cbb08 → 2f503db4), REVIEW_GO_CONDITIONAL at static level.
+- RT5-2 (precision line) and RT-4 (U2p markers) are carried into the next tooling commit, which comes with the U2p freeze. No separate freeze is ordered now: it is text-only and LOW.
+- Rollback-tool acceptance still needs clone cases C1-C8 under a grant (including the MB-4 and RT-3 rehearsals) and the U3 / U2P / U2 profiles once their allowlists freeze.
+
+**DREG-RB-1 fact refined (owner register):** the comeback is "about 2 h 09 min after maintenance ON, possibly a few minutes earlier".
+
+**No new orders.** **Slot:** FREE; no grant.
