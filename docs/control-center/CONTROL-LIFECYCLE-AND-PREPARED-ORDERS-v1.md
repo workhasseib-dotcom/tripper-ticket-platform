@@ -3140,3 +3140,34 @@ No Production write, deployment, activation, acceptance, pin promotion or Owner 
 - **No V1 launch gate changed.**
 
 No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.
+
+## §125 — 2026-10-09T17:50Z: owner — harness v3 review reconciled (Codex); Lane C ACKED; PRECHECK ordered
+
+**Owner relay (OWNER_RELAYED; the Codex review document is not yet transported):** Codex independently reviewed harness v3 11e29222: **GO_CONDITIONAL_FOR_TOOLING_TESTS** (30/30; all 8 evidence files match).
+- **Scope:** harness / tooling for ST1-3 use only.
+- It does NOT close ST1-3, grant a slot, prove host- or network-level egress blocking, authorize Production, or replace runtime evidence.
+- The guard is proven only for the WordPress HTTP request paths the harness covers. **No machine-wide network-isolation claim.**
+
+**Reviewer reconciliation:** no written dual-review rule exists for the harness.
+- The only gate text is Lane E's successor_spec (booking-e-review-t1-st1-e2e-run-20261009T152711Z): "The successor is test-only, frozen, and Lane E delta-reviewed before a new grant". It names ONE reviewer.
+- The owner designates Codex as the independent gatekeeper, so **HARNESS_V3_REVIEW = SATISFIED_BY_CODEX**.
+- Lane E's item 1 is withdrawn: **ctl-order-lane-e-20261009T175000Z** (amendment: item 2 only, the halted D-REG review; ACK this exact ID).
+- (The S-T1 product dual review, "STOP for Lane E and Codex", applied to the product freeze, not to this harness.)
+
+**Lane C:** **lane-c-ack-20261009T174245Z**, acked_order_id ctl-lane-assignments-20261009T173200Z, session_id 9a7e87be-… (local session id; "existing session").
+- Status: **ACKED / STANDBY / READY_FOR_PRECHECK**.
+- Informational: D: 1.6 GB at 17:42:45Z (not a PRECHECK).
+
+**Dispatched:** **ctl-order-lane-c-20261009T175000Z** (dashboard full text) + trigger trig_01NLD2UKiDrcW9AraYwzHFDa (17:51Z). PRECHECK ONLY: measure D: free, processes, listeners and est1b absence; ESTIMATED_ST1_3_REQUIRED_HEADROOM from the measured run-1 footprint (D:/est1 + evidence dir).
+- **SPACE_PRECHECK = PASS** only if free ≥ max(1 GB, 2 × estimate).
+- No server, no deletion, no harness change.
+- The grant follows PASS only.
+
+**Snapshot:**
+- HARNESS_V3 = REVIEW_GO_CONDITIONAL_FOR_TOOLING; ST1-3 = OPEN.
+- LANE_C = ACKED / STANDBY / READY_FOR_PRECHECK (PRECHECK ordered).
+- LANE_E = DELIVERY_UNCONFIRMED; LANE_F = DELIVERY_UNCONFIRMED.
+- CONTROL_PLANE = DEGRADED; RUNTIME_SLOT = FREE_UNGRANTED.
+- No V1 gate closed.
+
+No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.
