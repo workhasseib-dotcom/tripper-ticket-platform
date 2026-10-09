@@ -2826,3 +2826,26 @@ The grant order follows readiness. Concurrency is 1.
 **In progress (no re-issue):**
 - Lane C: S2 / S-TB / U2p build (trig_01DWySatRwj1FTsyGszjeRVg), paused while it holds the slot.
 - Lane B: U1' after the HC-1 freeze; the precondition is met.
+
+## §115 — 2026-10-09T14:50Z: tick — ST1-3 run IN PROGRESS under grant trig_01FWXmf7XXHsMoFu8HC9Q9wd; U1' being built
+
+**Events (at > 14:10Z; top-level `events` empty). CONTROLLER_RECEIVED:**
+1. **t1-st1-e2e-harness-v2-frozen-20261009T143331Z** (Lane C): **harness v2 FROZEN 1ff7bab05f29f7f1133e1e64d92a8237a8bfbcf8** (tree 2b111550). Test-only (2 files) on bd959e12, which is unchanged.
+   - **E-2:** guard canary ST1-g0..g2. **E-1:** ST1-b2 asserts REQUEST_ONLY + CAPACITY_POSITIONS_EXCEEDED + redirect.
+   - **E-3:** WP_HTTP_BLOCK_EXTERNAL in the clone wp-config right after the build; the init-db / build window before it is recorded as unguarded.
+   - gitleaks clean. Lane E reviews this delta with the run.
+2. **t1-st1-e2e-start-20261009T143435Z** (Lane C): **RUN STARTED** under grant trig_01FWXmf7XXHsMoFu8HC9Q9wd. Hold to ~15:15Z.
+   - Runtime: NEW D:/est1, 127.0.0.1:3424 / 8434; MariaDB 11.4.13.
+   - **PREFLIGHT:** 0 listeners on the ports; 0 server processes. One php.exe CLI of another lane (g2-unit.php, no listener — Lane B's unit evidence) was running: not a server, not touched.
+   - **Resources at preflight:** RAM free 894 MB; **D: free 2.5 GB**. Watch item for Lane B's 90-minute D-REG clone, which needs a full runtime build.
+3. **u1p-note-ack-20261009T144738Z** (Lane B): note received (34 min late; disclosed).
+   - ST1-F1 already satisfied: rows use the 8fb22f70 pre refs.
+   - **U1' built on step15/u1p (05c93b1b + a839d10a), NOT frozen**; evidence running.
+   - Codex conditions to be recorded in doc 23 / doc 21 v4.
+
+**Pending, no re-issue:**
+- Lane E delta review of HC-1 tool c3911e31 + harness v2 e766ff7f (trig_018624dfiRpztpD6khDsqtgL).
+- Lane C S2 / S-TB / U2p build: resumes after the slot release.
+- Lane B U1' freeze.
+
+**Slot:** HELD by Lane C (grant trig_01FWXmf7XXHsMoFu8HC9Q9wd) until its release event; Lane B v2 next.
