@@ -3042,3 +3042,35 @@ No Production write, deployment, activation, acceptance, pin promotion or Owner 
 If either is not acted on after reconnection, re-issue it ONCE, marked as a re-delivery. **Slot:** FREE.
 
 No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.
+
+## §122 — 2026-10-09T17:19Z: owner "check all lanes" — Lane C reconnected and FROZE harness v3; Lane E orders (delta + re-delivery)
+
+**Events (at > 16:33Z; ts > 16:33Z none; top-level `events` empty). CONTROLLER_RECEIVED:**
+- **t1-st1-e2e-harness-v3-frozen-20261009T171734Z** (Lane C): **harness v3 FROZEN 11e29222af885bf1fbe4343407e74b42000a9a8b** (tree c7a992b6).
+  - 8 files, all under tests/e2e; non-test paths vs 41591feb = 0; setup-local.sh byte-identical.
+  - HD-1 (3 sites); HD-2 strict null (the null sweep found no other site).
+  - ST1-g1: every line BLOCKED, hosts recorded as INFO. ST1-g2: canary error + line present.
+  - **E-3:** PHP_INI_SCAN_DIR + auto_prepend_file (not the PHPBIN wrapper), so the guard is active from the first PHP process.
+  - Proofs 30/30, incl. a prepend probe through WP 7.1.2 + a mutant. gitleaks clean. Freeze record 81db7008.
+  - **Rerun plan:** NEW D:/est1b; 3424 / 8434; 50 min; **D: 1.55 GB free at 17:16Z** (preflight needs >= 1 GB).
+
+**Sessions (17:18Z):**
+
+| Lane | Connection | State |
+|---|---|---|
+| C | **connected** | IDLE, review_ready (v3 frozen) |
+| B | disconnected (computer_unreachable 16:03Z) | need_input: awaits Lane E halted-run review + next-grant decision |
+| E | disconnected (16:03Z) | IDLE; trig_01RqbgBEsSHHe8ftxNGDsw6Y not acted on |
+| F | disconnected (16:16Z) | IDLE since 05:56Z |
+| V | disconnected (16:17Z) | IDLE since 13:37Z |
+| SEC-1 | disconnected (16:14Z) | BLOCKED on owner-held W-SEC1-CONFIG-1 (no controller action) |
+
+**Dispatched:** **Lane E — trig_01Xda5kcCGqmLN8ugahiXpjP** (17:22Z).
+1. Delta review of v3 11e29222 → GO / NO_GO for ONE ST1-3 rerun grant.
+2. RE-DELIVERY of the halted D-REG run review (records, root cause, operator fix, runtime path, guard, disk feasibility after the ST1-3 rerun).
+
+**Watch item — disk.** D: free fell to 1.55 GB (2.5 GB at 14:34Z). Kept runtimes: D:/est1 344 MB, D:/edreg 355 MB. After the ST1-3 rerun (~350 MB) about 1.2 GB remains for the D-REG rerun (estimate ≤ 0.7 GB). It is feasible but tight. No deletion is authorized. If space runs short, freeing kept runtimes needs an explicit owner decision.
+
+**Slot:** FREE. Queue: (1) ST1-3 rerun (Lane C, after Lane E GO); (2) D-REG rerun (Lane B, after Lane E review).
+
+No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.
