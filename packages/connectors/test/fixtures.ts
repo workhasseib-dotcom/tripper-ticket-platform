@@ -10,15 +10,17 @@ import {
   mockIntuiHypothetical,
   mockOnway,
   SUPPLIER_WRITES,
+  type Capability,
   type Connection,
   type ConnectionProfile,
+  type CredentialBinding,
 } from '../src/index.js';
 
 export const GENERIC_LIVE_SUPPLIER: ConnectionProfile = {
   name: 'GENERIC_LIVE_SUPPLIER',
   role: 'SUPPLIER',
   mode: 'LIVE',
-  allowedOutbound: SUPPLIER_WRITES,
+  allowedOperations: [...SUPPLIER_WRITES, 'order_list', 'booking_get'],
 };
 
 export const NOW = '2026-10-02T12:00:00.000Z';
@@ -38,14 +40,50 @@ export const mapping = {
   placeZones: { HRG: 'Africa/Cairo', SSH: 'Africa/Cairo', XBER: 'Europe/Berlin' },
 };
 
+const SUPPLIER_SCOPE: Capability[] = [
+  'BOOKING_PUSH',
+  'WEBHOOKS',
+  'ORDER_LIST',
+  'GET_BOOKING',
+  'RECONCILIATION_EXPORT',
+  'CONFIRM',
+  'DECLINE',
+  'PRICE_PUSH',
+  'AVAILABILITY_PUSH',
+  'MEETING_INSTRUCTIONS',
+  'DRIVER_UPDATE',
+  'VEHICLE_UPDATE',
+];
+export const READ_SCOPE: Capability[] = [
+  'ORDER_LIST',
+  'GET_BOOKING',
+  'HISTORICAL_EXPORT',
+  'RECONCILIATION_EXPORT',
+  'POLLING',
+];
+
+export const cred = (
+  c: Partial<CredentialBinding> &
+    Pick<CredentialBinding, 'credentialId' | 'tenantId' | 'partnerId' | 'secretReference'>,
+): CredentialBinding => ({
+  environment: 'SANDBOX',
+  accountScope: `${c.partnerId}-account-${c.tenantId}`,
+  allowedCapabilities: SUPPLIER_SCOPE,
+  rotationVersion: 1,
+  status: 'ACTIVE',
+  purpose: 'LIVE_SUPPLIER',
+  ...c,
+});
+
 const conn = (
   c: Partial<Connection> &
-    Pick<Connection, 'tenantId' | 'partnerId' | 'connectionId' | 'secretRef' | 'profile'>,
+    Pick<Connection, 'tenantId' | 'partnerId' | 'connectionId' | 'credentialId' | 'profile'>,
 ): Connection => ({
   mode: c.profile.mode,
+  environment: 'SANDBOX',
   channel: 'webhook',
   mapping,
-  authorizedLiveWrites: [],
+  authorizedOperations: [],
   ...c,
 });
 
@@ -59,14 +97,60 @@ export function lab() {
     (ref) => TEST_SECRETS[ref] ?? [],
   );
   const a = 'tenant-a';
+  for (const c of [
+    cred({ credentialId: 'cr-intui-a', tenantId: a, partnerId: 'intui', secretReference: 'ref:intui-a' }),
+    cred({
+      credentialId: 'cr-intui-b',
+      tenantId: 'tenant-b',
+      partnerId: 'intui',
+      secretReference: 'ref:intui-b',
+    }),
+    cred({ credentialId: 'cr-onway-a', tenantId: a, partnerId: 'onway', secretReference: 'ref:onway-a' }),
+    cred({
+      credentialId: 'cr-generic-a',
+      tenantId: a,
+      partnerId: 'generic',
+      secretReference: 'ref:generic-a',
+    }),
+    cred({
+      credentialId: 'cr-intui-a-migration',
+      tenantId: a,
+      partnerId: 'intui',
+      secretReference: 'ref:intui-a-migration',
+      purpose: 'MIGRATION_READONLY',
+      allowedCapabilities: READ_SCOPE,
+    }),
+    cred({
+      credentialId: 'cr-intui-a-reseller',
+      tenantId: a,
+      partnerId: 'intui',
+      secretReference: 'ref:intui-a-reseller',
+      purpose: 'RESELLER',
+      allowedCapabilities: [
+        'AVAILABILITY_READ',
+        'PRICE_READ',
+        'CREATE_BOOKING',
+        'CANCEL',
+        'GET_BOOKING',
+        'ORDER_LIST',
+      ],
+    }),
+  ])
+    gw.addCredential(c);
   gw.addConnection(
     conn({
       tenantId: a,
       partnerId: 'intui',
       connectionId: 'c-intui-a',
-      secretRef: 'ref:intui-a',
+      credentialId: 'cr-intui-a',
       profile: INTUI_LIVE_SUPPLIER,
-      authorizedLiveWrites: ['accept', 'meeting_instructions', 'driver_assignment', 'vehicle_assignment'],
+      authorizedOperations: [
+        'accept',
+        'meeting_instructions',
+        'driver_assignment',
+        'vehicle_assignment',
+        'order_list',
+      ],
     }),
   );
   gw.addConnection(
@@ -74,7 +158,7 @@ export function lab() {
       tenantId: 'tenant-b',
       partnerId: 'intui',
       connectionId: 'c-intui-b',
-      secretRef: 'ref:intui-b',
+      credentialId: 'cr-intui-b',
       profile: INTUI_LIVE_SUPPLIER,
     }),
   );
@@ -83,7 +167,7 @@ export function lab() {
       tenantId: a,
       partnerId: 'onway',
       connectionId: 'c-onway-a',
-      secretRef: 'ref:onway-a',
+      credentialId: 'cr-onway-a',
       profile: GENERIC_LIVE_SUPPLIER,
     }),
   );
@@ -92,7 +176,7 @@ export function lab() {
       tenantId: a,
       partnerId: 'generic',
       connectionId: 'c-generic-a',
-      secretRef: 'ref:generic-a',
+      credentialId: 'cr-generic-a',
       profile: GENERIC_LIVE_SUPPLIER,
     }),
   );
@@ -101,9 +185,10 @@ export function lab() {
       tenantId: a,
       partnerId: 'intui',
       connectionId: 'c-intui-a-migration',
-      secretRef: 'ref:intui-a-migration',
+      credentialId: 'cr-intui-a-migration',
       profile: INTUI_MIGRATION_READONLY,
       channel: 'poll',
+      authorizedOperations: ['order_list', 'booking_get'],
     }),
   );
   gw.addConnection(
@@ -111,9 +196,9 @@ export function lab() {
       tenantId: a,
       partnerId: 'intui',
       connectionId: 'c-intui-a-reseller',
-      secretRef: 'ref:intui-a-reseller',
+      credentialId: 'cr-intui-a-reseller',
       profile: INTUI_RESELLER,
-      authorizedLiveWrites: ['reseller_search'],
+      authorizedOperations: ['reseller_search'],
     }),
   );
   return gw;

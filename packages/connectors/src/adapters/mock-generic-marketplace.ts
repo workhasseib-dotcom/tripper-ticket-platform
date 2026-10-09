@@ -2,6 +2,7 @@
  * mock-generic-marketplace — a generic signed-webhook marketplace (offset-qualified times, event id in the body).
  * Used as the reference shape for new partners and for Travel Hub's own Partner API webhooks (design only).
  */
+import { capabilityMap, type Capability, type CapabilitySupport } from '../capabilities.js';
 import { fromInstant, verifyTimestampedHmac, type Step } from '../common.js';
 import type {
   AdapterMapping,
@@ -55,11 +56,32 @@ const KIND: Record<string, Leg['kind']> = {
 };
 const PLACE = { airport: 'AIRPORT', hotel: 'HOTEL', port: 'PORT', address: 'ADDRESS' } as const;
 
-export function genericMarketplace(partnerId: string): InboundAdapter & DistributionAdapter {
+/** Capabilities the generic mock implements; a test may narrow them to model a partner with fewer. */
+export const GENERIC_MOCK_CAPABILITIES: Partial<Record<Capability, CapabilitySupport>> = {
+  BOOKING_PUSH: 'SUPPORTED',
+  WEBHOOKS: 'SUPPORTED',
+  ORDER_LIST: 'SUPPORTED',
+  GET_BOOKING: 'SUPPORTED',
+  AMEND: 'SUPPORTED',
+  CANCEL: 'SUPPORTED',
+  CONFIRM: 'SUPPORTED',
+  DECLINE: 'SUPPORTED',
+  PRICE_PUSH: 'SUPPORTED',
+  AVAILABILITY_PUSH: 'SUPPORTED',
+  MEETING_INSTRUCTIONS: 'SUPPORTED',
+  DRIVER_UPDATE: 'SUPPORTED',
+  VEHICLE_UPDATE: 'SUPPORTED',
+};
+
+export function genericMarketplace(
+  partnerId: string,
+  declared: Partial<Record<Capability, CapabilitySupport>> = GENERIC_MOCK_CAPABILITIES,
+): InboundAdapter & DistributionAdapter {
   return {
     partnerId,
     adapterVersion: '0.1.0-mock',
     payloadShape: 'HYPOTHETICAL',
+    capabilities: capabilityMap(declared),
 
     verify(headers, body, secrets, now) {
       const v = verifyTimestampedHmac(headers['x-signature'], headers['x-timestamp'], body, secrets, now);
@@ -129,7 +151,7 @@ export function genericMarketplace(partnerId: string): InboundAdapter & Distribu
 
     toPartnerRequest(change: OutboundChange) {
       return {
-        method: 'POST',
+        method: change.kind === 'booking_get' ? 'GET' : 'POST',
         path: `/v1/${change.kind}`,
         body: { ...change.payload, idempotency_key: change.idempotencyKey },
       };

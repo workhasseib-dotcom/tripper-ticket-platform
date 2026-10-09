@@ -1,0 +1,11 @@
+Booked via: Synthetic Travel Agency
+Reference: SYN-B2B-3017
+Package: 4 nights Sharm El Sheikh with airport transfers
+Hotel: Hotel Zeta, Sharm El Sheikh
+Check-in: 2026-11-03
+Check-out: 2026-11-07
+Arrival date: 2026-11-03
+Arrival time: 13:05
+Arrival flight: XX789
+Guest name: TEST GUEST 017
+Adults: 2

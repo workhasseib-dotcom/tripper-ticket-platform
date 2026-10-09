@@ -1,0 +1,9 @@
+Dear Travel Hub team,
+please arrange the following for our client.
+Reference: SYN-B2B-3001
+Client name: TEST GUEST 006
+Pax: 2 adults, 2 children
+Arrival 05/11/2026 13:05 flight XX789 from Sharm El Sheikh Airport to Hotel Delta, Sharm El Sheikh
+Net rate: 60.00 EUR
+Best regards,
+Synthetic Travel Agency

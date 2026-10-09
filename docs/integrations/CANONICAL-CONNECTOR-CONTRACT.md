@@ -1,8 +1,15 @@
 # Canonical connector contract (DRAFT v1 — proposal)
 
-Status: **DIRECTIONALLY_APPROVED, NOT_FROZEN** (owner, 2026-10-02, OD-25D). Not expanded speculatively. Frozen as v1 only
-after (1) the documented Intui field mapping and (2) one second, materially different partner mapping — so it never
-becomes an Intui-specific contract. Becomes part of contracts through `../contracts/CONVENTIONS.md` §14.
+Status: **DIRECTIONALLY_APPROVED, NOT FROZEN** (owner, 2026-10-02, OD-25D; reconfirmed in the P14-J corrections).
+Not expanded speculatively. Frozen as v1 only after **all** of:
+1. the documented Intui field mapping (`intui/INTUI-CONTRACT-MAPPING.md` part B, from captured documentation);
+2. one second, materially different partner mapping (documented, not a mock);
+3. the capability negotiation model (tri-state capabilities per adapter, `CAPABILITY-AND-POLICY.md` §1) — in draft,
+   implemented in the lab;
+4. capability/policy separation (`CAPABILITY-AND-POLICY.md` §2) — in draft, implemented in the lab.
+
+Items 3–4 exist as drafts; items 1–2 are open, so the contract stays NOT FROZEN and never becomes an
+Intui-specific contract. Becomes part of contracts through `../contracts/CONVENTIONS.md` §14.
 Machine-readable: [`connector-event.v1.draft.schema.json`](connector-event.v1.draft.schema.json). Implemented in
 the mock lab (`packages/connectors`).
 
@@ -34,8 +41,22 @@ the mock lab (`packages/connectors`).
    amount is net to the supplier or gross to the customer (UNKNOWN until documented).
 7. **Personal data:** contact values and room numbers stay in the gateway's protected store and are referenced;
    passport numbers are never carried.
-8. **Modes:** `MIGRATION_READ_ONLY` connections never write to the partner; `LIVE` connections write only after
-   gate G7 and with the specific action authorized.
+8. **Modes:** `MIGRATION_READ_ONLY` connections never mutate the partner's business state, whatever the HTTP method
+   (`READ-ONLY-SEMANTICS.md`); `LIVE` connections mutate only after gate G7 and with the specific operation
+   authorized.
+9. **Capability negotiation:** every adapter advertises every capability as SUPPORTED / UNSUPPORTED / UNKNOWN; an
+   operation runs only if all its required capabilities are SUPPORTED; no emulation (`CAPABILITY-AND-POLICY.md`).
+10. **Policy is not contract:** commercial permissions are partner policy (configuration with sourced rules), never
+    connector code or canonical fields.
+11. **Credentials** are bindings with scope (`CREDENTIAL-MODEL.md`); **reconciliation** is selected by capability
+    and production readiness needs a safe strategy (`RECONCILIATION-STRATEGIES.md`).
+12. **One intake boundary:** connector events enter the same canonical intake boundary as every other channel
+    (`../intake/UOI-1-ARCHITECTURE.md`): CANONICAL INTAKE → VALIDATION → DUPLICATE/CONFLICT → REVIEW POLICY →
+    CANONICAL BOOKING DRAFT → DOMAIN. Structured API data is mapped deterministically, never by AI.
+
+Open points: service areas and vehicle classes have no capability of their own in the owner's list (mapped to
+`AVAILABILITY_PUSH` for now); the approved `ProviderAdapter` v1 boolean capabilities become a projection of the
+tri-state map when the contract is frozen.
 
 ## Field coverage (inbound)
 

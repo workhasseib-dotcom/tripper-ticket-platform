@@ -2,6 +2,8 @@
 
 Statuses: **CONFIRMED** (with evidence level), **UNCONFIRMED**, **NOT_AVAILABLE**, **REQUIRES_PARTNER_CONTACT**.
 Nothing is CONFIRMED without evidence (`README.md`, evidence levels). As of 2026-10-02.
+Per-capability, per-role detail in the SUPPORTED / UNSUPPORTED / UNKNOWN model: [`partner-capabilities.v1.yaml`](partner-capabilities.v1.yaml).
+This matrix shows **technical** capability; what Travel Hub may do commercially is partner policy (`CAPABILITY-AND-POLICY.md`).
 
 | | P01 Intui | P02 OnWayTransfers | P03 FindTransfers | P04 World Transfer | P05 TripperTicket |
 |---|---|---|---|---|---|
@@ -9,7 +11,7 @@ Nothing is CONFIRMED without evidence (`README.md`, evidence levels). As of 2026
 | Supplier opportunity | CONFIRMED (EV-01) | UNCONFIRMED | CONFIRMED (EV-07) | CONFIRMED (EV-08) | OD-02 |
 | Reseller opportunity | **CONFIRMED** (EV-05) — separate mode and credentials | **CONFIRMED** agency XML API (EV-06) | UNCONFIRMED | UNCONFIRMED | OD-02 |
 | Public API? | CONFIRMED (EV-01, EV-05) | CONFIRMED agency XML API (EV-06) | UNCONFIRMED | UNCONFIRMED (CrewMobility API is a different offering, EV-09) | NOT_AVAILABLE |
-| Supplier API? | **CONFIRMED** (EV-01, EV-02) | UNCONFIRMED — not inferred from the agency API | UNCONFIRMED | REQUIRES_PARTNER_CONTACT | OD-02 |
+| Supplier API? | **CONFIRMED** (EV-01, EV-02) | **UNKNOWN** — not inferred from the agency API; formal supplier inquiry (`inquiries/`) | UNCONFIRMED | REQUIRES_PARTNER_CONTACT | OD-02 |
 | Booking receive? | CONFIRMED (EV-01, EV-02 "API IN") | REQUIRES_PARTNER_CONTACT | UNCONFIRMED via API | REQUIRES_PARTNER_CONTACT | — |
 | Availability? | UNCONFIRMED (offers/prices managed; availability model to read in EV-03) | REQUIRES_PARTNER_CONTACT | REQUIRES_PARTNER_CONTACT | REQUIRES_PARTNER_CONTACT | — |
 | Price push? | CONFIRMED (EV-01 offers/prices) | REQUIRES_PARTNER_CONTACT | REQUIRES_PARTNER_CONTACT | REQUIRES_PARTNER_CONTACT | — |
@@ -26,8 +28,8 @@ Nothing is CONFIRMED without evidence (`README.md`, evidence levels). As of 2026
 | Rate limits | UNCONFIRMED | UNCONFIRMED | UNCONFIRMED | UNCONFIRMED | — |
 | Commercial agreement required? | CONFIRMED — public carrier agreement (EV-04); mapping pending text capture | agency agreement: REQUIRES_PARTNER_CONTACT | supplier terms, referral-fee model (EV-07) | provider application (EV-08) | OD-02 |
 | Technical contact | REQUIRES_PARTNER_CONTACT | REQUIRES_PARTNER_CONTACT | REQUIRES_PARTNER_CONTACT | REQUIRES_PARTNER_CONTACT | — |
-| Status | pilot #1: G0 ✓, G1 blocked (capture), G2–G5 pending | reseller G0 likely; supplier inquiry | inquiry | identity to verify (OD-25A), then inquiry | blocked by OD-02 |
-| Company identity | Intui | OnWayTransfers | FindTransfers Ltd | **PROVISIONALLY MATCHED** to World Transfer TNC GmbH (world-transfer.com) — compare with Travel Hub's actual World Transfer correspondence before CONFIRMED | — |
+| Status | pilot #1: G0 ✓, G1 blocked (capture), G2–G9 pending; docs/sandbox request ready | reseller G0 likely; supplier inquiry ready | supplier CONFIRMED; public API UNCONFIRMED; inquiry ready; no scraping/automation | provider CONFIRMED; provider API REQUIRES_PARTNER_CONTACT; identity check (OD-25A), then inquiry | blocked by OD-02 |
+| Company identity | Intui | OnWayTransfers | FindTransfers Ltd | **PROBABLE**: World Transfer TNC GmbH (world-transfer.com) — compare with Travel Hub's actual World Transfer correspondence before CONFIRMED (OD-25A); CrewMobility is not the supplier API | — |
 
 ## Discovery backlog (not yet researched)
 

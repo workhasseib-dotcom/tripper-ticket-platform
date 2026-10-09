@@ -1,4 +1,4 @@
-import { CURRENCY_EXPONENT, isValidTimeZone, toInstant } from '@travel-os/domain-kernel';
+import { isValidTimeZone, localPartsAt, parseMoneyText, toInstant } from '@travel-os/domain-kernel';
 import type {
   MappingConfig,
   MoneyValue,
@@ -30,37 +30,22 @@ export function normalizeMoney(
   rawCurrency: string | undefined,
   config: MappingConfig,
 ): Outcome<MoneyValue> {
-  const originalCurrency = (rawCurrency ?? '').trim();
-  let currency: string | undefined;
-  if (originalCurrency === '') {
-    if (!config.fixedCurrency)
-      return quarantine('missing_currency', 'no currency on the row and none confirmed for the export');
-    currency = config.fixedCurrency.code;
-  } else if (/^[A-Za-z]{3}$/.test(originalCurrency)) {
-    currency = originalCurrency.toUpperCase();
-  } else {
-    currency = config.currencySymbols?.[originalCurrency];
-    if (!currency)
-      return quarantine(
-        'ambiguous_currency',
-        `currency "${originalCurrency}" is not an ISO code and has no confirmed mapping`,
-      );
-  }
-  const exponent = CURRENCY_EXPONENT[currency];
-  if (exponent === undefined)
-    return quarantine('ambiguous_currency', `currency ${currency} is not supported`);
-
-  let text = rawAmount.trim();
-  if (config.thousandsSeparator) text = text.split(config.thousandsSeparator).join('');
-  if (config.decimalSeparator === ',') text = text.replace(',', '.');
-  const m = /^(-?)(\d+)(?:\.(\d+))?$/.exec(text);
-  if (!m) return reject('invalid_amount', 'amount is not a number');
-  const frac = m[3] ?? '';
-  if (frac.length > exponent) return reject('too_many_decimals', `${currency} allows ${exponent} decimals`);
-  const minor = BigInt((m[2] ?? '0') + frac.padEnd(exponent, '0')) * (m[1] === '-' ? -1n : 1n);
-  if (minor > BigInt(Number.MAX_SAFE_INTEGER) || minor < -BigInt(Number.MAX_SAFE_INTEGER))
-    return reject('invalid_amount', 'amount out of range');
-  return ok({ amountMinor: Number(minor), currency, originalAmount: rawAmount, originalCurrency });
+  const m = parseMoneyText(rawAmount, rawCurrency, {
+    decimalSeparator: config.decimalSeparator,
+    thousandsSeparator: config.thousandsSeparator,
+    ...(config.fixedCurrency ? { fixedCurrency: config.fixedCurrency.code } : {}),
+    ...(config.currencySymbols ? { currencySymbols: config.currencySymbols } : {}),
+  });
+  if (!m.ok)
+    return m.issue === 'missing_currency' || m.issue === 'ambiguous_currency'
+      ? quarantine(m.issue, m.detail)
+      : reject(m.issue, m.detail);
+  return ok({
+    amountMinor: m.amountMinor,
+    currency: m.currency,
+    originalAmount: m.originalAmount,
+    originalCurrency: m.originalCurrency,
+  });
 }
 
 function parseLocalDate(raw: string, format: MappingConfig['dateFormat']): string | null {
@@ -68,20 +53,6 @@ function parseLocalDate(raw: string, format: MappingConfig['dateFormat']): strin
   if (format === 'YYYY-MM-DD') return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
   const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v);
   return m ? `${m[3]}-${(m[2] ?? '').padStart(2, '0')}-${(m[1] ?? '').padStart(2, '0')}` : null;
-}
-
-function localPartsIn(instant: Date, zone: string): { localDate: string; localTime: string } {
-  const f = new Intl.DateTimeFormat('en-CA', {
-    timeZone: zone,
-    hourCycle: 'h23',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-  const p = Object.fromEntries(f.formatToParts(instant).map((x) => [x.type, x.value]));
-  return { localDate: `${p['year']}-${p['month']}-${p['day']}`, localTime: `${p['hour']}:${p['minute']}` };
 }
 
 function parseInstant(raw: string, spec: TimezoneSpec): Date | null {
@@ -151,7 +122,7 @@ export function normalizeServiceTime(
   const raw = rawInstant ?? '';
   const instant = parseInstant(raw, spec);
   if (!instant) return quarantine('invalid_time', `value is not a ${zoneName(spec)} timestamp`);
-  const local = localPartsIn(instant, zone);
+  const local = localPartsAt(instant, zone);
   return ok({
     original: raw,
     sourceTimezone: zoneName(spec),
@@ -180,7 +151,7 @@ export function normalizeRecordTime(raw: string, spec: TimezoneSpec | undefined)
   }
   const instant = parseInstant(raw, spec);
   if (!instant) return quarantine('invalid_time', `value is not a ${zoneName(spec)} timestamp`);
-  const local = localPartsIn(instant, 'UTC');
+  const local = localPartsAt(instant, 'UTC');
   return ok({
     original: raw,
     sourceTimezone: zoneName(spec),

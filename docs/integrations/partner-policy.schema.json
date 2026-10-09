@@ -1,22 +1,367 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "travel-os/integrations/partner-policy.v1.draft",
-  "title": "Partner commercial / operational policy (DRAFT) — configuration per tenant and partner connection, never code",
+  "title": "Partner policy / compliance (DRAFT, P14-J J.3) — commercial permission as versioned configuration, never connector code",
+  "description": "TECHNICAL CAPABILITY != COMMERCIAL PERMISSION. Every rule carries its source. operation_rules are enforced by the integration gateway; the other rules are consumed by operations, supply/quality and finance — never by Booking Core. Code type: PartnerPolicy (packages/connectors/src/policy.ts, policyFromDocument).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["partner_id", "source", "status"],
+  "required": [
+    "partner_id",
+    "policy_version",
+    "status",
+    "operation_rules"
+  ],
   "properties": {
-    "partner_id": { "type": "string" },
-    "source": { "type": "object", "required": ["document", "captured_at"], "properties": { "document": { "type": "string" }, "version": { "type": "string" }, "captured_at": { "type": "string" } } },
-    "status": { "enum": ["DRAFT_TO_CAPTURE", "CAPTURED", "OWNER_APPROVED"] },
-    "acceptance": { "type": "object", "properties": { "deadline_minutes": { "type": "integer", "minimum": 0 }, "mode": { "enum": ["AUTO", "STAFF_REVIEW"] }, "clause": { "type": "string" } } },
-    "decline": { "type": "object", "properties": { "allowed_reasons": { "type": "array", "items": { "type": "string" } }, "deadline_minutes": { "type": "integer", "minimum": 0 }, "clause": { "type": "string" } } },
-    "cancellation": { "type": "object", "properties": { "liability_rules": { "type": "array", "items": { "type": "object" } }, "clause": { "type": "string" } } },
-    "service_failure": { "type": "object", "properties": { "penalties": { "type": "array", "items": { "type": "object" } }, "clause": { "type": "string" } } },
-    "assignment": { "type": "object", "properties": { "driver_details_deadline_hours": { "type": "number", "minimum": 0 }, "clause": { "type": "string" } } },
-    "quality": { "type": "object", "properties": { "requirements": { "type": "array", "items": { "type": "string" } }, "clause": { "type": "string" } } },
-    "settlement": { "type": "object", "properties": { "model": { "enum": ["NET_RATE", "COMMISSION", "REFERRAL_FEE", "OTHER"] }, "payment_terms_days": { "type": "integer", "minimum": 0 }, "currency": { "type": "string" }, "clause": { "type": "string" } } },
-    "support": { "type": "object", "properties": { "contact_channels": { "type": "array", "items": { "type": "string" } }, "clause": { "type": "string" } } },
-    "performance": { "type": "object", "properties": { "rules": { "type": "array", "items": { "type": "object" } }, "clause": { "type": "string" } } }
+    "partner_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "policy_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "DRAFT_TO_CAPTURE",
+        "CAPTURED",
+        "OWNER_APPROVED"
+      ]
+    },
+    "operation_rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/operation_rule"
+      }
+    },
+    "booking_acceptance_requirement": {
+      "$ref": "#/$defs/text_rule"
+    },
+    "decline_allowed_conditions": {
+      "$ref": "#/$defs/list_rule"
+    },
+    "cancellation_allowed_conditions": {
+      "$ref": "#/$defs/list_rule"
+    },
+    "acceptance_deadline": {
+      "$ref": "#/$defs/deadline_rule"
+    },
+    "amendment_response_deadline": {
+      "$ref": "#/$defs/deadline_rule"
+    },
+    "driver_assignment_deadline": {
+      "$ref": "#/$defs/deadline_rule"
+    },
+    "required_licenses": {
+      "$ref": "#/$defs/list_rule"
+    },
+    "required_insurance": {
+      "$ref": "#/$defs/list_rule"
+    },
+    "service_quality_rules": {
+      "$ref": "#/$defs/list_rule"
+    },
+    "settlement_model": {
+      "description": "how the partner settles with Travel Hub",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "partner_id",
+        "source_document",
+        "source_clause",
+        "effective_date",
+        "verification_status"
+      ],
+      "properties": {
+        "value": {
+          "enum": [
+            "NET_RATE",
+            "COMMISSION",
+            "REFERRAL_FEE",
+            "OTHER"
+          ]
+        },
+        "partner_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_document": {
+          "type": "string",
+          "minLength": 1,
+          "description": "agreement / terms / documentation name and version"
+        },
+        "source_clause": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effective_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "verification_status": {
+          "enum": [
+            "VERIFIED",
+            "OWNER_STATED",
+            "UNVERIFIED",
+            "SUPERSEDED"
+          ]
+        }
+      }
+    },
+    "invoice_model": {
+      "$ref": "#/$defs/text_rule"
+    },
+    "payment_timing": {
+      "$ref": "#/$defs/text_rule"
+    },
+    "support_escalation": {
+      "$ref": "#/$defs/list_rule"
+    },
+    "performance_rules": {
+      "$ref": "#/$defs/list_rule",
+      "description": "performance / NPU (no-pick-up) and similar rules"
+    }
+  },
+  "$defs": {
+    "text_rule": {
+      "description": "free-text rule",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "partner_id",
+        "source_document",
+        "source_clause",
+        "effective_date",
+        "verification_status"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "partner_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_document": {
+          "type": "string",
+          "minLength": 1,
+          "description": "agreement / terms / documentation name and version"
+        },
+        "source_clause": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effective_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "verification_status": {
+          "enum": [
+            "VERIFIED",
+            "OWNER_STATED",
+            "UNVERIFIED",
+            "SUPERSEDED"
+          ]
+        }
+      }
+    },
+    "list_rule": {
+      "description": "list of rule texts",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "partner_id",
+        "source_document",
+        "source_clause",
+        "effective_date",
+        "verification_status"
+      ],
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "partner_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_document": {
+          "type": "string",
+          "minLength": 1,
+          "description": "agreement / terms / documentation name and version"
+        },
+        "source_clause": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effective_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "verification_status": {
+          "enum": [
+            "VERIFIED",
+            "OWNER_STATED",
+            "UNVERIFIED",
+            "SUPERSEDED"
+          ]
+        }
+      }
+    },
+    "deadline_rule": {
+      "description": "deadline in minutes relative to a named event",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "partner_id",
+        "source_document",
+        "source_clause",
+        "effective_date",
+        "verification_status"
+      ],
+      "properties": {
+        "value": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "minutes",
+            "relative_to"
+          ],
+          "properties": {
+            "minutes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "relative_to": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "partner_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_document": {
+          "type": "string",
+          "minLength": 1,
+          "description": "agreement / terms / documentation name and version"
+        },
+        "source_clause": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effective_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "verification_status": {
+          "enum": [
+            "VERIFIED",
+            "OWNER_STATED",
+            "UNVERIFIED",
+            "SUPERSEDED"
+          ]
+        }
+      }
+    },
+    "operation_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule_id",
+        "operation",
+        "permission",
+        "partner_id",
+        "source_document",
+        "source_clause",
+        "effective_date",
+        "verification_status"
+      ],
+      "properties": {
+        "rule_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation": {
+          "enum": [
+            "service_areas",
+            "vehicle_classes",
+            "availability",
+            "rates",
+            "accept",
+            "decline",
+            "meeting_instructions",
+            "driver_assignment",
+            "vehicle_assignment",
+            "reseller_search",
+            "reseller_book",
+            "reseller_amend",
+            "reseller_cancel",
+            "order_list",
+            "booking_get",
+            "historical_export",
+            "reconciliation_export",
+            "price_read",
+            "availability_read"
+          ]
+        },
+        "permission": {
+          "enum": [
+            "ALLOWED",
+            "NOT_ALLOWED",
+            "CONDITIONAL"
+          ]
+        },
+        "conditions": {
+          "type": "string",
+          "description": "required when permission is CONDITIONAL; the operator attests it per request"
+        },
+        "partner_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_document": {
+          "type": "string",
+          "minLength": 1,
+          "description": "agreement / terms / documentation name and version"
+        },
+        "source_clause": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effective_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "verification_status": {
+          "enum": [
+            "VERIFIED",
+            "OWNER_STATED",
+            "UNVERIFIED",
+            "SUPERSEDED"
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "permission": {
+            "const": "CONDITIONAL"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "conditions"
+        ]
+      }
+    }
   }
 }

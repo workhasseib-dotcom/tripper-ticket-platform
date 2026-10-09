@@ -1,0 +1,6 @@
+OnWayTransfers booking confirmation
+Booking ref: SYN-OW-2002
+Departure on 12/11/2026 pick up 04:15 from Hotel Beta, El Gouna to Hurghada Airport, flight XX457.
+3 adults
+Guest name: TEST GUEST 005
+Total: EUR 41.00

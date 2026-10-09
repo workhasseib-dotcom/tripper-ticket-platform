@@ -178,4 +178,141 @@ principle decided); decided: OD-04, OD-05, OD-20 (principle; names pending), OD-
   NOT_FROZEN; hypothetical Intui mock renamed `mock-intui-hypothetical`, documented fixtures kept separate;
   commercial policy as configuration, never connector code; Partner API = P1 after Transfer go-live stabilization;
   **OD-24 APPROVED**: default data residency Germany/EU, processors verified individually; OD-25 split into A–E.
-
+- **P14-J corrections + UOI-1 universal intake** (owner, 2026-10-02, base `1f8a568`): (J.1) **technical capability
+  ≠ commercial permission** — two layers, PARTNER_CAPABILITY and PARTNER_POLICY/COMPLIANCE, no commercial rules in
+  Booking Core; (J.2) every adapter advertises every capability as SUPPORTED/UNSUPPORTED/UNKNOWN, no silent
+  emulation; (J.3) policy rules carry partner, source document, clause, effective date and verification status and
+  change as configuration only; (J.4) the blanket "no shared credential" rule is **replaced** by credential binding
+  + scope (tenant, partner, SANDBOX/PRODUCTION, account scope, allowed capabilities, secret reference, rotation
+  version, status), separate credentials per purpose preferred, sharing only when the partner allows it, the scope
+  is compatible and the audit records it; (J.5) MIGRATION_READONLY = no external business-state mutation, not
+  "HTTP GET"; (J.6) reconciliation strategy selected by capability, no production readiness without a safe one;
+  (J.7–J.13) Intui stays pilot #1 with gates G1–G9 and a stop before live mutation, evidence classes
+  (LOCAL_AUTHORITATIVE_CAPTURE, EXTERNALLY_VERIFIED_OFFICIAL_SOURCE, PARTNER_PROVIDED_DOCUMENT,
+  OWNER_PROVIDED_DOCUMENT), documentation capture never COMPLETE without the documents in the environment,
+  INTUI-CONTRACT-MAPPING split into publicly verified capabilities (A) and documented field mapping (B, empty),
+  mock-intui-hypothetical = ARCHITECTURE TEST ONLY, IDEMPOTENT REPLAY added, the three Intui profiles never silently
+  share permissions, environment, mutation rights or audit scope; (J.14) OnWay supplier API UNKNOWN (inquiry),
+  FindTransfers public API UNCONFIRMED (inquiry, no scraping/automation), World Transfer TNC GmbH probable identity,
+  CrewMobility not the supplier API; (J.15) non-binding technical inquiries AUTHORIZED; (J.16) connector contract NOT
+  FROZEN until the documented Intui mapping, a second different partner mapping, capability negotiation and
+  capability/policy separation. **UOI-1 Universal Order Intake** (owner renamed it from "P15" on review; roadmap phase numbers stay immutable) is a separate cross-cutting workstream converging every channel on
+  ONE canonical intake boundary (canonical intake → validation → duplicate/conflict → review policy → canonical
+  booking draft → domain), reusing the approved IntakeItem and CanonicalBookingDraft contracts, P14 normalization and
+  signals and P14-J connectivity — no provider- or channel-specific domain models; deterministic first, AI only where
+  it adds value and never bypassing validation; structured API data mapped deterministically; Travel Hub prefers
+  human confirmation; passport numbers SENSITIVE_EXCLUDED; tenants share code only. Implementation consolidated
+  money/time parsing into `domain-kernel` and duplicate signals into `migration-kit` so connectors, migration and
+  intake use one implementation each.
+- **Roadmap structure confirmed** (owner, 2026-10-03): the approved roadmap phase table stays unchanged (no phase
+  added, removed or renumbered; P15 remains Full customer portal + tenant onboarding). Cross-cutting workstreams are
+  listed separately: **P14-J** Partner Connectivity / Integration Gateway, **UOI-1** Universal Order Intake & AI
+  Recognition. They have their own progress metrics and do not affect phase-weighted roadmap completion unless an
+  approved weighting model is introduced later. P14-J is not placed back into the phase table.
+- **Sensitive numeric data — security and data integrity** (owner, 2026-10-03, review #10 gate): card leakage and
+  over-redaction are separate risks; silent irreversible removal of phone numbers or dates is unacceptable, above all
+  for copy/paste where no original is retained. No more separator patching: the group-linking scanner is kept and
+  every possible card chain is classified CONFIRMED_SENSITIVE (redacted) / SAFE_NON_SENSITIVE (kept) /
+  AMBIGUOUS_NUMERIC_CHAIN (never persisted as such, never silently destroyed). Ambiguous chains: copy/paste and
+  uploads → INTAKE_NOT_PERSISTED (`SENSITIVE_NUMERIC_AMBIGUITY`, lines/rows named without the digits, corrected
+  resubmission); e-mail / WhatsApp (original available) → persisted with the number withheld, QUARANTINED
+  `SENSITIVE_REVIEW_REQUIRED`. Warnings and errors never repeat a suspected card number, code or expiry. Details and
+  measured rates: `docs/intake/PROVENANCE.md` §Numeric chains.
+- **Numeric-safety closure** (owner, 2026-10-03): **OD-32** — WhatsApp uses the external-source ambiguity path only
+  with a stable message reference and a configured retention that keeps the message retrievable, otherwise the
+  copy/paste rule; **OD-33** — Luhn validity alone never confirms a card, unlabelled 13–19-digit values are
+  AMBIGUOUS unless corroborated (card label, CVV/CVC/CID, expiry, card-specific field, bounded card context). No more
+  separator patching: a documented **supported card grammar** (digits incl. Unicode decimal digits, spaces, tabs,
+  wrapping, hyphens, direction/format marks, list markers, grouping parentheses, card labels, CVV/CVC/CID incl.
+  spaced digits, expiry) is the termination rule — outside it a suspicious chain is AMBIGUOUS and never persisted
+  raw (a chain with evidence of other data — a phone / reference line, a list separator — is kept as that data;
+  `PROVENANCE.md` lists the outside-grammar forms and their measured rates). Generated property tests and a 20k/50k-character performance budget guard the policy. **Superseded for card detection by the
+  fail-closed decision below (OD-32 and OD-33 stay in force).**
+- **Fail-closed card detection — UOI-1 numeric safety redesign** (owner, 2026-10-03, after review #16 BLOCK; owner
+  choice "OPTION 1 — FAIL-CLOSED CARD DETECTION"). Reason: weak "safe" hints (headers, count words, list numbering or
+  separators, a leading zero, neighbouring operational numbers) let card digits survive or destroyed legitimate data
+  in reviews #10–#16. They are removed, not patched. The classifier core is replaced; P14-J and UOI-1 stay one joint
+  baseline; one implementation cycle, then ONE fresh independent review — if it fails, the owner decides the baseline
+  structure (no review #17/#18 patch loop).
+  - **FC-1 Card invariant — absolute** (owner amendment, policy review 2026-10-03). ANY normalized chain of 13–19
+    digits that passes Luhn MUST NEVER BE PERSISTED RAW — in whole or in part (no surviving prefix or suffix). No safe
+    grammar overrides this rule; there is no issuer-prefix exemption (not restricted to numbers beginning 2–6). A
+    *card candidate* is any run of linked digit groups (link grammar FC-2) whose digits number 13–19 and pass Luhn.
+  - **FC-2 Link grammar (how digits join; structure only, never evidence of safety).** Digits: every Unicode decimal
+    digit read as ASCII. Inside a line, groups link across whitespace / invisible format characters with at most three
+    punctuation characters (in-grammar link) or across up to six non-letter characters (outside-grammar link — the
+    candidate can then be AMBIGUOUS at most, never CONFIRMED). a `+` that starts a number never links ("… +20 100 …"); a `+` glued to the digits before it ("4111+1111") is an outside-grammar link. Across
+    lines a number may continue over at most four lines with at most two blank lines between pieces. A line-leading
+    list marker (`1)`, `2.`, `3-`, `(4)`) is read both as a marker and as card digits, each marker on its own. A
+    digit group in parentheses reads as the group.
+  - **FC-3 Strong grammars (token boundaries — never an exemption from FC-1).** Tested grammars recognise operational
+    tokens: (a) international phone number — `+`, country code, 8–15 digits, phone grouping; (b) written date and
+    date-time — DD/MM/YYYY, DD.MM.YYYY, DD-MM-YYYY, 2-digit years, YYYY-MM-DD, valid calendar values, one separator per
+    date, times hh:mm(:ss); (c) airline e-ticket — 3-digit airline code `-` 10 digits (optional `-` coupon); (d) IBAN —
+    country letters, check digits and BBAN of the country's length, mod-97 valid. They serve only to set token
+    boundaries, keep unrelated numbers from being joined, classify non-card operational data positively and preserve
+    surrounding legitimate data: complete tokens of one grammar next to each other (a list or range of dates /
+    date-times, several e-tickets) are separate numbers and are not joined into one chain; an IBAN's separated
+    components are never joined into a card candidate. But every token stays subject to FC-1: if the digit payload of a
+    token itself satisfies FC-1 (a `+` number of 13–15 digits or an e-ticket whose 13 digits pass Luhn; a contiguous
+    13–19-digit run inside an IBAN that passes Luhn), the token is AMBIGUOUS_NUMERIC_CHAIN — routed whole, never
+    partly removed. A strong grammar is never a formatting bypass for card data. NOT evidence of anything, alone or
+    combined: a leading zero, a header or label text (booking, phone, reference, room, price …), list numbering,
+    count words (adults, nights, rooms …), list separators, amounts or price layouts, neighbouring numbers, a local
+    phone format.
+  - **FC-4 Classification of a card candidate.** CONFIRMED_SENSITIVE only with explicit card evidence: a card /
+    payment-card label on its lines or on a label-only line just before; a CVV/CVC/CID association; an expiry
+    association (OD-33: a plausible MM/YY right after the digits or alone at the start of the next line); a
+    card-specific structured field. Linked outside the grammar → AMBIGUOUS_NUMERIC_CHAIN at most. Everything else →
+    AMBIGUOUS_NUMERIC_CHAIN. There is no SAFE outcome for a card candidate. A CONFIRMED candidate always quarantines the item (`PII_POLICY_VIOLATION`) and names the
+    line in `sensitiveReview` — a card redaction is never silent. A reference label no longer downgrades an expiry
+    association ("Booking 3241572959384000 06/26" is CONFIRMED and flagged, OD-33). Pieces of a written date are never
+    an expiry and never part of a card record: "… 17/08/2026" does not make "08/2026" the expiry of a reading that
+    ends in "17" (FC-3 — the date token keeps its data; such a chain is MIXED and withheld, not CONFIRMED).
+  - **FC-5 Clean or mixed (whole field / line rule).** A *chain* is a maximal run of linked digit groups (FC-3
+    boundaries applied). When the card candidates of a chain cover every digit group of the chain — list-marker digits excepted, and an
+    unlabelled expiry (MM/YY) with an optional 3–4-digit code directly after the card counted as part of the card
+    record — the chain is CLEAN: it is removed as one unit (`[CARD REDACTED]` / `[NUMBER WITHHELD]`, expiry and code
+    with it). Otherwise the chain is MIXED: card digits cannot be separated cleanly from other digits, and **the whole
+    of every line the chain touches** is routed — nothing is partially redacted and persisted, no prefix or suffix of
+    the candidate survives, no neighbouring operational value is silently removed.
+  - **FC-6 Routing.** AMBIGUOUS (clean) and every MIXED chain: copy/paste, manual entry, uploaded PDF / CSV / XLSX →
+    INTAKE_NOT_PERSISTED, `SENSITIVE_NUMERIC_AMBIGUITY`, `sensitiveReview` names line/row, field label and kind
+    (`AMBIGUOUS_NUMERIC_CHAIN` or `MIXED_NUMERIC_LINE`) — never the digits; a CSV/XLSX booking group is not persisted on
+    its own. Retrievable external source (e-mail body/forward/PDF attachment; WhatsApp per OD-32) → raw digits
+    withheld (a MIXED chain: the whole lines withheld as `[LINE WITHHELD]`), item QUARANTINED
+    `SENSITIVE_REVIEW_REQUIRED` (sticky), only the source reference, hash and safe metadata retained. CONFIRMED clean
+    chains keep today's path (redacted, quarantined `PII_POLICY_VIOLATION`). Operator input (edit values, edit and
+    reject reasons) containing any card candidate is refused without echo. No secret echo anywhere.
+  - **FC-7 Pax extraction is deterministic or absent.** A line (split into segments at `,` `;` `|` parentheses and at
+    each `Label:`) is read in one notation per segment: count-before-unit ("2 adults 1 child", "2 ADT 1 CHD") or
+    label-before-count ("Adults: 3", "ADT 2 CHD 1", "Adults-2"). A segment is extracted only if exactly one notation
+    assigns every pax number in it; a number with an age after it ("5 years") or an equipment word ("child seat") is
+    not a pax number. If both or neither notation fit, or one role gets two different values in the item, no count is
+    extracted for those roles and the operator gets a safe warning (`pax_ambiguous`) — never a guess.
+    Implementation (`packages/intake/src/pax.ts`; each point only narrows extraction): a *pax number* is a stand-alone
+    number of ≤ 3 digits next to a pax unit (only whitespace, or one of `:` `=` `-` between unit and count), not part
+    of a range, time, date, decimal or sum and not an age; numbers next to no pax unit are other data and are not read.
+    A role read twice on one line ("2 adults; 2 adults") and every role on a line that breaks the party down by group
+    ("Room 1: …", "2 rooms", "… each", "per room") are ambiguous — per-group counts are never the booking's. The same
+    value stated again on another line is a repetition and is kept; a different value makes the role ambiguous. An
+    ambiguous role is an error (`EXTRACTION_LOW_CONFIDENCE`, field `pax`) until the operator states that count.
+  - **FC-8 Performance.** One linear pass: digit groups and links computed once; candidates bounded (≤ 19 digits,
+    ≤ 4 lines, ≤ 4 optional markers each); strong tokens recognised once per text by anchored, bounded patterns;
+    clean/mixed decided per chain from coverage; no catastrophic / backtracking behaviour on unbounded input. Unicode
+    spaces, tabs, form feeds and invisible format characters are trimmed at line ends when the text is normalized
+    (a blank line that carried a form feed keeps it as the PDF page-break signal). HARD ACCEPTANCE GATE: every save path < 1.5 s on
+    100 000-character input. ENGINEERING TARGET: ≤ 0.75 s worst case (fresh process) — desirable, not a release blocker
+    when the gate passes comfortably and growth is demonstrably linear. 20 k / 50 k / 100 k adversarial budgets stay
+    in the tests.
+  - **FC-9 Expected cost (accepted).** More input is routed for correction: unlabelled 13–19-digit references and
+    IDs; chains that join several numbers through in-grammar separators (two local phones joined by `/`, numbered ID
+    lists, multi-line price lists, numeric tables); every line next to a card that cannot be separated; and — because
+    FC-1 is absolute — values that look like international phone numbers, e-tickets or other strong tokens whose
+    13–19-digit payload passes Luhn by coincidence. This false-positive cost is ACCEPTED: safety takes priority over
+    automatic acceptance. Routing is never loss: copy/paste asks for a corrected resubmission, external sources keep
+    the original for review. No rate is published until measured on the new implementation.
+  - **FC-10 Retired.** Every SAFE exemption of a card candidate, and the weak-hint evidence rules (header / label / reference / phone-line / price / room context,
+    list rules, list separators, phone trunk, `+`-led chain, amount and day.month rules, anchors, count-word guard,
+    alphanumeric glue) and every measured figure produced under them. `PROVENANCE.md` §Numeric chains carries the new
+    model; measurements are taken again after implementation.

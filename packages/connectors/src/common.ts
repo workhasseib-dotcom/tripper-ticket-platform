@@ -1,5 +1,5 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
-import { CURRENCY_EXPONENT, isValidTimeZone, toInstant } from '@travel-os/domain-kernel';
+import { isValidTimeZone, localPartsAt, parseMoneyText, toInstant } from '@travel-os/domain-kernel';
 import type { Price, QuarantineReason, ServiceDateTime, Verified } from './types.js';
 
 export type Step<T> =
@@ -33,20 +33,6 @@ export function verifyTimestampedHmac(
   return okAny
     ? { ok: true, eventId: null, signedAt: new Date(signedAtMs).toISOString() }
     : { ok: false, reason: 'bad_signature' };
-}
-
-function localParts(instant: Date, zone: string): { local_date: string; local_time: string } {
-  const f = new Intl.DateTimeFormat('en-CA', {
-    timeZone: zone,
-    hourCycle: 'h23',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-  const p = Object.fromEntries(f.formatToParts(instant).map((x) => [x.type, x.value]));
-  return { local_date: `${p['year']}-${p['month']}-${p['day']}`, local_time: `${p['hour']}:${p['minute']}` };
 }
 
 /** Local date/time without a zone, interpreted in the zone of the service place (declared per partner field). */
@@ -87,10 +73,12 @@ export function fromInstant(
       : /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?([+-]\d{2}:\d{2}|Z)$/.test(v);
   const d = new Date(v);
   if (!valid || Number.isNaN(d.getTime())) return stop('invalid_time', `not a ${declared} timestamp: ${raw}`);
+  const local = localPartsAt(d, placeZone);
   return pass({
     original: raw,
     source_timezone: declared,
-    ...localParts(d, placeZone),
+    local_date: local.localDate,
+    local_time: local.localTime,
     timezone: placeZone,
     instant: d.toISOString(),
   });
@@ -105,28 +93,21 @@ export function toPrice(
   basis: Price['basis'],
 ): Step<Price | undefined> {
   if (rawAmount === undefined || rawAmount.trim() === '') return pass(undefined);
-  const originalCurrency = (rawCurrency ?? '').trim();
-  if (!originalCurrency) return stop('missing_currency', 'amount without a currency');
-  const currency = /^[A-Za-z]{3}$/.test(originalCurrency)
-    ? originalCurrency.toUpperCase()
-    : symbols?.[originalCurrency];
-  if (!currency)
+  const m = parseMoneyText(rawAmount, rawCurrency, {
+    decimalSeparator,
+    thousandsSeparator: '',
+    ...(symbols ? { currencySymbols: symbols } : {}),
+  });
+  if (!m.ok)
     return stop(
-      'ambiguous_currency',
-      `currency "${originalCurrency}" is not an ISO code and has no confirmed mapping`,
+      m.issue === 'too_many_decimals' ? 'invalid_amount' : m.issue,
+      m.issue === 'missing_currency' ? 'amount without a currency' : m.detail,
     );
-  const exponent = CURRENCY_EXPONENT[currency];
-  if (exponent === undefined) return stop('ambiguous_currency', `unsupported currency ${currency}`);
-  const text = decimalSeparator === ',' ? rawAmount.trim().replace(',', '.') : rawAmount.trim();
-  const m = /^(-?)(\d+)(?:\.(\d+))?$/.exec(text);
-  if (!m || (m[3] ?? '').length > exponent)
-    return stop('invalid_amount', `invalid amount for ${currency}: ${rawAmount}`);
-  const minor = Number(BigInt((m[2] ?? '0') + (m[3] ?? '').padEnd(exponent, '0'))) * (m[1] === '-' ? -1 : 1);
   return pass({
-    original_amount: rawAmount,
-    original_currency: originalCurrency,
-    amount_minor: minor,
-    currency,
+    original_amount: m.originalAmount,
+    original_currency: m.originalCurrency,
+    amount_minor: m.amountMinor,
+    currency: m.currency,
     basis,
   });
 }

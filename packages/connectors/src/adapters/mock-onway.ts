@@ -4,6 +4,7 @@
  * exists is REQUIRES_PARTNER_CONTACT. This mock only proves that a partner with different conventions maps into
  * the same canonical contract.
  */
+import { capabilityMap } from '../capabilities.js';
 import { fromInstant, verifyTimestampedHmac, type Step } from '../common.js';
 import type { AdapterMapping, EventType, InboundAdapter, Leg, Normalized } from '../types.js';
 import { finish, stop, toPrice } from './build.js';
@@ -54,6 +55,8 @@ export const mockOnway: InboundAdapter = {
   partnerId: 'onway',
   adapterVersion: '0.1.0-mock',
   payloadShape: 'HYPOTHETICAL',
+  // What this mock implements (signed pushes only); OnWay's real supplier capabilities are UNKNOWN.
+  capabilities: capabilityMap({ BOOKING_PUSH: 'SUPPORTED', WEBHOOKS: 'SUPPORTED' }),
 
   verify(headers, body, secrets, now) {
     const v = verifyTimestampedHmac(headers['x-onway-sig'], headers['x-onway-ts'], body, secrets, now);

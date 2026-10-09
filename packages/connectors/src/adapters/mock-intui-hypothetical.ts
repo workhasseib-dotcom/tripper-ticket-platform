@@ -5,6 +5,7 @@
  * decline, amendments, cancellations, prices, meeting instructions, driver/car details). Documented examples will
  * live separately in `fixtures/intui-documented/` (gate G3) — this file is not edited into them.
  */
+import { capabilityMap } from '../capabilities.js';
 import { fromLocal, verifyTimestampedHmac, type Step } from '../common.js';
 import type {
   AdapterMapping,
@@ -80,6 +81,25 @@ export const mockIntuiHypothetical: InboundAdapter & DistributionAdapter = {
   partnerId: 'intui',
   adapterVersion: '0.1.0-hypothetical',
   payloadShape: 'HYPOTHETICAL',
+  // ARCHITECTURE TEST ONLY: what this mock implements. Intui's documented capabilities are recorded per role in
+  // docs/integrations/partner-capabilities.v1.yaml; this map is never evidence about Intui.
+  capabilities: capabilityMap({
+    BOOKING_PUSH: 'SUPPORTED',
+    WEBHOOKS: 'SUPPORTED',
+    POLLING: 'SUPPORTED',
+    ORDER_LIST: 'SUPPORTED',
+    GET_BOOKING: 'SUPPORTED',
+    AMEND: 'SUPPORTED',
+    CANCEL: 'SUPPORTED',
+    CONFIRM: 'SUPPORTED',
+    DECLINE: 'SUPPORTED',
+    PRICE_PUSH: 'SUPPORTED',
+    AVAILABILITY_PUSH: 'SUPPORTED',
+    MEETING_INSTRUCTIONS: 'SUPPORTED',
+    DRIVER_UPDATE: 'SUPPORTED',
+    VEHICLE_UPDATE: 'SUPPORTED',
+    HISTORICAL_EXPORT: 'UNSUPPORTED',
+  }),
 
   verify(headers, body, secrets, now) {
     const v = verifyTimestampedHmac(
@@ -146,24 +166,30 @@ export const mockIntuiHypothetical: InboundAdapter & DistributionAdapter = {
   },
 
   toPartnerRequest(change: OutboundChange) {
-    const path: Record<OutboundChange['kind'], string> = {
-      service_areas: '/mock/areas',
-      vehicle_classes: '/mock/cars',
-      availability: '/mock/availability',
-      rates: '/mock/offers',
-      accept: `/mock/orders/${change.externalBookingId}/confirm`,
-      decline: `/mock/orders/${change.externalBookingId}/decline`,
-      meeting_instructions: `/mock/orders/${change.externalBookingId}/meeting`,
-      driver_assignment: `/mock/orders/${change.externalBookingId}/driver`,
-      vehicle_assignment: `/mock/orders/${change.externalBookingId}/car`,
-      reseller_search: '/mock/n-a',
-      reseller_book: '/mock/n-a',
-      reseller_cancel: '/mock/n-a',
+    const id = change.externalBookingId;
+    // Deliberately a POST for the order search: read-only is decided by the operation's effect, not the method.
+    const route: Record<OutboundChange['kind'], readonly [string, string]> = {
+      service_areas: ['POST', '/mock/areas'],
+      vehicle_classes: ['POST', '/mock/cars'],
+      availability: ['POST', '/mock/availability'],
+      rates: ['POST', '/mock/offers'],
+      accept: ['POST', `/mock/orders/${id}/confirm`],
+      decline: ['POST', `/mock/orders/${id}/decline`],
+      meeting_instructions: ['POST', `/mock/orders/${id}/meeting`],
+      driver_assignment: ['POST', `/mock/orders/${id}/driver`],
+      vehicle_assignment: ['POST', `/mock/orders/${id}/car`],
+      order_list: ['POST', '/mock/orders/search'],
+      booking_get: ['GET', `/mock/orders/${id}`],
+      reseller_search: ['POST', '/mock/n-a'],
+      reseller_book: ['POST', '/mock/n-a'],
+      reseller_amend: ['POST', '/mock/n-a'],
+      reseller_cancel: ['POST', '/mock/n-a'],
+      historical_export: ['GET', '/mock/n-a'],
+      reconciliation_export: ['GET', '/mock/n-a'],
+      price_read: ['GET', '/mock/n-a'],
+      availability_read: ['GET', '/mock/n-a'],
     };
-    return {
-      method: 'POST',
-      path: path[change.kind],
-      body: { ...change.payload, request_id: change.idempotencyKey },
-    };
+    const [method, path] = route[change.kind];
+    return { method, path, body: { ...change.payload, request_id: change.idempotencyKey } };
   },
 };

@@ -356,14 +356,80 @@ export function importBatch(
   };
 }
 
+/** What duplicate/round-trip signals compare (shared by migration and intake; never an identity). */
+export interface SignalProfile {
+  readonly leadGuest: string | null;
+  readonly phone: string;
+  readonly email: string;
+  readonly legs: readonly {
+    readonly localDate: string;
+    readonly routeFrom: string | null;
+    readonly routeTo: string | null;
+    readonly amountMinor: number | null;
+    readonly currency: string | null;
+  }[];
+}
+
+export type SignalVerdict = {
+  readonly kind: 'possible_round_trip' | 'possible_duplicate';
+  readonly signals: readonly string[];
+} | null;
+
 /**
  * Duplicate and round-trip **signals** (never identity, never a merge): name, phone, e-mail, date, route and amount
  * may only open a review candidate; at least two signals are needed for a possible duplicate.
  */
+export function compareSignals(a: SignalProfile, b: SignalProfile): SignalVerdict {
+  const signals: string[] = [];
+  if (a.leadGuest && b.leadGuest && a.leadGuest.toLowerCase() === b.leadGuest.toLowerCase())
+    signals.push('same_name');
+  if (a.phone && a.phone === b.phone) signals.push('same_phone');
+  if (a.email && a.email === b.email) signals.push('same_email');
+  if (a.legs.some((x) => b.legs.some((y) => x.localDate === y.localDate))) signals.push('same_date');
+  if (
+    a.legs.some((x) =>
+      b.legs.some((y) => x.routeFrom && x.routeFrom === y.routeFrom && x.routeTo === y.routeTo),
+    )
+  )
+    signals.push('same_route');
+  if (
+    a.legs.some((x) =>
+      b.legs.some(
+        (y) =>
+          x.amountMinor !== null &&
+          x.currency !== null &&
+          x.currency === y.currency &&
+          x.amountMinor === y.amountMinor,
+      ),
+    )
+  )
+    signals.push('same_amount');
+  const mirrored = a.legs.some((x) =>
+    b.legs.some((y) => x.routeFrom && x.routeFrom === y.routeTo && x.routeTo === y.routeFrom),
+  );
+  const samePerson =
+    signals.includes('same_name') || signals.includes('same_phone') || signals.includes('same_email');
+  if (mirrored && samePerson) return { kind: 'possible_round_trip', signals: [...signals, 'mirrored_route'] };
+  if (signals.length >= 2) return { kind: 'possible_duplicate', signals };
+  return null;
+}
+
 function reviewSignals(store: ImportStore, tenantId: string, touched: Set<string>): ReviewCandidate[] {
   const all = store.tenantBookings(tenantId);
   const keyOf = (d: BookingDraft) =>
     identityKey(d.tenantId, d.identity.sourceSystem, d.identity.externalBookingId);
+  const profile = (d: BookingDraft, key: string): SignalProfile => ({
+    leadGuest: d.leadGuest,
+    phone: store.contact(key)?.phone ?? '',
+    email: store.contact(key)?.email ?? '',
+    legs: d.legs.map((l) => ({
+      localDate: l.service.localDate,
+      routeFrom: l.routeFrom,
+      routeTo: l.routeTo,
+      amountMinor: l.price?.amountMinor ?? null,
+      currency: l.price?.currency ?? null,
+    })),
+  });
   const out: ReviewCandidate[] = [];
   for (let i = 0; i < all.length; i++) {
     for (let j = i + 1; j < all.length; j++) {
@@ -373,45 +439,8 @@ function reviewSignals(store: ImportStore, tenantId: string, touched: Set<string
       const ka = keyOf(a);
       const kb = keyOf(b);
       if (!touched.has(ka) && !touched.has(kb)) continue;
-      const signals: string[] = [];
-      if (a.leadGuest && b.leadGuest && a.leadGuest.toLowerCase() === b.leadGuest.toLowerCase())
-        signals.push('same_name');
-      const ca = store.contact(ka);
-      const cb = store.contact(kb);
-      if (ca?.phone && ca.phone === cb?.phone) signals.push('same_phone');
-      if (ca?.email && ca.email === cb?.email) signals.push('same_email');
-      if (a.legs.some((x) => b.legs.some((y) => x.service.localDate === y.service.localDate)))
-        signals.push('same_date');
-      if (
-        a.legs.some((x) =>
-          b.legs.some((y) => x.routeFrom && x.routeFrom === y.routeFrom && x.routeTo === y.routeTo),
-        )
-      )
-        signals.push('same_route');
-      if (
-        a.legs.some((x) =>
-          b.legs.some(
-            (y) =>
-              x.price &&
-              y.price &&
-              x.price.currency === y.price.currency &&
-              x.price.amountMinor === y.price.amountMinor,
-          ),
-        )
-      )
-        signals.push('same_amount');
-      const mirrored = a.legs.some((x) =>
-        b.legs.some((y) => x.routeFrom && x.routeFrom === y.routeTo && x.routeTo === y.routeFrom),
-      );
-      const samePerson =
-        signals.includes('same_name') || signals.includes('same_phone') || signals.includes('same_email');
-      if (mirrored && samePerson)
-        out.push({
-          kind: 'possible_round_trip',
-          bookings: [ka, kb],
-          signals: [...signals, 'mirrored_route'],
-        });
-      else if (signals.length >= 2) out.push({ kind: 'possible_duplicate', bookings: [ka, kb], signals });
+      const verdict = compareSignals(profile(a, ka), profile(b, kb));
+      if (verdict) out.push({ kind: verdict.kind, bookings: [ka, kb], signals: verdict.signals });
     }
   }
   return out;

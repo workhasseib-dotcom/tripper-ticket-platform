@@ -1,4 +1,8 @@
 export * from './types.js';
+export * from './capabilities.js';
+export * from './credentials.js';
+export * from './policy.js';
+export * from './reconciliation.js';
 export * from './common.js';
 export * from './gateway.js';
 export { mockIntuiHypothetical } from './adapters/mock-intui-hypothetical.js';

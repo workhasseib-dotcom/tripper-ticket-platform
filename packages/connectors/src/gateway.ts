@@ -1,4 +1,9 @@
+import { CAPABILITIES, capabilityMap, type CapabilityMap } from './capabilities.js';
 import { sha256 } from './common.js';
+import { isUsable, type CredentialBinding, type CredentialStatus } from './credentials.js';
+import { evaluatePolicy, isIsoDate, type PartnerPolicy } from './policy.js';
+import { selectReconciliation, type ReconciliationStrategy } from './reconciliation.js';
+import { OPERATIONS, isMutation } from './types.js';
 import type {
   CanonicalStatus,
   Connection,
@@ -11,6 +16,11 @@ import type {
 } from './types.js';
 
 const SEP = '\u0000';
+const MUTATING_CAPS = new Set(
+  Object.values(OPERATIONS)
+    .filter((o) => o.effect === 'MUTATION')
+    .flatMap((o) => o.requires),
+);
 
 export class ConnectionConfigError extends Error {
   constructor(message: string) {
@@ -40,6 +50,7 @@ export interface PartnerOrder {
 }
 
 export interface ConnectorReconciliation {
+  readonly strategy: ReconciliationStrategy;
   readonly missingInTravelOs: readonly string[];
   readonly missingAtPartner: readonly string[];
   readonly statusMismatch: readonly string[];
@@ -76,8 +87,27 @@ export interface AuditEntry {
   readonly result: string;
 }
 
-/** Resolves a connection's secret reference; production uses the secrets manager — values never live in Git. */
-export type SecretResolver = (secretRef: string) => readonly string[];
+/** Resolves a credential's secret reference; production uses the secrets manager — values never live in Git. */
+export type SecretResolver = (secretReference: string) => readonly string[];
+
+export type OutboundBlock =
+  | 'unknown_connection'
+  | 'credential_inactive'
+  | 'read_only_connection'
+  | 'outside_profile'
+  | 'not_authorized'
+  | 'capability_unsupported'
+  | 'capability_unknown'
+  | 'credential_scope'
+  | 'policy_not_allowed'
+  | 'policy_conditions_not_attested'
+  | 'not_supported';
+
+export interface ProductionReadiness {
+  readonly ready: boolean;
+  readonly blockers: readonly string[];
+  readonly reconciliation: ReconciliationStrategy | null;
+}
 
 /**
  * Integration gateway of the mock lab: the only place that knows tenants, connections, secrets, idempotency and
@@ -86,6 +116,8 @@ export type SecretResolver = (secretRef: string) => readonly string[];
  */
 export class IntegrationGateway {
   private readonly connections = new Map<string, Connection>();
+  private readonly credentials = new Map<string, CredentialBinding>();
+  private readonly policies = new Map<string, PartnerPolicy>();
   private readonly seenEvents = new Map<string, string>();
   private readonly bookings = new Map<string, BookingState>();
   private readonly outboundByKey = new Map<string, unknown>();
@@ -104,23 +136,113 @@ export class IntegrationGateway {
     private readonly secrets: SecretResolver,
   ) {}
 
+  private log(at: string, connectionId: string, action: string, result: string) {
+    this.audit.push({ at, connectionId, action, result });
+  }
+
+  /** Capabilities the partner's adapter advertises; a partner without an adapter supports nothing known. */
+  capabilitiesOf(partnerId: string): CapabilityMap {
+    return (
+      this.inbound[partnerId]?.capabilities ?? this.distribution[partnerId]?.capabilities ?? capabilityMap({})
+    );
+  }
+
   /**
-   * Registers a connection inside its profile's permission boundary. Two connections never share credentials
-   * (migration, live-supplier and reseller connections of one partner each have their own secret reference).
+   * Registers a credential binding. The same secret behind two bindings is sharing too: never across tenants, and
+   * within a tenant only when both bindings declare partner-allowed sharing; the sharing is audited.
    */
-  addConnection(c: Connection): void {
-    if (c.mode !== c.profile.mode)
-      throw new ConnectionConfigError(`${c.connectionId}: mode differs from profile ${c.profile.name}`);
-    const outside = c.authorizedLiveWrites.filter((k) => !c.profile.allowedOutbound.includes(k));
-    if (outside.length)
-      throw new ConnectionConfigError(
-        `${c.connectionId}: ${outside.join(', ')} outside profile ${c.profile.name}`,
+  addCredential(c: CredentialBinding, at = '1970-01-01T00:00:00.000Z'): void {
+    const fail = (why: string) => {
+      throw new ConnectionConfigError(`${c.credentialId}: ${why}`);
+    };
+    const unknown = c.allowedCapabilities.filter((x) => !CAPABILITIES.includes(x));
+    if (unknown.length) fail(`unknown capabilities ${unknown.join(', ')}`);
+    // A binding is never silently replaced (tenant, partner or secret would change underneath its connections);
+    // rotation and status changes go through setCredentialStatus / a new binding id.
+    if (this.credentials.has(c.credentialId)) fail('credential id already bound');
+    for (const other of this.credentials.values()) {
+      if (other.credentialId === c.credentialId || other.secretReference !== c.secretReference) continue;
+      if (other.tenantId !== c.tenantId) fail(`secret is already bound to another tenant's credential`);
+      if (other.partnerId !== c.partnerId || other.environment !== c.environment)
+        fail(`secret is already bound to ${other.credentialId} (different partner or environment)`);
+      if (!c.sharing || !other.sharing)
+        fail(`secret is already bound to ${other.credentialId}; sharing not declared`);
+      this.log(
+        at,
+        '-',
+        `credential:${c.credentialId}`,
+        `secret_shared_with:${other.credentialId};evidence:${c.sharing?.evidence}`,
       );
-    for (const other of this.connections.values()) {
-      if (other.connectionId !== c.connectionId && other.secretRef === c.secretRef) {
-        throw new ConnectionConfigError(`${c.connectionId}: credentials shared with ${other.connectionId}`);
-      }
     }
+    this.credentials.set(c.credentialId, c);
+  }
+
+  /** Rotation, suspension and revocation take effect on every connection bound to the credential at once. */
+  setCredentialStatus(credentialId: string, status: CredentialStatus, at: string): void {
+    const c = this.credentials.get(credentialId);
+    if (!c) throw new ConnectionConfigError(`unknown credential ${credentialId}`);
+    this.credentials.set(credentialId, { ...c, status });
+    this.log(at, '-', `credential:${credentialId}`, `status:${status}`);
+  }
+
+  setPolicy(policy: PartnerPolicy): void {
+    const bad = policy.operationRules.filter((r) => !isIsoDate(r.effectiveDate));
+    if (bad.length)
+      throw new ConnectionConfigError(
+        `policy ${policy.policyVersion}: invalid effective date in ${bad.map((r) => r.ruleId).join(', ')}`,
+      );
+    this.policies.set(policy.partnerId, policy);
+  }
+
+  /**
+   * Registers a connection inside its profile's permission boundary and its credential's binding and scope.
+   * A credential already bound to another connection may be reused only if it declares partner-allowed sharing;
+   * the sharing is written to the audit.
+   */
+  addConnection(c: Connection, at = '1970-01-01T00:00:00.000Z'): void {
+    const fail = (why: string) => {
+      throw new ConnectionConfigError(`${c.connectionId}: ${why}`);
+    };
+    if (c.mode !== c.profile.mode) fail(`mode differs from profile ${c.profile.name}`);
+    if (c.profile.mode === 'MIGRATION_READ_ONLY') {
+      const writes = c.profile.allowedOperations.filter(isMutation);
+      if (writes.length) fail(`read-only profile ${c.profile.name} lists mutations ${writes.join(', ')}`);
+    }
+    const outside = c.authorizedOperations.filter((k) => !c.profile.allowedOperations.includes(k));
+    if (outside.length) fail(`${outside.join(', ')} outside profile ${c.profile.name}`);
+
+    const cred = this.credentials.get(c.credentialId);
+    if (!cred) return fail(`unknown credential ${c.credentialId}`);
+    if (cred.tenantId !== c.tenantId) fail(`credential ${cred.credentialId} belongs to another tenant`);
+    if (cred.partnerId !== c.partnerId) fail(`credential ${cred.credentialId} belongs to another partner`);
+    if (cred.environment !== c.environment)
+      fail(`credential ${cred.credentialId} is ${cred.environment}, connection is ${c.environment}`);
+    if (!isUsable(cred)) fail(`credential ${cred.credentialId} is ${cred.status}`);
+    const purposeOk =
+      cred.purpose === 'MULTI_PURPOSE' ||
+      (cred.purpose === 'MIGRATION_READONLY' && c.mode === 'MIGRATION_READ_ONLY') ||
+      (cred.purpose === 'LIVE_SUPPLIER' && c.mode === 'LIVE' && c.profile.role === 'SUPPLIER') ||
+      (cred.purpose === 'RESELLER' && c.profile.role === 'RESELLER');
+    if (!purposeOk) fail(`credential ${cred.credentialId} was issued for ${cred.purpose}`);
+    const needed = [...new Set(c.authorizedOperations.flatMap((k) => OPERATIONS[k].requires))];
+    const notInScope = needed.filter((x) => !cred.allowedCapabilities.includes(x));
+    if (notInScope.length) fail(`credential scope does not cover ${notInScope.join(', ')}`);
+
+    const sharers = [...this.connections.values()].filter(
+      (o) => o.credentialId === c.credentialId && o.connectionId !== c.connectionId,
+    );
+    if (sharers.length) {
+      if (!cred.sharing)
+        fail(`credential ${cred.credentialId} is bound to ${sharers[0]?.connectionId}; sharing not declared`);
+      this.log(
+        at,
+        c.connectionId,
+        `credential:${cred.credentialId}`,
+        `shared_with:${sharers.map((o) => o.connectionId).join('+')};evidence:${cred.sharing?.evidence};approved_by:${cred.sharing?.approvedBy}`,
+      );
+    }
+    if (c.mode === 'MIGRATION_READ_ONLY' && cred.allowedCapabilities.some((x) => MUTATING_CAPS.has(x)))
+      this.log(at, c.connectionId, `credential:${cred.credentialId}`, 'warning:scope_broader_than_read_only');
     this.connections.set(c.connectionId, c);
   }
 
@@ -150,8 +272,24 @@ export class IntegrationGateway {
       audit('rejected:no_adapter');
       return [{ outcome: 'rejected', reason: 'no_adapter_for_partner' }];
     }
+    const cred = this.credentials.get(conn.credentialId);
+    if (!cred || !isUsable(cred)) {
+      audit('rejected:credential_inactive');
+      return [{ outcome: 'rejected', reason: 'credential_inactive' }];
+    }
+    const caps = adapter.capabilities;
+    const channelOk =
+      conn.channel === 'webhook'
+        ? caps.WEBHOOKS === 'SUPPORTED' || caps.BOOKING_PUSH === 'SUPPORTED'
+        : caps.POLLING === 'SUPPORTED' ||
+          caps.BOOKING_PULL === 'SUPPORTED' ||
+          caps.ORDER_LIST === 'SUPPORTED';
+    if (!channelOk) {
+      audit('rejected:channel_not_supported');
+      return [{ outcome: 'rejected', reason: 'channel_not_supported' }];
+    }
     // Signature and replay window are checked on the raw body before anything is stored.
-    const verified = adapter.verify(input.headers, input.body, this.secrets(conn.secretRef), input.now);
+    const verified = adapter.verify(input.headers, input.body, this.secrets(cred.secretReference), input.now);
     if (!verified.ok) {
       audit(`rejected:${verified.reason}`);
       return [{ outcome: 'rejected', reason: verified.reason }];
@@ -266,48 +404,97 @@ export class IntegrationGateway {
     };
   }
 
-  /** Outbound writes: never on migration connections; on live connections only for kinds the owner authorized. */
+  /**
+   * Every call to a partner. Order of checks: credential usable → read-only (by effect, never by HTTP method) →
+   * profile → owner authorization → partner capability (no emulation; UNKNOWN is not available) → credential
+   * scope → partner policy → adapter. Requests are built and recorded, never sent from here.
+   */
   outbound(
     connectionId: string,
     change: OutboundChange,
     now: string,
   ):
     | { readonly ok: true; readonly request: unknown; readonly replayed: boolean }
-    | {
-        readonly ok: false;
-        readonly reason:
-          | 'unknown_connection'
-          | 'read_only_connection'
-          | 'outside_profile'
-          | 'not_authorized'
-          | 'not_supported';
-      } {
+    | { readonly ok: false; readonly reason: OutboundBlock; readonly detail?: string } {
     const conn = this.connections.get(connectionId);
-    const audit = (result: string) =>
-      this.audit.push({ at: now, connectionId, action: `outbound:${change.kind}`, result });
+    const block = (reason: OutboundBlock, detail?: string) => {
+      this.log(
+        now,
+        connectionId,
+        `outbound:${change.kind}`,
+        `blocked:${reason}${detail ? `:${detail}` : ''}`,
+      );
+      return detail ? { ok: false as const, reason, detail } : { ok: false as const, reason };
+    };
     if (!conn) return { ok: false, reason: 'unknown_connection' };
-    if (conn.mode === 'MIGRATION_READ_ONLY') {
-      audit('blocked:read_only_connection');
-      return { ok: false, reason: 'read_only_connection' };
+    const cred = this.credentials.get(conn.credentialId);
+    if (!cred || !isUsable(cred)) return block('credential_inactive');
+    const op = OPERATIONS[change.kind];
+    if (conn.mode === 'MIGRATION_READ_ONLY' && op.effect === 'MUTATION') return block('read_only_connection');
+    if (!conn.profile.allowedOperations.includes(change.kind)) return block('outside_profile');
+    if (!conn.authorizedOperations.includes(change.kind)) return block('not_authorized');
+    const caps = this.capabilitiesOf(conn.partnerId);
+    for (const c of op.requires) {
+      if (caps[c] === 'UNSUPPORTED') return block('capability_unsupported', c);
+      if (caps[c] !== 'SUPPORTED') return block('capability_unknown', c);
     }
-    if (!conn.profile.allowedOutbound.includes(change.kind)) {
-      audit('blocked:outside_profile');
-      return { ok: false, reason: 'outside_profile' };
-    }
-    if (!conn.authorizedLiveWrites.includes(change.kind)) {
-      audit('blocked:not_authorized');
-      return { ok: false, reason: 'not_authorized' };
-    }
+    const outOfScope = op.requires.filter((c) => !cred.allowedCapabilities.includes(c));
+    if (outOfScope.length) return block('credential_scope', outOfScope.join(','));
+    const decision = evaluatePolicy(
+      this.policies.get(conn.partnerId),
+      change.kind,
+      change.attestedRuleIds ?? [],
+      now,
+    );
+    if (!decision.allowed) return block(decision.reason, decision.ruleId);
     const adapter = this.distribution[conn.partnerId];
-    if (!adapter) return { ok: false, reason: 'not_supported' };
+    if (!adapter) return block('not_supported');
     const idemKey = [conn.tenantId, conn.partnerId, conn.connectionId, change.idempotencyKey].join(SEP);
     const previous = this.outboundByKey.get(idemKey);
-    if (previous !== undefined) return { ok: true, request: previous, replayed: true };
+    if (previous !== undefined) {
+      this.log(now, connectionId, `outbound:${change.kind}`, 'replayed');
+      return { ok: true, request: previous, replayed: true };
+    }
     const request = adapter.toPartnerRequest(change);
     this.outboundByKey.set(idemKey, request);
     this.recordedRequests.push({ connectionId, request });
-    audit('recorded');
+    this.log(
+      now,
+      connectionId,
+      `outbound:${change.kind}`,
+      `recorded${decision.ruleId ? `:policy:${decision.ruleId}` : ''}`,
+    );
     return { ok: true, request, replayed: false };
+  }
+
+  /** Strategies the connection can use (J.6) and the safe one, if any. */
+  reconciliationFor(connectionId: string) {
+    const conn = this.connections.get(connectionId);
+    if (!conn) throw new ConnectionConfigError(`unknown connection ${connectionId}`);
+    return selectReconciliation(this.capabilitiesOf(conn.partnerId), conn.offlineReconciliation ?? []);
+  }
+
+  /**
+   * Automated part of production readiness; the owner's gates G1–G9 remain separate. A connection is not ready
+   * while its payload shape is hypothetical, it runs on a sandbox credential, any authorized operation needs a
+   * capability that is not SUPPORTED, its credential is unusable, or no SAFE reconciliation strategy exists.
+   */
+  productionReadiness(connectionId: string): ProductionReadiness {
+    const conn = this.connections.get(connectionId);
+    if (!conn) throw new ConnectionConfigError(`unknown connection ${connectionId}`);
+    const blockers: string[] = [];
+    if (this.inbound[conn.partnerId]?.payloadShape !== 'DOCUMENTED')
+      blockers.push('payload_shape_not_documented');
+    if (conn.environment !== 'PRODUCTION') blockers.push('sandbox_environment');
+    const cred = this.credentials.get(conn.credentialId);
+    if (!cred || !isUsable(cred)) blockers.push('credential_inactive');
+    const caps = this.capabilitiesOf(conn.partnerId);
+    for (const k of conn.authorizedOperations)
+      for (const c of OPERATIONS[k].requires)
+        if (caps[c] !== 'SUPPORTED') blockers.push(`capability_${caps[c].toLowerCase()}:${k}:${c}`);
+    const { safe } = this.reconciliationFor(connectionId);
+    if (!safe) blockers.push('no_safe_reconciliation');
+    return { ready: blockers.length === 0, blockers, reconciliation: safe };
   }
 
   /**
@@ -325,8 +512,7 @@ export class IntegrationGateway {
   ): Promise<SendResult> {
     const built = this.outbound(connectionId, change, now);
     if (!built.ok) return { outcome: 'blocked', attempts: 0, reason: built.reason };
-    const audit = (result: string) =>
-      this.audit.push({ at: now, connectionId, action: `send:${change.kind}`, result });
+    const audit = (result: string) => this.log(now, connectionId, `send:${change.kind}`, result);
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       let res: TransportResponse;
       try {
@@ -354,13 +540,19 @@ export class IntegrationGateway {
     return { outcome: 'gave_up', attempts: maxAttempts };
   }
 
-  /** Compares the partner's order list (read-only retrieval) with what the gateway holds for that connection. */
+  /**
+   * Compares the partner's records (retrieved read-only by the given strategy) with what the gateway holds for
+   * that tenant and partner. The strategy must be one the partner's capabilities make available.
+   */
   reconcileWithPartner(
     connectionId: string,
+    strategy: ReconciliationStrategy,
     partnerOrders: readonly PartnerOrder[],
   ): ConnectorReconciliation {
     const conn = this.connections.get(connectionId);
     if (!conn) throw new ConnectionConfigError(`unknown connection ${connectionId}`);
+    if (!this.reconciliationFor(connectionId).available.includes(strategy))
+      throw new ConnectionConfigError(`${connectionId}: reconciliation strategy ${strategy} not available`);
     const ours = new Map(
       [...this.bookings.values()]
         .filter((b) => b.tenantId === conn.tenantId && b.partnerId === conn.partnerId)
@@ -383,6 +575,7 @@ export class IntegrationGateway {
         amountMismatch.push(id);
     }
     return {
+      strategy,
       missingInTravelOs,
       missingAtPartner,
       statusMismatch,
