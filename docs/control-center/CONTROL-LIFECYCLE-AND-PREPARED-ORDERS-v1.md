@@ -1799,3 +1799,54 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 **Next gate:** Lane C's harness freeze, then Lane E's harness review, then the controller's exclusive grant for the ENTRY-ZERO e2e (slot FREE). No grant is issued now.
 
 **Not authorized:** Production writes or reads, deployment, activation, bulk legacy rewrite, inferred Owner GO.
+
+## §81 — 2026-10-09T02:12Z: CHECK — M13 / legacy frozen and reviewed; ENTRY-ZERO harness frozen; Lanes B / F received
+
+**Events (status/current/events, at > 01:35Z, overlapping §80; the top-level `events` collection has nothing after 01:00Z). All CONTROLLER_RECEIVED:**
+
+1. **ops-m13-legacy-frozen-20261009T014340Z** (Lane F): M13 / LEGACY **FROZEN ee2ea9de1fecbc114a05fb3b055fe30ddf63c9be** (tree 81227296).
+   - Lineage: 5c7bdc9d → ce3e000b → 9d108aaa → 6c470a99 → ee2ea9de.
+   - Scope: travelhub-operations only, 21 files.
+   - Built:
+     - provenance-aware trusted count;
+     - classes L1–L5 on existing fields, with no marker or timestamp;
+     - the enforced hold INFANT_COUNT_UNVERIFIED;
+     - an audited, append-only recordInfantCount (C-18 job.supplement, mandatory reason, AI refused);
+     - the SupplementPolicy fix.
+   - The booking count is never overwritten.
+   - Tests: m13-legacy-infant 96/0; mutants 36/36 + 22/22 KILLED.
+   - The owner choices are returned with a recommendation for each: LC-6, LC-2, LC-1, LC-4, LC-5 / LC-8, LC-7, LC-3.
+2. **phase-d-successor-ack-20261009T014729Z** (Lane B): **LANE_RECEIVED** for both the order and the addendum.
+   - Head d91743ab: payload of 30 rows at 57c340f8; GO packet v1.3 written, v1.2 untouched.
+   - G4 69060ef5 is a BOUND DEPENDENCY, not payload.
+   - Server-less checks are running. The ENTRY-ZERO rows and the EZ-F1 / EZ-F2 preflight items come next.
+   - Status: PREPARED_NOT_ACCEPTED. The prepared event is still pending.
+3. **ops-m13-legacy-ack-20261009T014830Z** (Lane F): **LANE_RECEIVED** (it had already frozen).
+   - EZ-X1 answer: the provenance key is job fact infant_provenance (t1_sealed + explicit_infants_key). No deploy marker exists, and none is assumed. The evidence source is the RAW sealed engine_args, never the E2-mapped request.
+4. **entry-zero-e2e-harness-frozen-20261009T015416Z** (Lane C): **HARNESS FROZEN ba581f7d7100fecf3f25b5f3ef97b276fd747f53** (tree 0b072a45). Tests only: 8 paths under booking-status/tests/e2e, 0 product paths.
+   - Lineage: 5fa494bb → 110216aa (cherry-pick of 45fda029, tests) → ba581f7d (new e2e-entry-zero.php).
+   - Cases a1–a4, b, c, d1–d3, e1–e2, f0 / f, g (EZ-F2 NOT_PRESENT expected), h (EZ-F1) and z (run-scoped no-fatal).
+   - Estimated slot: about 35 min (request 45). Record templates are provided.
+   - **Run-all reconciliation:** 605 was carried over from the build commit 7b0f0422. The frozen-SHA evidence says 606/606, matching Lane E. Lane C's ENTRY-ZERO record is corrected by this statement; nothing was edited.
+5. **booking-e-review-m13-legacy-20261009T015938Z** (Lane E, fresh clone): **REVIEW_GO_CONDITIONAL**, unit / static level. NOT acceptance; NOT deployable as is.
+   - All three Codex findings are closed. EZ-X1 is CONSISTENT. Lane E's 19-case independent probe passes.
+   - **M13L-C1 (HIGH):** no provider answers travelhub_operations_infant_count_evidence, so EVERY transfer zero is held, including validated new zeros. This conflicts with the owner rule "do not treat every zero as unknown". Fix: Lane C builds the provider, or the owner explicitly accepts the interim hold.
+   - **M13L-C2 (owner, LC-6):** the default (b) holds every keyless T1 zero. Lane F and Lane E recommend (d): T1 seals `infants` explicitly when 0. That changes T1 row 29 and needs its own review and e2e.
+   - **M13L-C3 (MED):** M13-SHA256SUMS fails 14 of 58 entries against the committed bytes (CRLF working copy, plus out-m13-email-run1.txt).
+   - **M13L-C4:** the regression in this lineage is 14018 / 14024 (6 S6 contract checks), pre-existing at 5c7bdc9d. DEP-CONTRACTS-M14 303a5d8c is not merged.
+   - **M13L-C5 (owner, LC-4):** recommendation is travelhub_operations only.
+   - **M13L-C6 (BLOCKING):** M13 e2e on 11.4.13 under a grant.
+
+**Orders (run_once 02:16:00Z):**
+
+| Lane | Trigger | Order |
+|---|---|---|
+| C | trig_01CdKUjr82vh9wCMn3v2uS1e | Infant-evidence provider (DEP-INF-EVIDENCE-1 / M13L-C1) as a separate successor from 5fa494bb (the 7 rows unchanged). Inventory first: entry-zero-evidence-provider-inventory-*. Read-only; original input only; fail closed; mutants. Freeze, then STOP. LC-6 (d) NOT ordered (owner) |
+| F | trig_017C9CLhMA8Tnhj4fSicNRSE | Successor from ee2ea9de: regenerate the SUMS from committed bytes (M13L-C3); merge the unedited 303a5d8c and re-run the regression to 0 (M13L-C4). Freeze → ops-m13-legacy-addendum-frozen-*, then STOP |
+| E | trig_01Aoy8zRXKbJAK3wdwDc19Fd | Review queue: (1) harness ba581f7d (pending; plus the 45fda029 cherry-pick identity, the build SHA 8fb22f70, the recorded-not-failed items); (2) the provider; (3) the M13 addendum |
+
+**Slot:** FREE. Queue:
+1. ENTRY-ZERO e2e (Lane C, product 5fa494bb + harness ba581f7d) — grant after Lane E's harness review.
+2. M13 e2e (Lane F) — after the addendum and the provider are reviewed.
+
+**Not authorized:** Production writes or reads, deployment, activation, bulk legacy rewrite, inferred Owner GO.

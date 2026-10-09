@@ -149,3 +149,9 @@ All three runtimes were confirmed idle, and only their processes were stopped. E
 **Release record, 2026-10-09T00:51:00Z.** Lane V released the slot within its window, with lane execution records (lane record D:/g4s2-ev/eg4c2-lane-record.txt, sha256 7cdb3d65). The slot is FREE. No queued request (Lane F M13 waits on owner decisions).
 
 **Slot state, 2026-10-09T01:45:00Z.** The slot is FREE. Expected next request: the ENTRY-ZERO e2e (Lane C, 5fa494bb, EZ-R1 BLOCKING). The grant is issued ONLY after Lane C freezes a test-only harness (trig_01T49YJ37w5RHifxAWKe5YpC) and Lane E reviews it. No grant is open now. The old queue rows #1 / #2 (M13-CAP-INF, M04 / M13) remain dependent on Lane F's M13 successor.
+
+**Queue refresh, 2026-10-09T02:12:00Z.** Slot FREE.
+1. **Lane C — ENTRY-ZERO e2e.** Product 5fa494bb, harness ba581f7d. Estimate about 35 min (request 45), MariaDB 11.4.13. Ready only after Lane E's harness review is posted. No grant yet.
+2. **Lane F — M13 e2e (M13L-C6).** On the M13 addendum successor, once it and the Lane C evidence provider have been reviewed by Lane E. No request yet.
+
+The rows dated 2026-10-08 are superseded by this list.
