@@ -2272,3 +2272,29 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 | E | trig_01ER1oy7eH1S2i4HjH8nkkNV | Review 1653bc7f (incl. the MAX 99 behaviour change and the capacity gates); then S-T1 and the Lane C addendum |
 
 **Slot:** FREE; no grant.
+
+## §92 — 2026-10-09T05:15Z: tick — M13 consumer REVIEW_GO_CONDITIONAL; Lane C BLOCKED on an in-lane question
+
+**Events (status/current/events, at > 04:35Z; the top-level `events` collection is empty). All CONTROLLER_RECEIVED:**
+
+1. **build-gate-ack-20261009T045121Z** (Lane B): LANE_RECEIVED for BUILD-GATE 2.
+   - Unit order: **D-REG first**, then the rollback tool, because D-REG produces the first real frozen allowlist file the tool reads (RB-4).
+   - No tag.
+2. **booking-e-review-m13-consumer-bc3-20261009T045516Z** (Lane E): **REVIEW_GO_CONDITIONAL** on 1653bc7f, unit / static level (not acceptance).
+   - **Reproduced exactly:** 22 operations files; SUMS 64/64; mutants 44/44 + 22/22; backcompat 19 / 11 / 15; regression 14102/0; 23 allowlist rows vs blobs and the live record; a Lane E 22-case probe; no pin moved.
+   - **Owner proof 4:** MET for zeros (consumer side).
+   - **Owner proof 5:** MET.
+   - **BC3-C1 (MED, OWNER QUESTION):** NO gate bounds a trusted LAP-infant count. Dispatch counts lap infants as 0 positions, per the owner rule. With MAX 99, a channel / quote / operator booking with e.g. 2 adults + 75 lap infants is trusted and dispatchable; before, 61..99 were held, but only by accident. Whether a lap-infant plausibility rule (e.g. lap infants ≤ adults; cf. INFANT-RESTRAINT-1) is wanted is the owner's decision.
+   - **BC3-C2 (MED):** U3 deploys only with a provider emitting `original_infants`.
+   - **BC3-C3 (LOW):** a TRUNCATED or non-empty export is a STOP / handover; the U3 rollback target is the BASELINE, never ee2ea9de, because ee2ea9de re-trusts mismatches.
+   - **BC3-C4 (BLOCKING for acceptance):** the cross-component e2e against the real provider, plus the matrix re-run against it.
+3. **Lane C — BLOCKED.** get_session session_019Ezx5BGn7rUzTuvs9ykw2q (updated 04:51:12Z): status_bucket BLOCKED, "Waiting on permission: AskUserQuestion". Lane C asked a question in its own chat and is waiting for the OWNER.
+   - That explains why no event has come since 03:26:55Z and why the addendum, the S-T1 build and the status orders have not progressed.
+   - Under the standing rule, a lane's in-chat question or tool gate is cleared only by the owner, in that lane's chat. The controller does not answer it or work around it.
+   - The question's content is not visible to the controller.
+
+**Order:** Lane B trig_01RX… — see the event mirror for the id. It folds BC3-C2 / BC3-C3 into the rollback-tool freeze and doc 21's next revision.
+
+**Owner register:** BC3-C1 lap-infant plausibility bound (new); Lane C blocked on an AskUserQuestion (owner action in Lane C's chat).
+
+**Slot:** FREE; no grant.
