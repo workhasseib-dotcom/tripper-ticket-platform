@@ -2099,3 +2099,26 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 **Order:** Lane E trig_01YRGBonPPd6XPmaWdNmZJqi (03:33Z): review design v2, then packet v1, then the C / B sections when posted.
 
 **Slot:** FREE; no grant; nothing built or frozen.
+
+## §88 — 2026-10-09T03:38Z: owner direction — local boundary successors (A1 / A2 / A3 approved)
+
+**Record:** OWNER-DIRECTION-LOCAL-BOUNDARY-SUCCESSORS-v1.md (verbatim). DECISIONS row OWNER-LOCAL-BOUNDARY-SUCCESSORS. Packet **v1.1**: BOUNDARY-INTEGRATION-PACKET-v1.1.md.
+
+**Received since §87:**
+- lane-c-timestamp-correction-20261009T032648Z: four hand-stamped events, 3–12 min late; originals kept.
+- packet-section-entry-zero-provider-20261009T032655Z: doc 6c8881ee; spec only; unfrozen work f796f8ad kept, not a target.
+- Lane B: nothing since 02:44Z, although trig_01CLrhBp39cBpXMRA7xavgM3 fired 03:01:59Z SUCCEEDED. LANE_RECEIVED is not proven.
+
+**Orders (run_once 03:36Z). All spec only; NO builds until the per-unit BUILD-GATE order:**
+
+| Lane | Trigger | Order |
+|---|---|---|
+| C | trig_018iBcVFEhwojVeM9UnyeoPc | Addendum: A2 server-only flag provenance (every client path, file:line, strip / namespace); P4 equality location + ≥ 1 mismatch policy as an open item; Lane E's open items; successor plan (S-T1 from 57c340f8; U2 / U2p from 5fa494bb) with mutants and backward-compatibility tests |
+| B | trig_01VS5SiLnFrMGdP9tqFyte1y | Acknowledgement now. Release section doc 21 v2 (U1' / U2' / U2p / U3 / D-REG; DOC21-1..6). **A4 D-REG engineering proposal with a PROPOSED unique contracts version.** Rollback-tool spec + backward-compatibility tests per unit |
+| F | trig_018EApCMt7cTBgFTABMW8pK6 | **A5** bounded re-projection procedure + evidence (bookings checksum unchanged; bound; dry-run on the clone; owner GO needed to run). **A6** exact permissions diff today vs LC-4; whether OQ-9 extends (it is not assumed); OQ-12 |
+| V | trig_01VvezURM91FABY7rJbQvLEp | thc_ts_add design v3: alternative explanations per H1 outcome; possible writes of one anonymous Production request; claims WITHOUT "conclusive"; additional read-only checks. A7 NOT authorized |
+| E | trig_01JKYrBrQFnpiuhT1Ap99HT3 | BUILD GATE: review the Lane C section (+ addendum) and the Lane B section / D-REG / rollback spec against C-01..C-20 and owner proofs 1–8, giving a per-unit READY_TO_BUILD / NOT_READY verdict. Then review design v3, then packet v1.1 |
+
+**Correction:** packet v1 §6 "minimum for the claim" wording is WITHDRAWN (v1.1 §6).
+
+**Slot:** FREE; no grant. Nothing built or frozen.
