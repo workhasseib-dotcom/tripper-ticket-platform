@@ -241,3 +241,8 @@ The first item to pass review gets the exclusive grant; the other waits for its 
 - **In-run:** abort if D: < 1 GiB at PREFLIGHT. The 5 records are required.
 - **After:** release, then freeze the evidence, then independent review. **No deletion.**
 - **Forecast (not a precheck):** after this run (~386 MB), D: ≈ 1.28 GB remains. The D-REG rerun's own SPACE_PRECHECK will apply the same rule to its estimate (≤ 0.7 GB per Lane B) and may FAIL. That would need an owner decision; no deletion is authorized.
+
+**Run record, 2026-10-09T18:06:58Z.** Grant trig_01JYdtEs3CBiHumjicYqsapq is RUNNING (t1-st1-e2e-start-20261009T180658Z).
+- The in-run PREFLIGHT PASSED. D: free was 7,025,602,560 bytes, up from 1,664,307,200 at 17:52:24Z: an UNEXPLAINED external change, and not by Lane C. The owner is asked to confirm its source.
+- **Hold until 18:56:58Z.**
+- The Lane C remote session has been disconnected since 18:09:30Z. Records and release are pending.

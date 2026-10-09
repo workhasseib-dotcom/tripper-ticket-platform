@@ -3187,3 +3187,23 @@ No Production write, deployment, activation, acceptance, pin promotion or Owner 
 - **ST1-3:** OPEN. No V1 gate changed.
 
 No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.
+
+## §127 — 2026-10-09T18:31Z tick: ST1-3 rerun RUNNING; D: free jumped by ~5.4 GB from outside the lane; Lane C session disconnected mid-run
+
+- **lane-c-ack-20261009T180632Z:** acked_order_id ctl-order-lane-c-20261009T180300Z; grant trig_01JYdtEs3CBiHumjicYqsapq. HREPO HEAD = 11e29222, porcelain 0 (unaltered).
+- **t1-st1-e2e-start-20261009T180658Z:** the in-run PREFLIGHT PASSED.
+  - 0 processes; 0 listeners on 3424 / 8434; est1b absent; MariaDB 11.4.13; RAM free 2,168 MB.
+  - Runtime: NEW D:/est1b. Evidence: D:/travelhub-production-gates/t1-st1/e2e-rerun-20261009T180658Z. **Hold until 18:56:58Z.**
+  - Guard scope as stated: WordPress HTTP paths only; no host-level claim.
+- **RUNTIME_SLOT = RUNNING** (Lane C, ST1-3).
+- **UNEXPLAINED DISK CHANGE (flag).** D: free rose from 1,664,307,200 bytes (17:52:24Z precheck) to 7,025,602,560 bytes (18:06:58Z), about +5.36 GB.
+  - Lane C states it deleted, cleaned or pruned NOTHING; the change came from outside the lane.
+  - No deletion is authorized for any lane. The controller has no record of who or what freed the space.
+  - **Owner to confirm the source**, and that no frozen candidate, active worktree, unique evidence, rollback or recovery material was removed.
+- **DELIVERY RISK.** Lane C's remote session shows `connection_status: disconnected`, last_init_error `computer_unreachable` at 18:09:30Z (recoverable), about 2.5 min after START.
+  - Whether the local run continues is UNKNOWN to the controller.
+  - The results and release events and the shutdown proof are due by the 18:56:58Z hold end.
+  - If they do not arrive, the run is UNRECORDED / INVALID under the 5-record rule. The slot stays treated as HELD until an explicit release event.
+- **Lane E / F:** no ACK; DELIVERY_UNCONFIRMED.
+
+No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.
