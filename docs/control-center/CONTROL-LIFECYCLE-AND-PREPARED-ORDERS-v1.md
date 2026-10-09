@@ -2869,3 +2869,56 @@ The grant order follows readiness. Concurrency is 1.
 | F | IDLE | since 05:56Z |
 | V | IDLE | since 13:37Z; Codex review transported |
 | SEC-1 | BLOCKED | its summary says it awaits "GO W-SEC1-CONFIG-1" in the controller chat. W-SEC1-CONFIG-1 is on owner HOLD; the controller does not act or type a GO |
+
+## §117 — 2026-10-09T15:22Z: owner "check all good" — ST1-3 ran; U1', U2', U2p frozen; slot to Lane B; Lane E review queue
+
+**Events (at > 14:58Z; nothing after 15:13:21Z; top-level `events` has nothing new). CONTROLLER_RECEIVED (not accepted):**
+1. **u1p-frozen-20261009T150854Z** (Lane B): **U1' FROZEN 31fcbff0ab2f232203ae28cfff1a2d42458de206** (tree a40ce735). PREPARED_NOT_ACCEPTED.
+   - The session summary's "S-T1 frozen 31fcbff0" is wrong wording: 31fcbff0 is U1'. S-T1 stays 41591feb.
+   - Payload: exactly 1 row differs from 51f33b5c (TIV 4ebd9f6d → bd2533ad); 30-row allowlist 81473941 against the live record 4def31b7.
+   - Named consequential change: the probe successor (request equal apart from `infants` === 0).
+   - A first merge attempt pulled 427 product files and was reset before any commit (doc 23). Lane E is to confirm there is no residue.
+   - Serverless g2-unit 207/0, t1-probe-unit 118/0; regression 13967/13967. gitleaks: 1 known false positive. No pin moved.
+2. **t1-st1-e2e-results-20261009T151114Z** (Lane C), grant trig_01FWXmf7XXHsMoFu8HC9Q9wd, harness v2 1ff7bab0.
+   - **Run records:** START 14:34:49Z, per-step rc, OUTPUT-SHA256SUMS d9616042 (181 entries; 0 failures), STOP 15:10:34Z, release → **complete**.
+   - Upgrade to 41591feb: 1495 files, 0 mismatches. Runtime pins TIV bd2533ad / T1 c58606b1 / T1Decision ab86d123.
+   - **Product proofs PASS:** ST1-a1..a3 and a1t..a3t (explicit 0 / lap 2 / seated 1 sealed; engine total == sealed total; preview == final); ST1-b1 / b2; ST1-c x6; ST1-d2 x5; ST1-f1 / f2; t1-cap-inf 19/19.
+   - **RESULT fails=3, RUNNER_EXIT=1.** Writer's classification, NOT accepted:
+     - **HD-1:** stale TIV pin 4ebd9f6d in e2e-107 PI-5 / PI-6 and e2e-g1 G1-PI;
+     - **HD-2:** `?? 'x'` turns a real null into 'x' in ST1-d1 x5; the product answer was FORM_ERROR / request [] / status null;
+     - **F-1:** WordPress core attempted api.wordpress.org 6x at web start (14:41:30Z), all BLOCKED by the guard. The init-db + build window ran unguarded.
+   - Nothing was patched or re-run in the slot. **ST1-3 is NOT closed** until Lane E classifies these.
+3. **t1-st1-e2e-slot-released-20261009T151123Z** (Lane C): released. 0 php / mysqld / mariadbd, 0 listeners on 3424 / 8434. The extension was not used.
+   - Residue kept (no deletion): D:/est1 (344 MB) and the evidence dir.
+4. **s-tb-frozen-20261009T151321Z** (Lane C): **U2' = S2 + S-TB FROZEN 231eab0b4dfd8ee08ade720301ef0ba8df5c4c5c** (tree 9995ace2).
+   - Ranges: S-T1 merge dd0c6ab5 (10 files, disjoint), S2 ba0f1da0, S-TB 231eab0b; 29 files +1451 / -35.
+   - unit-entry-zero-s2 54/54, unit-stb 20/20. Freeze record 05fd11d8.
+5. **u2-u2p-frozen-20261009T151321Z** (Lane C): **U2p FROZEN 6c021d4f8d438746cbdeadbb6f2faa98e79c759e** (tree 1fbd7507). 1 commit, 9 files.
+   - unit-infant-provider 59/59 incl. a 40-shape matrix through the frozen M13 1653bc7f (0 mismatches); provider-mutants 20/20; regression 14175/14175. Freeze record e9c4f958.
+   - **OI-P4:** a count ≥1 that differs from the original gives a whole null (3.9). The policy stays OPEN.
+
+**Sessions (get_session, 15:20Z):** B, C and E are IDLE. F and V are idle. SEC-1 is BLOCKED on the owner-held W-SEC1-CONFIG-1 (no controller action).
+
+**Dispatched (each read the events first; none repeats completed work):**
+- **Lane B — exclusive slot GRANT trig_01EXfxvMGpSYiVUhWg4wmSHz** (fires 15:24Z). D-REG D-3 + rollback C1-C8 v2: tool c3911e31, harness e766ff7f, D-REG c23d25ce.
+  - 90 min from PREFLIGHT; localhost only; the 5 run records are required.
+  - D: free is checked at preflight; there is NO deletion to make room.
+  - V2-1: install the same runtime-only loopback guard, byte-identical to Lane C's at 1ff7bab0, only if no frozen file changes; otherwise record "no outbound proof". Unguarded windows are recorded.
+  - It resolves no owner question (DREG-RB-1 OPEN).
+- **Lane E — review queue trig_01MeLLRcCcpphBXHp6PHaXye** (15:24Z), in order:
+  1. the ST1-3 run (HD-1 / HD-2 / F-1 classification; closes or needs a rerun);
+  2. U1' 31fcbff0;
+  3. U2' 231eab0b;
+  4. U2p 6c021d4f, including a factual OI-P4 note on whether (b) / (c) fit the frozen provider shape.
+  
+  No server; one event per review.
+- **Lane C — trig_01GSWrsmt6WQ3FCyXpmXdDH9** (15:24Z): PREPARE, not freeze, a test-only ST1-3 harness successor for HD-1 / HD-2, plus a written F-1 proposal. No server. Freezing and any rerun wait for Lane E's classification and a new grant.
+
+**Codex:** handoff `CODEX-HANDOFF-U1P-U2-U2P.md` published for the owner (U1', U2', U2p).
+
+**Owner decisions:**
+- **OI-P4** is the only open policy item that affects the U3 consumer build.
+- DREG-RB-1, BC3-C1, A6 / LC-4 and A5 are deployment-only (brief v1).
+- Nothing blocks local work.
+
+No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.

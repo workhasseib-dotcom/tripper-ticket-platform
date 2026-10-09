@@ -189,3 +189,18 @@ The first item to pass review gets the exclusive grant; the other waits for its 
 **Extension record, 2026-10-09T15:08:00Z.** Lane C's grant trig_01FWXmf7XXHsMoFu8HC9Q9wd is EXTENDED to 15:45Z (request slot-extension-request-t1-st1-e2e-20261009T145528Z, posted before the 15:15Z hold end). Reason: slower machine — build 6 min, upgrade 12 min. Approval trig_015TVmP16sph6AnhFRASjGUa.
 - **Progress reported:** init-db / build / seed / legacy e2e / pre / upgrade all rc 0 (1495 runtime files checked, 0 mismatches). The 10 e2e suites remain.
 - **Next:** Lane B. Lane E booking-e-review-rollback-hc1-dreg-harness-v2-20261009T150354Z = **GO** (HC-1 CLOSED for the update-check path only). The grant follows Lane C's release plus a D: free-space check (2.5 GB at 14:34Z).
+
+**Release record, 2026-10-09T15:11:23Z.** Lane C RELEASED grant trig_01FWXmf7XXHsMoFu8HC9Q9wd (t1-st1-e2e-slot-released-20261009T151123Z).
+- STOP 15:10:34Z, inside the original 15:15Z hold; the 15:45Z extension was not used.
+- Afterwards: 0 php / mysqld / mariadbd processes; 0 listeners on 3424 / 8434.
+- Run records complete: START, per-step rc, SUMS d9616042 (181 entries), STOP, release.
+- Residue kept: D:/est1 and the evidence dir.
+
+**Grant record, 2026-10-09T15:22:31Z.** Exclusive slot GRANTED to **Lane B**: grant **trig_01EXfxvMGpSYiVUhWg4wmSHz**, fires 15:24Z.
+- **Run:** D-REG D-3 + rollback C1-C8 v2 — tool c3911e31, harness e766ff7f, D-REG c23d25ce.
+- **Hold:** 90 min from PREFLIGHT.
+- **Basis:** Lane C's release above, plus Lane E booking-e-review-rollback-hc1-dreg-harness-v2-20261009T150354Z = GO.
+- **Required:** the 5 run records; D: free checked at preflight, with NO deletion to make room. V2-1 runtime-only guard if no frozen file changes, otherwise "no outbound proof" recorded.
+- **While Lane B holds the slot:** no other lane runs a server. Lane C's harness v3 is serverless prepare-only, and Lane E's reviews are static only.
+- **Next in queue:** none granted. A ST1-3 rerun (if Lane E requires one) queues behind this grant.
+- A local rehearsal resolves no owner question and authorizes nothing on Production.
