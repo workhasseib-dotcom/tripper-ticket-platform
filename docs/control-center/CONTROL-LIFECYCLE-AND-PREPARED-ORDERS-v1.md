@@ -1650,3 +1650,24 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 - **Order:** trig_018iPwcN9Ttr4QQ6NPwjKs3s (Lane E supplement, 00:08Z): review the g4-protected.php relaxation for narrowness, the log-segment self-test, and Lane V's input lookup. Main review order trig_011AwVwJxBZB6rzaTVR9tB5B stands.
 - **Next gate:** booking-e-review-g4-capinf4-harness-*. Only a pass leads to a new exclusive local grant to Lane V. No grant is open.
 - **Frozen list extended:** 17d56e93. **Tick re-armed:** 00:25Z.
+
+## §75 — 2026-10-09T00:20Z: Lane E passes the G4 harness successor; exclusive grant to Lane V
+
+- **booking-e-review-g4-capinf4-harness-20261009T001200Z** (Lane E; EVENT_POSTED + cross-session message → CONTROLLER_RECEIVED): **REVIEW_GO_CONDITIONAL**, fit for a NEW exclusive local grant. G4-C1 stays OPEN.
+  - Fresh clone at 17d56e93 (tree == freeze); SUMS 29/29; gitleaks clean.
+  - b3409e4a..17d56e93 = 18 test files; outside */tests/* the tree equals 69060ef5.
+  - All 48 items mapped (42 by the 45fda029 files, 2 by C3 / C4c, 4 by log scoping); nothing loosened.
+  - g4-protected.php relaxation verified NARROW: 7 probes FAIL as designed; ~1 is correct for the single-parent 45fda029.
+  - Log-segment self-test confirmed, plus 3 Lane E mutants caught.
+  - Writer record v2 accepted. Undetermined / product items: NONE.
+  - **Conditions:**
+    - CAP4-C1 (MED, rerun review): scoping removed incidental whole-run fatal coverage, so the complete debug.log goes into OUTPUT-SHA256SUMS. Lane E scans the WHOLE log, and ANY fatal blocks closure until attributed.
+    - CAP4-C2 (LOW): T1_HARNESS unset or exactly 45fda029, recorded.
+    - CAP4-C3 (LOW): record that no log rotation occurred.
+    - CAP4-C4: full lane execution records in status/current/events; no misfiling; no reconstructed times.
+- **Grant (per OWNER-AUTHORIZATION-G4-C1-TEST-SUCCESSOR-v1):** trig_01BSsB6Ay9JRJMjuiWFpgfQf (Lane V, run_once 00:21Z), EXCLUSIVE, ≤ 75 min from preflight.
+  - Product 69060ef5 on 57c340f8 + harness 17d56e93; new runtime on MariaDB 11.4.13.
+  - Full chain: legacy → s0 → upgrade → s1 → 107 / g1 / a1 / region-s1 / a2 / r74 / a3 / seats / public / g4 / g4s2 / g4-c1 → s2.
+  - Records: start (preflight, grant id, SHAs, runtime, MariaDB, pins, T1_HARNESS), per-suite pass / total + exit code, C1–C10 preview / final side by side, OUTPUT-SHA256SUMS incl. debug.log, whole-log fatal count, no-rotation statement, web + DB stop as lane records, slot release.
+  - Window expiry → STOP and wait for renewal. No fixes inside the grant. A pass does not close G4-C1.
+- First attempt to create the grant was refused by the scheduler (run_once_at already past: 00:18Z requested at 00:19:4xZ). Recreated for 00:21Z. No other grant exists.

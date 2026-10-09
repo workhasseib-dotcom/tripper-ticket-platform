@@ -1,4 +1,4 @@
-# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-08T23:47:00Z
+# TEST-SERVER SLOT QUEUE (GLOBAL LOCAL CONCURRENCY = 1) — updated 2026-10-09T00:20:00Z
 
 - **Rule.** One local test-server runtime at a time, on the lane machine.
   - A grant is a controller trigger order. A release is a lane event.
@@ -8,7 +8,7 @@
 
 | Holder | Task | Granted | Release state |
 |---|---|---|---|
-| Lane V (grant CLOSED for running) | FAILED G4 e2e run at D:\eg4c1, preserved (owner correction ~22:58Z) | trig_01VSETsibQdGHxEFyvgufRxF fired 22:19:20Z; preflight / start record NOT received; Codex: 0 PHP / MariaDB / MySQL processes now | RELEASE UNRECORDED: execution record required (Lane V writer-record + Lane E transport, trig_013kDf12ZETJXsQ6DnyLmK8H / trig_01K4z95Qainp2Trgfi9W1Qao) |
+| Lane V | G4 full-chain rerun: product 69060ef5 on 57c340f8 + frozen harness 17d56e93, new runtime, MariaDB 11.4.13 | trig_01BSsB6Ay9JRJMjuiWFpgfQf, created 00:19:55Z, run_once 00:21:00Z (SCHEDULED); EXCLUSIVE; ≤ 75 min from preflight; basis: Lane E booking-e-review-g4-capinf4-harness-20261009T001200Z + OWNER-AUTHORIZATION-G4-C1-TEST-SUCCESSOR-v1 | NOT RELEASED |
 
 **Overrun note (RESOLVED at 11:58:33Z: result + release posted), 2026-10-08T11:26:06Z.** Lane B is past its 60–90 min estimate: about 108 min since the 09:40:00Z run_once.
 - **Evidence:** Lane B's session is RUNNING (updated 11:21:43Z). No ack, result or release event has been posted since the grant. LANE_RECEIVED is NOT VERIFIED.
@@ -143,3 +143,5 @@ All three runtimes were confirmed idle, and only their processes were stopped. E
 **Failed-run record, 2026-10-08T23:00:00Z.** The G4 e2e under trig_01VSETsibQdGHxEFyvgufRxF ran without its required start / results / release events. Owner correction: the run FAILED and is preserved; G4-C1 is OPEN. No new grant until Lane E has classified the failures and a separate test-only harness successor is frozen. A rerun needs a new explicit exclusive grant.
 
 **Queue note, 2026-10-08T23:47:00Z.** Owner-authorized G4-C1 local test-only successor (OWNER-AUTHORIZATION-G4-C1-TEST-SUCCESSOR-v1). Lane V builds and freezes it WITHOUT a server. A NEW exclusive grant to Lane V is issued ONLY after Lane E's review passes. That grant requires records of preflight, grant ID, product + harness SHAs, start, every suite result + exit code, shutdown and slot release. No grant is open now.
+
+**Grant record, 2026-10-09T00:20:00Z.** Granted to Lane V after Lane E's harness review REVIEW_GO_CONDITIONAL. The previous failed-run grant trig_01VSETsibQdGHxEFyvgufRxF stays historical; its release record is ABSENT. Current process checks show 0 servers (Codex, Lane E).
