@@ -2404,3 +2404,13 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 **Order (07:08Z):** Lane B trig_01GxMf9ZchT1ZHxXGoL4aLci — the correction: remove any "U2' live" refusal from the D-REG path and its tests; mark doc 22 §5b RESOLVED; then freeze, then Unit 2b.
 
 **Slot:** FREE; no grant.
+
+## §97 — 2026-10-09T07:31Z: tick — Lane B confirms the O9 correction needs no tool change; freeze pending
+
+**Events (status/current/events, at > 06:50Z; the top-level `events` collection is empty):**
+- **o9-correction-ack-20261009T072536Z** (Lane B): CONTROLLER_RECEIVED. LANE_RECEIVED for trig_01GxMf9ZchT1ZHxXGoL4aLci (fired 07:09:26Z; read 07:25:27Z, a 16-minute delay disclosed: final local test runs).
+  - The tool never added a D-REG refusal on U2'. D-REG refuses only while U3 markers are live; U2P / U2 refuse while U3 or D-REG is live.
+  - Doc 22 §5b is marked RESOLVED in a doc-only commit. O9 is otherwise unchanged. Next: the rollback-tool freeze.
+- **Lane C:** get_session at 07:31Z — still **BLOCKED** on AskUserQuestion (last update 04:51:12Z).
+
+**No new orders.** **Slot:** FREE; no grant.
