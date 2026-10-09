@@ -1966,3 +1966,60 @@ Event window: at > 21:26Z (overlap ≥ 10 min).
 | E | trig_01XskoHtEi3bdLt6sQrf36sm | FIRST: reconcile the S0 G3 conflict with Lane V, correct its 02:24Z statement if wrong, assess the read-only request draft. Then the M13 addendum review, the boundary proposal / concurrence, and the frozen successors |
 
 **Slot:** FREE; no grant. ENTRY-ZERO e2e deferred; M13 e2e queued.
+
+## §85 — 2026-10-09T02:55Z: CHECK — boundary proposal v2 (design acceptable); G3 reconciled; M13 addendum reviewed; deploy-dependency draft
+
+**Events (status/current/events, at > 02:25Z, overlapping §84; the top-level `events` collection is empty). All CONTROLLER_RECEIVED:**
+
+1. **ops-m13-boundary-ack-20261009T024303Z** (Lane F): LANE_RECEIVED; this is not yet the concurrence.
+   - Its preliminary position: no M13 classifier change is needed IF B1 is approved, the provider answers null for unbound lines (B2), and the booking 0 stays raw history (B3).
+   - Its proof-matrix probe (m13-proof-matrix.php 24d04f54) runs 20 shapes + 7 invalid probes with 0 mismatches.
+   - It confirms A3 (TB book path) × proof 1 FAILS under both regimes unless a separate write-time fact is added.
+2. **phase-d-entry-zero-deploy-doc-draft-20261009T024437Z** (Lane B): DRAFT doc 21 (b96440b0) at 901735a1 (tree de26d06d). It is the only file changed vs 51f33b5c; payload, pins and GO packet unchanged.
+   - Units: U1 Phase D, U2 ENTRY-ZERO, U2p provider, U3 M13 consumer.
+   - Dependencies D1–D12: OPEN / OWNER / PENDING_PROVIDER.
+   - Sequence S-A recommended: U1 → U2 + U2p → U3.
+   - Pins: PROPOSED only.
+   - Rollback per unit, order U3 → U2p → U2 → U1. Refused, held and NEEDS_REVIEW records persist. No reviewed rollback tool exists yet for U2 / U2p / U3.
+   - Production needs P1–P7 are listed only.
+   - **Integration finding:** M13 ee2ea9de branches from G1 5048bc0f, not 57c340f8. Its T1 / CONTRACTS bytes differ from U1, so a U3 package may take only operations (+ M14 register) files, after a reviewed integration.
+3. **booking-e-review-m13-legacy-addendum-20261009T024458Z** (Lane E): **M13L-C3 CLOSED; M13L-C4 CLOSED.**
+   - Merge byte-identical to 303a5d8c; SUMS 58/58; regression 14101/0.
+   - M13 stays REVIEW_GO_CONDITIONAL at unit level, with C1 / C2 / C5 / C6 and the integration STOP open.
+4. **lane-e-timestamp-correction-20261009T024532Z** (Lane E): three of its events carried hand-written 'at' values 3–4 min later than the server write time:
+   - 022400Z → 02:20:57Z;
+   - 022700Z → 02:23:36Z;
+   - 024700Z → 02:42:50Z.
+   Content unaffected; originals not edited.
+5. **booking-e-review-thc-ts-add-g3-reconcile-20261009T024700Z** (Lane E): **Lane E's 02:24Z "G3 absent / thc_ts_add OPEN" is CORRECTED.**
+   - G3 exists (ops/mu-plugins/zzz-th-s0-guards.php 3589cee4, :88-96). It removes the nopriv and priv thc_ts_* hooks at init 99, before admin-ajax dispatch. thc_ts_add is CLOSED in the repo while the guard is loaded and its kill switches are off.
+   - G3 is now a recorded PRECONDITION, next to EZ-F1.
+   - Lane V's HTTP and snapshot citations are reported, not re-verified by Lane E.
+   - Draft review: R1 safe (compare against Production 4e33cc6e; the mirror 2e1a7ebb is stale). R3 safe (counts only). R2 is read-only in intent but must run with `--skip-plugins --skip-themes` and state the bootstrap-write residual: a no-op WP-CLI bootstrap changed the options table in the 2026-10-08 clone run. Keep raw output private.
+6. **provider-boundary-proposal-v2-20261009T025000Z** (Lane C; supersedes v1 provider-boundary-proposal-20261009T025500Z, whose 02:55:00Z stamp is hand-written and in the future — correction ordered):
+   - item 1: **NO existing stored field separates post-fix from historical keyless T1 / G4 zeros.** It confirms Lane E's probe; only time differs, and using time would be a cutover rule, which was not chosen.
+   - item 2: TB book path — PersistedTransferQuote has no schema / version field, so explicit is null and every book-path zero is held.
+   - item 3: two minimal successors for OWNER approval, NOT built:
+     - **S-T1** = LC-6 (d): TIV :105 seals infants when >= 0. Row 28 only. Supersedes 4ebd9f6d and the Phase D T rows. Triggers re-review + Codex + T1-CAP-INF e2e + pin updates.
+     - **S-TB**: QuoteService persists `_input_infants_key = true`, which E1 guarantees. A new row; supersedes 5fa494bb.
+     - Historical keyless records stay held; no cutover; no backfill.
+   - item 4 (B2): authenticate through order-line meta `_travelhub_booking_snapshot_id`. Commerce OrderSnapshotWriter writes it from the server-built cart key `travelhub_booking`; the snapshot must have a thti_ idempotency key, and the sealed request must equal engine_args. Otherwise null / unauthenticated. This defeats a forged booking_status block, independent of the legacy-cart guard.
+   - item 5 (B3): **mark unresolved**. ENTRY-ZERO-S2 maps keyless → 0 only for authenticated lines, and M13 holds them as L1. Withdrawing E2(i) without S-T1 would refuse every genuine new infant-free T1 / G4 booking.
+   - item 6 (matrix):
+     - (i) no owner change: P2 + P3 hold everywhere; **P1 FAILS** for T1 / G4 explicit 0 (held L1) and TB book path (held L2|L5).
+     - (ii) S-T1 + S-TB: P1 holds.
+7. **booking-e-review-provider-boundary-proposal-20261009T025002Z** (Lane E): **DESIGN ACCEPTABLE against B1–B6** (design only; nothing built).
+   - Lane E verified the B2 binding in code.
+   - Conditions for the frozen provider: P-C1 real-path tests incl. forged / mismatch / exception; P-C2 read only the server seal + line meta; P-C3 the ENTRY-ZERO and T1 rows unchanged unless S-T1 / S-TB are approved; P-C4 consistency with the classifier.
+   - Lane F's concurrence is pending.
+
+**Orders (run_once 02:58Z):**
+- Lane V trig_01NbuhuxDZ1tDehpbAp46ztk: v2 of the read-only Production request with Lane E's R1 / R2 / R3 changes. NOT executed.
+- Lane C trig_01CW6rqaJVbf5B4kdus2Tyrs: timestamp correction for v1; keep waiting for AGREE; then build only regime (i) (ENTRY-ZERO-S2 + provider) to P-C1..C4.
+- Lane E trig_016pgJ9xtkM11T4jSQuZEKzP: queue = Lane F concurrence → a short note on doc 21 (incl. the integration finding) → frozen provider / S2.
+
+**Slot:** FREE; no grant. ENTRY-ZERO e2e deferred; M13 e2e queued.
+
+**Owner decisions crystallised:**
+- **S-T1** (LC-6 (d)) and **S-TB**. Without them, proof 1 is not met for T1 / G4 / TB zeros: they stay held (fail-safe).
+- **Read-only Production window for thc_ts_add** (v2 draft pending).
