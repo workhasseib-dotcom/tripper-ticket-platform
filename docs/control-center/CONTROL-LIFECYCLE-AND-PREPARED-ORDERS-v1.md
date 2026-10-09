@@ -2508,3 +2508,13 @@ Then freeze. Lane E will then review 89b7c4b3..<new> diff-only.
 **Owner register:** DREG-RB-1 now records the timing — decide before any D-REG rollback window (RT-5).
 
 **Slot:** FREE; no grant.
+
+## §101 — 2026-10-09T09:18Z: tick — Lane B received the RT fold; Lane C still BLOCKED
+
+**Events (status/current/events, at > 08:40Z; the top-level `events` collection is empty):**
+- **rollback-tool-rt-ack-20261009T085622Z** (Lane B): CONTROLLER_RECEIVED. LANE_RECEIVED for trig_01Vxm7L9z6zUE1BJJodTeME3 (fired 08:56:14Z, read 08:56:18Z).
+  - The plan matches the order: RT-1 all-three rule plus 3 negative cases; RT-2 migration id plus a negative case; helper pin; RT-3 and RT-5 in doc 22 and the hand-over; RT-4 open.
+  - Not yet frozen.
+- **Lane C:** get_session at 09:18Z — still **BLOCKED** on AskUserQuestion (last update 08:14:00Z). No Lane C event since 03:26:55Z.
+
+**No new orders.** **Slot:** FREE; no grant.
