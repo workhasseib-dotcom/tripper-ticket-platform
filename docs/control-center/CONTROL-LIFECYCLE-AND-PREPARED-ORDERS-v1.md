@@ -2922,3 +2922,49 @@ The grant order follows readiness. Concurrency is 1.
 - Nothing blocks local work.
 
 No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.
+
+## §118 — 2026-10-09T15:50Z tick: Lane E verdicts (ST1-3 run, U1', U2'); Lane C v3 prepared; Lane B run UNRECORDED
+
+**Events (at > 15:13Z; top-level `events` empty). CONTROLLER_RECEIVED:**
+1. **booking-e-review-t1-st1-e2e-run-20261009T152711Z** (Lane E):
+   - Run records COMPLETE and inside the hold; evidence 181/181.
+   - **HD-1 and HD-2: CONFIRMED harness defects.** Lane E read the kept runtime's TIV as bd2533ad.
+   - **F-1:** WordPress-core update checks during the LEGACY e2e-107 step (admin requests, pre-upgrade runtime), all blocked and logged, plus an over-strict g1 / g2 expectation. Lane E discloses that the g2 wording was its own E-2 specification. The E-3 setup window stays unguarded.
+   - **No product defect.** ST1-3 is **NOT formally closed**: it needs ONE test-only successor (frozen, delta-reviewed) and ONE rerun under a new grant (the G4-C1 precedent).
+   - Lane E also discloses that its bd959e12 harness review missed HD-2.
+2. **t1-st1-harness-v3-prepared-20261009T152709Z** (Lane C): 046c246c (tree c47fedf6), PREPARED_UNFROZEN.
+   - HD-1 re-pin + HD-2 strict null; serverless proofs 18/18; tests/e2e only; gitleaks clean.
+   - F-1 proposal (sha256 00289465): a PHPBIN wrapper + auto_prepend_file guard before WordPress first boots; setup-local.sh stays byte-identical.
+3. **booking-e-review-u1p-20261009T154905Z** (Lane E): **U1' 31fcbff0 REVIEW_GO_CONDITIONAL.**
+   - Exactly ONE payload row changed (TIV → bd2533ad); 30/30 hashes; allowlist matches 4def31b7.
+   - Probe successor and S-T1 SUMS lineage rule verified; 0 product paths; **no merge residue**.
+   - g2 207/0, probe 118/0, stage PASS d2451dfa.
+   - Open: ST1-3, ST1-4 / C-17, PD-C5-1, R-U1, Codex.
+4. **booking-e-review-u2-s2-stb-20261009T154944Z** (Lane E): **U2' 231eab0b REVIEW_GO_CONDITIONAL.**
+   - The merge carries S-T1 byte-exact; S2-1/2/4/5, RB-2 (a)/(b), STB-1/2 and STB-F1..F3 MET.
+   - 54/20/70/63/10; mutants 19/19 + 10/10; regression 14114.
+   - **U2-I1 (MED):** the export format (`bin/s2-deferred-lines.php`: no `truncated` / `covers`; a CLI script, not a WP-CLI command) does not match Lane B's rollback-unit.sh U2-profile export-check, so as built the U2 rollback precondition would ALWAYS refuse. It must be aligned before the U2 profile freezes (RT-4). Not dispatched yet: it waits for the U2p review, then one aligned order.
+   - **U2-N1 (INFO):** U2' alone targets Plugin.php 68c70bc5; U2p changes it to 6c71031d. Only the combined row set may ship.
+   - S2-3 is an e2e item.
+5. Lane E's **U2p review is still running** (session WORKING at 15:50Z).
+
+**Lane B — run UNRECORDED.** There is NO Lane B event after u1p-frozen-20261009T150854Z: no start, no results, no release.
+- Its session summary (need_input, 15:38Z) says "D-3 clone halted before tests; re-run needs grant and new path" and asks for a new grant, a runtime path D:/edreg2, Lane E's review and "the copy of tests/e2e/ from git". A session summary is not an event.
+- **The slot counts as HELD by grant trig_01EXfxvMGpSYiVUhWg4wmSHz until a release event.**
+
+**Dispatched:**
+- **Lane B — trig_01YKgcqNUsPM8mYZNjHzCvBd** (15:56Z): records only.
+  - Post the shutdown proof (stop anything still up), the halted-run event (preflight, each step rc + exact error, guard status, D:/edreg kept, what was copied from git and whether any frozen file changed, SUMS, root cause), then the slot release. Then STOP.
+  - NOT authorized: a rerun, a new runtime path, or any deletion.
+- **Lane C — trig_01MTtKecWRJkcJiBgVgfKJkX** (15:56Z): complete v3 to Lane E's successor_spec, then FREEZE once and STOP for the delta review. No server.
+  - HD-1 / HD-2, plus the strict-null pattern at other sites.
+  - g1: every line BLOCKED, hosts recorded as INFO.
+  - g2: canary error + line present.
+  - E-3: the prepend guard with serverless proof + mutant, else a recorded residual.
+  - No netstat g3.
+
+**Slot queue:** Lane B (held; records pending) → ST1-3 rerun (after the v3 freeze + Lane E delta GO) → Lane B D-REG rerun (after Lane E reviews the halted run and any successor).
+
+**Owner:** no new decision. OI-P4 remains the only open policy item affecting the U3 build. Information only (Lane E): Production WordPress makes the same core update calls on admin requests unless they are blocked there. This is not an S-T1 finding and no action is proposed.
+
+No Production write, deployment, activation, acceptance, pin promotion or Owner GO is authorized. Prepared for Travel OS execution.

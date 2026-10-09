@@ -204,3 +204,10 @@ The first item to pass review gets the exclusive grant; the other waits for its 
 - **While Lane B holds the slot:** no other lane runs a server. Lane C's harness v3 is serverless prepare-only, and Lane E's reviews are static only.
 - **Next in queue:** none granted. A ST1-3 rerun (if Lane E requires one) queues behind this grant.
 - A local rehearsal resolves no owner question and authorizes nothing on Production.
+
+**Status note, 2026-10-09T15:52Z.** Grant trig_01EXfxvMGpSYiVUhWg4wmSHz (Lane B): **NO start, results or release event posted.** The lane's session summary reports the clone "halted before tests".
+- The slot is treated as HELD and the run as UNRECORDED until Lane B posts its records and a release event (order trig_01YKgcqNUsPM8mYZNjHzCvBd).
+- No rerun, new runtime path or deletion is authorized.
+- **Queue after release:**
+  1. S-T1 ST1-3 rerun (harness v3 freeze + Lane E delta GO required);
+  2. Lane B D-REG rerun (after Lane E reviews the halted run).
