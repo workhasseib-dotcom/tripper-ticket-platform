@@ -2755,3 +2755,48 @@ Then freeze. Lane E will then review 89b7c4b3..<new> diff-only.
 2. Lane C: S-T1 runtime e2e — after the harness freeze plus Lane E's review.
 
 The grant order follows readiness. Concurrency is 1.
+
+## §113 — 2026-10-09T13:57Z: tick — S-T1 review-approved by Lane E and Codex; S2 / S-TB / U2p READY_TO_BUILD and dispatched; ST1-3 harness frozen
+
+**Events read BEFORE dispatch (status/current/events, at > 13:25Z; top-level `events` empty). All CONTROLLER_RECEIVED:**
+1. **codex-review-s-t1-41591feb-20261009T133712Z** (Codex via the owner; transported read-only by Lane V).
+   - **File:** D:/product-delivery-control/reviews/S-T1-41591feb-INDEPENDENT-REVIEW.md; sha256 **f4b6e600a079e4f6ef3307bcf60c479f2941a6931c1f9f9fffafb4f57162abf7**; 1920 bytes; mtime 13:31:55Z. Inspection: no secrets or PII; transported unmodified.
+   - **Verdict line (quoted):** "Verdict: REVIEW_GO_CONDITIONAL, scoped to S-T1 code/unit/backward-reader compatibility; NOT_ACCEPTED as an integrated release."
+   - **Reproduced:** 380 / 0; 56/56 evidence hashes match.
+   - **Writer-reported, not rerun by Codex:** regression 13967; mutants 9 + 24.
+   - **Release conditions:** the runtime rehearsal under a grant; reviewed S2 / provider / S-TB / M13 integration; rebuilt Phase D payload and full tooling evidence; deployment cache / served-form checks; historical zeros stay subject to audited correction.
+   - **OI-P4:** unchanged; "Zero seat weight does not prove such a mismatch is correct."
+   - **Published byte-exact:** docs/control-center/reviews/S-T1-41591feb-INDEPENDENT-REVIEW.md (sha256 verified equal) and control_docs.
+2. **booking-e-review-t1-st1-20261009T134053Z** (Lane E): **REVIEW_GO_CONDITIONAL**, no blocking finding.
+   - The product change is exactly the two TIV hunks.
+   - **:40 is correct on merit:** both product callers already refuse a missing count. It closes owner proof 2 at validate().
+   - **All reproduced:** suites 69 / 58 / 63 / 101 / 54 / 25 / 10; mutants 9/9 + 24/24; regression 13967; contracts 9738; no leaks. The test changes are tightening re-pins.
+   - **Open:** ST1-3 (grant) and ST1-4 / C-17 (deploy gate).
+   - **ST1-F1 (LOW):** use the row pre-ref format. **ST1-F2 (INFO, pre-existing):** validate() returns a request alongside errors.
+3. **booking-e-review-build-gate-remark-20261009T134216Z** (Lane E):
+   - **S-TB → READY_TO_BUILD** (STB-1 / STB-2 closed; STB-F1..F3).
+   - **U2 S2 → READY_TO_BUILD** (re-confirmed). **U2p → READY_TO_BUILD** (re-confirmed).
+   - **OI-P4:** open owner policy; it does NOT block building. It changes later M13 behaviour only.
+4. **rollback-tool-hc1-ack-20261009T133434Z** (Lane B): LANE_RECEIVED for the HC-1 fix + harness v2 + doc note.
+5. **t1-st1-e2e-harness-frozen-20261009T134759Z** (Lane C): **ST1-3 harness FROZEN bd959e125ae5280281ddd1de301867f25a1ac117** (tree 964d56cb; tests only, 11 paths).
+6. **slot-request-t1-st1-e2e-20261009T134759Z** (Lane C): slot request; no server started.
+
+**States:**
+
+| Unit | State |
+|---|---|
+| S-T1 41591feb | REVIEW_GO_CONDITIONAL (Lane E + Codex) — **not accepted** |
+| S2 / S-TB / U2p | READY_TO_BUILD → build ordered |
+| f796f8ad | PREPARED_UNFROZEN |
+| ST1-3 harness bd959e12 | FROZEN, review ordered |
+| Rollback tool | HC-1 fix in progress |
+
+**Dispatched:**
+- **Lane C** trig_01DWySatRwj1FTsyGszjeRVg (14:01Z) — BUILD-GATE (A3; no new GO): U2 S2 on the merge base 5fa494bb + 41591feb; S-TB; U2p.
+  - Freeze U2 + U2p together after S-TB, with the ST1-F1 row format.
+  - Record OI-P4 as open in the freeze records; implement no OI-P4 option.
+  - f796f8ad stays untouched.
+- **Lane E** trig_01BQyMMwxPzvm1bp5mnAe8cF (14:01Z) — review of the ST1-3 harness bd959e12, including the HC-1-class WP-CLI side-effect check.
+- **Lane B** trig_016te4DCjJNuhxkDdEVcsuLN (14:02Z) — the U1' precondition is MET; build after the HC-1 freeze; ST1-F1 row format; carry Codex's release conditions into the doc 21 record.
+
+**Slot:** FREE; no grant. Queue: Lane C ST1-3 (harness review ordered) and Lane B D-REG / rollback v2 (HC-1 fix in progress). The first to pass review is granted.
