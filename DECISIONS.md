@@ -3,6 +3,13 @@
 Format: date — decision — status — source. Architecture decisions are detailed in
 `docs/ADR/`. Owner decisions are recorded here verbatim when given.
 
+## Owner decisions — M1-A core tenancy foundation, 2026-10-17 — ACCEPTED
+
+- Canonical promotion and the PostgreSQL 16 database gate are accepted at `aa2b32882ccc25efb85e39781767dfdf1819b184`.
+- M1 engineering may begin with M1-A only: tenant and business-entity foundations, identity memberships and RBAC relationships, versioned policy registry, append-only audit, and transactional outbox database/domain foundations.
+- `tenant_id` remains the mandatory SaaS isolation boundary; `business_entity_id` is always subordinate to it.
+- Authentication sessions, TOTP, pg-boss runtime integration, HCI, pricing, CRM, bookings and operations are outside M1-A.
+
 ## Owner decisions — repository unification, 2026-10-16 — ACCEPTED
 
 - **TT-CANON-1:** the product is one multi-tenant Tripper Ticket / Travel OS platform. Canonical implementation baseline is `main` at `cc5e20882c280a327ea3f7412db5cd2ec9a47cbe` in the existing private repository `workhasseib-dotcom/tripper-ticket-platform`.
