@@ -2,6 +2,8 @@
 
 Updated: 2026-10-17
 
+> **M1-B (candidate, local commit only):** first-party sessions, Argon2id passwords, TOTP MFA, IAM permission enforcement, authenticated request context and security audit are implemented on `feat/m1b-auth-iam-enforcement` (migration `0005_m1b_auth_iam`, package `@travel-os/auth`, `/auth` API surface). Not pushed, not merged, not deployed; independent review pending. M1-C and HCI have not started.
+
 Repository unification and the PostgreSQL 16 acceptance gate are complete. Canonical `main` is `aa2b32882ccc25efb85e39781767dfdf1819b184` in the private repository `workhasseib-dotcom/tripper-ticket-platform`; the canonical local path is `D:\tripper-ticket-platform`. Phase 0 and Travel OS histories remain preserved under namespaced archive refs. UOI-1 remains isolated after an independent `PARTIAL_PORT` verdict, and OS4 remains isolated with a `HOLD` verdict. The unborn legacy snapshot is preserved at `D:\tripper-ticket-platform-legacy-unborn-20261016`. M1-A core tenancy engineering is authorized on `feat/m1a-core-tenancy-foundation`; HCI remains on hold.
 
 | Item | State |

@@ -34,3 +34,13 @@ test('allowed directions pass; reverse directions fail', () => {
   ]);
   assert.deepEqual(violations('domain-kernel', none, ["import { a } from 'node:crypto';"]).bad, []);
 });
+
+test('auth may use domain-kernel, contracts and database only; nothing foundational may import auth', () => {
+  for (const ok of ['domain-kernel', 'contracts', 'database'])
+    assert.deepEqual(violations('auth', none, [`import { a } from '@travel-os/${ok}';`]).bad, []);
+  assert.deepEqual(violations('auth', none, ["import { a } from '@travel-os/connectors';"]).bad, [
+    'connectors',
+  ]);
+  assert.notDeepEqual(violations('domain-kernel', none, ["import { a } from '@travel-os/auth';"]).bad, []);
+  assert.notDeepEqual(violations('connectors', none, ["import { a } from '@travel-os/auth';"]).bad, []);
+});

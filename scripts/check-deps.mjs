@@ -2,6 +2,7 @@
 //   domain-kernel  → no workspace package (pure primitives only)
 //   migration-kit  → domain-kernel
 //   connectors     → domain-kernel
+//   auth           → domain-kernel, contracts, database (never the reverse; apps compose it)
 // Checks package.json dependencies AND every import form in the sources (static, side-effect, re-export, dynamic,
 // either quote style, subpaths, relative paths into a sibling package). Self-test: scripts/check-deps.test.mjs.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -12,6 +13,7 @@ export const ALLOWED = {
   'domain-kernel': [],
   'migration-kit': ['domain-kernel'],
   connectors: ['domain-kernel'],
+  auth: ['domain-kernel', 'contracts', 'database'],
 };
 
 /** Workspace packages a source text imports. */

@@ -1,0 +1,32 @@
+{
+  "name": "@travel-os/auth",
+  "version": "0.0.0",
+  "private": true,
+  "description": "First-party authentication (sessions, passwords, TOTP MFA), authenticated request context and IAM permission enforcement over the M1-A tenancy foundation",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --project unit",
+    "test:db": "vitest run --project db"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "2.0.2",
+    "@travel-os/contracts": "workspace:*",
+    "@travel-os/database": "workspace:*",
+    "@travel-os/domain-kernel": "workspace:*",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "@types/pg": "8.23.1",
+    "typescript": "6.0.3",
+    "vitest": "5.0.3"
+  }
+}

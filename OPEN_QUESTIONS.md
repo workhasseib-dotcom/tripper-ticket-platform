@@ -72,3 +72,17 @@ recommendation where one exists; the owner decides.
 | OQ-CON-8 | Should CRITICAL identity actions (invite with roles, role changes, member suspension) also need a second person's approval (four-eyes), in addition to step-up MFA and the no-escalation rule? | P1 |
 | OQ-CON-9 | Value of `money.critical_threshold` per tenant: refunds, payment links and settlements above it become CRITICAL (human-only, step-up, never proposed by AI) | P6 |
 | OQ-CON-7 | Hotel availability holds are never released automatically: when a quote ends the system opens a staff task to release the hold with the hotel (consistent with OD-21(e)) (`23` §8a) | P10 |
+
+## M1-B authentication — open items raised by the implementation (owner/reviewer to decide)
+
+| ID | Question | Notes |
+|---|---|---|
+| OQ-M1B-1 | Permission catalogue seeding: `iam.permission` is empty until a later slice syncs `docs/contracts/actions/permissions.v1.yaml` (and sets `requires_mfa` for `step_up: true` keys). Until then every real permission is denied (fail closed). | Needed before M1-C role templates |
+| OQ-M1B-2 | Password reset by e-mailed single-use link (no mail infrastructure in M1-B) and a breached-password corpus check (`16` §1). Only administrative reset and self-service change exist. | |
+| OQ-M1B-3 | CSRF: M1-B uses SameSite=Strict plus a `Sec-Fetch-Site: cross-site` refusal; `16` §4 also lists a CSRF token for cookie surfaces. Add token or accept the browser-header approach? | |
+| OQ-M1B-4 | Rate limiting at the HTTP edge (`rate_limited` problem code exists) is not implemented; only per-account database lockouts exist. | Lockout can be used to deny service to a known account |
+| OQ-M1B-5 | First-time TOTP enrollment is trust-on-first-use for a privileged user whose password is known (the pending session is short-lived and audited). Require an out-of-band enrollment grant or invite? | |
+| OQ-M1B-6 | Session surfaces: only console/STAFF sessions exist; field/portal/driver sessions (device enrolment, magic links) are later slices. | `app_field`/`app_portal` have no session grants |
+| OQ-M1B-7 | Step-up freshness (`mfa_verified_at` is stored but "MFA within N minutes" for HIGH-risk actions is not enforced yet). | `06` §3 |
+| OQ-M1B-8 | Email enumeration via account creation/invite flows and cross-tenant person identity (one password for one person across tenants) is inherent to the global `user_account`; confirm that is the intended identity model for tenants that want separate credentials. | |
+| OQ-M1B-9 | Retention/archival of `iam.auth_session_secret` history and revoked sessions (never deleted by the application; no worker job yet). | |

@@ -38,7 +38,16 @@ export const ALLOWED_POLICIES: readonly {
   readonly policy: string;
   readonly using: string | null;
   readonly withCheck: string | null;
-}[] = [];
+}[] = [
+  // M1-B (0005): read-only membership scan for the NOLOGIN resolver role, used by the pre-tenant login lookup and
+  // the exclusivity guard of administrative credential resets. Reachable only through pinned definer functions.
+  {
+    table: 'iam.entity_membership',
+    policy: 'resolver_membership_scan',
+    using: 'true',
+    withCheck: null,
+  },
+];
 
 /** Relations allowed in the technical `sys` schema (pinned by equality). */
 export const SYS_RELATIONS = ['schema_migration', 'table_class'] as const;

@@ -1,3 +1,9 @@
+import {
+  AuthService,
+  AuthorizationService,
+  PRODUCTION_AUTH_POLICY,
+  loadSecretKeyRing,
+} from '@travel-os/auth';
 import { assertRuntimeRole } from '@travel-os/database';
 import { createLogger } from '@travel-os/observability';
 import { createApp, createPool } from './app.js';
@@ -17,7 +23,12 @@ try {
   process.exit(1);
 }
 
-const app = await createApp(config, logger, pool);
+// Authentication fails closed: no TOTP encryption keys, no server (there is no development fallback key).
+const authService = new AuthService({ pool, policy: PRODUCTION_AUTH_POLICY, keyRing: loadSecretKeyRing() });
+const app = await createApp(config, logger, pool, {
+  service: authService,
+  authorization: new AuthorizationService(pool),
+});
 app
   .getHttpAdapter()
   .getInstance()

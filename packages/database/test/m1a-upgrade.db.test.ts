@@ -27,9 +27,19 @@ describe('M1-A forward-only upgrade', () => {
     ]);
     expect(await asOwner(client, () => conformance(client))).toEqual([]);
 
-    expect(await migrate(client, files)).toEqual({
+    expect(await migrate(client, files.slice(0, 4))).toEqual({
       applied: ['0004_m1a_review_fixes'],
       alreadyApplied: 3,
+    });
+    expect(await asOwner(client, () => conformance(client))).toEqual([]);
+  });
+
+  it('upgrades the accepted 0004 schema by applying only 0005 (M1-B)', async () => {
+    const files = loadMigrations();
+    expect(files[4]?.name).toBe('m1b_auth_iam');
+    expect(await migrate(client, files)).toEqual({
+      applied: ['0005_m1b_auth_iam'],
+      alreadyApplied: 4,
     });
     expect(await asOwner(client, () => conformance(client))).toEqual([]);
   });

@@ -3,6 +3,18 @@
 Format: date — decision — status — source. Architecture decisions are detailed in
 `docs/ADR/`. Owner decisions are recorded here verbatim when given.
 
+## Engineering decisions — M1-B authentication and IAM enforcement (candidate, awaiting independent review)
+
+Implemented on `feat/m1b-auth-iam-enforcement` on top of the accepted M1-A foundation; no owner decision is assumed.
+
+- **Sessions:** server-side in PostgreSQL (`iam.auth_session`, tenant table, FORCE RLS). Opaque token `tt1.<tenant>.<session>.<256-bit secret>`; only `SHA-256` of the secret is stored, with a rotating secret history (`iam.auth_session_secret`) so reuse of a retired secret is detected. Cookie `__Host-tt_session` (Secure, HttpOnly, SameSite=Strict). Idle 30 min, absolute 12 h (database cap 7 days), rotation every 15 min, 10 s benign-race leeway for a retired secret, then the session is revoked.
+- **Passwords:** Argon2id (`@node-rs/argon2`, m=19 MiB, t=2, p=1), PHC strings with per-hash salt, transparent re-hash on parameter change, per-account lockout (5 failures / 15 min), uniform failure and uniform hashing work for unknown account, unknown tenant, non-member, disabled user, suspended tenant and locked account.
+- **TOTP:** RFC 6238 over HMAC-SHA1 with `node:crypto` (vector-tested), 6 digits, 30 s, explicit ±1 step window, replay blocked by a strictly increasing accepted step stored per factor, secrets sealed with AES-256-GCM (identity and factor bound as AAD, key ring from environment, no fallback key), 10 recovery codes (80-bit, stored as SHA-256, single use), MFA lockout (5 failures / 5 min).
+- **Privileged = MFA:** `iam.permission.requires_mfa` (platform-authoritative) and `iam.role.requires_mfa` (tenant-editable, only strengthens). A user holding any such assignment, or any user with an active factor, owes MFA; until verified every permission is denied, evaluated live at each decision.
+- **Global credential data** (`user_credential`, `mfa_totp_factor`, `mfa_recovery_code`, `audit.platform_event`) has no runtime grants and is reachable only through pinned `SECURITY DEFINER` functions owned by `tos_resolver` (05 §2a). Post-login functions require the tenant context and tenant membership. Administrative password/MFA reset is refused for identities that belong to more than one tenant (`resolver_membership_scan`, the one added permissive policy, read-only, resolver only).
+- **IAM:** deny by default; unknown permission, missing context or tenant-context mismatch = deny; BRANCH/TEAM never grant; GLOBAL/OWN/ASSIGNED evaluated against caller-supplied resource attributes; entity-bound sessions cannot reach other entities.
+- Forward-only migration `0005_m1b_auth_iam`; `0001`–`0004` unchanged.
+
 ## Owner decisions — M1-A core tenancy foundation, 2026-10-17 — ACCEPTED
 
 - Canonical promotion and the PostgreSQL 16 database gate are accepted at `aa2b32882ccc25efb85e39781767dfdf1819b184`.

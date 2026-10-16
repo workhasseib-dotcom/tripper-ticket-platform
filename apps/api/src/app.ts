@@ -5,6 +5,7 @@ import { MoneyError, UnsafeJsonError, newId, parseJsonStrictMoney } from '@trave
 import type { Logger } from '@travel-os/observability';
 import pg from 'pg';
 import { AppModule } from './app.module.js';
+import type { AuthPort, AuthorizationPort } from './auth/index.js';
 import type { ApiConfig } from './config.js';
 import { ProblemFilter } from './problem.filter.js';
 import { ProblemError } from './problem.js';
@@ -39,6 +40,7 @@ export async function createApp(
   config: ApiConfig,
   logger: Logger,
   pool: pg.Pool,
+  auth?: { readonly service: AuthPort; readonly authorization: AuthorizationPort },
 ): Promise<NestFastifyApplication> {
   // Request logs carry the method and path only: query strings can hold provider verify tokens or link tokens.
   const requestLogger = logger.child(
@@ -62,10 +64,14 @@ export async function createApp(
     trustProxy: false,
     return503OnClosing: true,
   });
-  const app = await NestFactory.create<NestFastifyApplication>(AppModule.register(config, pool), adapter, {
-    logger: ['error', 'warn'],
-    bodyParser: false,
-  });
+  const app = await NestFactory.create<NestFastifyApplication>(
+    AppModule.register(config, pool, auth),
+    adapter,
+    {
+      logger: ['error', 'warn'],
+      bodyParser: false,
+    },
+  );
 
   const fastify = app.getHttpAdapter().getInstance();
   fastify.removeAllContentTypeParsers();

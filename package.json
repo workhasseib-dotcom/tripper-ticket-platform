@@ -13,7 +13,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "turbo run test",
-    "test:db": "pnpm --filter @travel-os/database run test:db",
+    "test:db": "turbo run build --filter=@travel-os/auth... --output-logs=errors-only && pnpm --filter @travel-os/database --filter @travel-os/auth run test:db",
     "db:migrate": "turbo run build --filter=@travel-os/database --output-logs=errors-only && pnpm --filter @travel-os/database run migrate",
     "db:conformance": "turbo run build --filter=@travel-os/database --output-logs=errors-only && pnpm --filter @travel-os/database run conformance",
     "contracts:build": "pnpm --filter @travel-os/contracts run generate",
