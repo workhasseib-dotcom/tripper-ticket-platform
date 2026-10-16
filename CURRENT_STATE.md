@@ -6,7 +6,7 @@ Repository unification and the PostgreSQL 16 acceptance gate are complete. Canon
 
 | Item | State |
 |---|---|
-| Phase | **M1-A — core tenancy foundation candidate** on `feat/m1a-core-tenancy-foundation`, pending independent review. Repository unification and the canonical PostgreSQL gate are accepted. |
+| Phase | **M1-A — core tenancy corrective candidate** on `feat/m1a-core-tenancy-foundation`. The independent review found three database-boundary issues; the authorized corrective pass adds forward-only migration `0004_m1a_review_fixes` and regression proofs. Acceptance remains pending. |
 | Product code | M1-A database/domain foundation only: canonical tenant and business entity, identity membership and RBAC relationships, versioned policy registry, append-only audit and transactional outbox. No sessions, TOTP, pg-boss runtime, HCI or business modules. Contracts v1 validation remains 14/14 with 85/85 mutants killed. |
 | Repository | Private canonical repository `workhasseib-dotcom/tripper-ticket-platform`; default branch `main`; canonical local path `D:\tripper-ticket-platform`. |
 | Migration (P14) | Discovery baseline `fa21523` accepted; framework complete (sources S01–S12 with a frozen inventory schema, rules, stage-1 requests for S01 and S08, crosswalk templates) and a **synthetic migration harness** (`packages/migration-kit`, pipeline proof on fabricated data). **Data migration readiness 0 % — PROVISIONAL**: 8 sources business-known, 0 technically confirmed. data residency Germany/EU (OD-24 approved). Nothing read from or changed in Travel Hub |
@@ -14,7 +14,7 @@ Repository unification and the PostgreSQL 16 acceptance gate are complete. Canon
 | Databases / environments | Local development/testing only. M1-A is verified against an isolated PostgreSQL 16.15 cluster with synthetic fixtures. No hosted environment, production database or customer data. |
 | Production impact | None. Travel Hub Production untouched |
 | Relationship to other projects | Independent of Travel Hub Production and of the Tripper Ticket platform (no shared code, data, credentials). OD-02 open |
-| Next safe action | Independent review of the frozen M1-A candidate. Do not begin authentication sessions, TOTP, pg-boss runtime integration, HCI or another M1 slice until that review is accepted. |
+| Next safe action | Review the frozen M1-A corrective candidate. Do not begin authentication sessions, TOTP, pg-boss runtime integration, HCI or another M1 slice until that review is accepted. |
 | After approval | Owner decides whether to merge M1-A; later M1 slices remain separately gated. |
 
 ## How to resume (any new session)

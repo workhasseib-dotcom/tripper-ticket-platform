@@ -228,3 +228,8 @@ principle decided); decided: OD-04, OD-05, OD-20 (principle; names pending), OD-
   rule that P14-J is committed together with another workstream is superseded. P14-J establishes its own baseline
   from base `1f8a568` after its own gates and one independent review of the split; work of other workstreams is not
   part of this baseline and no readiness of other workstreams is implied by it.
+- **M1-A independent-review corrections** (owner, 2026-10-17): new policy versions must enter as an
+  unapproved `DRAFT`; a `USER` audit actor must identify a user account and any supplied membership must belong
+  to that same user and tenant; membership-role assignments currently support only `GLOBAL`, `ASSIGNED` and
+  `OWN`. `BRANCH` and `TEAM` remain reserved vocabulary and are rejected until those target models exist. These
+  invariants are database-enforced by forward migration `0004`; accepted migration `0003` remains immutable.

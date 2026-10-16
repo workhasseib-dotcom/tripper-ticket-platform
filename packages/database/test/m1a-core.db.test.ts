@@ -7,11 +7,13 @@ const A = '01900000-0000-7000-8000-00000000000a';
 const B = '01900000-0000-7000-8000-00000000000b';
 const USER_A = '01900000-0000-7000-8000-00000000001a';
 const USER_B = '01900000-0000-7000-8000-00000000001b';
+const USER_A2 = '01900000-0000-7000-8000-00000000001c';
 const ENTITY_A = '01900000-0000-7000-8000-00000000002a';
 const ENTITY_B = '01900000-0000-7000-8000-00000000002b';
 const ENTITY_A2 = '01900000-0000-7000-8000-00000000002c';
 const MEMBER_A = '01900000-0000-7000-8000-00000000003a';
 const MEMBER_B = '01900000-0000-7000-8000-00000000003b';
+const MEMBER_A2 = '01900000-0000-7000-8000-00000000003c';
 const ROLE_A = '01900000-0000-7000-8000-00000000004a';
 const ROLE_B = '01900000-0000-7000-8000-00000000004b';
 const POLICY_A = '01900000-0000-7000-8000-00000000005a';
@@ -56,8 +58,9 @@ beforeAll(async () => {
   );
   await client.query(
     `INSERT INTO iam.user_account (id, email_normalized, display_name, status) VALUES
-       ($1, 'a@example.test', 'User A', 'ACTIVE'), ($2, 'b@example.test', 'User B', 'ACTIVE')`,
-    [USER_A, USER_B],
+       ($1, 'a@example.test', 'User A', 'ACTIVE'), ($2, 'b@example.test', 'User B', 'ACTIVE'),
+       ($3, 'a2@example.test', 'User A2', 'ACTIVE')`,
+    [USER_A, USER_B, USER_A2],
   );
   await client.query(
     `INSERT INTO tenancy.business_entity (tenant_id, id, code, legal_name, status) VALUES
@@ -67,8 +70,9 @@ beforeAll(async () => {
   await client.query(
     `INSERT INTO iam.entity_membership
        (tenant_id, id, user_account_id, business_entity_id, kind, status) VALUES
-       ($1, $2, $3, $4, 'STAFF', 'ACTIVE'), ($5, $6, $7, $8, 'STAFF', 'ACTIVE')`,
-    [A, MEMBER_A, USER_A, ENTITY_A, B, MEMBER_B, USER_B, ENTITY_B],
+       ($1, $2, $3, $4, 'STAFF', 'ACTIVE'), ($5, $6, $7, $8, 'STAFF', 'ACTIVE'),
+       ($1, $9, $10, $4, 'STAFF', 'ACTIVE')`,
+    [A, MEMBER_A, USER_A, ENTITY_A, B, MEMBER_B, USER_B, ENTITY_B, MEMBER_A2, USER_A2],
   );
   await client.query(
     `INSERT INTO iam.role (tenant_id, id, key, name, status) VALUES
@@ -91,11 +95,17 @@ beforeAll(async () => {
   );
   await client.query(
     `INSERT INTO rules.policy_version
-       (tenant_id, id, policy_key, version, status, document, created_by_membership_id,
-        approved_by_membership_id, approved_at) VALUES
-       ($1, $2, 'security.session', 1, 'APPROVED', '{"ttl":900}', $3, $3, clock_timestamp()),
-       ($4, $5, 'security.session', 1, 'APPROVED', '{"ttl":600}', $6, $6, clock_timestamp())`,
+       (tenant_id, id, policy_key, version, status, document, created_by_membership_id) VALUES
+       ($1, $2, 'security.session', 1, 'DRAFT', '{"ttl":900}', $3),
+       ($4, $5, 'security.session', 1, 'DRAFT', '{"ttl":600}', $6)`,
     [A, POLICY_A, MEMBER_A, B, POLICY_B, MEMBER_B],
+  );
+  await client.query(
+    `UPDATE rules.policy_version
+     SET status = 'APPROVED', approved_by_membership_id = created_by_membership_id,
+         approved_at = clock_timestamp()
+     WHERE id IN ($1, $2)`,
+    [POLICY_A, POLICY_B],
   );
   await client.query(
     `INSERT INTO audit.event
@@ -137,6 +147,52 @@ describe('M1-A catalog and role conformance', () => {
       await expectError('CREATE ROLE escaped', /permission denied/);
       await expectError('CREATE TABLE tenancy.escaped (id integer)', /permission denied/);
       await expectError('ALTER TABLE tenancy.business_entity DISABLE ROW LEVEL SECURITY', /must be owner/);
+    });
+  });
+
+  it('restores FORCE RLS after successful FK validation and after rollback', async () => {
+    const rlsState = async () =>
+      (
+        await client.query<{ relation: string; relrowsecurity: boolean; relforcerowsecurity: boolean }>(
+          `SELECT oid::regclass::text AS relation, relrowsecurity, relforcerowsecurity
+           FROM pg_class
+           WHERE oid IN ('audit.event'::regclass, 'iam.entity_membership'::regclass)
+           ORDER BY relation`,
+        )
+      ).rows;
+
+    const forced = [
+      { relation: 'audit.event', relrowsecurity: true, relforcerowsecurity: true },
+      { relation: 'iam.entity_membership', relrowsecurity: true, relforcerowsecurity: true },
+    ];
+    expect(await rlsState()).toEqual(forced);
+    expect(
+      (
+        await client.query<{ convalidated: boolean }>(
+          `SELECT convalidated FROM pg_constraint
+           WHERE conname = 'audit_event_actor_membership_identity_fkey'`,
+        )
+      ).rows[0],
+    ).toEqual({ convalidated: true });
+
+    await client.query('BEGIN');
+    try {
+      await client.query('SET LOCAL ROLE tos_owner');
+      await client.query('LOCK TABLE audit.event, iam.entity_membership IN ACCESS EXCLUSIVE MODE');
+      await client.query('ALTER TABLE audit.event NO FORCE ROW LEVEL SECURITY');
+      await client.query('ALTER TABLE iam.entity_membership NO FORCE ROW LEVEL SECURITY');
+      expect(await rlsState()).toEqual([
+        { relation: 'audit.event', relrowsecurity: true, relforcerowsecurity: false },
+        { relation: 'iam.entity_membership', relrowsecurity: true, relforcerowsecurity: false },
+      ]);
+      await expect(client.query('SELECT 1 / 0')).rejects.toThrow(/division by zero/);
+    } finally {
+      await client.query('ROLLBACK');
+    }
+
+    expect(await rlsState()).toEqual(forced);
+    await asTenant(A, async () => {
+      expect((await client.query('SELECT id FROM audit.event ORDER BY id')).rows).toEqual([{ id: AUDIT_A }]);
     });
   });
 });
@@ -220,6 +276,104 @@ describe('M1-A tenant and business-entity isolation', () => {
 });
 
 describe('M1-A policy, audit and outbox invariants', () => {
+  it('requires every new policy version to enter as an unapproved DRAFT', async () => {
+    await asTenant(A, async () => {
+      await client.query(
+        `INSERT INTO rules.policy_version
+          (tenant_id, policy_key, version, status, document, created_by_membership_id)
+         VALUES ($1, 'review.valid-draft', 1, 'DRAFT', '{}', $2)`,
+        [A, MEMBER_A],
+      );
+      await expectError(
+        `INSERT INTO rules.policy_version
+          (tenant_id, policy_key, version, status, document, created_by_membership_id,
+           approved_by_membership_id, approved_at)
+         VALUES ($1, 'review.fake-approval', 1, 'DRAFT', '{}', $2, $2, clock_timestamp())`,
+        /DRAFT|approval/,
+        [A, MEMBER_A],
+      );
+      for (const status of ['APPROVED', 'ACTIVE', 'SUPERSEDED']) {
+        await expectError(
+          `INSERT INTO rules.policy_version
+            (tenant_id, policy_key, version, status, document, created_by_membership_id,
+             approved_by_membership_id, approved_at)
+           VALUES ($1, $2, 1, $3, '{}', $4, $4, clock_timestamp())`,
+          /must begin in DRAFT/,
+          [A, `review.direct-${status.toLowerCase()}`, status, MEMBER_A],
+        );
+      }
+    });
+  });
+
+  it('binds USER audit provenance to the same tenant and user account', async () => {
+    await asTenant(A, async () => {
+      const insert = `INSERT INTO audit.event
+        (tenant_id, actor_type, actor_account_id, actor_membership_id, action, subject_type,
+         request_id, correlation_id)
+        VALUES ($1, $2, $3, $4, 'audit.reviewed', 'audit.event', $5, $5)`;
+      await client.query(insert, [A, 'USER', USER_A, null, '01900000-0000-7000-8000-000000000081']);
+      await client.query(insert, [A, 'USER', USER_A, MEMBER_A, '01900000-0000-7000-8000-000000000082']);
+      await client.query(insert, [A, 'SYSTEM', null, null, '01900000-0000-7000-8000-000000000083']);
+      await expectError(insert, /audit_event_user_actor_account_required/, [
+        A,
+        'USER',
+        null,
+        null,
+        '01900000-0000-7000-8000-000000000084',
+      ]);
+      await expectError(insert, /audit_event_actor_membership_identity_fkey/, [
+        A,
+        'USER',
+        USER_A,
+        MEMBER_A2,
+        '01900000-0000-7000-8000-000000000085',
+      ]);
+      await expectError(insert, /audit_event_actor_membership_identity_fkey/, [
+        A,
+        'USER',
+        USER_B,
+        MEMBER_B,
+        '01900000-0000-7000-8000-000000000086',
+      ]);
+      await expectError(insert, /audit_event_membership_requires_account/, [
+        A,
+        'SYSTEM',
+        null,
+        MEMBER_A,
+        '01900000-0000-7000-8000-000000000087',
+      ]);
+    });
+  });
+
+  it('accepts only current membership-role scopes with an explicit entity target', async () => {
+    await asTenant(A, async () => {
+      for (const scope of ['ASSIGNED', 'OWN']) {
+        await client.query(
+          `INSERT INTO iam.membership_role
+            (tenant_id, membership_id, role_id, business_entity_id, scope)
+           VALUES ($1, $2, $3, $4, $5)`,
+          [A, MEMBER_A, ROLE_A, ENTITY_A, scope],
+        );
+      }
+      for (const scope of ['BRANCH', 'TEAM']) {
+        await expectError(
+          `INSERT INTO iam.membership_role
+            (tenant_id, membership_id, role_id, business_entity_id, scope)
+           VALUES ($1, $2, $3, $4, $5)`,
+          /membership_role_supported_scope_check/,
+          [A, MEMBER_A, ROLE_A, ENTITY_A, scope],
+        );
+      }
+      await expectError(
+        `INSERT INTO iam.membership_role
+          (tenant_id, membership_id, role_id, business_entity_id, scope)
+         VALUES ($1, $2, $3, NULL, 'GLOBAL')`,
+        /null value/,
+        [A, MEMBER_A, ROLE_A],
+      );
+    });
+  });
+
   it('isolates policies and preserves approved policy content and history', async () => {
     await asTenant(A, async () => {
       expect((await client.query('SELECT id FROM rules.policy_version')).rows).toEqual([{ id: POLICY_A }]);

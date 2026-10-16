@@ -18,14 +18,18 @@ afterAll(async () => {
 });
 
 describe('M1-A forward-only upgrade', () => {
-  it('upgrades the accepted 0001/0002 schema by applying only 0003', async () => {
+  it('upgrades the accepted 0003 schema by applying only 0004', async () => {
     const files = loadMigrations();
-    expect((await migrate(client, files.slice(0, 2))).applied).toEqual(['0001_schemas', '0002_foundation']);
+    expect((await migrate(client, files.slice(0, 3))).applied).toEqual([
+      '0001_schemas',
+      '0002_foundation',
+      '0003_core_tenancy',
+    ]);
     expect(await asOwner(client, () => conformance(client))).toEqual([]);
 
     expect(await migrate(client, files)).toEqual({
-      applied: ['0003_core_tenancy'],
-      alreadyApplied: 2,
+      applied: ['0004_m1a_review_fixes'],
+      alreadyApplied: 3,
     });
     expect(await asOwner(client, () => conformance(client))).toEqual([]);
   });

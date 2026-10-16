@@ -21,6 +21,18 @@ export const membershipId = (value: string): MembershipId => brandedId<Membershi
 export const POLICY_VERSION_STATES = ['DRAFT', 'APPROVED', 'ACTIVE', 'SUPERSEDED'] as const;
 export type PolicyVersionState = (typeof POLICY_VERSION_STATES)[number];
 
+export const MEMBERSHIP_ROLE_SCOPES = ['GLOBAL', 'BRANCH', 'TEAM', 'ASSIGNED', 'OWN'] as const;
+export type MembershipRoleScope = (typeof MEMBERSHIP_ROLE_SCOPES)[number];
+export const SUPPORTED_MEMBERSHIP_ROLE_SCOPES = ['GLOBAL', 'ASSIGNED', 'OWN'] as const;
+export type SupportedMembershipRoleScope = (typeof SUPPORTED_MEMBERSHIP_ROLE_SCOPES)[number];
+
+export function assertSupportedMembershipRoleScope(
+  value: MembershipRoleScope,
+): asserts value is SupportedMembershipRoleScope {
+  if (!(SUPPORTED_MEMBERSHIP_ROLE_SCOPES as readonly string[]).includes(value))
+    throw new TypeError(`${value} membership role scope is reserved until its target model exists`);
+}
+
 const POLICY_TRANSITIONS: Readonly<Record<PolicyVersionState, readonly PolicyVersionState[]>> = {
   DRAFT: ['APPROVED'],
   APPROVED: ['ACTIVE'],

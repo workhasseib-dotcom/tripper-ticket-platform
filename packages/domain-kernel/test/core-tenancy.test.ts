@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   assertAuditEnvelope,
   assertOutboxEnvelope,
+  assertSupportedMembershipRoleScope,
   businessEntityId,
   canTransitionPolicyVersion,
   membershipId,
@@ -27,6 +28,16 @@ describe('policy version lifecycle', () => {
     expect(canTransitionPolicyVersion('ACTIVE', 'SUPERSEDED')).toBe(true);
     expect(canTransitionPolicyVersion('ACTIVE', 'DRAFT')).toBe(false);
     expect(canTransitionPolicyVersion('SUPERSEDED', 'ACTIVE')).toBe(false);
+  });
+});
+
+describe('membership role scopes', () => {
+  it('accepts only scopes with a currently provable target model', () => {
+    expect(() => assertSupportedMembershipRoleScope('GLOBAL')).not.toThrow();
+    expect(() => assertSupportedMembershipRoleScope('ASSIGNED')).not.toThrow();
+    expect(() => assertSupportedMembershipRoleScope('OWN')).not.toThrow();
+    expect(() => assertSupportedMembershipRoleScope('BRANCH')).toThrow(/reserved/);
+    expect(() => assertSupportedMembershipRoleScope('TEAM')).toThrow(/reserved/);
   });
 });
 
