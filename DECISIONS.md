@@ -3,6 +3,19 @@
 Format: date — decision — status — source. Architecture decisions are detailed in
 `docs/ADR/`. Owner decisions are recorded here verbatim when given.
 
+## Owner decisions — repository unification, 2026-10-16 — ACCEPTED
+
+- **TT-CANON-1:** the product is one multi-tenant Tripper Ticket / Travel OS platform. Canonical implementation baseline is `main` at `cc5e20882c280a327ea3f7412db5cd2ec9a47cbe` in the existing private repository `workhasseib-dotcom/tripper-ticket-platform`.
+- `tenant_id` is the SaaS isolation boundary. `business_entity_id` identifies a legal/operational entity inside a tenant.
+- The local unborn tree at `D:\tripper-ticket-platform` is legacy/source evidence only and must never receive a fabricated root commit.
+- The unrelated `claude/nice-hawking-0er2ht` history stays separate; no wholesale merge, rebase, force-push, or rewrite.
+- UOI-1 at `fdd3ac1ab0ecd5bd89f9fcd64b2279a4e5b1d91e` stays isolated until it passes independent review.
+- First-party sessions plus TOTP are the authentication direction.
+- pg-boss supersedes BullMQ/Redis for job queueing; PostgreSQL remains the system of record.
+- Germany/EU is the hosting target; Hostinger VPS is acceptable for Alpha.
+- HCI remains on hold until repository unification is accepted.
+
+
 ## Owner directives (given in the mission, 2026-10-01) — ACCEPTED
 
 - Travel OS is a new standalone, multi-tenant SaaS; not a WordPress rewrite, not a Travel Hub
