@@ -67,7 +67,9 @@ export type MfaProof = { readonly totp: string } | { readonly recoveryCode: stri
 export interface AuthServiceDeps {
   /**
    * Pool connected as the `app_auth` runtime role (EXECUTE on iam.auth_* only, no table grants). It must not be the
-   * business-surface pool: the separation is what keeps a compromised business handler from minting sessions.
+   * business-surface pool. The role separation protects against SQL compromise of the `app_api` connection (injection, a
+   * compromised query path); it does NOT protect against arbitrary code execution in a process that holds this pool.
+   * Today one API process holds both pools; see OQ-M1B-10 (dedicated auth process is required pre-production hardening).
    */
   readonly pool: Pool;
   readonly policy: AuthPolicy;
@@ -160,7 +162,7 @@ export class AuthService {
     const upgraded = this.hasher.needsRehash(candidate.passwordHash)
       ? await this.hasher.hash(input.password)
       : undefined;
-    // The database decides eligibility (active user and tenant, lockout, STAFF membership), privilege and factor state.
+    // The database compares the credential with the verified hash (compare-and-set) and decides eligibility (active user and tenant, lockout, STAFF membership), privilege and factor state.
     const row = await inTenant(this.pool, { tenantId: candidate.tenantId, requestId: meta.requestId }, (c) =>
       store.issueSession(
         c,
@@ -170,7 +172,8 @@ export class AuthService {
           idle: this.policy.sessionIdleTtlSeconds,
           absolute: this.policy.sessionAbsoluteTtlSeconds,
           pending: this.policy.mfaPendingTtlSeconds,
-          ...(upgraded === undefined ? {} : { oldHash: candidate.passwordHash, newHash: upgraded }),
+          verifiedHash: candidate.passwordHash,
+          ...(upgraded === undefined ? {} : { newHash: upgraded }),
         },
         meta,
       ),

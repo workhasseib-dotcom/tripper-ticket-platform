@@ -232,7 +232,10 @@ describe('P1 session forgery: a raw app_api connection cannot touch sessions at 
   it('cannot call ANY authentication function (issue, authenticate, rotate, admin reset, lockout, platform audit)', async () => {
     const s = await mkSession(U.admin);
     const calls: [string, unknown[]][] = [
-      ['SELECT * FROM iam.auth_session_issue($1,NULL,1800,43200,600,NULL,NULL,$2,$2)', [U.admin, REQ]],
+      [
+        'SELECT * FROM iam.auth_session_issue($1,NULL,1800,43200,600,$3,NULL,$2,$2)',
+        [U.admin, REQ, HASH('a')],
+      ],
       [
         'SELECT * FROM iam.auth_session_authenticate($1,$2,$3,10,1800,900,$4,$4)',
         [A, s.sessionId, s.secret, REQ],
@@ -300,13 +303,13 @@ describe('P1 session forgery: a raw app_api connection cannot touch sessions at 
     expect(args.rows[0]?.args).not.toMatch(/secret|token/i);
     const one = await asAuth<{ secret: Buffer; session_id: string; outcome: string }>(
       A,
-      'SELECT * FROM iam.auth_session_issue($1,NULL,1800,43200,600,NULL,NULL,$2,$2)',
-      [U.alice, REQ],
+      'SELECT * FROM iam.auth_session_issue($1,NULL,1800,43200,600,$3,NULL,$2,$2)',
+      [U.alice, REQ, HASH('a')],
     );
     const two = await asAuth<{ secret: Buffer; outcome: string }>(
       A,
-      'SELECT * FROM iam.auth_session_issue($1,NULL,1800,43200,600,NULL,NULL,$2,$2)',
-      [U.alice, REQ],
+      'SELECT * FROM iam.auth_session_issue($1,NULL,1800,43200,600,$3,NULL,$2,$2)',
+      [U.alice, REQ, HASH('a')],
     );
     const a = one.rows[0];
     const b = two.rows[0];
@@ -327,26 +330,30 @@ describe('P1 session forgery: a raw app_api connection cannot touch sessions at 
       `INSERT INTO iam.user_account (id, email_normalized, display_name, status) VALUES ($1,'dis@example.test','d','DISABLED')`,
       [dis],
     );
+    await client.query(`INSERT INTO iam.user_credential (user_account_id, password_hash) VALUES ($1,$2)`, [
+      dis,
+      HASH('a'),
+    ]);
     await client.query(
       `INSERT INTO iam.entity_membership (tenant_id, id, user_account_id, business_entity_id, kind, status) VALUES ($1,$2,$3,$4,'STAFF','ACTIVE')`,
       [A, id(0x2f00), dis, ENT_A1],
     );
     const r = await asAuth<{ outcome: string }>(
       A,
-      'SELECT * FROM iam.auth_session_issue($1,NULL,1800,43200,600,NULL,NULL,$2,$2)',
-      [dis, REQ],
+      'SELECT * FROM iam.auth_session_issue($1,NULL,1800,43200,600,$3,NULL,$2,$2)',
+      [dis, REQ, HASH('a')],
     );
     expect(r.rows[0]?.outcome).toBe('DENIED');
     const stranger = await asAuth<{ outcome: string }>(
       A,
-      'SELECT * FROM iam.auth_session_issue($1,NULL,1800,43200,600,NULL,NULL,$2,$2)',
-      [U.shared, REQ],
+      'SELECT * FROM iam.auth_session_issue($1,NULL,1800,43200,600,$3,NULL,$2,$2)',
+      [U.shared, REQ, HASH('a')],
     );
     expect(stranger.rows[0]?.outcome).toBe('AUTHENTICATED'); // shared IS a member of A
     const nobody = await asAuth<{ outcome: string }>(
       B,
-      'SELECT * FROM iam.auth_session_issue($1,NULL,1800,43200,600,NULL,NULL,$2,$2)',
-      [U.alice, REQ],
+      'SELECT * FROM iam.auth_session_issue($1,NULL,1800,43200,600,$3,NULL,$2,$2)',
+      [U.alice, REQ, HASH('a')],
     );
     expect(nobody.rows[0]?.outcome).toBe('DENIED'); // alice is not a member of tenant B
   });

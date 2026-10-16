@@ -1238,3 +1238,112 @@ describe('security audit', () => {
     expect(await auditActions(T_B)).toEqual(['auth.login.succeeded']); // erin's tenant-B login is recorded in B only
   });
 });
+
+// ------------------------------------------------------------------------- login / reset race (end to end)
+
+describe('password verification and session issuance cannot be split by a concurrent reset', () => {
+  async function racer(email: string, password: string, hash?: string) {
+    const u = newId();
+    await admin.query(
+      `INSERT INTO iam.user_account (id, email_normalized, display_name, status) VALUES ($1,$2,'racer','ACTIVE')`,
+      [u, email],
+    );
+    await admin.query(`INSERT INTO iam.user_credential (user_account_id, password_hash) VALUES ($1,$2)`, [
+      u,
+      hash ?? (await HASHER.hash(password)),
+    ]);
+    await member(T_A, ENT_A1, u);
+    return u;
+  }
+  const counts = async (u: string) =>
+    (
+      await admin.query<{ s: number; x: number }>(
+        `SELECT (SELECT count(*)::int FROM iam.auth_session WHERE user_account_id = $1) AS s,
+                (SELECT count(*)::int FROM iam.auth_session_secret x JOIN iam.auth_session s ON s.id = x.session_id WHERE s.user_account_id = $1) AS x`,
+        [u],
+      )
+    ).rows[0];
+  const racing = (afterVerify: () => Promise<void>): AuthService =>
+    new AuthService({
+      pool,
+      policy: POLICY,
+      keyRing: KEYS,
+      nowMs: () => clockMs,
+      hasher: {
+        hash: (p) => HASHER.hash(p),
+        needsRehash: (h) => HASHER.needsRehash(h),
+        verify: async (encoded, password) => {
+          const ok = await HASHER.verify(encoded, password);
+          if (encoded !== undefined && ok) await afterVerify(); // the reset lands between verification and issuance
+          return ok;
+        },
+      },
+    });
+
+  it('issues no session when the credential is reset after the password was verified', async () => {
+    const pw = 'race-password-12345';
+    const u = await racer('race1@example.test', pw);
+    const reset = async () => {
+      await admin.query('UPDATE iam.user_credential SET password_hash = $2 WHERE user_account_id = $1', [
+        u,
+        await HASHER.hash('reset-by-someone-99'),
+      ]);
+    };
+    const before = await counts(u);
+    await expect(
+      racing(reset).login({ email: 'race1@example.test', password: pw, tenantSlug: 'tenant-a' }, meta()),
+    ).rejects.toBeInstanceOf(InvalidCredentialsError);
+    expect(await counts(u)).toEqual(before);
+    expect(before).toEqual({ s: 0, x: 0 });
+  });
+
+  it('a normal login with an unchanged credential still issues', async () => {
+    const pw = 'steady-password-12345';
+    const u = await racer('race2@example.test', pw);
+    const r = await racing(async () => undefined).login(
+      { email: 'race2@example.test', password: pw, tenantSlug: 'tenant-a' },
+      meta(),
+    );
+    expect(r.status).toBe('AUTHENTICATED');
+    expect(await counts(u)).toEqual({ s: 1, x: 1 });
+  });
+
+  it('the rehash path is atomic: success when the verified hash still matches, nothing when it changed', async () => {
+    const weak = createPasswordHasher({ memoryKib: 512, timeCost: 1, parallelism: 1 });
+    const pw = 'rehash-password-12345';
+    const oldHash = await weak.hash(pw);
+    const u = await racer('race3@example.test', pw, oldHash);
+    const hashOf = async () =>
+      (
+        await admin.query<{ password_hash: string }>(
+          'SELECT password_hash FROM iam.user_credential WHERE user_account_id = $1',
+          [u],
+        )
+      ).rows[0]?.password_hash;
+
+    const ok = await racing(async () => undefined).login(
+      { email: 'race3@example.test', password: pw, tenantSlug: 'tenant-a' },
+      meta(),
+    );
+    expect(ok.status).toBe('AUTHENTICATED');
+    expect(await hashOf()).toContain('m=1024,t=1,p=1'); // upgraded together with the issuance
+
+    // again with a weak hash, but the credential is replaced after verification: no rehash, no session
+    await admin.query('UPDATE iam.user_credential SET password_hash = $2 WHERE user_account_id = $1', [
+      u,
+      oldHash,
+    ]);
+    const replacement = await weak.hash('someone-elses-password-1');
+    const before = await counts(u);
+    await expect(
+      racing(async () => {
+        await admin.query('UPDATE iam.user_credential SET password_hash = $2 WHERE user_account_id = $1', [
+          u,
+          replacement,
+        ]);
+      }).login({ email: 'race3@example.test', password: pw, tenantSlug: 'tenant-a' }, meta()),
+    ).rejects.toBeInstanceOf(InvalidCredentialsError);
+    expect(await hashOf()).toBe(replacement);
+    expect(await counts(u)).toEqual(before);
+  });
+});

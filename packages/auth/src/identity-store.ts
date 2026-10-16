@@ -85,7 +85,9 @@ export async function issueSession(
     idle: number;
     absolute: number;
     pending: number;
-    oldHash?: string;
+    /** The exact stored hash the password was verified against; the database refuses to issue if it changed. */
+    verifiedHash: string;
+    /** Optional re-hash, applied atomically only while the stored hash still equals `verifiedHash`. */
     newHash?: string;
   },
   meta: { requestId: string; correlationId: string },
@@ -101,7 +103,7 @@ export async function issueSession(
     p.idle,
     p.absolute,
     p.pending,
-    p.oldHash ?? null,
+    p.verifiedHash,
     p.newHash ?? null,
     meta.requestId,
     meta.correlationId,

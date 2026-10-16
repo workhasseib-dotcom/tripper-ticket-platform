@@ -10,7 +10,7 @@ It refines `04` §1 and `05`.
 |---|---|---|---|---|---|
 | `tos_owner` | no | all schemas, tables, functions | no | migrations only (assumed by the migration runner) | DDL |
 | `app_api` | yes | nothing | no | `api` console surface | per-table DML grants; no DDL; no TRUNCATE; no REFERENCES |
-| `app_auth` | yes | nothing | no | authentication (M1-B): sessions, credentials, MFA | EXECUTE on the proof-bound `iam.auth_*` definer functions only; no table grants; the business surface (`app_api`) has none of them |
+| `app_auth` | yes | nothing | no | authentication (M1-B): sessions, credentials, MFA | EXECUTE on the proof-bound `iam.auth_*` definer functions only; no table grants; `app_api` has none of them. Separation is at the database-role level: a process that holds both connections (the M1-B API) is inside the authentication trust boundary — see OQ-M1B-10 |
 | `app_ingress` | yes | nothing | no | partner API and webhook ingress | INSERT on intake, webhook inbox and external records; SELECT only on what those paths need |
 | `app_worker` | yes | nothing | no | `worker` consumers, schedulers per tenant | per-table DML grants |
 | `app_field` | yes | nothing | no | field-surface requests | SELECT on field views only; writes (`ops.job_event`, cash collection and hand-over) only through definer functions |

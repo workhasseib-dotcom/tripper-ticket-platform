@@ -25,7 +25,9 @@ try {
 }
 
 // Authentication fails closed: no TOTP encryption keys, no auth role connection or no allowed origin means no server.
-// Sessions and credentials are reached only through the separate `app_auth` role, never the business pool above.
+// Sessions and credentials are reached only through the separate `app_auth` DATABASE role, never the business pool
+// above. This process holds BOTH pools, so the separation covers SQL compromise of app_api, not code execution here:
+// a dedicated auth process is mandatory pre-production hardening (OQ-M1B-10).
 const allowedOrigins = (config.AUTH_ALLOWED_ORIGINS ?? '')
   .split(',')
   .map((o) => o.trim())
