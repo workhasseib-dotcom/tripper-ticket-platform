@@ -16,6 +16,7 @@ export const MIGRATOR_ROLE = 'tos_migrator';
 export const RESOLVER_ROLE = 'tos_resolver';
 export const RUNTIME_ROLES = [
   'app_api',
+  'app_auth',
   'app_ingress',
   'app_worker',
   'app_field',

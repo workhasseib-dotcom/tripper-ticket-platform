@@ -4,8 +4,9 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { ProblemError } from '../problem.js';
 import type { AuthPort } from './auth.port.js';
-import { AuthGuard, toProblem } from './auth.guard.js';
-import { clearSessionCookie, readSessionCookie, serializeSessionCookie } from './cookie.js';
+import { AuthGuard, AuthenticatedOnly, toProblem } from './auth.guard.js';
+import { OriginGuard } from './origin.js';
+import { clearSessionCookie, serializeSessionCookie } from './cookie.js';
 import { AUTH_SERVICE } from './tokens.js';
 
 const loginBody = z.strictObject({
@@ -35,6 +36,7 @@ function parse<T>(schema: z.ZodType<T>, body: unknown): T {
  * login state (authenticated / MFA needed) and nothing about why a login failed.
  */
 @Controller('auth')
+@UseGuards(OriginGuard)
 export class AuthController {
   constructor(@Inject(AUTH_SERVICE) private readonly auth: AuthPort) {}
 
@@ -67,20 +69,22 @@ export class AuthController {
     }
   }
 
-  /** Completes a password-only session that owes MFA. Uses the pending session cookie directly (no guard: the session is not yet MFA-verified). */
+  /** Completes a password-only session that owes MFA (the guard accepts pending sessions; the database decides). */
   @Post('mfa/verify')
   @HttpCode(200)
+  @UseGuards(AuthGuard)
+  @AuthenticatedOnly()
   async verifyMfa(
     @Req() request: FastifyRequest,
     @Res({ passthrough: true }) reply: FastifyReply,
     @Body() body: unknown,
   ): Promise<{ status: 'AUTHENTICATED'; expires_at: string }> {
     const input = parse(mfaBody, body);
+    if (!request.authSession) throw new ProblemError('unauthenticated');
     try {
       const issued = await this.auth.verifyMfa(
-        readSessionCookie(request.headers.cookie),
+        request.authSession,
         'totp' in input ? { totp: input.totp } : { recoveryCode: input.recovery_code },
-        this.meta(request),
       );
       void reply.header('set-cookie', serializeSessionCookie(issued.token, issued.expiresAt));
       return { status: 'AUTHENTICATED', expires_at: issued.expiresAt.toISOString() };
@@ -91,6 +95,7 @@ export class AuthController {
 
   @Get('session')
   @UseGuards(AuthGuard)
+  @AuthenticatedOnly()
   session(@Req() request: FastifyRequest): Record<string, unknown> {
     const a = request.auth;
     if (!a) throw new ProblemError('unauthenticated');
@@ -111,13 +116,14 @@ export class AuthController {
   @Post('logout')
   @HttpCode(204)
   @UseGuards(AuthGuard)
+  @AuthenticatedOnly()
   async logout(
     @Req() request: FastifyRequest,
     @Res({ passthrough: true }) reply: FastifyReply,
   ): Promise<void> {
-    if (!request.auth) throw new ProblemError('unauthenticated');
+    if (!request.authSession) throw new ProblemError('unauthenticated');
     try {
-      await this.auth.logout(request.auth);
+      await this.auth.logout(request.authSession);
     } catch (error) {
       throw toProblem(error);
     }
@@ -127,12 +133,13 @@ export class AuthController {
   @Post('mfa/totp/enroll')
   @HttpCode(200)
   @UseGuards(AuthGuard)
+  @AuthenticatedOnly()
   async enroll(
     @Req() request: FastifyRequest,
   ): Promise<{ factor_id: string; secret: string; otpauth_uri: string }> {
-    if (!request.auth) throw new ProblemError('unauthenticated');
+    if (!request.authSession) throw new ProblemError('unauthenticated');
     try {
-      const e = await this.auth.beginTotpEnrollment(request.auth);
+      const e = await this.auth.beginTotpEnrollment(request.authSession);
       return { factor_id: e.factorId, secret: e.secretBase32, otpauth_uri: e.otpauthUri };
     } catch (error) {
       throw toProblem(error);
@@ -142,15 +149,16 @@ export class AuthController {
   @Post('mfa/totp/confirm')
   @HttpCode(200)
   @UseGuards(AuthGuard)
+  @AuthenticatedOnly()
   async confirm(
     @Req() request: FastifyRequest,
     @Res({ passthrough: true }) reply: FastifyReply,
     @Body() body: unknown,
   ): Promise<{ recovery_codes: string[]; expires_at: string }> {
     const { code } = parse(codeBody, body);
-    if (!request.auth) throw new ProblemError('unauthenticated');
+    if (!request.authSession) throw new ProblemError('unauthenticated');
     try {
-      const r = await this.auth.confirmTotpEnrollment(request.auth, code);
+      const r = await this.auth.confirmTotpEnrollment(request.authSession, code);
       void reply.header('set-cookie', serializeSessionCookie(r.token, r.expiresAt));
       return { recovery_codes: r.recoveryCodes, expires_at: r.expiresAt.toISOString() };
     } catch (error) {
@@ -158,22 +166,23 @@ export class AuthController {
     }
   }
 
+  /** Ends every session of the user (all tenants) and clears the cookie: the user logs in again with the new password. */
   @Post('password/change')
-  @HttpCode(200)
+  @HttpCode(204)
   @UseGuards(AuthGuard)
+  @AuthenticatedOnly()
   async changePassword(
     @Req() request: FastifyRequest,
     @Res({ passthrough: true }) reply: FastifyReply,
     @Body() body: unknown,
-  ): Promise<{ expires_at: string }> {
+  ): Promise<void> {
     const input = parse(passwordBody, body);
-    if (!request.auth) throw new ProblemError('unauthenticated');
+    if (!request.authSession) throw new ProblemError('unauthenticated');
     try {
-      const issued = await this.auth.changePassword(request.auth, input.current_password, input.new_password);
-      void reply.header('set-cookie', serializeSessionCookie(issued.token, issued.expiresAt));
-      return { expires_at: issued.expiresAt.toISOString() };
+      await this.auth.changePassword(request.authSession, input.current_password, input.new_password);
     } catch (error) {
       throw toProblem(error);
     }
+    void reply.header('set-cookie', clearSessionCookie());
   }
 }

@@ -1,3 +1,4 @@
+import { inspect } from 'node:util';
 import type { Pool, PoolClient } from 'pg';
 import { withTenant } from '@travel-os/database';
 import { isUuid } from '@travel-os/domain-kernel';
@@ -80,3 +81,37 @@ export const tenantScope = (ctx: AuthContext) => ({
   ...(ctx.membershipId === undefined ? {} : { membershipId: ctx.membershipId }),
   requestId: ctx.requestId,
 });
+
+/**
+ * The session secret, held only in memory for the duration of a request and presented to the database as proof on every
+ * state-changing call. Opaque: it never serializes, logs or inspects as its value.
+ */
+export class SessionProof {
+  readonly #secret: Buffer;
+  constructor(
+    readonly tenantId: string,
+    readonly sessionId: string,
+    secret: Buffer,
+  ) {
+    this.#secret = Buffer.from(secret);
+  }
+  /** For the identity-store wrappers only. */
+  reveal(): Buffer {
+    return this.#secret;
+  }
+  toJSON(): string {
+    return '[session proof redacted]';
+  }
+  toString(): string {
+    return '[session proof redacted]';
+  }
+  [inspect.custom](): string {
+    return '[session proof redacted]';
+  }
+}
+
+/** What `AuthService.authenticate` returns and every account operation takes: the context plus its proof. */
+export interface AuthenticatedSession {
+  readonly ctx: AuthContext;
+  readonly proof: SessionProof;
+}

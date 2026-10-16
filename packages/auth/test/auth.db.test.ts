@@ -18,9 +18,11 @@ import {
   formatSessionToken,
   hotp,
   inTenant,
-  newSessionSecret,
   totpStep,
+  ResourceResolvers,
+  type ResolvedResource,
   type AuthContext,
+  type AuthenticatedSession,
   type AuthPolicy,
   type RequestMeta,
 } from '../src/index.js';
@@ -74,11 +76,13 @@ function mail(name: string): string {
 
 let db: Awaited<ReturnType<typeof createTestDatabase>>;
 let admin: pg.Client;
-let pool: pg.Pool;
+let pool: pg.Pool; // app_auth: authentication state
+let apiPool: pg.Pool; // app_api: business surface (authorization reads, raw-attacker tests)
 let clockMs = 1_800_000_000_000;
 let svc: AuthService;
 let strict: AuthService;
 let authz: AuthorizationService;
+const records = new Map<string, ResolvedResource>();
 
 const meta = (): RequestMeta => ({ requestId: newId(), correlationId: newId() });
 const secretOf: Record<string, Buffer> = {};
@@ -114,8 +118,20 @@ async function login(name: keyof typeof PW, tenantSlug = 'tenant-a', businessEnt
   );
 }
 
+const proofs = new Map<string, AuthenticatedSession['proof']>();
+async function sessOf(token: string, service: AuthService = svc): Promise<AuthenticatedSession> {
+  const r = await service.authenticate(token, meta());
+  proofs.set(r.ctx.sessionId, r.proof);
+  return { ctx: r.ctx, proof: r.proof };
+}
 async function ctxOf(token: string): Promise<AuthContext> {
-  return (await svc.authenticate(token, meta())).ctx;
+  return (await sessOf(token)).ctx;
+}
+/** The session (context + the proof recorded when it was last authenticated) behind a context. */
+function S(ctx: AuthContext): AuthenticatedSession {
+  const proof = proofs.get(ctx.sessionId);
+  if (!proof) throw new Error('no proof recorded for this context');
+  return { ctx, proof };
 }
 
 const b32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
@@ -147,11 +163,11 @@ async function enrollFully(name: keyof typeof PW) {
   const first = await login(name);
   record(first.token);
   const ctx = await ctxOf(first.token);
-  const enrollment = await svc.beginTotpEnrollment(ctx);
+  const enrollment = await svc.beginTotpEnrollment(S(ctx));
   record(enrollment.secretBase32);
   const secret = base32Decode(enrollment.secretBase32);
   secretOf[name] = secret;
-  const confirmed = await svc.confirmTotpEnrollment(ctx, codeFor(secret, clockMs));
+  const confirmed = await svc.confirmTotpEnrollment(S(ctx), codeFor(secret, clockMs));
   record(confirmed.token, ...confirmed.recoveryCodes);
   return { first, ctx, enrollment, secret, confirmed };
 }
@@ -163,7 +179,8 @@ beforeAll(async () => {
   await migrate(admin);
   await admin.query('RESET ROLE');
 
-  pool = new pg.Pool({ connectionString: urlFor(db.name), options: '-c role=app_api', max: 8 });
+  pool = new pg.Pool({ connectionString: urlFor(db.name), options: '-c role=app_auth', max: 8 });
+  apiPool = new pg.Pool({ connectionString: urlFor(db.name), options: '-c role=app_api', max: 8 });
   svc = new AuthService({ pool, policy: POLICY, keyRing: KEYS, hasher: HASHER, nowMs: () => clockMs });
   strict = new AuthService({
     pool,
@@ -172,7 +189,12 @@ beforeAll(async () => {
     hasher: HASHER,
     nowMs: () => clockMs,
   });
-  authz = new AuthorizationService(pool);
+  authz = new AuthorizationService(
+    apiPool,
+    new ResourceResolvers().register('test.record', {
+      resolve: async (_db, _tenant, id) => records.get(id),
+    }),
+  );
 
   await admin.query(
     `INSERT INTO tenancy.tenant (id, slug, display_name, status) VALUES
@@ -244,6 +266,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await pool?.end();
+  await apiPool?.end();
   await admin?.end();
   await db?.drop();
 });
@@ -392,10 +415,10 @@ describe('sessions', () => {
     for (const bad of [
       'garbage',
       r.token.slice(0, -2),
-      formatSessionToken(T_A, r.sessionId, newSessionSecret()),
-      formatSessionToken(T_A, newId(), newSessionSecret()),
+      formatSessionToken(T_A, r.sessionId, randomBytes(32)),
+      formatSessionToken(T_A, newId(), randomBytes(32)),
       formatSessionToken(T_B, r.sessionId, Buffer.from(r.token.split('.')[3] ?? '', 'base64url')), // right secret, spoofed tenant
-      formatSessionToken(newId(), sid ?? '', newSessionSecret()),
+      formatSessionToken(newId(), sid ?? '', randomBytes(32)),
     ])
       await expect(svc.authenticate(bad, meta())).rejects.toBeInstanceOf(UnauthenticatedError);
     await expect(svc.authenticate(undefined, meta())).rejects.toBeInstanceOf(UnauthenticatedError);
@@ -435,7 +458,7 @@ describe('sessions', () => {
   it('logout revokes the session and is audited', async () => {
     const r = await login('alice');
     const ctx = await ctxOf(r.token);
-    await svc.logout(ctx);
+    await svc.logout(S(ctx));
     await expect(svc.authenticate(r.token, meta())).rejects.toBeInstanceOf(UnauthenticatedError);
     expect(await auditActions()).toContain('auth.logout');
     const { rows } = await admin.query<{ status: string; revoked_reason: string }>(
@@ -447,13 +470,13 @@ describe('sessions', () => {
 
   it('rotates the secret; the new token works and a replay of the old one inside the leeway cannot rotate', async () => {
     const r = await login('alice');
-    const next = await svc.rotate(r.token, meta());
+    const next = await svc.rotate(await sessOf(r.token, svc));
     expect(next.token).not.toBe(r.token);
     expect(next.sessionId).toBe(r.sessionId);
     await expect(svc.authenticate(next.token, meta())).resolves.toBeDefined();
     // benign race inside the leeway: still authenticates, cannot rotate again
     await expect(svc.authenticate(r.token, meta())).resolves.toBeDefined();
-    await expect(svc.rotate(r.token, meta())).rejects.toBeInstanceOf(UnauthenticatedError);
+    await expect(svc.rotate(await sessOf(r.token, svc))).rejects.toBeInstanceOf(UnauthenticatedError);
     await expect(svc.authenticate(next.token, meta())).resolves.toBeDefined(); // session survived
     expect(await auditActions()).toContain('auth.session.rotated');
     const secrets = await admin.query<{ status: string }>(
@@ -465,7 +488,7 @@ describe('sessions', () => {
 
   it('treats reuse of a retired secret after the leeway as theft: the whole session is revoked', async () => {
     const r = await login('alice');
-    const next = await svc.rotate(r.token, meta());
+    const next = await svc.rotate(await sessOf(r.token, svc));
     await admin.query(
       `UPDATE iam.auth_session_secret SET retired_at = clock_timestamp() - interval '1 minute' WHERE session_id = $1 AND status = 'RETIRED'`,
       [r.sessionId],
@@ -482,15 +505,13 @@ describe('sessions', () => {
 
   it('strict mode (no leeway) revokes on the first reuse, even under concurrent rotation', async () => {
     const r = await login('alice');
-    const next = await strict.rotate(r.token, meta());
+    const next = await strict.rotate(await sessOf(r.token, strict));
     await expect(strict.authenticate(r.token, meta())).rejects.toBeInstanceOf(UnauthenticatedError);
     await expect(strict.authenticate(next.token, meta())).rejects.toBeInstanceOf(UnauthenticatedError);
 
     const c = await login('alice');
-    const results = await Promise.allSettled([
-      strict.rotate(c.token, meta()),
-      strict.rotate(c.token, meta()),
-    ]);
+    const sc = await sessOf(c.token, strict);
+    const results = await Promise.allSettled([strict.rotate(sc), strict.rotate(sc)]);
     expect(results.filter((x) => x.status === 'fulfilled').length).toBe(1); // exactly one rotation wins
   });
 
@@ -546,29 +567,29 @@ describe('sessions', () => {
     const a1 = await login('alice');
     const a2 = await login('alice');
     const actx = await ctxOf(a1.token);
-    expect(await svc.revokeSessionById(actx, a2.sessionId)).toBe(true);
+    expect(await svc.revokeSessionById(S(actx), a2.sessionId)).toBe(true);
     await expect(svc.authenticate(a2.token, meta())).rejects.toBeInstanceOf(UnauthenticatedError);
     const b = await login('bob');
-    await expect(svc.revokeSessionById(actx, b.sessionId)).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(svc.revokeSessionById(S(actx), b.sessionId)).rejects.toBeInstanceOf(ForbiddenError);
     await expect(svc.authenticate(b.token, meta())).resolves.toBeDefined();
     expect(await auditActions()).toContain('auth.authorization.denied');
   });
 });
 
 describe('password change and reset', () => {
-  it('changes the password, voids other sessions everywhere and issues a fresh session', async () => {
+  it('changes the password and voids every session of the user', async () => {
     const other = await login('bob');
     const here = await login('bob');
     const ctx = await ctxOf(here.token);
     await expect(
-      svc.changePassword(ctx, 'not-the-password-!!', 'brand-new-password-1'),
+      svc.changePassword(S(ctx), 'not-the-password-!!', 'brand-new-password-1'),
     ).rejects.toBeInstanceOf(InvalidCredentialsError);
-    await expect(svc.changePassword(ctx, PW.bob, 'short')).rejects.toBeInstanceOf(InvalidRequestError);
-    const fresh = await svc.changePassword(ctx, PW.bob, 'brand-new-password-1');
+    await expect(svc.changePassword(S(ctx), PW.bob, 'short')).rejects.toBeInstanceOf(InvalidRequestError);
+    await svc.changePassword(S(ctx), PW.bob, 'brand-new-password-1');
     PW.bob = 'brand-new-password-1';
+    // every session of the user ends, the acting one included: the user logs in again
     await expect(svc.authenticate(other.token, meta())).rejects.toBeInstanceOf(UnauthenticatedError);
     await expect(svc.authenticate(here.token, meta())).rejects.toBeInstanceOf(UnauthenticatedError);
-    await expect(svc.authenticate(fresh.token, meta())).resolves.toBeDefined();
     await expect(
       svc.login({ email: mail('bob'), password: 'bob-password-Two!!', tenantSlug: 'tenant-a' }, meta()),
     ).rejects.toBeInstanceOf(InvalidCredentialsError);
@@ -634,7 +655,7 @@ describe('IAM permission enforcement', () => {
 
   it('denies when the database transaction carries no tenant context or a different one', async () => {
     const ctx = await ctxOf((await login('alice')).token);
-    const client = await pool.connect();
+    const client = await apiPool.connect();
     try {
       expect(await decideWithin(client, ctx, 'customer.read')).toEqual({
         allowed: false,
@@ -657,7 +678,7 @@ describe('IAM permission enforcement', () => {
     expect(ctx.tenantId).toBe(T_A);
     // a context forged for tenant B (alice has no membership there) is denied even inside a correct tenant-B transaction
     const forged = { ...ctx, tenantId: T_B };
-    const d = await inTenant(pool, { tenantId: T_B, requestId: newId() }, (c) =>
+    const d = await inTenant(apiPool, { tenantId: T_B, requestId: newId() }, (c) =>
       decideWithin(c, forged, 'customer.read'),
     );
     expect(d.allowed).toBe(false);
@@ -676,7 +697,7 @@ describe('IAM permission enforcement', () => {
     expect(inB.tenantId).toBe(T_B);
     expect((await authz.authorize(inB, 'customer.read')).allowed).toBe(true);
     // a context for B presented inside A's transaction is a mismatch, never a union of both tenants' roles
-    const mixed = await inTenant(pool, { tenantId: T_A, requestId: newId() }, (c) =>
+    const mixed = await inTenant(apiPool, { tenantId: T_A, requestId: newId() }, (c) =>
       decideWithin(c, inB, 'customer.read'),
     );
     expect(mixed).toEqual({ allowed: false, reason: 'tenant_context_mismatch' });
@@ -712,19 +733,70 @@ describe('IAM permission enforcement', () => {
     });
   });
 
-  it('applies OWN and ASSIGNED scopes against resource attributes', async () => {
+  it('decides OWN and ASSIGNED only from server-resolved attributes, never from the caller', async () => {
     const bob = await ctxOf((await login('bob')).token);
+    const mine = newId();
+    const theirs = newId();
+    const otherEntity = newId();
+    records.set(mine, { businessEntityId: ENT_A1, ownerMembershipId: bob.membershipId ?? '' });
+    records.set(theirs, { businessEntityId: ENT_A1, ownerMembershipId: newId() });
+    records.set(otherEntity, { businessEntityId: ENT_A2, ownerMembershipId: bob.membershipId ?? '' });
+    const rec = (id: string) => ({ resource: { type: 'test.record', id } });
+
+    // no record named: an OWN grant cannot be satisfied (and a caller cannot assert ownership)
     expect(await authz.authorize(bob, 'customer.update')).toEqual({
       allowed: false,
       reason: 'scope_not_satisfied',
     });
+    const claim = { ownerMembershipId: bob.membershipId, assignedMembershipIds: [bob.membershipId] };
+    // @ts-expect-error ownership attributes are not part of the request-facing reference
+    const forged = await authz.authorize(bob, 'customer.update', claim);
+    expect(forged).toEqual({ allowed: false, reason: 'scope_not_satisfied' });
+
+    expect((await authz.authorize(bob, 'customer.update', rec(mine))).allowed).toBe(true);
+    expect(await authz.authorize(bob, 'customer.update', rec(theirs))).toEqual({
+      allowed: false,
+      reason: 'scope_not_satisfied',
+    });
+    expect(await authz.authorize(bob, 'customer.update', rec(newId()))).toEqual({
+      allowed: false,
+      reason: 'resource_not_found',
+    });
+    expect(await authz.authorize(bob, 'customer.update', rec(otherEntity))).toEqual({
+      allowed: false,
+      reason: 'wrong_entity_scope',
+    });
     expect(
-      (await authz.authorize(bob, 'customer.update', { ownerMembershipId: bob.membershipId ?? newId() }))
-        .allowed,
-    ).toBe(true);
-    expect((await authz.authorize(bob, 'customer.update', { ownerMembershipId: newId() })).allowed).toBe(
-      false,
+      await authz.authorize(bob, 'customer.update', { resource: { type: 'unregistered.type', id: mine } }),
+    ).toEqual({
+      allowed: false,
+      reason: 'unknown_resource_type',
+    });
+    expect(
+      await authz.authorize(bob, 'customer.update', { resource: { type: 'test.record', id: 'not-a-uuid' } }),
+    ).toEqual({
+      allowed: false,
+      reason: 'resource_not_found',
+    });
+    // a caller-named entity that disagrees with the resolved record is refused
+    expect(await authz.authorize(bob, 'customer.update', { ...rec(mine), businessEntityId: ENT_A2 })).toEqual(
+      {
+        allowed: false,
+        reason: 'wrong_entity_scope',
+      },
     );
+  });
+
+  it('never grants OWN/ASSIGNED while no resolver is registered', async () => {
+    const bob = await ctxOf((await login('bob')).token);
+    const bare = new AuthorizationService(apiPool); // no resolvers
+    expect(
+      await bare.authorize(bob, 'customer.update', { resource: { type: 'test.record', id: newId() } }),
+    ).toEqual({
+      allowed: false,
+      reason: 'unknown_resource_type',
+    });
+    expect((await bare.authorize(bob, 'customer.update')).allowed).toBe(false);
   });
 
   it('ignores inactive roles, suspended memberships and inactive entities', async () => {
@@ -791,13 +863,13 @@ describe('TOTP MFA for privileged access', () => {
     for (const p of ['iam.members.manage', 'customer.read', 'iam.sessions.manage'])
       expect(await authz.authorize(ctx, p)).toEqual({ allowed: false, reason: 'mfa_enrollment_required' });
     await expect(authz.require(ctx, 'customer.read')).rejects.toBeInstanceOf(StepUpRequiredError);
-    await expect(svc.changePassword(ctx, PW.carol, 'another-new-password-1')).rejects.toBeInstanceOf(
+    await expect(svc.changePassword(S(ctx), PW.carol, 'another-new-password-1')).rejects.toBeInstanceOf(
       StepUpRequiredError,
     );
-    await expect(svc.adminResetPassword(ctx, uid('alice'), 'another-new-password-1')).rejects.toBeInstanceOf(
-      StepUpRequiredError,
-    );
-    await expect(svc.verifyMfa(r.token, { totp: '000000' }, meta())).rejects.toBeInstanceOf(
+    await expect(
+      svc.adminResetPassword(S(ctx), uid('alice'), 'another-new-password-1'),
+    ).rejects.toBeInstanceOf(StepUpRequiredError);
+    await expect(svc.verifyMfa(await sessOf(r.token, svc), { totp: '000000' })).rejects.toBeInstanceOf(
       InvalidRequestError,
     );
     // the pending session has the short lifetime
@@ -812,7 +884,7 @@ describe('TOTP MFA for privileged access', () => {
     const first = await login('carol');
     record(first.token);
     const ctx = await ctxOf(first.token);
-    const enrollment = await svc.beginTotpEnrollment(ctx, 'carol@example.test');
+    const enrollment = await svc.beginTotpEnrollment(S(ctx), 'carol@example.test');
     record(enrollment.secretBase32);
     expect(enrollment.otpauthUri).toMatch(/^otpauth:\/\/totp\/Travel%20OS:carol%40example\.test\?/);
     const secret = base32Decode(enrollment.secretBase32);
@@ -824,8 +896,8 @@ describe('TOTP MFA for privileged access', () => {
     expect(stored.rows[0]?.secret_ciphertext.includes(secret)).toBe(false);
     expect(JSON.stringify(stored.rows)).not.toContain(enrollment.secretBase32);
 
-    await expect(svc.confirmTotpEnrollment(ctx, '000000')).rejects.toBeInstanceOf(InvalidCredentialsError);
-    const confirmed = await svc.confirmTotpEnrollment(ctx, codeFor(secret, clockMs));
+    await expect(svc.confirmTotpEnrollment(S(ctx), '000000')).rejects.toBeInstanceOf(InvalidCredentialsError);
+    const confirmed = await svc.confirmTotpEnrollment(S(ctx), codeFor(secret, clockMs));
     record(confirmed.token, ...confirmed.recoveryCodes);
     expect(confirmed.recoveryCodes).toHaveLength(POLICY.recoveryCodeCount);
     const hashes = await admin.query<{ code_hash: Buffer }>(
@@ -849,7 +921,7 @@ describe('TOTP MFA for privileged access', () => {
 
   it('refuses a second enrollment while a factor is active', async () => {
     const ctx = await ctxOf(carol.confirmed.token);
-    await expect(svc.beginTotpEnrollment(ctx)).rejects.toBeInstanceOf(InvalidRequestError);
+    await expect(svc.beginTotpEnrollment(S(ctx))).rejects.toBeInstanceOf(InvalidRequestError);
   });
 
   it('requires MFA at the next login and refuses the privileged permission to a password-only session', async () => {
@@ -866,20 +938,20 @@ describe('TOTP MFA for privileged access', () => {
       allowed: false,
       reason: 'mfa_required',
     });
-    await expect(svc.adminResetMfa(pending, uid('gina'))).rejects.toBeInstanceOf(StepUpRequiredError);
-    await expect(svc.beginTotpEnrollment(pending)).rejects.toBeInstanceOf(StepUpRequiredError);
+    await expect(svc.adminResetMfa(S(pending), uid('gina'))).rejects.toBeInstanceOf(StepUpRequiredError);
+    await expect(svc.beginTotpEnrollment(S(pending))).rejects.toBeInstanceOf(StepUpRequiredError);
   });
 
   it('verifies valid TOTP, refuses invalid, and rotates the session secret on success', async () => {
     clockMs += 30_000; // next time step
     const r = await login('carol');
-    await expect(svc.verifyMfa(r.token, { totp: '123456' }, meta())).rejects.toBeInstanceOf(
+    await expect(svc.verifyMfa(await sessOf(r.token, svc), { totp: '123456' })).rejects.toBeInstanceOf(
       InvalidCredentialsError,
     );
-    await expect(svc.verifyMfa(r.token, { totp: 'abcdef' }, meta())).rejects.toBeInstanceOf(
+    await expect(svc.verifyMfa(await sessOf(r.token, svc), { totp: 'abcdef' })).rejects.toBeInstanceOf(
       InvalidCredentialsError,
     );
-    const ok = await svc.verifyMfa(r.token, { totp: codeFor(carol.secret, clockMs) }, meta());
+    const ok = await svc.verifyMfa(await sessOf(r.token, svc), { totp: codeFor(carol.secret, clockMs) });
     record(ok.token);
     expect(ok.token).not.toBe(r.token);
     const ctx = await ctxOf(ok.token);
@@ -894,19 +966,19 @@ describe('TOTP MFA for privileged access', () => {
     clockMs += 30_000;
     const code = codeFor(carol.secret, clockMs);
     const first = await login('carol');
-    await svc.verifyMfa(first.token, { totp: code }, meta());
+    await svc.verifyMfa(await sessOf(first.token, svc), { totp: code });
     const second = await login('carol');
-    await expect(svc.verifyMfa(second.token, { totp: code }, meta())).rejects.toBeInstanceOf(
+    await expect(svc.verifyMfa(await sessOf(second.token, svc), { totp: code })).rejects.toBeInstanceOf(
       InvalidCredentialsError,
     );
     // an earlier step inside the window is also refused once a later step was used
     await expect(
-      svc.verifyMfa(second.token, { totp: codeFor(carol.secret, clockMs - 30_000) }, meta()),
+      svc.verifyMfa(await sessOf(second.token, svc), { totp: codeFor(carol.secret, clockMs - 30_000) }),
     ).rejects.toBeInstanceOf(InvalidCredentialsError);
     // the next step is fine
     clockMs += 30_000;
     await expect(
-      svc.verifyMfa(second.token, { totp: codeFor(carol.secret, clockMs) }, meta()),
+      svc.verifyMfa(await sessOf(second.token, svc), { totp: codeFor(carol.secret, clockMs) }),
     ).resolves.toBeDefined();
   });
 
@@ -921,7 +993,9 @@ describe('TOTP MFA for privileged access', () => {
         [uid('carol')],
       );
       try {
-        await svc.verifyMfa(r.token, { totp: codeFor(carol.secret, clockMs + offset * 30_000) }, meta());
+        await svc.verifyMfa(await sessOf(r.token, svc), {
+          totp: codeFor(carol.secret, clockMs + offset * 30_000),
+        });
         results[String(offset)] = true;
       } catch {
         results[String(offset)] = false;
@@ -934,12 +1008,12 @@ describe('TOTP MFA for privileged access', () => {
     const code = carol.confirmed.recoveryCodes[0] ?? '';
     const a = await login('carol');
     await expect(
-      svc.verifyMfa(a.token, { recoveryCode: 'AAAA-BBBB-CCCC-DDDD' }, meta()),
+      svc.verifyMfa(await sessOf(a.token, svc), { recoveryCode: 'AAAA-BBBB-CCCC-DDDD' }),
     ).rejects.toBeInstanceOf(InvalidCredentialsError);
-    const ok = await svc.verifyMfa(a.token, { recoveryCode: code.toLowerCase() }, meta());
+    const ok = await svc.verifyMfa(await sessOf(a.token, svc), { recoveryCode: code.toLowerCase() });
     expect((await ctxOf(ok.token)).assurance).toBe('MFA');
     const b = await login('carol');
-    await expect(svc.verifyMfa(b.token, { recoveryCode: code }, meta())).rejects.toBeInstanceOf(
+    await expect(svc.verifyMfa(await sessOf(b.token, svc), { recoveryCode: code })).rejects.toBeInstanceOf(
       InvalidCredentialsError,
     );
     const { rows } = await admin.query<{ metadata: { recovery_codes_remaining: number } }>(
@@ -952,37 +1026,41 @@ describe('TOTP MFA for privileged access', () => {
     clockMs += 300_000;
     const r = await login('carol');
     for (let i = 0; i < POLICY.mfaMaxFailures; i++)
-      await expect(svc.verifyMfa(r.token, { totp: '000000' }, meta())).rejects.toBeInstanceOf(
+      await expect(svc.verifyMfa(await sessOf(r.token, svc), { totp: '000000' })).rejects.toBeInstanceOf(
         InvalidCredentialsError,
       );
     await expect(
-      svc.verifyMfa(r.token, { totp: codeFor(carol.secret, clockMs) }, meta()),
+      svc.verifyMfa(await sessOf(r.token, svc), { totp: codeFor(carol.secret, clockMs) }),
     ).rejects.toBeInstanceOf(InvalidCredentialsError);
     await admin.query(
       'UPDATE iam.user_credential SET mfa_locked_until = NULL, mfa_failed_attempts = 0 WHERE user_account_id = $1',
       [uid('carol')],
     );
     await expect(
-      svc.verifyMfa(r.token, { totp: codeFor(carol.secret, clockMs) }, meta()),
+      svc.verifyMfa(await sessOf(r.token, svc), { totp: codeFor(carol.secret, clockMs) }),
     ).resolves.toBeDefined();
   });
 
   it('regenerates recovery codes only with a fresh TOTP code on an MFA session', async () => {
     clockMs += 30_000;
     const r = await login('carol');
-    const v = await svc.verifyMfa(r.token, { totp: codeFor(carol.secret, clockMs) }, meta());
+    const v = await svc.verifyMfa(await sessOf(r.token, svc), { totp: codeFor(carol.secret, clockMs) });
     const ctx = await ctxOf(v.token);
-    await expect(svc.regenerateRecoveryCodes(ctx, '000000')).rejects.toBeInstanceOf(InvalidCredentialsError);
+    await expect(svc.regenerateRecoveryCodes(S(ctx), '000000')).rejects.toBeInstanceOf(
+      InvalidCredentialsError,
+    );
     clockMs += 30_000;
-    const fresh = await svc.regenerateRecoveryCodes(ctx, codeFor(carol.secret, clockMs));
+    const fresh = await svc.regenerateRecoveryCodes(S(ctx), codeFor(carol.secret, clockMs));
     record(...fresh);
     expect(fresh).toHaveLength(POLICY.recoveryCodeCount);
     const old = carol.confirmed.recoveryCodes[1] ?? '';
     const later = await login('carol');
-    await expect(svc.verifyMfa(later.token, { recoveryCode: old }, meta())).rejects.toBeInstanceOf(
+    await expect(svc.verifyMfa(await sessOf(later.token, svc), { recoveryCode: old })).rejects.toBeInstanceOf(
       InvalidCredentialsError,
     );
-    await expect(svc.verifyMfa(later.token, { recoveryCode: fresh[0] ?? '' }, meta())).resolves.toBeDefined();
+    await expect(
+      svc.verifyMfa(await sessOf(later.token, svc), { recoveryCode: fresh[0] ?? '' }),
+    ).resolves.toBeDefined();
   });
 
   it('admin MFA reset: needs the permission, refuses shared identities, revokes the factor and sessions', async () => {
@@ -993,21 +1071,21 @@ describe('TOTP MFA for privileged access', () => {
 
     clockMs += 30_000;
     const cLogin = await login('carol');
-    const cV = await svc.verifyMfa(cLogin.token, { totp: codeFor(carol.secret, clockMs) }, meta());
+    const cV = await svc.verifyMfa(await sessOf(cLogin.token, svc), { totp: codeFor(carol.secret, clockMs) });
     const cCtx = await ctxOf(cV.token);
 
     // missing permission
     const aliceCtx = await ctxOf((await login('alice')).token);
-    await expect(svc.adminResetMfa(aliceCtx, uid('gina'))).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(svc.adminResetMfa(S(aliceCtx), uid('gina'))).rejects.toBeInstanceOf(ForbiddenError);
     // identity that also belongs to tenant B is not this tenant's to reset
-    await expect(svc.adminResetMfa(cCtx, uid('erin'))).rejects.toBeInstanceOf(ForbiddenError);
-    await expect(svc.adminResetPassword(cCtx, uid('erin'), 'whatever-new-password-1')).rejects.toBeInstanceOf(
-      ForbiddenError,
-    );
+    await expect(svc.adminResetMfa(S(cCtx), uid('erin'))).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(
+      svc.adminResetPassword(S(cCtx), uid('erin'), 'whatever-new-password-1'),
+    ).rejects.toBeInstanceOf(ForbiddenError);
     // a non-member of the tenant cannot be reached at all
-    await expect(svc.adminResetMfa(cCtx, uid('heidi'))).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(svc.adminResetMfa(S(cCtx), uid('heidi'))).rejects.toBeInstanceOf(ForbiddenError);
 
-    expect(await svc.adminResetMfa(cCtx, uid('gina'))).toBe(true);
+    expect(await svc.adminResetMfa(S(cCtx), uid('gina'))).toBe(true);
     await expect(svc.authenticate(g.confirmed.token, meta())).rejects.toBeInstanceOf(UnauthenticatedError);
     await expect(svc.authenticate(gSession.token, meta())).rejects.toBeInstanceOf(UnauthenticatedError);
     const factor = await admin.query<{ status: string; revoked_reason: string }>(
@@ -1025,33 +1103,33 @@ describe('TOTP MFA for privileged access', () => {
 
     // administrative password reset of an exclusive member
     const before = await login('gina');
-    await svc.adminResetPassword(cCtx, uid('gina'), 'reset-by-admin-password-9');
+    await svc.adminResetPassword(S(cCtx), uid('gina'), 'reset-by-admin-password-9');
     PW.gina = 'reset-by-admin-password-9';
     await expect(svc.authenticate(before.token, meta())).rejects.toBeInstanceOf(UnauthenticatedError);
     await expect(login('gina')).resolves.toMatchObject({ status: 'AUTHENTICATED' });
     expect(await auditActions()).toContain('auth.password.reset');
   });
 
-  it('self-service TOTP revocation needs an MFA session and a code, voids sessions and re-imposes enrollment', async () => {
+  it('self-service TOTP revocation needs an MFA session and a code, ends every session and re-imposes enrollment', async () => {
     clockMs += 30_000;
     const r = await login('carol');
-    const v = await svc.verifyMfa(r.token, { totp: codeFor(carol.secret, clockMs) }, meta());
+    const v = await svc.verifyMfa(await sessOf(r.token, svc), { totp: codeFor(carol.secret, clockMs) });
     const ctx = await ctxOf(v.token);
-    await expect(svc.revokeTotp({ ...ctx, assurance: 'PASSWORD' }, '000000')).rejects.toBeInstanceOf(
+    await expect(svc.revokeTotp(S({ ...ctx, assurance: 'PASSWORD' }), '000000')).rejects.toBeInstanceOf(
       StepUpRequiredError,
     );
-    await expect(svc.revokeTotp(ctx, '000000')).rejects.toBeInstanceOf(InvalidCredentialsError);
+    await expect(svc.revokeTotp(S(ctx), '000000')).rejects.toBeInstanceOf(InvalidCredentialsError);
     clockMs += 30_000;
-    const res = await svc.revokeTotp(ctx, codeFor(carol.secret, clockMs));
-    expect(res.status).toBe('MFA_ENROLLMENT_REQUIRED');
+    await svc.revokeTotp(S(ctx), codeFor(carol.secret, clockMs));
     await expect(svc.authenticate(v.token, meta())).rejects.toBeInstanceOf(UnauthenticatedError);
-    const pending = await ctxOf(res.token);
+    const again = await login('carol');
+    expect(again.status).toBe('MFA_ENROLLMENT_REQUIRED');
+    const pending = await ctxOf(again.token);
     expect(pending).toMatchObject({ assurance: 'PASSWORD', mfaEnrollmentRequired: true });
     expect(await authz.authorize(pending, 'customer.read')).toEqual({
       allowed: false,
       reason: 'mfa_enrollment_required',
     });
-    expect((await login('carol')).status).toBe('MFA_ENROLLMENT_REQUIRED');
     expect(await auditActions()).toContain('auth.mfa.revoked');
   });
 

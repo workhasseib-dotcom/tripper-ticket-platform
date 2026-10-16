@@ -15,6 +15,7 @@ BEGIN
       ('tos_resolver', false),  -- owns the pre-tenant SECURITY DEFINER resolvers (05 §2a); owns no tables
       ('tos_migrator', true),   -- login used by the migration runner; may SET ROLE tos_owner, inherits nothing
       ('app_api', true),
+      ('app_auth', true),       -- authentication state (M1-B): sessions, credentials, MFA; EXECUTE on iam.auth_* only
       ('app_ingress', true),
       ('app_worker', true),
       ('app_field', true),

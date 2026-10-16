@@ -15,6 +15,16 @@ Implemented on `feat/m1b-auth-iam-enforcement` on top of the accepted M1-A found
 - **IAM:** deny by default; unknown permission, missing context or tenant-context mismatch = deny; BRANCH/TEAM never grant; GLOBAL/OWN/ASSIGNED evaluated against caller-supplied resource attributes; entity-bound sessions cannot reach other entities.
 - Forward-only migration `0005_m1b_auth_iam`; `0001`–`0004` unchanged.
 
+## Engineering decisions — M1-B security corrective (candidate, awaiting second independent review)
+
+Answers the CHANGES_REQUIRED review of `647c266`; forward-only migration `0006_m1b_security_corrective`.
+
+- **Separation of duties:** new runtime role `app_auth` (EXECUTE on `iam.auth_*` only, no table grants). `app_api` has no grant on sessions/secrets and no EXECUTE on any auth function; the two irreducible attestations ("password verified", "TOTP code verified") can only be made by `app_auth`, whose connection the business surface does not hold.
+- **Proof binding:** every post-login function takes the raw session secret (the database hashes it), re-validates the session (status, expiry, rotation, user, tenant, membership) and derives the acting user from it. No function accepts "act as user X". Administrative reset (password, MFA, others' sessions) re-checks the actor's `GLOBAL` permission and MFA assurance in SQL and refuses identities that belong to more than one tenant. Secrets are generated in the database; audit rows are written by the functions in the same transaction.
+- **Consequences:** changing the password or removing the TOTP factor ends every session of the user (log in again); the recovery-code path is verified entirely in the database.
+- **API deny by default:** a guarded route must declare exactly one of `@RequirePermission(key)` or `@AuthenticatedOnly()`, otherwise it is refused before authentication. Browser mutation policy: `Sec-Fetch-Site` must be `same-origin` and/or `Origin` must be a configured origin, one of them present; applied to login and every session-changing route.
+- **Resource trust:** `OWN`/`ASSIGNED` are decided only from attributes read server-side by a registered `ResourceAttributeResolver` in the caller's tenant transaction; request-facing references carry no ownership or assignment data. With no resolver registered they never grant.
+
 ## Owner decisions — M1-A core tenancy foundation, 2026-10-17 — ACCEPTED
 
 - Canonical promotion and the PostgreSQL 16 database gate are accepted at `aa2b32882ccc25efb85e39781767dfdf1819b184`.

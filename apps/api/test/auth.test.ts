@@ -5,6 +5,7 @@ import {
   InvalidRequestError,
   StepUpRequiredError,
   UnauthenticatedError,
+  SessionProof,
   type AuthContext,
 } from '@travel-os/auth';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
@@ -16,6 +17,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
 import {
   AuthGuard,
+  AuthenticatedOnly,
   RequirePermission,
   SESSION_COOKIE,
   clearSessionCookie,
@@ -42,6 +44,9 @@ const ctx: AuthContext = {
   mfaEnrollmentRequired: false,
 };
 
+const ORIGIN = 'https://console.example.test';
+const proofFor = (secret = 'a') => new SessionProof(TENANT_A, ctx.sessionId, Buffer.alloc(32, secret));
+
 const calls: { fn: string; token?: unknown; meta?: { requestId: string; correlationId: string } }[] = [];
 let rotationDue = false;
 let loginMode: 'ok' | 'bad' | 'mfa' = 'ok';
@@ -63,21 +68,32 @@ const service: AuthPort = {
     if (token === TOKEN_GOOD)
       return {
         ctx: { ...ctx, requestId: meta.requestId, correlationId: meta.correlationId },
+        proof: proofFor(),
         rotationDue,
         expiresAt: new Date(Date.now() + 600_000),
       };
     throw new UnauthenticatedError();
   },
   async rotate() {
-    return { token: 'tt1.rotated', sessionId: ctx.sessionId, expiresAt: new Date(Date.now() + 600_000) };
+    return {
+      token: 'tt1.rotated',
+      sessionId: ctx.sessionId,
+      expiresAt: new Date(Date.now() + 600_000),
+      proof: proofFor('b'),
+    };
   },
   async logout() {
     calls.push({ fn: 'logout' });
   },
-  async verifyMfa(token, proof) {
-    calls.push({ fn: 'verifyMfa', token });
+  async verifyMfa(_session, proof) {
+    calls.push({ fn: 'verifyMfa' });
     if ('totp' in proof && proof.totp === '000000') throw new InvalidCredentialsError();
-    return { token: 'tt1.verified', sessionId: ctx.sessionId, expiresAt: new Date(Date.now() + 600_000) };
+    return {
+      token: 'tt1.verified',
+      sessionId: ctx.sessionId,
+      expiresAt: new Date(Date.now() + 600_000),
+      proof: proofFor('c'),
+    };
   },
   async beginTotpEnrollment() {
     return { factorId: newId(), secretBase32: 'JBSWY3DPEHPK3PXP', otpauthUri: 'otpauth://totp/x' };
@@ -88,13 +104,13 @@ const service: AuthPort = {
       sessionId: ctx.sessionId,
       expiresAt: new Date(Date.now() + 600_000),
       recoveryCodes: ['AAAA-BBBB-CCCC-DDDD'],
+      proof: proofFor('d'),
     };
   },
-  async changePassword(_ctx, current) {
+  async changePassword(_session, current) {
     if (current === 'wrong') throw new InvalidCredentialsError();
     if (current === 'stepup') throw new StepUpRequiredError();
     if (current === 'weak') throw new InvalidRequestError('password is too short');
-    return { token: 'tt1.pw', sessionId: ctx.sessionId, expiresAt: new Date(Date.now() + 600_000) };
   },
 };
 const authorization: AuthorizationPort = {
@@ -124,7 +140,7 @@ beforeAll(async () => {
     config,
     createLogger({ service: 'api-auth-test', level: 'info', destination }),
     pool,
-    { service, authorization },
+    { service, authorization, allowedOrigins: [ORIGIN] },
   );
   const fastify = app.getHttpAdapter().getInstance();
   await app.init();
@@ -134,7 +150,16 @@ afterAll(async () => {
   await app?.close();
 });
 
-const inject = (opts: InjectOptions) => app.getHttpAdapter().getInstance().inject(opts);
+const inject = (opts: InjectOptions) => {
+  const headers = { ...(opts.headers as Record<string, string> | undefined) };
+  const unsafe = (opts.method ?? 'GET') !== 'GET';
+  if (unsafe && headers['origin'] === undefined && headers['sec-fetch-site'] === undefined)
+    headers['origin'] = ORIGIN;
+  return app
+    .getHttpAdapter()
+    .getInstance()
+    .inject({ ...opts, headers });
+};
 const authed = (extra: InjectOptions = {}): InjectOptions => ({
   method: 'GET',
   url: '/auth/session',
@@ -305,7 +330,7 @@ describe('MFA and password endpoints', () => {
     });
 
   it('verifies MFA with the pending cookie and swaps in the rotated one', async () => {
-    const ok = await post('/auth/mfa/verify', { totp: '123456' }, `${SESSION_COOKIE}=tt1.pending`);
+    const ok = await post('/auth/mfa/verify', { totp: '123456' }, `${SESSION_COOKIE}=${TOKEN_GOOD}`);
     expect(ok.statusCode).toBe(200);
     expect(String(ok.headers['set-cookie'])).toContain('tt1.verified');
     const bad = await post('/auth/mfa/verify', { totp: '000000' });
@@ -328,7 +353,8 @@ describe('MFA and password endpoints', () => {
 
   it('maps change-password outcomes onto the closed problem codes', async () => {
     const ok = await post('/auth/password/change', { current_password: 'a', new_password: 'b' });
-    expect(ok.statusCode).toBe(200);
+    expect(ok.statusCode).toBe(204); // every session ended: the cookie is cleared, the user logs in again
+    expect(String(ok.headers['set-cookie'])).toContain('Max-Age=0');
     expect(
       (await post('/auth/password/change', { current_password: 'wrong', new_password: 'b' })).json(),
     ).toMatchObject({ code: 'unauthenticated' });
@@ -344,42 +370,145 @@ describe('MFA and password endpoints', () => {
   });
 });
 
-describe('@RequirePermission through AuthGuard', () => {
+describe('AuthGuard is deny-by-default', () => {
   class Probe {
     @RequirePermission('customer.read')
     allowed(): void {}
     @RequirePermission('booking.cancel')
     denied(): void {}
+    @AuthenticatedOnly()
+    selfService(): void {}
     plain(): void {}
+    @RequirePermission('customer.read')
+    @AuthenticatedOnly()
+    ambiguous(): void {}
   }
-  const run = async (handler: () => void, headers: Record<string, string>, tenantHeader?: string) => {
+  class Unmarked {
+    method(): void {}
+  }
+  const run = async (
+    handler: () => void,
+    headers: Record<string, string>,
+    opts: { method?: string; cls?: new () => object } = {},
+  ) => {
     const reply = { header: () => reply };
-    const request = {
-      method: 'GET',
-      id: newId(),
-      headers: tenantHeader ? { ...headers, 'x-tenant-id': tenantHeader } : headers,
-    };
+    const request = { method: opts.method ?? 'GET', url: '/x', id: newId(), headers };
     const context = {
       switchToHttp: () => ({ getRequest: () => request, getResponse: () => reply }),
       getHandler: () => handler,
+      getClass: () => opts.cls ?? Probe,
     } as unknown as Parameters<AuthGuard['canActivate']>[0];
-    const result = await new AuthGuard(service, authorization).canActivate(context);
-    return { result, request: request as { auth?: AuthContext } };
+    const result = await new AuthGuard(service, authorization, [ORIGIN]).canActivate(context);
+    return { result, request: request as { auth?: AuthContext; authSession?: unknown } };
   };
   const cookie = { cookie: `${SESSION_COOKIE}=${TOKEN_GOOD}` };
 
-  it('allows a granted permission, turns a denial into a 403 problem, and skips undecorated handlers', async () => {
+  it('enforces @RequirePermission with the AUTHENTICATED tenant, even if the request names another', async () => {
     required.length = 0;
-    expect((await run(Probe.prototype.allowed, cookie, TENANT_SPOOF)).result).toBe(true);
+    const r = await run(Probe.prototype.allowed, { ...cookie, 'x-tenant-id': TENANT_SPOOF });
+    expect(r.result).toBe(true);
+    expect(r.request.auth?.tenantId).toBe(TENANT_A);
     await expect(run(Probe.prototype.denied, cookie)).rejects.toMatchObject({
       code: 'forbidden',
       status: 403,
     });
-    expect((await run(Probe.prototype.plain, cookie)).result).toBe(true);
     expect(required).toEqual([`${TENANT_A}:customer.read`, `${TENANT_A}:booking.cancel`]);
     await expect(run(Probe.prototype.allowed, {})).rejects.toMatchObject({
       code: 'unauthenticated',
       status: 401,
     });
+  });
+
+  it('lets an explicit @AuthenticatedOnly route through without consulting the permission engine', async () => {
+    required.length = 0;
+    expect((await run(Probe.prototype.selfService, cookie)).result).toBe(true);
+    expect(required).toEqual([]);
+    await expect(run(Probe.prototype.selfService, {})).rejects.toMatchObject({ status: 401 });
+  });
+
+  it('fails closed when permission metadata is absent, before any authentication', async () => {
+    calls.length = 0;
+    await expect(run(Probe.prototype.plain, cookie)).rejects.toMatchObject({
+      code: 'internal_error',
+      status: 500,
+    });
+    await expect(run(Unmarked.prototype.method, cookie, { cls: Unmarked })).rejects.toMatchObject({
+      code: 'internal_error',
+    });
+    await expect(run(Probe.prototype.ambiguous, cookie)).rejects.toMatchObject({ code: 'internal_error' });
+    expect(calls.filter((c) => c.fn === 'authenticate')).toEqual([]);
+  });
+
+  it('an unknown permission key still denies (the authorization port is consulted and refuses)', async () => {
+    class Unknown {
+      @RequirePermission('made.up.permission')
+      m(): void {}
+    }
+    await expect(run(Unknown.prototype.m, cookie, { cls: Unknown })).rejects.toMatchObject({ status: 403 });
+  });
+
+  it('applies the browser mutation policy before authenticating a state-changing request', async () => {
+    calls.length = 0;
+    await expect(run(Probe.prototype.selfService, cookie, { method: 'POST' })).rejects.toMatchObject({
+      status: 403,
+    });
+    await expect(
+      run(Probe.prototype.selfService, { ...cookie, origin: ORIGIN }, { method: 'POST' }),
+    ).resolves.toBeDefined();
+    expect(calls.filter((c) => c.fn === 'authenticate')).toHaveLength(1);
+  });
+});
+
+describe('browser mutation origin policy (login and session-changing routes)', () => {
+  const body = JSON.stringify({ email: 'a@example.test', password: 'pw-pw-pw-pw-1', tenant: 'tenant-a' });
+  const post = (url: string, headers: Record<string, string>, payload = body) =>
+    app
+      .getHttpAdapter()
+      .getInstance()
+      .inject({ method: 'POST', url, payload, headers: { 'content-type': 'application/json', ...headers } });
+
+  it('refuses login CSRF: no Origin/Sec-Fetch-Site, foreign, null, or cross-site requests', async () => {
+    calls.length = 0;
+    for (const headers of [
+      {},
+      { origin: 'https://evil.example.test' },
+      { origin: 'null' },
+      { origin: ORIGIN, 'sec-fetch-site': 'cross-site' },
+      { 'sec-fetch-site': 'same-site' },
+      { 'sec-fetch-site': 'none' },
+      { origin: `${ORIGIN}.evil.test` },
+    ]) {
+      const r = await post('/auth/login', headers);
+      expect(r.statusCode, JSON.stringify(headers)).toBe(403);
+      expect(r.headers['set-cookie']).toBeUndefined();
+    }
+    expect(calls.some((c) => c.fn === 'login')).toBe(false);
+  });
+
+  it('accepts the configured origin and same-origin fetches', async () => {
+    expect((await post('/auth/login', { origin: ORIGIN })).statusCode).toBe(200);
+    expect((await post('/auth/login', { origin: ORIGIN, 'sec-fetch-site': 'same-origin' })).statusCode).toBe(
+      200,
+    );
+    expect((await post('/auth/login', { 'sec-fetch-site': 'same-origin' })).statusCode).toBe(200);
+  });
+
+  it('protects every session-changing route, not only login', async () => {
+    const cookie = `${SESSION_COOKIE}=${TOKEN_GOOD}`;
+    for (const url of [
+      '/auth/logout',
+      '/auth/mfa/verify',
+      '/auth/mfa/totp/enroll',
+      '/auth/mfa/totp/confirm',
+      '/auth/password/change',
+    ]) {
+      const r = await post(url, { cookie, origin: 'https://evil.example.test' }, '{}');
+      expect(r.statusCode, url).toBe(403);
+    }
+  });
+
+  it('does not restrict safe methods', async () => {
+    const r = await inject(authed());
+    expect(r.statusCode).toBe(200);
   });
 });

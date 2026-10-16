@@ -1,4 +1,4 @@
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { isUuid } from '@travel-os/domain-kernel';
 
 /**
@@ -11,13 +11,11 @@ const TOKEN = /^tt1\.([0-9a-f-]{36})\.([0-9a-f-]{36})\.([A-Za-z0-9_-]{43})$/;
 export interface ParsedSessionToken {
   readonly tenantId: string;
   readonly sessionId: string;
-  readonly secretHash: Buffer;
+  /** The raw secret: presented to the database as proof, which hashes it itself. */
+  readonly secret: Buffer;
 }
 
-export function newSessionSecret(): Buffer {
-  return randomBytes(32);
-}
-
+/** Same derivation the database uses (`sha256('session-secret:v1:' || secret)`); exposed for tests and tooling. */
 export function hashSessionSecret(secret: Buffer): Buffer {
   return createHash('sha256').update('session-secret:v1:').update(secret).digest();
 }
@@ -34,7 +32,7 @@ export function parseSessionToken(token: unknown): ParsedSessionToken | undefine
   if (!tenantId || !sessionId || !encoded || !isUuid(tenantId) || !isUuid(sessionId)) return undefined;
   const secret = Buffer.from(encoded, 'base64url');
   if (secret.length !== 32) return undefined;
-  return { tenantId, sessionId, secretHash: hashSessionSecret(secret) };
+  return { tenantId, sessionId, secret };
 }
 
 export function constantTimeEqual(a: Buffer, b: Buffer): boolean {

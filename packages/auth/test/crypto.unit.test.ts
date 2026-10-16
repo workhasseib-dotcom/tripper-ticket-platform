@@ -12,7 +12,6 @@ import {
   hashSessionSecret,
   hotp,
   loadSecretKeyRing,
-  newSessionSecret,
   normalizeRecoveryCode,
   normalizeTotpCode,
   openTotpSecret,
@@ -143,18 +142,19 @@ describe('TOTP secret box (AES-256-GCM)', () => {
 });
 
 describe('session tokens', () => {
-  it('round-trips and exposes only a hash of the secret', () => {
-    const secret = newSessionSecret();
+  it('round-trips and carries the secret only as an opaque proof (the database stores its hash)', () => {
+    const secret = randomBytes(32);
     const token = formatSessionToken(TENANT, SESSION, secret);
     const parsed = parseSessionToken(token);
     expect(parsed?.tenantId).toBe(TENANT);
     expect(parsed?.sessionId).toBe(SESSION);
-    expect(parsed?.secretHash.equals(hashSessionSecret(secret))).toBe(true);
-    expect(parsed?.secretHash.includes(secret)).toBe(false);
+    expect(parsed?.secret.equals(secret)).toBe(true);
+    expect(hashSessionSecret(secret).includes(secret)).toBe(false);
+    expect(hashSessionSecret(secret).length).toBe(32);
   });
 
   it('rejects malformed, truncated, oversized and non-string tokens', () => {
-    const good = formatSessionToken(TENANT, SESSION, newSessionSecret());
+    const good = formatSessionToken(TENANT, SESSION, randomBytes(32));
     for (const bad of [
       '',
       'garbage',

@@ -9,4 +9,3 @@ export * from './totp.js';
 export * from './recovery-codes.js';
 export * from './secret-box.js';
 export * from './auth-service.js';
-export type { IssuedSession, RevokeReason } from './sessions.js';

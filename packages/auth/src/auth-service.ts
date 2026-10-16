@@ -1,10 +1,15 @@
 import { randomBytes } from 'node:crypto';
 import type { ClientBase, Pool } from 'pg';
 import { newId } from '@travel-os/domain-kernel';
-import { writePlatformAudit, writeTenantAudit } from './audit.js';
 import { assertAuthPolicy, assertKeyRing, type AuthPolicy, type SecretKeyRing } from './config.js';
-import { inTenant, isCompleteContext, tenantScope, type AuthContext, type RequestMeta } from './context.js';
-import { authorizeWithin, isPrivilegedUser, type Decision, type ResourceRef } from './authorization.js';
+import {
+  SessionProof,
+  inTenant,
+  isCompleteContext,
+  type AuthContext,
+  type AuthenticatedSession,
+  type RequestMeta,
+} from './context.js';
 import {
   ForbiddenError,
   InvalidCredentialsError,
@@ -22,16 +27,7 @@ import {
 } from './password.js';
 import { generateRecoveryCodes, hashRecoveryCode, normalizeRecoveryCode } from './recovery-codes.js';
 import { openTotpSecret, sealTotpSecret } from './secret-box.js';
-import { parseSessionToken } from './session-token.js';
-import {
-  auditActor,
-  insertSession,
-  revokeSession,
-  revokeUserSessions,
-  rotateSecret,
-  validateSession,
-  type IssuedSession,
-} from './sessions.js';
+import { formatSessionToken, parseSessionToken } from './session-token.js';
 import { base32Encode, otpauthUri, verifyTotp } from './totp.js';
 
 export type LoginStatus = 'AUTHENTICATED' | 'MFA_REQUIRED' | 'MFA_ENROLLMENT_REQUIRED';
@@ -44,12 +40,17 @@ export interface LoginInput {
   readonly businessEntityId?: string;
 }
 
+export interface IssuedSession {
+  readonly token: string;
+  readonly sessionId: string;
+  readonly expiresAt: Date;
+}
+
 export interface LoginResult extends IssuedSession {
   readonly status: LoginStatus;
 }
 
-export interface AuthenticationResult {
-  readonly ctx: AuthContext;
+export interface AuthenticationResult extends AuthenticatedSession {
   readonly rotationDue: boolean;
   readonly expiresAt: Date;
 }
@@ -64,6 +65,10 @@ export interface TotpEnrollment {
 export type MfaProof = { readonly totp: string } | { readonly recoveryCode: string };
 
 export interface AuthServiceDeps {
+  /**
+   * Pool connected as the `app_auth` runtime role (EXECUTE on iam.auth_* only, no table grants). It must not be the
+   * business-surface pool: the separation is what keeps a compromised business handler from minting sessions.
+   */
   readonly pool: Pool;
   readonly policy: AuthPolicy;
   readonly keyRing: SecretKeyRing;
@@ -84,6 +89,13 @@ function unwrap<T>(o: Outcome<T>): T {
   return o.value;
 }
 
+/**
+ * Authentication orchestration. The security boundary is the database (migration 0006): sessions, credentials and MFA
+ * state change only through proof-bound functions that re-validate the session and derive the acting user from it.
+ * This class holds what the database cannot do: Argon2 and TOTP verification, secret encryption, token formatting.
+ * Negative outcomes are returned out of the transaction and thrown after COMMIT, because the database audits
+ * denials, lockouts and revocations inside the same transaction.
+ */
 export class AuthService {
   private readonly pool: Pool;
   private readonly policy: AuthPolicy;
@@ -118,154 +130,59 @@ export class AuthService {
       isPlausiblePasswordInput(input.password) &&
       (input.businessEntityId === undefined || UUID_RE.test(input.businessEntityId));
 
-    const candidate = wellFormed ? await this.resolve(email, slug) : undefined;
+    const candidate = wellFormed
+      ? await this.withClient((c) => store.resolveLogin(c, email, slug))
+      : undefined;
     const passwordOk = await this.hasher.verify(candidate?.passwordHash, wellFormed ? input.password : '');
 
     if (!candidate || !wellFormed) {
-      await this.platformFailure(meta, 'unknown_principal');
+      await this.withClient((c) => store.recordPlatformFailure(c, meta));
       throw new InvalidCredentialsError();
     }
     if (!passwordOk) {
-      await this.pool.connect().then(async (c) => {
-        try {
-          await store.recordLoginOutcome(
-            c,
-            candidate.userAccountId,
-            false,
-            this.policy.loginMaxFailures,
-            this.policy.loginLockSeconds,
-          );
-        } finally {
-          c.release();
-        }
-      });
-      await this.tenantFailure(candidate.tenantId, candidate.userAccountId, meta, 'invalid_credentials');
-      throw new InvalidCredentialsError();
-    }
-    if (candidate.locked || candidate.userStatus !== 'ACTIVE' || candidate.tenantStatus !== 'ACTIVE') {
-      const reason = candidate.locked
-        ? 'account_locked'
-        : candidate.userStatus !== 'ACTIVE'
-          ? 'user_disabled'
-          : 'tenant_inactive';
-      await this.tenantFailure(candidate.tenantId, candidate.userAccountId, meta, reason);
+      await inTenant(this.pool, { tenantId: candidate.tenantId, requestId: meta.requestId }, (c) =>
+        store.recordLoginFailure(
+          c,
+          {
+            userId: candidate.userAccountId,
+            tenantId: candidate.tenantId,
+            reason: 'invalid_credentials',
+            count: true,
+            max: this.policy.loginMaxFailures,
+            lockSeconds: this.policy.loginLockSeconds,
+          },
+          meta,
+        ),
+      );
       throw new InvalidCredentialsError();
     }
 
     const upgraded = this.hasher.needsRehash(candidate.passwordHash)
       ? await this.hasher.hash(input.password)
       : undefined;
-
-    const outcome = await inTenant(
-      this.pool,
-      { tenantId: candidate.tenantId, requestId: meta.requestId },
-      async (c) => {
-        const actor = {
-          tenantId: candidate.tenantId,
-          userAccountId: candidate.userAccountId,
-          requestId: meta.requestId,
-          correlationId: meta.correlationId,
-        };
-        const memberships = await c.query<{ id: string; business_entity_id: string }>(
-          `SELECT m.id, m.business_entity_id
-         FROM iam.entity_membership m
-         JOIN tenancy.business_entity be ON be.tenant_id = m.tenant_id AND be.id = m.business_entity_id
-         WHERE m.tenant_id = $1 AND m.user_account_id = $2 AND m.status = 'ACTIVE' AND m.kind = 'STAFF'
-           AND be.status = 'ACTIVE' AND ($3::uuid IS NULL OR m.business_entity_id = $3::uuid)
-         ORDER BY m.id`,
-          [candidate.tenantId, candidate.userAccountId, input.businessEntityId ?? null],
-        );
-        if (memberships.rows.length === 0) {
-          await writeTenantAudit(
-            c,
-            actor,
-            'auth.login.failed',
-            { type: 'iam.user_account', id: candidate.userAccountId },
-            {
-              reason: 'no_active_membership',
-            },
-          );
-          return failWith(new InvalidCredentialsError());
-        }
-        await store.recordLoginOutcome(
-          c,
-          candidate.userAccountId,
-          true,
-          this.policy.loginMaxFailures,
-          this.policy.loginLockSeconds,
-        );
-        if (upgraded !== undefined)
-          await store.upgradePasswordHash(c, candidate.userAccountId, candidate.passwordHash, upgraded);
-
-        const bound = memberships.rows.length === 1 ? memberships.rows[0] : undefined;
-        const privileged = await isPrivilegedUser(c, candidate.tenantId, candidate.userAccountId);
-        const mfa = await store.mfaState(c, candidate.userAccountId);
-        const mfaRequired = privileged || mfa.activeFactorId !== undefined;
-        const enrollmentRequired = mfaRequired && mfa.activeFactorId === undefined;
-        const issued = await insertSession(c, this.policy, {
-          tenantId: candidate.tenantId,
-          userAccountId: candidate.userAccountId,
-          ...(bound ? { membershipId: bound.id, businessEntityId: bound.business_entity_id } : {}),
-          assurance: 'PASSWORD',
-          mfaRequired,
-          mfaEnrollmentRequired: enrollmentRequired,
-          requestId: meta.requestId,
-        });
-        const status: LoginStatus = enrollmentRequired
-          ? 'MFA_ENROLLMENT_REQUIRED'
-          : mfaRequired
-            ? 'MFA_REQUIRED'
-            : 'AUTHENTICATED';
-        await writeTenantAudit(
-          c,
-          { ...actor, ...(bound ? { membershipId: bound.id } : {}) },
-          status === 'AUTHENTICATED'
-            ? 'auth.login.succeeded'
-            : status === 'MFA_REQUIRED'
-              ? 'auth.login.mfa_required'
-              : 'auth.login.mfa_enrollment_required',
-          { type: 'iam.auth_session', id: issued.sessionId },
-          { method: 'password', session_id: issued.sessionId, privileged },
-        );
-        return ok<LoginResult>({ ...issued, status });
-      },
-    );
-    return unwrap(outcome);
-  }
-
-  private async resolve(email: string, slug: string): Promise<store.LoginCandidate | undefined> {
-    const c = await this.pool.connect();
-    try {
-      return await store.resolveLogin(c, email, slug);
-    } finally {
-      c.release();
-    }
-  }
-
-  private async platformFailure(meta: RequestMeta, reason: string): Promise<void> {
-    const c = await this.pool.connect();
-    try {
-      await writePlatformAudit(c, meta, 'auth.login.failed', { type: 'auth.login' }, { reason });
-    } finally {
-      c.release();
-    }
-  }
-
-  private async tenantFailure(
-    tenantId: string,
-    userId: string,
-    meta: RequestMeta,
-    reason: string,
-  ): Promise<void> {
-    await inTenant(this.pool, { tenantId, requestId: meta.requestId }, (c) =>
-      writeTenantAudit(
+    // The database decides eligibility (active user and tenant, lockout, STAFF membership), privilege and factor state.
+    const row = await inTenant(this.pool, { tenantId: candidate.tenantId, requestId: meta.requestId }, (c) =>
+      store.issueSession(
         c,
-        { tenantId, userAccountId: userId, requestId: meta.requestId, correlationId: meta.correlationId },
-        'auth.login.failed',
-        { type: 'iam.user_account', id: userId },
-        { reason },
+        {
+          userId: candidate.userAccountId,
+          ...(input.businessEntityId ? { entityId: input.businessEntityId } : {}),
+          idle: this.policy.sessionIdleTtlSeconds,
+          absolute: this.policy.sessionAbsoluteTtlSeconds,
+          pending: this.policy.mfaPendingTtlSeconds,
+          ...(upgraded === undefined ? {} : { oldHash: candidate.passwordHash, newHash: upgraded }),
+        },
+        meta,
       ),
     );
+    if (row.outcome === 'DENIED' || !row.sessionId || !row.secret || !row.expiresAt)
+      throw new InvalidCredentialsError();
+    return {
+      status: row.outcome,
+      token: formatSessionToken(candidate.tenantId, row.sessionId, row.secret),
+      sessionId: row.sessionId,
+      expiresAt: row.expiresAt,
+    };
   }
 
   // ----------------------------------------------------------------------------------------- authentication
@@ -274,238 +191,172 @@ export class AuthService {
   async authenticate(token: unknown, meta: RequestMeta): Promise<AuthenticationResult> {
     const parsed = parseSessionToken(token);
     if (!parsed) throw new UnauthenticatedError();
-    const v = await inTenant(this.pool, { tenantId: parsed.tenantId, requestId: meta.requestId }, (c) =>
-      validateSession(c, this.policy, parsed, meta, { forUpdate: false }),
+    const r = await inTenant(this.pool, { tenantId: parsed.tenantId, requestId: meta.requestId }, (c) =>
+      store.authenticateSession(
+        c,
+        parsed,
+        {
+          leewaySeconds: this.policy.rotationReuseLeewaySeconds,
+          idleSeconds: this.policy.sessionIdleTtlSeconds,
+          rotationSeconds: this.policy.sessionRotationIntervalSeconds,
+        },
+        meta,
+      ),
     );
-    if (!v.ok) throw v.error === 'session_expired' ? new SessionExpiredError() : new UnauthenticatedError();
-    return { ctx: v.ctx, rotationDue: v.rotationDue, expiresAt: v.expiresAt };
+    if (r.outcome === 'EXPIRED') throw new SessionExpiredError();
+    if (
+      r.outcome !== 'OK' ||
+      !r.sessionId ||
+      !r.userAccountId ||
+      !r.assurance ||
+      r.mfaRequired === undefined ||
+      r.mfaEnrollmentRequired === undefined ||
+      !r.expiresAt
+    )
+      throw new UnauthenticatedError();
+    const ctx: AuthContext = {
+      userAccountId: r.userAccountId,
+      tenantId: parsed.tenantId,
+      sessionId: r.sessionId,
+      ...(r.membershipId && r.businessEntityId
+        ? { membershipId: r.membershipId, businessEntityId: r.businessEntityId }
+        : {}),
+      requestId: meta.requestId,
+      correlationId: meta.correlationId,
+      assurance: r.assurance,
+      mfaRequired: r.mfaRequired,
+      mfaEnrollmentRequired: r.mfaEnrollmentRequired,
+    };
+    return {
+      ctx,
+      proof: new SessionProof(parsed.tenantId, r.sessionId, parsed.secret),
+      rotationDue: r.rotationDue === true,
+      expiresAt: r.expiresAt,
+    };
   }
 
-  /** Rotates the session secret. The presented token must be the current one; the old one is retired (reuse detection). */
-  async rotate(token: unknown, meta: RequestMeta): Promise<IssuedSession> {
-    const parsed = parseSessionToken(token);
-    if (!parsed) throw new UnauthenticatedError();
-    const outcome = await inTenant(
-      this.pool,
-      { tenantId: parsed.tenantId, requestId: meta.requestId },
-      async (c) => {
-        const v = await validateSession(c, this.policy, parsed, meta, { forUpdate: true });
-        if (!v.ok)
-          return failWith(
-            v.error === 'session_expired' ? new SessionExpiredError() : new UnauthenticatedError(),
-          );
-        if (!v.secretIsCurrent) return failWith(new UnauthenticatedError());
-        const next = await rotateSecret(c, v.ctx.tenantId, v.ctx.sessionId);
-        await writeTenantAudit(
-          c,
-          auditActor(v.ctx),
-          'auth.session.rotated',
-          { type: 'iam.auth_session', id: v.ctx.sessionId },
-          {
-            session_id: v.ctx.sessionId,
-          },
-        );
-        return ok<IssuedSession>({ token: next.token, sessionId: v.ctx.sessionId, expiresAt: v.expiresAt });
-      },
-    );
-    return unwrap(outcome);
+  /** Rotates the session secret. The presented proof must be the current secret; the old one is retired (reuse detection). */
+  async rotate(session: AuthenticatedSession): Promise<IssuedSession & { proof: SessionProof }> {
+    const r = await this.run(session, (c, m) => store.rotateSession(c, session.proof, m));
+    if (r.outcome !== 'OK' || !r.secret || !r.expiresAt) throw new UnauthenticatedError();
+    return {
+      token: formatSessionToken(session.proof.tenantId, session.proof.sessionId, r.secret),
+      sessionId: session.proof.sessionId,
+      expiresAt: r.expiresAt,
+      proof: new SessionProof(session.proof.tenantId, session.proof.sessionId, r.secret),
+    };
   }
 
   // ------------------------------------------------------------------------------------------- revocation
 
-  async logout(ctx: AuthContext): Promise<void> {
-    this.requireContext(ctx);
-    await inTenant(this.pool, tenantScope(ctx), (c) =>
-      revokeSession(c, ctx, ctx.sessionId, 'LOGOUT', 'auth.logout'),
-    );
+  async logout(session: AuthenticatedSession): Promise<void> {
+    await this.run(session, (c, m) => store.logoutSession(c, session.proof, m));
   }
 
-  /** Own sessions freely; another user's session needs `iam.sessions.manage` in this tenant. */
-  async revokeSessionById(ctx: AuthContext, sessionId: string, resource: ResourceRef = {}): Promise<boolean> {
-    this.requireContext(ctx);
-    this.assertFullyAuthenticated(ctx);
-    if (!UUID_RE.test(sessionId)) throw new InvalidRequestError('invalid session id');
-    const outcome = await inTenant(this.pool, tenantScope(ctx), async (c) => {
-      const row = await c.query<{ user_account_id: string }>(
-        `SELECT user_account_id FROM iam.auth_session WHERE tenant_id = $1 AND id = $2`,
-        [ctx.tenantId, sessionId],
-      );
-      const owner = row.rows[0]?.user_account_id;
-      if (owner === undefined) return ok(false);
-      let reason: 'USER_REVOKED' | 'ADMIN_REVOKED' = 'USER_REVOKED';
-      if (owner !== ctx.userAccountId) {
-        const d = await authorizeWithin(c, ctx, 'iam.sessions.manage', resource);
-        if (!d.allowed) return failWith(this.denialError(d));
-        reason = 'ADMIN_REVOKED';
-      }
-      return ok(await revokeSession(c, ctx, sessionId, reason, 'auth.session.revoked', owner));
-    });
-    return unwrap(outcome);
+  /** Own sessions freely; another user's session needs `iam.sessions.manage` (checked by the database). */
+  async revokeSessionById(
+    session: AuthenticatedSession,
+    sessionId: string,
+    entityId?: string,
+  ): Promise<boolean> {
+    this.assertFullyAuthenticated(session.ctx);
+    this.assertUuid(sessionId, 'session id');
+    const r = await this.run(session, (c, m) =>
+      store.revokeSessionById(c, session.proof, m, sessionId, entityId),
+    );
+    return this.mapOutcome(r, { OK: true, NONE: false });
   }
 
   /** Revokes every session of a user in this tenant (self, or others with `iam.sessions.manage`). */
   async revokeAllSessionsOf(
-    ctx: AuthContext,
+    session: AuthenticatedSession,
     targetUserId: string,
-    resource: ResourceRef = {},
+    entityId?: string,
   ): Promise<number> {
-    this.requireContext(ctx);
-    this.assertFullyAuthenticated(ctx);
-    if (!UUID_RE.test(targetUserId)) throw new InvalidRequestError('invalid user id');
-    const outcome = await inTenant(this.pool, tenantScope(ctx), async (c) => {
-      let reason: 'USER_REVOKED' | 'ADMIN_REVOKED' = 'USER_REVOKED';
-      if (targetUserId !== ctx.userAccountId) {
-        const d = await authorizeWithin(c, ctx, 'iam.sessions.manage', resource);
-        if (!d.allowed) return failWith(this.denialError(d));
-        reason = 'ADMIN_REVOKED';
-      }
-      return ok(await revokeUserSessions(c, ctx, targetUserId, reason));
-    });
-    return unwrap(outcome);
+    this.assertFullyAuthenticated(session.ctx);
+    this.assertUuid(targetUserId, 'user id');
+    const n = await this.run(session, (c, m) =>
+      store.revokeUserSessions(c, session.proof, m, targetUserId, entityId),
+    );
+    if (n < 0) throw new ForbiddenError('denied');
+    return n;
   }
 
   // ------------------------------------------------------------------------------------------- password
 
-  /** Verifies the current password, sets the new one, voids every other session and issues a fresh session. */
+  /**
+   * Verifies the current password, sets the new one and ends every session of the user (all tenants): the user logs in
+   * again with the new password. The database re-validates the session; the proof is the session's own secret.
+   */
   async changePassword(
-    ctx: AuthContext,
+    session: AuthenticatedSession,
     currentPassword: string,
     newPassword: string,
-  ): Promise<IssuedSession> {
-    this.requireContext(ctx);
-    this.assertFullyAuthenticated(ctx);
+  ): Promise<void> {
+    this.assertFullyAuthenticated(session.ctx);
     if (!isPlausiblePasswordInput(currentPassword) || typeof newPassword !== 'string')
       throw new InvalidRequestError('invalid password input');
     assertAcceptablePassword(newPassword, this.policy);
 
-    const cred = await inTenant(this.pool, tenantScope(ctx), (c) =>
-      store.getCredential(c, ctx.userAccountId),
-    );
+    const cred = await this.run(session, (c, m) => store.getCredential(c, session.proof, m));
     const verified = await this.hasher.verify(cred?.passwordHash, currentPassword);
-    if (!cred || cred.locked || !verified) {
-      await this.recordPasswordFailure(ctx);
+    if (!cred) throw new StepUpRequiredError(); // the database refuses an MFA-owing or stale session
+    if (cred.locked || !verified) {
+      await this.run(session, (c, m) =>
+        store.passwordFailure(
+          c,
+          session.proof,
+          m,
+          this.policy.loginMaxFailures,
+          this.policy.loginLockSeconds,
+        ),
+      );
       throw new InvalidCredentialsError();
     }
     const newHash = await this.hasher.hash(newPassword);
-    return inTenant(this.pool, tenantScope(ctx), async (c) => {
-      await store.setOwnPassword(c, ctx.userAccountId, newHash);
-      await revokeSession(c, ctx, ctx.sessionId, 'PASSWORD_CHANGED');
-      const issued = await insertSession(c, this.policy, {
-        tenantId: ctx.tenantId,
-        userAccountId: ctx.userAccountId,
-        ...(ctx.membershipId && ctx.businessEntityId
-          ? { membershipId: ctx.membershipId, businessEntityId: ctx.businessEntityId }
-          : {}),
-        assurance: ctx.assurance,
-        mfaRequired: ctx.mfaRequired,
-        mfaEnrollmentRequired: false,
-        requestId: ctx.requestId,
-      });
-      await writeTenantAudit(
-        c,
-        auditActor(ctx),
-        'auth.password.changed',
-        { type: 'iam.user_account', id: ctx.userAccountId },
-        {
-          session_id: issued.sessionId,
-        },
-      );
-      return issued;
-    });
+    const r = await this.run(session, (c, m) =>
+      store.changePassword(c, session.proof, m, cred.passwordHash, newHash),
+    );
+    if (r === 'STALE') throw new UnauthenticatedError();
+    if (r !== 'OK') throw new InvalidCredentialsError();
   }
 
   /**
-   * Administrative password reset of another member. Needs `iam.members.manage`, refuses identities that also belong to
-   * another tenant (their credentials are not this tenant's to reset), voids the target's sessions.
+   * Administrative password set/reset of another member. The database checks, from the actor's session alone, that the
+   * actor holds `iam.members.manage` for the entity with MFA assurance, that the target is a member of this tenant and
+   * of no other, then sets the credential and ends the target's sessions.
    */
   async adminResetPassword(
-    ctx: AuthContext,
+    session: AuthenticatedSession,
     targetUserId: string,
     newPassword: string,
-    resource: ResourceRef = {},
+    entityId?: string,
   ): Promise<void> {
-    this.requireContext(ctx);
-    this.assertFullyAuthenticated(ctx);
-    if (!UUID_RE.test(targetUserId) || targetUserId === ctx.userAccountId || typeof newPassword !== 'string')
-      throw new InvalidRequestError('invalid reset request');
+    this.assertFullyAuthenticated(session.ctx);
+    this.assertUuid(targetUserId, 'user id');
+    if (typeof newPassword !== 'string') throw new InvalidRequestError('invalid reset request');
     assertAcceptablePassword(newPassword, this.policy);
     const newHash = await this.hasher.hash(newPassword);
-    const outcome = await inTenant(this.pool, tenantScope(ctx), async (c) => {
-      const d = await authorizeWithin(c, ctx, 'iam.members.manage', resource);
-      if (!d.allowed) return failWith(this.denialError(d));
-      await store.adminSetPassword(c, targetUserId, newHash);
-      await revokeUserSessions(c, ctx, targetUserId, 'PASSWORD_CHANGED');
-      await writeTenantAudit(
-        c,
-        auditActor(ctx),
-        'auth.password.reset',
-        { type: 'iam.user_account', id: targetUserId },
-        {
-          target_user_account_id: targetUserId,
-        },
-      );
-      return ok(undefined);
-    }).catch(mapDefinerError);
-    unwrap(outcome);
-  }
-
-  private async recordPasswordFailure(ctx: AuthContext): Promise<void> {
-    // pre-tenant counter function; the audit row is tenant-bound
-    const c = await this.pool.connect();
-    try {
-      await store.recordLoginOutcome(
-        c,
-        ctx.userAccountId,
-        false,
-        this.policy.loginMaxFailures,
-        this.policy.loginLockSeconds,
-      );
-    } finally {
-      c.release();
-    }
-    await inTenant(this.pool, tenantScope(ctx), (t) =>
-      writeTenantAudit(
-        t,
-        auditActor(ctx),
-        'auth.password.change_failed',
-        { type: 'iam.user_account', id: ctx.userAccountId },
-        {
-          reason: 'invalid_credentials',
-        },
-      ),
+    const r = await this.run(session, (c, m) =>
+      store.adminSetPassword(c, session.proof, m, targetUserId, entityId, newHash),
     );
+    this.mapOutcome(r, { OK: true });
   }
 
   // ------------------------------------------------------------------------------------------------- MFA
 
   /** Starts TOTP enrollment: stores the encrypted pending secret and returns it once for the authenticator. */
-  async beginTotpEnrollment(ctx: AuthContext, accountLabel?: string): Promise<TotpEnrollment> {
-    this.requireContext(ctx);
-    // A session that owes MFA for an existing factor must verify it first; enrollment is for users without one.
-    if (ctx.mfaRequired && !ctx.mfaEnrollmentRequired && ctx.assurance !== 'MFA')
-      throw new StepUpRequiredError();
+  async beginTotpEnrollment(session: AuthenticatedSession, accountLabel?: string): Promise<TotpEnrollment> {
+    const ctx = session.ctx;
     const secret = randomBytes(20);
     const factorId = newId();
     const { ciphertext, keyId } = sealTotpSecret(this.keyRing, ctx.userAccountId, factorId, secret);
-    try {
-      await inTenant(this.pool, tenantScope(ctx), async (c) => {
-        await store.totpBegin(c, ctx.userAccountId, factorId, ciphertext, keyId);
-        await writeTenantAudit(
-          c,
-          auditActor(ctx),
-          'auth.mfa.enrollment_started',
-          { type: 'iam.mfa_totp_factor', id: factorId },
-          {
-            factor_id: factorId,
-            method: 'totp',
-          },
-        );
-      });
-    } catch (error) {
-      if ((error as { code?: string }).code === '55000')
-        throw new InvalidRequestError('a TOTP factor is already active');
-      throw error;
-    }
+    const r = await this.run(session, (c, m) =>
+      store.totpBegin(c, session.proof, m, factorId, ciphertext, keyId),
+    );
+    if (r === 'STALE') throw new UnauthenticatedError();
+    if (r === 'DENIED') throw new StepUpRequiredError();
+    if (r === 'ACTIVE_EXISTS') throw new InvalidRequestError('a TOTP factor is already active');
     return {
       factorId,
       secretBase32: base32Encode(secret),
@@ -515,328 +366,274 @@ export class AuthService {
 
   /**
    * Confirms enrollment with a valid code: activates the factor, issues recovery codes (returned once) and upgrades
-   * the session to MFA assurance with a rotated secret.
+   * the session to MFA assurance with a rotated secret, all atomically in the database.
    */
   async confirmTotpEnrollment(
-    ctx: AuthContext,
+    session: AuthenticatedSession,
     code: string,
-  ): Promise<IssuedSession & { recoveryCodes: string[] }> {
-    this.requireContext(ctx);
-    const outcome = await inTenant(this.pool, tenantScope(ctx), async (c) => {
-      const mfa = await store.mfaState(c, ctx.userAccountId);
-      if (mfa.locked) return failWith(new InvalidCredentialsError());
-      const pending = await store.totpGet(c, ctx.userAccountId, 'PENDING');
+  ): Promise<IssuedSession & { recoveryCodes: string[]; proof: SessionProof }> {
+    const outcome = await this.run(session, async (c, m) => {
+      const pending = await store.totpFactorGet(c, session.proof, m, 'PENDING');
       if (!pending) return failWith(new InvalidRequestError('no enrollment in progress'));
+      if (pending.locked) return failWith(new InvalidCredentialsError());
       const secret = openTotpSecret(
         this.keyRing,
-        ctx.userAccountId,
+        session.ctx.userAccountId,
         pending.factorId,
         pending.keyId,
         pending.ciphertext,
       );
       const step = verifyTotp(secret, code, this.nowMs(), this.policy.totpWindowSteps);
       if (step === undefined) {
-        await store.mfaRecordOutcome(
-          c,
-          ctx.userAccountId,
-          false,
-          this.policy.mfaMaxFailures,
-          this.policy.mfaLockSeconds,
-        );
-        await writeTenantAudit(
-          c,
-          auditActor(ctx),
-          'auth.mfa.enrollment_failed',
-          { type: 'iam.mfa_totp_factor', id: pending.factorId },
-          {
-            factor_id: pending.factorId,
-            reason: 'invalid_code',
-          },
-        );
+        await this.recordMfaFailure(c, session, m, 'totp', true);
         return failWith(new InvalidCredentialsError());
       }
       const recoveryCodes = generateRecoveryCodes(this.policy.recoveryCodeCount);
-      const activated = await store.totpActivate(
+      const r = await store.totpConfirm(
         c,
-        ctx.userAccountId,
+        session.proof,
+        m,
         pending.factorId,
         step,
-        recoveryCodes.map((r) => hashRecoveryCode(normalizeRecoveryCode(r) ?? '')),
+        recoveryCodes.map((x) => hashRecoveryCode(normalizeRecoveryCode(x) ?? '')),
+        this.policy.sessionIdleTtlSeconds,
+        this.policy.sessionAbsoluteTtlSeconds,
       );
-      if (!activated) return failWith(new InvalidRequestError('no enrollment in progress'));
-      const issued = await this.upgradeToMfa(c, ctx);
-      await writeTenantAudit(
-        c,
-        auditActor(ctx),
-        'auth.mfa.activated',
-        { type: 'iam.mfa_totp_factor', id: pending.factorId },
-        {
-          factor_id: pending.factorId,
-          method: 'totp',
-          recovery_codes_remaining: recoveryCodes.length,
-        },
-      );
-      return ok({ ...issued, recoveryCodes });
+      if (r.outcome === 'LOCKED') return failWith(new InvalidCredentialsError());
+      if (r.outcome !== 'OK' || !r.secret || !r.expiresAt)
+        return failWith(new InvalidRequestError('no enrollment in progress'));
+      return ok({ r, recoveryCodes });
     });
-    return unwrap(outcome);
+    const { r, recoveryCodes } = unwrap(outcome);
+    return this.reissued(session, r.secret as Buffer, r.expiresAt as Date, { recoveryCodes });
   }
 
   /**
    * Completes a password-only session that owes MFA: a TOTP code (strictly later time step than any accepted before,
-   * inside the explicit clock window) or a single-use recovery code. Success rotates the session secret.
+   * inside the explicit clock window) or a single-use recovery code. Success upgrades and rotates the session.
    */
-  async verifyMfa(token: unknown, proof: MfaProof, meta: RequestMeta): Promise<IssuedSession> {
-    const parsed = parseSessionToken(token);
-    if (!parsed) throw new UnauthenticatedError();
-    const outcome = await inTenant(
-      this.pool,
-      { tenantId: parsed.tenantId, requestId: meta.requestId },
-      async (c) => {
-        const v = await validateSession(c, this.policy, parsed, meta, { forUpdate: true });
-        if (!v.ok)
-          return failWith(
-            v.error === 'session_expired' ? new SessionExpiredError() : new UnauthenticatedError(),
-          );
-        if (!v.secretIsCurrent) return failWith(new UnauthenticatedError());
-        const ctx = v.ctx;
-        if (ctx.assurance === 'MFA') return failWith(new InvalidRequestError('session is already verified'));
-        if (!ctx.mfaRequired && !ctx.mfaEnrollmentRequired)
-          return failWith(new InvalidRequestError('multi-factor authentication is not required'));
-
-        const mfa = await store.mfaState(c, ctx.userAccountId);
-        if (mfa.activeFactorId === undefined)
-          return failWith(new InvalidRequestError('multi-factor enrollment required'));
-        if (mfa.locked) return failWith(new InvalidCredentialsError());
-
-        let method: 'totp' | 'recovery_code' = 'totp';
-        let good: boolean;
-        if ('totp' in proof) {
-          good = await this.checkTotp(c, ctx.userAccountId, proof.totp);
-        } else {
-          method = 'recovery_code';
-          const normalized = normalizeRecoveryCode(proof.recoveryCode);
-          good =
-            normalized !== undefined &&
-            (await store.recoveryConsume(c, ctx.userAccountId, hashRecoveryCode(normalized)));
-        }
-        if (!good) {
-          await store.mfaRecordOutcome(
-            c,
-            ctx.userAccountId,
-            false,
-            this.policy.mfaMaxFailures,
-            this.policy.mfaLockSeconds,
-          );
-          await writeTenantAudit(
-            c,
-            auditActor(ctx),
-            'auth.mfa.failed',
-            { type: 'iam.auth_session', id: ctx.sessionId },
-            {
-              method,
-              reason: 'invalid_code',
-              session_id: ctx.sessionId,
-            },
-          );
+  async verifyMfa(
+    session: AuthenticatedSession,
+    proof: MfaProof,
+  ): Promise<IssuedSession & { proof: SessionProof }> {
+    const ctx = session.ctx;
+    if (ctx.assurance === 'MFA') throw new InvalidRequestError('session is already verified');
+    if (!ctx.mfaRequired && !ctx.mfaEnrollmentRequired)
+      throw new InvalidRequestError('multi-factor authentication is not required');
+    const outcome = await this.run(session, async (c, m) => {
+      let r: store.SecretRow;
+      let method: 'totp' | 'recovery_code';
+      if ('totp' in proof) {
+        method = 'totp';
+        const factor = await store.totpFactorGet(c, session.proof, m, 'ACTIVE');
+        if (!factor) return failWith(new InvalidRequestError('multi-factor enrollment required'));
+        if (factor.locked) return failWith(new InvalidCredentialsError());
+        const secret = openTotpSecret(
+          this.keyRing,
+          ctx.userAccountId,
+          factor.factorId,
+          factor.keyId,
+          factor.ciphertext,
+        );
+        const step = verifyTotp(secret, proof.totp, this.nowMs(), this.policy.totpWindowSteps);
+        if (step === undefined) {
+          await this.recordMfaFailure(c, session, m, method, false);
           return failWith(new InvalidCredentialsError());
         }
-        await store.mfaRecordOutcome(
+        r = await store.mfaCompleteTotp(
           c,
-          ctx.userAccountId,
-          true,
-          this.policy.mfaMaxFailures,
-          this.policy.mfaLockSeconds,
+          session.proof,
+          m,
+          factor.factorId,
+          step,
+          this.policy.sessionIdleTtlSeconds,
+          this.policy.sessionAbsoluteTtlSeconds,
         );
-        const issued = await this.upgradeToMfa(c, ctx);
-        await writeTenantAudit(
-          c,
-          auditActor(ctx),
-          'auth.mfa.verified',
-          { type: 'iam.auth_session', id: ctx.sessionId },
-          {
-            method,
-            session_id: ctx.sessionId,
-          },
-        );
-        if (method === 'recovery_code') {
-          const left = await store.mfaState(c, ctx.userAccountId);
-          await writeTenantAudit(
-            c,
-            auditActor(ctx),
-            'auth.recovery_code.used',
-            { type: 'iam.user_account', id: ctx.userAccountId },
-            {
-              recovery_codes_remaining: left.recoveryCodesRemaining,
-            },
-          );
+      } else {
+        method = 'recovery_code';
+        const normalized = normalizeRecoveryCode(proof.recoveryCode);
+        if (normalized === undefined) {
+          await this.recordMfaFailure(c, session, m, method, false);
+          return failWith(new InvalidCredentialsError());
         }
-        if (await isPrivilegedUser(c, ctx.tenantId, ctx.userAccountId))
-          await writeTenantAudit(
-            c,
-            auditActor(ctx),
-            'auth.privileged.authenticated',
-            { type: 'iam.auth_session', id: ctx.sessionId },
-            {
-              method,
-              session_id: ctx.sessionId,
-              assurance: 'MFA',
-            },
-          );
-        return ok(issued);
-      },
-    );
-    return unwrap(outcome);
+        r = await store.mfaCompleteRecovery(
+          c,
+          session.proof,
+          m,
+          hashRecoveryCode(normalized),
+          this.policy.sessionIdleTtlSeconds,
+          this.policy.sessionAbsoluteTtlSeconds,
+        );
+      }
+      if (r.outcome === 'REPLAY') {
+        await this.recordMfaFailure(c, session, m, method, false);
+        return failWith(new InvalidCredentialsError());
+      }
+      if (r.outcome === 'LOCKED') return failWith(new InvalidCredentialsError());
+      if (r.outcome !== 'OK' || !r.secret || !r.expiresAt)
+        return failWith(new InvalidRequestError('multi-factor verification not possible'));
+      return ok(r);
+    });
+    const r = unwrap(outcome);
+    return this.reissued(session, r.secret as Buffer, r.expiresAt as Date, {});
   }
 
   /** New recovery codes (the old unused ones stop working). Needs an MFA-verified session and a fresh TOTP code. */
-  async regenerateRecoveryCodes(ctx: AuthContext, code: string): Promise<string[]> {
-    this.requireContext(ctx);
-    if (ctx.assurance !== 'MFA') throw new StepUpRequiredError();
-    const outcome = await inTenant(this.pool, tenantScope(ctx), async (c) => {
-      if (!(await this.checkTotpWithLock(c, ctx, code))) return failWith(new InvalidCredentialsError());
+  async regenerateRecoveryCodes(session: AuthenticatedSession, code: string): Promise<string[]> {
+    if (session.ctx.assurance !== 'MFA') throw new StepUpRequiredError();
+    const outcome = await this.run(session, async (c, m) => {
+      const step = await this.freshTotpStep(c, session, m, code);
+      if (step === undefined) return failWith(new InvalidCredentialsError());
       const codes = generateRecoveryCodes(this.policy.recoveryCodeCount);
-      const replaced = await store.recoveryReplace(
+      const r = await store.recoveryRegenerate(
         c,
-        ctx.userAccountId,
-        codes.map((r) => hashRecoveryCode(normalizeRecoveryCode(r) ?? '')),
+        session.proof,
+        m,
+        step.factorId,
+        step.step,
+        codes.map((x) => hashRecoveryCode(normalizeRecoveryCode(x) ?? '')),
       );
-      if (!replaced) return failWith(new InvalidRequestError('no active factor'));
-      await writeTenantAudit(
-        c,
-        auditActor(ctx),
-        'auth.recovery_codes.regenerated',
-        { type: 'iam.user_account', id: ctx.userAccountId },
-        {
-          recovery_codes_remaining: codes.length,
-        },
-      );
+      if (r === 'REPLAY') {
+        await this.recordMfaFailure(c, session, m, 'totp', false);
+        return failWith(new InvalidCredentialsError());
+      }
+      if (r !== 'OK') return failWith(new StepUpRequiredError());
       return ok(codes);
     });
     return unwrap(outcome);
   }
 
   /**
-   * Self-service removal of the TOTP factor (requires an MFA-verified session and a fresh code). Voids every session of
-   * the identity and returns a new password-assurance session; a privileged user must enroll again.
+   * Self-service removal of the TOTP factor (MFA-verified session and a fresh code). Ends every session of the
+   * identity; a privileged user must enroll again after the next login.
    */
-  async revokeTotp(ctx: AuthContext, code: string): Promise<LoginResult> {
-    this.requireContext(ctx);
-    if (ctx.assurance !== 'MFA') throw new StepUpRequiredError();
-    const outcome = await inTenant(this.pool, tenantScope(ctx), async (c) => {
-      if (!(await this.checkTotpWithLock(c, ctx, code))) return failWith(new InvalidCredentialsError());
-      const revoked = await store.totpRevoke(c, ctx.userAccountId, false);
-      if (!revoked) return failWith(new InvalidRequestError('no active factor'));
-      await revokeSession(c, ctx, ctx.sessionId, 'MFA_CHANGED');
-      await writeTenantAudit(
-        c,
-        auditActor(ctx),
-        'auth.mfa.revoked',
-        { type: 'iam.user_account', id: ctx.userAccountId },
-        {
-          method: 'totp',
-        },
-      );
-      const privileged = await isPrivilegedUser(c, ctx.tenantId, ctx.userAccountId);
-      const issued = await insertSession(c, this.policy, {
-        tenantId: ctx.tenantId,
-        userAccountId: ctx.userAccountId,
-        ...(ctx.membershipId && ctx.businessEntityId
-          ? { membershipId: ctx.membershipId, businessEntityId: ctx.businessEntityId }
-          : {}),
-        assurance: 'PASSWORD',
-        mfaRequired: privileged,
-        mfaEnrollmentRequired: privileged,
-        requestId: ctx.requestId,
-      });
-      const status: LoginStatus = privileged ? 'MFA_ENROLLMENT_REQUIRED' : 'AUTHENTICATED';
-      return ok<LoginResult>({ ...issued, status });
+  async revokeTotp(session: AuthenticatedSession, code: string): Promise<void> {
+    if (session.ctx.assurance !== 'MFA') throw new StepUpRequiredError();
+    const outcome = await this.run(session, async (c, m) => {
+      const step = await this.freshTotpStep(c, session, m, code);
+      if (step === undefined) return failWith(new InvalidCredentialsError());
+      const r = await store.totpRevokeSelf(c, session.proof, m, step.factorId, step.step);
+      if (r === 'REPLAY') {
+        await this.recordMfaFailure(c, session, m, 'totp', false);
+        return failWith(new InvalidCredentialsError());
+      }
+      if (r !== 'OK') return failWith(new StepUpRequiredError());
+      return ok(undefined);
     });
-    return unwrap(outcome);
+    unwrap(outcome);
   }
 
-  /** Administrative MFA reset of another member (`iam.members.manage`, exclusive members only). */
-  async adminResetMfa(ctx: AuthContext, targetUserId: string, resource: ResourceRef = {}): Promise<boolean> {
-    this.requireContext(ctx);
-    this.assertFullyAuthenticated(ctx);
-    if (!UUID_RE.test(targetUserId) || targetUserId === ctx.userAccountId)
-      throw new InvalidRequestError('invalid reset request');
-    const outcome = await inTenant(this.pool, tenantScope(ctx), async (c) => {
-      const d = await authorizeWithin(c, ctx, 'iam.members.manage', resource);
-      if (!d.allowed) return failWith(this.denialError(d));
-      const revoked = await store.totpRevoke(c, targetUserId, true);
-      await revokeUserSessions(c, ctx, targetUserId, 'MFA_CHANGED');
-      await writeTenantAudit(
-        c,
-        auditActor(ctx),
-        'auth.mfa.reset',
-        { type: 'iam.user_account', id: targetUserId },
-        {
-          target_user_account_id: targetUserId,
-          method: 'totp',
-        },
-      );
-      return ok(revoked);
-    }).catch(mapDefinerError);
-    return unwrap(outcome);
+  /** Administrative MFA reset of another member (`iam.members.manage`, exclusive members only; all checked by the database). */
+  async adminResetMfa(
+    session: AuthenticatedSession,
+    targetUserId: string,
+    entityId?: string,
+  ): Promise<boolean> {
+    this.assertFullyAuthenticated(session.ctx);
+    this.assertUuid(targetUserId, 'user id');
+    const r = await this.run(session, (c, m) =>
+      store.adminResetMfa(c, session.proof, m, targetUserId, entityId),
+    );
+    return this.mapOutcome(r, { OK: true, NONE: false });
   }
 
   // ------------------------------------------------------------------------------------------- internals
 
-  private async checkTotp(c: ClientBase, userId: string, code: string): Promise<boolean> {
-    const factor = await store.totpGet(c, userId, 'ACTIVE');
-    if (!factor) return false;
-    const secret = openTotpSecret(this.keyRing, userId, factor.factorId, factor.keyId, factor.ciphertext);
-    const step = verifyTotp(secret, code, this.nowMs(), this.policy.totpWindowSteps);
-    return step !== undefined && (await store.totpConsumeStep(c, userId, factor.factorId, step));
+  private async withClient<T>(fn: (c: ClientBase) => Promise<T>): Promise<T> {
+    const c = await this.pool.connect();
+    try {
+      return await fn(c);
+    } finally {
+      c.release();
+    }
   }
 
-  /** TOTP check with the MFA lockout counter, inside the caller's transaction (which must commit a failure). */
-  private async checkTotpWithLock(c: ClientBase, ctx: AuthContext, code: string): Promise<boolean> {
-    const state = await store.mfaState(c, ctx.userAccountId);
-    if (state.locked) return false;
-    const good = await this.checkTotp(c, ctx.userAccountId, code);
-    await store.mfaRecordOutcome(
+  /** One tenant transaction for a session-bound operation, with the proof/meta the store wrappers need. */
+  private run<T>(
+    session: AuthenticatedSession,
+    fn: (c: ClientBase, m: store.CallMeta) => Promise<T>,
+  ): Promise<T> {
+    if (
+      !isCompleteContext(session.ctx) ||
+      session.ctx.tenantId !== session.proof.tenantId ||
+      session.ctx.sessionId !== session.proof.sessionId
+    )
+      return Promise.reject(new UnauthenticatedError());
+    const m: store.CallMeta = {
+      requestId: session.ctx.requestId,
+      correlationId: session.ctx.correlationId,
+      leewaySeconds: this.policy.rotationReuseLeewaySeconds,
+    };
+    return inTenant(this.pool, { tenantId: session.ctx.tenantId, requestId: session.ctx.requestId }, (c) =>
+      fn(c, m),
+    );
+  }
+
+  private async freshTotpStep(
+    c: ClientBase,
+    session: AuthenticatedSession,
+    m: store.CallMeta,
+    code: string,
+  ): Promise<{ factorId: string; step: number } | undefined> {
+    const factor = await store.totpFactorGet(c, session.proof, m, 'ACTIVE');
+    if (!factor || factor.locked) return undefined;
+    const secret = openTotpSecret(
+      this.keyRing,
+      session.ctx.userAccountId,
+      factor.factorId,
+      factor.keyId,
+      factor.ciphertext,
+    );
+    const step = verifyTotp(secret, code, this.nowMs(), this.policy.totpWindowSteps);
+    if (step === undefined) {
+      await this.recordMfaFailure(c, session, m, 'totp', false);
+      return undefined;
+    }
+    return { factorId: factor.factorId, step };
+  }
+
+  private recordMfaFailure(
+    c: ClientBase,
+    session: AuthenticatedSession,
+    m: store.CallMeta,
+    method: 'totp' | 'recovery_code',
+    enrollment: boolean,
+  ): Promise<void> {
+    return store.mfaFailure(
       c,
-      ctx.userAccountId,
-      good,
+      session.proof,
+      m,
+      method,
+      enrollment,
       this.policy.mfaMaxFailures,
       this.policy.mfaLockSeconds,
     );
-    if (!good)
-      await writeTenantAudit(
-        c,
-        auditActor(ctx),
-        'auth.mfa.failed',
-        { type: 'iam.user_account', id: ctx.userAccountId },
-        {
-          method: 'totp',
-          reason: 'invalid_code',
-        },
-      );
-    return good;
   }
 
-  /** Marks the session MFA-verified, extends it to its full lifetime and rotates its secret. */
-  private async upgradeToMfa(c: ClientBase, ctx: AuthContext): Promise<IssuedSession> {
-    const { rows } = await c.query<{ idle_expires_at: Date }>(
-      `UPDATE iam.auth_session
-       SET assurance = 'MFA', mfa_verified_at = clock_timestamp(), mfa_required = true, mfa_enrollment_required = false,
-           absolute_expires_at = created_at + make_interval(secs => $3::int),
-           idle_expires_at = least(clock_timestamp() + make_interval(secs => $4::int),
-                                   created_at + make_interval(secs => $3::int)),
-           last_seen_at = clock_timestamp()
-       WHERE tenant_id = $1 AND id = $2 AND status = 'ACTIVE'
-       RETURNING idle_expires_at`,
-      [ctx.tenantId, ctx.sessionId, this.policy.sessionAbsoluteTtlSeconds, this.policy.sessionIdleTtlSeconds],
-    );
-    const expiresAt = rows[0]?.idle_expires_at;
-    if (!expiresAt) throw new UnauthenticatedError();
-    const next = await rotateSecret(c, ctx.tenantId, ctx.sessionId);
-    return { token: next.token, sessionId: ctx.sessionId, expiresAt };
+  private reissued<T extends object>(
+    session: AuthenticatedSession,
+    secret: Buffer,
+    expiresAt: Date,
+    extra: T,
+  ): IssuedSession & { proof: SessionProof } & T {
+    return {
+      token: formatSessionToken(session.proof.tenantId, session.proof.sessionId, secret),
+      sessionId: session.proof.sessionId,
+      expiresAt,
+      proof: new SessionProof(session.proof.tenantId, session.proof.sessionId, secret),
+      ...extra,
+    };
   }
 
-  private requireContext(ctx: AuthContext): void {
-    if (!isCompleteContext(ctx)) throw new UnauthenticatedError();
+  /** Maps the database's outcome words onto results/errors; STALE = the session no longer proves anything. */
+  private mapOutcome<T>(outcome: string, results: Record<string, T>): T {
+    if (outcome === 'STALE') throw new UnauthenticatedError();
+    if (outcome in results) return results[outcome] as T;
+    throw new ForbiddenError('denied');
+  }
+
+  private assertUuid(value: string, label: string): void {
+    if (typeof value !== 'string' || !UUID_RE.test(value)) throw new InvalidRequestError(`invalid ${label}`);
   }
 
   /** Password-only sessions that owe MFA may not run account operations (only verify/enroll/logout). */
@@ -844,17 +641,4 @@ export class AuthService {
     if (ctx.mfaEnrollmentRequired || (ctx.mfaRequired && ctx.assurance !== 'MFA'))
       throw new StepUpRequiredError();
   }
-
-  private denialError(d: Decision): Error {
-    if (d.allowed) return new Error('not a denial');
-    return d.reason === 'mfa_required' || d.reason === 'mfa_enrollment_required'
-      ? new StepUpRequiredError()
-      : new ForbiddenError(d.reason);
-  }
-}
-
-/** Definer functions refuse non-members and non-exclusive members with SQLSTATE 42501 → forbidden. */
-function mapDefinerError(error: unknown): never {
-  if ((error as { code?: string }).code === '42501') throw new ForbiddenError('not_permitted_for_target');
-  throw error;
 }

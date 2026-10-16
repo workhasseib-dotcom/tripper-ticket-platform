@@ -32,7 +32,7 @@ export async function createTestDatabase(): Promise<{ name: string; drop: () => 
     await admin.query(`CREATE DATABASE ${name} OWNER tos_owner ENCODING 'UTF8' TEMPLATE template0`);
     await admin.query(`REVOKE ALL ON DATABASE ${name} FROM PUBLIC`);
     await admin.query(
-      `GRANT CONNECT ON DATABASE ${name} TO tos_migrator, app_api, app_ingress, app_worker, app_field, app_portal, app_reporting, app_relay`,
+      `GRANT CONNECT ON DATABASE ${name} TO tos_migrator, app_api, app_auth, app_ingress, app_worker, app_field, app_portal, app_reporting, app_relay`,
     );
   } finally {
     await admin.end();

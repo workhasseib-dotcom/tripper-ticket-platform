@@ -28,6 +28,9 @@ async function expectError(sql: string, pattern: RegExp, params: unknown[] = [])
   await client.query('ROLLBACK TO SAVEPOINT expected_error');
 }
 
+const asApi = <T>(tenant: string | null, fn: () => Promise<T>) => asRole('app_api', tenant, fn);
+const asAuth = <T>(tenant: string | null, fn: () => Promise<T>) => asRole('app_auth', tenant, fn);
+
 async function inTx<T>(fn: () => Promise<T>): Promise<T> {
   await client.query('BEGIN');
   try {
@@ -37,10 +40,10 @@ async function inTx<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
-async function asApi<T>(tenant: string | null, fn: () => Promise<T>): Promise<T> {
+async function asRole<T>(role: string, tenant: string | null, fn: () => Promise<T>): Promise<T> {
   await client.query('BEGIN');
   try {
-    await client.query('SET LOCAL ROLE app_api');
+    await client.query(`SET LOCAL ROLE ${role}`);
     if (tenant) await client.query(`SELECT set_config('app.tenant_id', $1, true)`, [tenant]);
     return await fn();
   } finally {
@@ -141,8 +144,8 @@ describe('M1-B catalog conformance and row-level security', () => {
     ]);
   });
 
-  it('isolates sessions and secrets per tenant for every operation, and fails closed without context', async () => {
-    await asApi(A, async () => {
+  it('isolates sessions and secrets per tenant for every operation and fails closed without context (FORCE RLS binds the resolver role too)', async () => {
+    await asRole('tos_resolver', A, async () => {
       expect((await client.query('SELECT id FROM iam.auth_session')).rows).toEqual([{ id: SESSION_A }]);
       expect((await client.query('SELECT session_id FROM iam.auth_session_secret')).rows).toEqual([
         { session_id: SESSION_A },
@@ -159,7 +162,7 @@ describe('M1-B catalog conformance and row-level security', () => {
         [B, id(0x99), USER_B],
       );
     });
-    await asApi(null, async () => {
+    await asRole('tos_resolver', null, async () => {
       expect((await client.query('SELECT id FROM iam.auth_session')).rows).toEqual([]);
       await expectError(
         `INSERT INTO iam.auth_session_secret (tenant_id, session_id, secret_hash, status) VALUES ($1,$2,decode(repeat('cd',32),'hex'),'CURRENT')`,
@@ -189,23 +192,56 @@ describe('M1-B catalog conformance and row-level security', () => {
   });
 });
 
-describe('M1-B privileges: credentials are reachable only through definer functions', () => {
-  it('gives runtime roles no direct access to credential, factor, recovery and platform audit tables', async () => {
-    await asApi(A, async () => {
-      for (const t of [
-        'iam.user_credential',
-        'iam.mfa_totp_factor',
-        'iam.mfa_recovery_code',
-        'audit.platform_event',
-      ]) {
-        await expectError(`SELECT * FROM ${t}`, /permission denied/);
-        await expectError(`DELETE FROM ${t}`, /permission denied/);
-      }
-      await expectError(`UPDATE iam.user_credential SET password_hash = 'x'`, /permission denied/);
-      await expectError(`SELECT sessions_valid_after FROM iam.user_account`, /permission denied/);
-      await expectError(`UPDATE iam.user_account SET sessions_valid_after = now()`, /permission denied/);
-    });
+const CALLABLE = [
+  'auth_admin_reset_mfa',
+  'auth_admin_set_password',
+  'auth_credential_get',
+  'auth_mfa_complete_recovery',
+  'auth_mfa_complete_totp',
+  'auth_mfa_failure',
+  'auth_password_change',
+  'auth_password_failure',
+  'auth_record_login_failure',
+  'auth_record_platform_failure',
+  'auth_recovery_regenerate',
+  'auth_resolve_login',
+  'auth_session_authenticate',
+  'auth_session_issue',
+  'auth_session_logout',
+  'auth_session_revoke',
+  'auth_session_rotate',
+  'auth_sessions_revoke_user',
+  'auth_totp_begin',
+  'auth_totp_confirm',
+  'auth_totp_factor_get',
+  'auth_totp_revoke_self',
+];
+const HELPERS = [
+  '_auth_admin_gate',
+  '_auth_audit',
+  '_auth_check_session',
+  '_auth_end_user_sessions',
+  '_auth_has_permission',
+  '_auth_is_privileged',
+  '_auth_new_secret',
+  '_auth_revoke_session',
+  '_auth_rotate_secret',
+  '_auth_upgrade_to_mfa',
+];
+
+describe('M1-B privileges: authentication state is reachable only through app_auth definer functions', () => {
+  it('gives NO runtime role any direct access to sessions, secrets, credentials, factors, recovery codes or platform audit', async () => {
+    const tables = [
+      'iam.auth_session',
+      'iam.auth_session_secret',
+      'iam.user_credential',
+      'iam.mfa_totp_factor',
+      'iam.mfa_recovery_code',
+      'audit.platform_event',
+    ];
     for (const role of [
+      'app_api',
+      'app_auth',
       'app_worker',
       'app_ingress',
       'app_field',
@@ -213,20 +249,33 @@ describe('M1-B privileges: credentials are reachable only through definer functi
       'app_reporting',
       'app_relay',
     ]) {
-      const { rows } = await client.query<{ n: number }>(
-        `SELECT count(*)::int AS n FROM information_schema.role_table_grants
-         WHERE grantee = $1 AND ((table_schema = 'iam' AND table_name IN ('user_credential','mfa_totp_factor','mfa_recovery_code','auth_session','auth_session_secret')) OR table_name = 'platform_event')`,
-        [role],
+      const { rows } = await client.query<{ t: string; priv: string; ok: boolean }>(
+        `SELECT t, priv, has_table_privilege($1, t, priv) AS ok
+         FROM unnest($2::text[]) AS t CROSS JOIN unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) AS priv`,
+        [role, tables],
       );
-      expect(rows[0]?.n, role).toBe(0);
+      expect(
+        rows.filter((r) => r.ok),
+        role,
+      ).toEqual([]);
     }
+    await asApi(A, async () => {
+      for (const t of tables) {
+        await expectError(`SELECT * FROM ${t}`, /permission denied/);
+        await expectError(`DELETE FROM ${t}`, /permission denied/);
+      }
+      await expectError(`UPDATE iam.user_credential SET password_hash = 'x'`, /permission denied/);
+      await expectError(`SELECT sessions_valid_after FROM iam.user_account`, /permission denied/);
+      await expectError(`UPDATE iam.user_account SET sessions_valid_after = now()`, /permission denied/);
+    });
+    await asAuth(A, async () => {
+      await expectError('SELECT * FROM iam.auth_session', /permission denied/);
+      await expectError('SELECT * FROM audit.event', /permission denied/);
+      await expectError('SELECT * FROM iam.entity_membership', /permission denied/);
+    });
   });
 
   it('never grants DELETE on sessions or their secret history, and blocks it by trigger too', async () => {
-    await asApi(A, async () => {
-      await expectError(`DELETE FROM iam.auth_session`, /permission denied/);
-      await expectError(`DELETE FROM iam.auth_session_secret`, /permission denied/);
-    });
     await inTx(async () => {
       await expectError(`DELETE FROM iam.auth_session WHERE id = $1`, /cannot be deleted/, [SESSION_A]);
       await expectError(`DELETE FROM iam.auth_session_secret WHERE session_id = $1`, /cannot be deleted/, [
@@ -235,17 +284,19 @@ describe('M1-B privileges: credentials are reachable only through definer functi
     });
   });
 
-  it('pins the exact definer function set: resolver-owned, pinned search_path, executable only by app_api', async () => {
+  it('pins the exact definer function set: resolver-owned, pinned search_path, EXECUTE for app_auth only, helpers for nobody', async () => {
     const { rows } = await client.query<{
       proname: string;
       owner: string;
       prosecdef: boolean;
       config: string[] | null;
+      auth: boolean;
       api: boolean;
       public: boolean;
       others: boolean;
     }>(
       `SELECT p.proname, pg_get_userbyid(p.proowner) AS owner, p.prosecdef, p.proconfig AS config,
+              has_function_privilege('app_auth', p.oid, 'EXECUTE') AS auth,
               has_function_privilege('app_api', p.oid, 'EXECUTE') AS api,
               has_function_privilege('public', p.oid, 'EXECUTE') AS public,
               (has_function_privilege('app_worker', p.oid, 'EXECUTE') OR has_function_privilege('app_ingress', p.oid, 'EXECUTE')
@@ -254,39 +305,20 @@ describe('M1-B privileges: credentials are reachable only through definer functi
        FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
        WHERE n.nspname = 'iam' AND p.prosecdef ORDER BY p.proname`,
     );
-    const callable = [
-      'auth_admin_set_password',
-      'auth_get_credential',
-      'auth_mfa_record_outcome',
-      'auth_mfa_state',
-      'auth_record_login_outcome',
-      'auth_record_platform_event',
-      'auth_recovery_consume',
-      'auth_recovery_replace',
-      'auth_resolve_login',
-      'auth_set_own_password',
-      'auth_totp_activate',
-      'auth_totp_begin',
-      'auth_totp_consume_step',
-      'auth_totp_get',
-      'auth_totp_revoke',
-      'auth_upgrade_password_hash',
-      'auth_user_state',
-    ];
-    const helpers = ['auth_assert_exclusive_member', 'auth_assert_member'];
-    expect(rows.map((r) => r.proname)).toEqual([...callable, ...helpers].sort());
+    expect(rows.map((r) => r.proname)).toEqual([...CALLABLE, ...HELPERS].sort());
     for (const r of rows) {
       expect(r.owner, r.proname).toBe('tos_resolver');
       expect(r.config, r.proname).toEqual(['search_path=pg_catalog']);
       expect(r.public, r.proname).toBe(false);
+      expect(r.api, r.proname).toBe(false); // the business surface may call nothing
       expect(r.others, r.proname).toBe(false);
-      expect(r.api, r.proname).toBe(callable.includes(r.proname));
+      expect(r.auth, r.proname).toBe(CALLABLE.includes(r.proname));
     }
   });
 
   it('keeps the resolver role unable to log in, own tables or hold BYPASSRLS', async () => {
     const { rows } = await client.query<{ rolcanlogin: boolean; rolbypassrls: boolean; rolsuper: boolean }>(
-      `SELECT rolcanlogin, rolbypassrls, rolsuper FROM pg_roles WHERE rolname = 'tos_resolver'`,
+      `SELECT rolcanlogin, rolbypassrls, rolsuper FROM pg_roles WHERE rolname IN ('tos_resolver')`,
     );
     expect(rows).toEqual([{ rolcanlogin: false, rolbypassrls: false, rolsuper: false }]);
     const owned = await client.query(
@@ -297,63 +329,31 @@ describe('M1-B privileges: credentials are reachable only through definer functi
       `SELECT has_schema_privilege('tos_resolver', 'iam', 'CREATE') AS c`,
     );
     expect(create.rows[0]?.c).toBe(false);
+    const auth = await client.query<{
+      rolcanlogin: boolean;
+      rolbypassrls: boolean;
+      rolsuper: boolean;
+      rolinherit: boolean;
+    }>(`SELECT rolcanlogin, rolbypassrls, rolsuper, rolinherit FROM pg_roles WHERE rolname = 'app_auth'`);
+    expect(auth.rows).toEqual([
+      { rolcanlogin: true, rolbypassrls: false, rolsuper: false, rolinherit: false },
+    ]);
   });
-});
 
-describe('M1-B definer functions: tenant context and membership are mandatory', () => {
-  const call = (sql: string, params: unknown[] = []) => client.query(sql, params);
-
-  it('refuses post-login functions without a tenant context', async () => {
+  it('resolves a login only for an ACTIVE member of the named tenant, and only for app_auth', async () => {
     await asApi(null, async () => {
-      await expectError('SELECT * FROM iam.auth_user_state($1)', /tenant context is not set/, [USER_A]);
-      await expectError('SELECT * FROM iam.auth_mfa_state($1)', /tenant context is not set/, [USER_A]);
-      await expectError('SELECT * FROM iam.auth_get_credential($1)', /tenant context is not set/, [USER_A]);
-      await expectError('SELECT iam.auth_set_own_password($1, $2)', /tenant context is not set/, [
-        USER_A,
-        HASH,
+      await expectError('SELECT * FROM iam.auth_resolve_login($1, $2)', /permission denied/, [
+        'a@example.test',
+        'tenant-a',
       ]);
-      await expectError('SELECT iam.auth_totp_revoke($1, false)', /tenant context is not set/, [USER_A]);
     });
-  });
-
-  it('refuses identities that are not members of the tenant context (no cross-tenant reach)', async () => {
-    await asApi(A, async () => {
-      await expectError('SELECT * FROM iam.auth_mfa_state($1)', /not a member/, [USER_B]);
-      await expectError('SELECT * FROM iam.auth_get_credential($1)', /not a member/, [USER_B]);
-      await expectError('SELECT iam.auth_set_own_password($1, $2)', /not a member/, [USER_B, HASH]);
-      await expectError('SELECT iam.auth_admin_set_password($1, $2)', /not a member/, [USER_B, HASH]);
-      await expectError('SELECT iam.auth_totp_begin($1, $2, $3, $4)', /not a member/, [
-        USER_B,
-        id(0x500),
-        Buffer.alloc(40),
-        'k1',
+    await asAuth(null, async () => {
+      const ok = await client.query('SELECT * FROM iam.auth_resolve_login($1, $2)', [
+        'a@example.test',
+        'tenant-a',
       ]);
-      await expectError('SELECT iam.auth_recovery_consume($1, $2)', /not a member/, [
-        USER_B,
-        Buffer.alloc(32),
-      ]);
-      expect((await call('SELECT * FROM iam.auth_user_state($1)', [USER_B])).rowCount).toBe(0); // removed member: nothing, not an error
-      expect((await call('SELECT * FROM iam.auth_user_state($1)', [USER_A])).rows[0]).toMatchObject({
-        user_status: 'ACTIVE',
-        tenant_status: 'ACTIVE',
-      });
-    });
-  });
-
-  it('refuses administrative resets of an identity that belongs to more than one tenant', async () => {
-    await asApi(A, async () => {
-      await expectError('SELECT iam.auth_admin_set_password($1, $2)', /another tenant/, [USER_BOTH, HASH]);
-      await expectError('SELECT iam.auth_totp_revoke($1, true)', /another tenant/, [USER_BOTH]);
-      await call('SELECT iam.auth_admin_set_password($1, $2)', [USER_A, HASH]); // exclusive member: allowed
-      expect((await call('SELECT iam.auth_totp_revoke($1, false)', [USER_BOTH])).rowCount).toBe(1); // self-service is fine
-    });
-  });
-
-  it('resolves a login only for an ACTIVE member of the named tenant', async () => {
-    await asApi(null, async () => {
-      const ok = await call('SELECT * FROM iam.auth_resolve_login($1, $2)', ['a@example.test', 'tenant-a']);
       expect(ok.rows).toHaveLength(1);
-      expect(ok.rows[0]).toMatchObject({ user_account_id: USER_A, tenant_id: A, locked: false });
+      expect(ok.rows[0]).toMatchObject({ user_account_id: USER_A, tenant_id: A });
       for (const [email, slug] of [
         ['a@example.test', 'tenant-b'],
         ['b@example.test', 'tenant-a'],
@@ -361,43 +361,9 @@ describe('M1-B definer functions: tenant context and membership are mandatory', 
         ['a@example.test', 'nope'],
       ])
         expect(
-          (await call('SELECT * FROM iam.auth_resolve_login($1, $2)', [email, slug])).rowCount,
+          (await client.query('SELECT * FROM iam.auth_resolve_login($1, $2)', [email, slug])).rowCount,
           `${email}@${slug}`,
         ).toBe(0);
-    });
-  });
-
-  it('applies the TOTP replay rule atomically and consumes recovery codes once', async () => {
-    const factor = id(0x600);
-    await asApi(A, async () => {
-      await call('SELECT iam.auth_totp_begin($1,$2,$3,$4)', [USER_A, factor, Buffer.alloc(60, 1), 'k1']);
-      expect(
-        (
-          await call('SELECT iam.auth_totp_activate($1,$2,$3,$4) AS ok', [
-            USER_A,
-            factor,
-            100,
-            [Buffer.alloc(32, 7)],
-          ])
-        ).rows[0]?.ok,
-      ).toBe(true);
-      const consume = async (step: number) =>
-        (await call('SELECT iam.auth_totp_consume_step($1,$2,$3) AS ok', [USER_A, factor, step])).rows[0]?.ok;
-      expect(await consume(100)).toBe(false); // same step as the confirmation
-      expect(await consume(99)).toBe(false); // earlier step
-      expect(await consume(101)).toBe(true);
-      expect(await consume(101)).toBe(false); // replay
-      const rc = async () =>
-        (await call('SELECT iam.auth_recovery_consume($1,$2) AS ok', [USER_A, Buffer.alloc(32, 7)])).rows[0]
-          ?.ok;
-      expect(await rc()).toBe(true);
-      expect(await rc()).toBe(false);
-      await expectError('SELECT iam.auth_totp_begin($1,$2,$3,$4)', /already active/, [
-        USER_A,
-        id(0x601),
-        Buffer.alloc(60, 1),
-        'k1',
-      ]);
     });
   });
 });
@@ -490,14 +456,14 @@ describe('M1-B integrity guards', () => {
   it('keeps the pre-tenant platform audit append-only and restricted to auth actions', async () => {
     await inTx(async () => {
       await client.query(
-        `SELECT iam.auth_record_platform_event('auth.login.failed', NULL, 'auth.login', NULL, $1, $1, '{"reason":"x"}')`,
+        `INSERT INTO audit.platform_event (action, subject_type, request_id, correlation_id) VALUES ('auth.login.failed', 'auth.login', $1, $1)`,
         [id(0x800)],
       );
       await expectError(`UPDATE audit.platform_event SET action = 'auth.x'`, /append-only/);
       await expectError(`DELETE FROM audit.platform_event`, /append-only/);
       await expectError(`TRUNCATE audit.platform_event`, /append-only/);
       await expectError(
-        `SELECT iam.auth_record_platform_event('billing.paid', NULL, 'x', NULL, $1, $1, '{}')`,
+        `INSERT INTO audit.platform_event (action, subject_type, request_id, correlation_id) VALUES ('billing.paid', 'x', $1, $1)`,
         /check/,
         [id(0x801)],
       );

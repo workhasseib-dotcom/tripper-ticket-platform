@@ -12,15 +12,49 @@ import { ForbiddenError, StepUpRequiredError } from './errors.js';
 
 const PERMISSION_KEY = /^[a-z][a-z0-9_.-]{1,127}$/;
 
-/** What the caller knows about the record being accessed (attributes the policy needs, never tenant ids). */
+/**
+ * What the caller asks about. It deliberately carries NO ownership or assignment data: OWN and ASSIGNED grants are
+ * decided from attributes the server reads itself, through a registered `ResourceAttributeResolver`, inside the same
+ * tenant transaction (RLS-scoped database state). A record is named by (type, id); an unknown type or a record that is
+ * not visible in the tenant is a denial. Until a module registers a resolver, OWN and ASSIGNED never grant.
+ */
 export interface ResourceRef {
-  /** Entity that owns the record. Required unless the session is bound to one membership/entity. */
+  /** Entity-level check. For a named record the entity comes from the resolver; a different value here is a denial. */
   readonly businessEntityId?: string;
-  /** For OWN-scoped grants: the membership that created/owns the record. */
-  readonly ownerMembershipId?: string;
-  /** For ASSIGNED-scoped grants: memberships with an active assignment/responsibility on the record. */
-  readonly assignedMembershipIds?: readonly string[];
+  readonly resource?: { readonly type: string; readonly id: string };
   /** Scope a caller claims to need; BRANCH and TEAM are unsupported and always denied. */
+  readonly requestedScope?: string;
+}
+
+/** Authoritative attributes of one record, read from tenant database state by a module-owned resolver. */
+export interface ResolvedResource {
+  readonly businessEntityId: string;
+  readonly ownerMembershipId?: string;
+  readonly assignedMembershipIds?: readonly string[];
+}
+
+export interface ResourceAttributeResolver {
+  /** Must read through `db` (the caller's tenant transaction) so RLS applies; undefined = not visible/not found. */
+  resolve(db: ClientBase, tenantId: string, resourceId: string): Promise<ResolvedResource | undefined>;
+}
+
+export class ResourceResolvers {
+  readonly #byType = new Map<string, ResourceAttributeResolver>();
+  register(type: string, resolver: ResourceAttributeResolver): this {
+    if (!PERMISSION_KEY.test(type)) throw new Error('resource type must be a canonical key');
+    if (this.#byType.has(type)) throw new Error(`resource type ${type} already has a resolver`);
+    this.#byType.set(type, resolver);
+    return this;
+  }
+  get(type: string): ResourceAttributeResolver | undefined {
+    return this.#byType.get(type);
+  }
+}
+
+/** Attributes the policy may use. Only this module constructs them, from a resolver or from nothing. */
+export interface TrustedAttributes {
+  readonly ownerMembershipId?: string;
+  readonly assignedMembershipIds?: readonly string[];
   readonly requestedScope?: string;
 }
 
@@ -34,7 +68,9 @@ export type DenyReason =
   | 'wrong_entity_scope'
   | 'unsupported_scope'
   | 'no_grant'
-  | 'scope_not_satisfied';
+  | 'scope_not_satisfied'
+  | 'unknown_resource_type'
+  | 'resource_not_found';
 
 export type Decision =
   | { readonly allowed: true; readonly membershipId: string; readonly businessEntityId: string }
@@ -48,6 +84,8 @@ export interface GrantRow {
   readonly permissionRequiresMfa: boolean;
 }
 
+const NO_RESOLVERS = new ResourceResolvers();
+
 const deny = (reason: DenyReason): Decision => ({ allowed: false, reason });
 
 /**
@@ -56,7 +94,7 @@ const deny = (reason: DenyReason): Decision => ({ allowed: false, reason });
  */
 export function evaluateGrants(
   rows: readonly GrantRow[],
-  resource: ResourceRef,
+  resource: TrustedAttributes,
   assuranceIsMfa: boolean,
 ): Decision {
   if (resource.requestedScope === 'BRANCH' || resource.requestedScope === 'TEAM')
@@ -130,6 +168,7 @@ export async function decideWithin(
   ctx: Partial<AuthContext> | undefined,
   permission: string,
   resource: ResourceRef = {},
+  resolvers: ResourceResolvers = NO_RESOLVERS,
 ): Promise<Decision> {
   if (
     typeof permission !== 'string' ||
@@ -151,12 +190,29 @@ export async function decideWithin(
   if (!assuranceIsMfa && (ctx.mfaRequired || (await isPrivilegedUser(db, ctx.tenantId, ctx.userAccountId))))
     return deny('mfa_required');
 
-  const entity = resource.businessEntityId ?? ctx.businessEntityId;
+  let attrs: TrustedAttributes =
+    resource.requestedScope === undefined ? {} : { requestedScope: resource.requestedScope };
+  let entity = resource.businessEntityId ?? ctx.businessEntityId;
+  if (resource.resource !== undefined) {
+    const resolver = resolvers.get(resource.resource.type);
+    if (!resolver) return deny('unknown_resource_type');
+    if (!isUuid(resource.resource.id)) return deny('resource_not_found');
+    const resolved = await resolver.resolve(db, ctx.tenantId, resource.resource.id);
+    if (!resolved || !isUuid(resolved.businessEntityId)) return deny('resource_not_found');
+    if (resource.businessEntityId !== undefined && resource.businessEntityId !== resolved.businessEntityId)
+      return deny('wrong_entity_scope');
+    entity = resolved.businessEntityId;
+    attrs = {
+      ...attrs,
+      ...(resolved.ownerMembershipId === undefined ? {} : { ownerMembershipId: resolved.ownerMembershipId }),
+      ...(resolved.assignedMembershipIds === undefined
+        ? {}
+        : { assignedMembershipIds: resolved.assignedMembershipIds }),
+    };
+  }
   if (entity === undefined || !isUuid(entity)) return deny('missing_entity');
   if (ctx.businessEntityId !== undefined && entity !== ctx.businessEntityId)
     return deny('wrong_entity_scope');
-  if (resource.ownerMembershipId !== undefined && !isUuid(resource.ownerMembershipId))
-    return deny('scope_not_satisfied');
 
   const { rows } = await db.query<{
     membership_id: string;
@@ -189,7 +245,7 @@ export async function decideWithin(
       roleRequiresMfa: r.role_mfa,
       permissionRequiresMfa: r.permission_mfa,
     })),
-    resource,
+    attrs,
     assuranceIsMfa,
   );
   return decision;
@@ -233,8 +289,9 @@ export async function authorizeWithin(
   ctx: Partial<AuthContext> | undefined,
   permission: string,
   resource: ResourceRef = {},
+  resolvers: ResourceResolvers = NO_RESOLVERS,
 ): Promise<Decision> {
-  const decision = await decideWithin(db, ctx, permission, resource);
+  const decision = await decideWithin(db, ctx, permission, resource, resolvers);
   // No audit without a verified tenant context: a row could not be written (RLS) or would be attributable to nobody.
   if (
     !decision.allowed &&
@@ -248,12 +305,15 @@ export async function authorizeWithin(
 
 /** Pool-level convenience: opens its own tenant transaction (denial audit commits even though the caller throws). */
 export class AuthorizationService {
-  constructor(private readonly pool: Pool) {}
+  constructor(
+    private readonly pool: Pool,
+    private readonly resolvers: ResourceResolvers = NO_RESOLVERS,
+  ) {}
 
   async authorize(ctx: AuthContext, permission: string, resource: ResourceRef = {}): Promise<Decision> {
     if (!isCompleteContext(ctx)) return deny('missing_context');
     return inTenant(this.pool, tenantScope(ctx), (client) =>
-      authorizeWithin(client, ctx, permission, resource),
+      authorizeWithin(client, ctx, permission, resource, this.resolvers),
     );
   }
 

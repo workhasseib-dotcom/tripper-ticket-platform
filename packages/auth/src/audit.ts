@@ -1,7 +1,7 @@
 import type { ClientBase } from 'pg';
 
 /**
- * Security audit writers. Metadata is an allow-list of keys with primitive, short values: secrets (passwords, session
+ * Application-side security audit writer (authorization denials). Authentication events are audited by the database functions themselves. Metadata is an allow-list of keys with primitive, short values: secrets (passwords, session
  * tokens, TOTP secrets, recovery codes, hashes) have no key to travel in, and values that look like tokens or
  * long encoded blobs are refused outright rather than redacted.
  */
@@ -80,24 +80,4 @@ export async function writeTenantAudit(
       JSON.stringify(metadata),
     ],
   );
-}
-
-/** Pre-tenant security audit (login attempts that cannot be attributed to a tenant safely). */
-export async function writePlatformAudit(
-  client: ClientBase,
-  actor: { userAccountId?: string; requestId: string; correlationId: string },
-  action: string,
-  subject: { type: string; id?: string },
-  metadata: AuditMetadata = {},
-): Promise<void> {
-  assertSafeAuditMetadata(metadata);
-  await client.query('SELECT iam.auth_record_platform_event($1, $2, $3, $4, $5, $6, $7::jsonb)', [
-    action,
-    actor.userAccountId ?? null,
-    subject.type,
-    subject.id ?? null,
-    actor.requestId,
-    actor.correlationId,
-    JSON.stringify(metadata),
-  ]);
 }

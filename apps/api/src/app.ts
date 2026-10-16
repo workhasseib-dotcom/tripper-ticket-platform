@@ -4,8 +4,7 @@ import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fa
 import { MoneyError, UnsafeJsonError, newId, parseJsonStrictMoney } from '@travel-os/domain-kernel';
 import type { Logger } from '@travel-os/observability';
 import pg from 'pg';
-import { AppModule } from './app.module.js';
-import type { AuthPort, AuthorizationPort } from './auth/index.js';
+import { AppModule, type AuthOptions } from './app.module.js';
 import type { ApiConfig } from './config.js';
 import { ProblemFilter } from './problem.filter.js';
 import { ProblemError } from './problem.js';
@@ -40,7 +39,7 @@ export async function createApp(
   config: ApiConfig,
   logger: Logger,
   pool: pg.Pool,
-  auth?: { readonly service: AuthPort; readonly authorization: AuthorizationPort },
+  auth?: AuthOptions,
 ): Promise<NestFastifyApplication> {
   // Request logs carry the method and path only: query strings can hold provider verify tokens or link tokens.
   const requestLogger = logger.child(
