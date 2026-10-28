@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tripper Ticket Cloud — Travel OS + AI Brain</title>
+    <meta
+      name="description"
+      content="Tripper Ticket Cloud: a Travel Operating System with an AI Brain, in development. Commercial, reservations, suppliers, operations and finance in one platform."
+    />
+    <link rel="canonical" href="https://tripperticket.com/" />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <meta name="theme-color" content="#0e1a2b" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tripper Ticket" />
+    <meta property="og:title" content="Tripper Ticket Cloud — Travel OS + AI Brain" />
+    <meta
+      property="og:description"
+      content="One connected operating system for travel. In development; early access is being prepared."
+    />
+    <meta property="og:url" content="https://tripperticket.com/" />
+    <meta property="og:image" content="https://tripperticket.com/assets/img/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Tripper Ticket Cloud: Travel OS plus AI Brain" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Tripper Ticket Cloud — Travel OS + AI Brain" />
+    <meta
+      name="twitter:description"
+      content="One connected operating system for travel. In development; early access is being prepared."
+    />
+    <meta name="twitter:image" content="https://tripperticket.com/assets/img/og-image.png" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link
+      rel="preload"
+      href="/assets/fonts/bricolage-grotesque-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/geist-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script src="/assets/js/boot.bd5ff429bb.js"></script>
+    <link rel="stylesheet" href="/assets/css/tokens.98bf64112b.css" />
+    <link rel="stylesheet" href="/assets/css/styles.7472b49b9a.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://tripperticket.com/#org",
+            "name": "Tripper Ticket",
+            "url": "https://tripperticket.com/"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://tripperticket.com/#site",
+            "url": "https://tripperticket.com/",
+            "name": "Tripper Ticket Cloud",
+            "inLanguage": "en",
+            "publisher": { "@id": "https://tripperticket.com/#org" }
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol
+          id="i-crm"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="9" cy="8" r="3.2" />
+          <path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6" />
+          <circle cx="17.5" cy="9.5" r="2.4" />
+          <path d="M16 14.6c2.6-.3 4.4 1 5 3.6" />
+        </symbol>
+        <symbol
+          id="i-res"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="3.5" y="5" width="17" height="15" rx="2.5" />
+          <path d="M3.5 10h17M8 3.5v3M16 3.5v3M9 15l2 2 4-4" />
+        </symbol>
+        <symbol
+          id="i-car"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M4 15v-3l2-5h12l2 5v3" />
+          <path d="M3 15h18v3H3z" />
+          <circle cx="7.5" cy="18.8" r="1.3" />
+          <circle cx="16.5" cy="18.8" r="1.3" />
+        </symbol>
+        <symbol
+          id="i-tour"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M15.5 8.5l-2 5-5 2 2-5z" />
+        </symbol>
+        <symbol
+          id="i-hotel"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M3.5 18V6.5M3.5 14h17v4M20.5 14v-2.5a3 3 0 0 0-3-3H11V14" />
+          <circle cx="7" cy="11" r="1.6" />
+        </symbol>
+        <symbol
+          id="i-supplier"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="6" cy="12" r="2.6" />
+          <circle cx="18" cy="6.5" r="2.6" />
+          <circle cx="18" cy="17.5" r="2.6" />
+          <path d="M8.3 10.8l7.4-3.2M8.3 13.2l7.4 3.2" />
+        </symbol>
+        <symbol
+          id="i-fleet"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 21s6-5.4 6-10a6 6 0 0 0-12 0c0 4.6 6 10 6 10z" />
+          <circle cx="12" cy="11" r="2.2" />
+        </symbol>
+        <symbol
+          id="i-fin"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="3.5" y="6" width="17" height="12" rx="2.5" />
+          <circle cx="12" cy="12" r="2.6" />
+          <path d="M7 9.5v.01M17 14.5v.01" />
+        </symbol>
+        <symbol
+          id="i-chart"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M4 20V10M10 20V4M16 20v-8M21 20H3" />
+        </symbol>
+        <symbol
+          id="i-ai"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 3.5l1.8 5.1 5.2 1.9-5.2 1.9L12 17.5l-1.8-5.1L5 10.5l5.2-1.9z" />
+          <path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" />
+        </symbol>
+        <symbol
+          id="i-shield"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 3.5l7 2.6v5.4c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6.1z" />
+          <path d="M9 12l2.2 2.2L15.5 10" />
+        </symbol>
+        <symbol
+          id="i-check"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M5 12.5l4.2 4.2L19 7" />
+        </symbol>
+        <symbol
+          id="i-arrow"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M4 12h15M13 6l6 6-6 6" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <header class="site-header">
+      <div class="wrap">
+        <!-- TEMPORARY wordmark: plain text. The official logo SVG is not in the repository yet (see tokens.css). -->
+        <a class="wordmark" href="/" aria-label="Tripper Ticket, home">Tripper Ticket</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+        <nav class="nav" id="site-nav" aria-label="Main" data-open="false">
+          <ul>
+            <li><a href="#platform">Platform</a></li>
+            <li><a href="#ai-brain">AI Brain</a></li>
+            <li><a href="#audience">Who it is for</a></li>
+            <li><a href="#how">How it works</a></li>
+            <li>
+              <a class="btn" href="#early-access"
+                >Early access</a
+              >
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- 02 HERO -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <span class="badge"
+              ><span class="dot" aria-hidden="true"></span>In development · Early access</span
+            >
+            <h1 id="hero-title">One Connected <em>Operating System</em> for Travel.</h1>
+            <p class="lede">
+              Tripper Ticket Cloud brings commercial operations, reservations, suppliers, travel services and
+              intelligent workflows together in one connected platform: a Travel OS with an AI Brain.
+            </p>
+            <div class="cta-row">
+              <a class="btn btn-primary" href="#early-access">
+                Early access: opening soon
+                <svg class="arrow" aria-hidden="true"><use href="#i-arrow" /></svg>
+              </a>
+              <a class="btn btn-secondary" href="#platform">Explore the Platform</a>
+            </div>
+            <p class="hero-note">
+              Tripper Ticket Cloud is under development. The screens on this page are product concepts, not
+              running software.
+            </p>
+          </div>
+
+          <figure>
+            <div
+              class="app"
+              role="img"
+              aria-label="Concept illustration of an operations screen with an AI suggestion waiting for human approval"
+            >
+              <div aria-hidden="true">
+                <div class="app-bar">
+                  <i></i><i></i><i></i><b>Operations · Today</b><span class="tag">Concept · sample data</span>
+                </div>
+                <div class="app-body">
+                  <div class="row">
+                    <span class="ref">R-0001</span
+                    ><span class="what">Airport arrival transfer · 4 guests</span
+                    ><span class="chip ok">Confirmed</span>
+                  </div>
+                  <div class="row">
+                    <span class="ref">R-0002</span><span class="what">Half-day excursion · guide needed</span
+                    ><span class="chip wait">Awaiting guide</span>
+                  </div>
+                  <div class="row">
+                    <span class="ref">R-0003</span
+                    ><span class="what">Hotel transfer · supplier reply due</span
+                    ><span class="chip info">With supplier</span>
+                  </div>
+                  <div class="ai-card">
+                    <span class="lbl">AI Brain · suggestion</span>
+                    <p>
+                      Two vehicles are free for R-0002 and R-0003. Proposed assignment prepared for review.
+                    </p>
+                    <div class="acts">
+                      <span class="mini-btn pri">Approve</span><span class="mini-btn">Review details</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <figcaption>Concept: the AI proposes; a person approves.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 03 PROBLEM -->
+      <section id="problem" aria-labelledby="problem-title">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow">The problem</span>
+            <h2 id="problem-title">Travel businesses run on too many disconnected tools.</h2>
+            <p class="lede">
+              Spreadsheets, inboxes, supplier threads and separate systems each hold one piece of the same
+              booking. Nobody sees all of it at once.
+            </p>
+          </div>
+          <div class="pain-list">
+            <div class="pain">
+              <span class="ix">01</span>
+              <h3>Inquiries live in inboxes</h3>
+              <p>Requests arrive by email, chat and forms, then get retyped by hand into other tools.</p>
+            </div>
+            <div class="pain">
+              <span class="ix">02</span>
+              <h3>Bookings live in spreadsheets</h3>
+              <p>Reservation status sits in files that only one person fully understands.</p>
+            </div>
+            <div class="pain">
+              <span class="ix">03</span>
+              <h3>Suppliers live in threads</h3>
+              <p>Rates, confirmations and changes are scattered across calls and messages.</p>
+            </div>
+            <div class="pain">
+              <span class="ix">04</span>
+              <h3>Operations work from copies</h3>
+              <p>Dispatch and field teams use versions of the plan that drift out of date.</p>
+            </div>
+            <div class="pain">
+              <span class="ix">05</span>
+              <h3>Finance arrives last</h3>
+              <p>Margins and payments are reconciled weeks later from fragments.</p>
+            </div>
+          </div>
+          <p class="closing-line">Every handoff is a place where information is retyped, delayed or lost.</p>
+        </div>
+      </section>
+
+      <!-- 04 PLATFORM -->
+      <section id="platform" class="alt" aria-labelledby="platform-title">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow">One connected platform</span>
+            <h2 id="platform-title">The same data, permissions and audit trail across every workflow.</h2>
+            <p class="lede">
+              Tripper Ticket Cloud is being designed so that sales, reservations, suppliers, operations and
+              finance share one source of truth instead of passing copies between tools.
+            </p>
+          </div>
+
+          <div class="core-banner">
+            <span class="status dev">In development</span>
+            <div>
+              <h3>Secure multi-tenant core</h3>
+              <p>
+                Tenant isolation, role-based access, multi-factor authentication and an append-only audit
+                trail are the first components being built. Everything below is planned on top of them.
+              </p>
+            </div>
+          </div>
+
+          <div class="legend" aria-label="Status legend">
+            <span><span class="status dev">In development</span> being built now</span>
+            <span><span class="status planned">Planned</span> designed, not yet built or available</span>
+          </div>
+
+          <div class="cap-grid">
+            <article class="cap">
+              <div class="top">
+                <span class="ico"
+                  ><svg aria-hidden="true"><use href="#i-crm" /></svg></span
+                ><span class="status planned">Planned</span>
+              </div>
+              <h3>Commercial and CRM</h3>
+              <p>
+                Leads, accounts, pipeline and contracting in the same system as the bookings they produce.
+              </p>
+            </article>
+            <article class="cap">
+              <div class="top">
+                <span class="ico"
+                  ><svg aria-hidden="true"><use href="#i-res" /></svg></span
+                ><span class="status planned">Planned</span>
+              </div>
+              <h3>Reservations and booking management</h3>
+              <p>One booking record across services, with amendments and a complete history.</p>
+            </article>
+            <article class="cap">
+              <div class="top">
+                <span class="ico"
+                  ><svg aria-hidden="true"><use href="#i-car" /></svg></span
+                ><span class="status planned">Planned</span>
+              </div>
+              <h3>Transfers and transportation</h3>
+              <p>Transfer requests, vehicle and driver assignment, and pickup details in one flow.</p>
+            </article>
+            <article class="cap">
+              <div class="top">
+                <span class="ico"
+                  ><svg aria-hidden="true"><use href="#i-tour" /></svg></span
+                ><span class="status planned">Planned</span>
+              </div>
+              <h3>Tours and experiences</h3>
+              <p>Excursions, activities and packages with departures, capacity and guides.</p>
+            </article>
+            <article class="cap">
+              <div class="top">
+                <span class="ico"
+                  ><svg aria-hidden="true"><use href="#i-hotel" /></svg></span
+                ><span class="status planned">Planned</span>
+              </div>
+              <h3>Hotels and accommodation</h3>
+              <p>Contracted and on-request stays with verified offers and confirmations.</p>
+            </article>
+            <article class="cap">
+              <div class="top">
+                <span class="ico"
+                  ><svg aria-hidden="true"><use href="#i-supplier" /></svg></span
+                ><span class="status planned">Planned</span>
+              </div>
+              <h3>Suppliers and contracting</h3>
+              <p>Supplier records, rates and agreements connected to the services they supply.</p>
+            </article>
+            <article class="cap">
+              <div class="top">
+                <span class="ico"
+                  ><svg aria-hidden="true"><use href="#i-fleet" /></svg></span
+                ><span class="status planned">Planned</span>
+              </div>
+              <h3>Fleet and driver operations</h3>
+              <p>Dispatch, field apps for drivers and guides, and live job status.</p>
+            </article>
+            <article class="cap">
+              <div class="top">
+                <span class="ico"
+                  ><svg aria-hidden="true"><use href="#i-fin" /></svg></span
+                ><span class="status planned">Planned</span>
+              </div>
+              <h3>Finance and revenue</h3>
+              <p>Receivables, payables and reconciliation built on an append-only ledger.</p>
+            </article>
+            <article class="cap">
+              <div class="top">
+                <span class="ico"
+                  ><svg aria-hidden="true"><use href="#i-chart" /></svg></span
+                ><span class="status planned">Planned</span>
+              </div>
+              <h3>Analytics and reporting</h3>
+              <p>Management reporting drawn from the same records the teams work in.</p>
+            </article>
+            <article class="cap">
+              <div class="top">
+                <span class="ico"
+                  ><svg aria-hidden="true"><use href="#i-ai" /></svg></span
+                ><span class="status planned">Planned</span>
+              </div>
+              <h3>AI-powered workflow assistance</h3>
+              <p>Assistance across every module, always inside the user's permissions.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 AI BRAIN -->
+      <section id="ai-brain" class="on-ink" aria-labelledby="ai-title">
+        <div class="wrap ai-grid">
+          <div>
+            <span class="eyebrow">AI Brain</span>
+            <h2 id="ai-title" class="ai-title">An AI layer that proposes. People decide.</h2>
+            <p class="lede">
+              The AI Brain is the planned intelligence layer of Tripper Ticket Cloud. It works through the
+              same permissions as the people it assists and does not act on its own authority.
+            </p>
+            <ul class="ai-list">
+              <li>
+                <svg aria-hidden="true"><use href="#i-check" /></svg
+                ><span>Booking understanding and normalization from incoming requests</span>
+              </li>
+              <li>
+                <svg aria-hidden="true"><use href="#i-check" /></svg
+                ><span>Intelligent workflow routing to the right team</span>
+              </li>
+              <li>
+                <svg aria-hidden="true"><use href="#i-check" /></svg
+                ><span>AI-assisted quotations prepared for review</span>
+              </li>
+              <li>
+                <svg aria-hidden="true"><use href="#i-check" /></svg
+                ><span>Operational recommendations for dispatch and scheduling</span>
+              </li>
+              <li>
+                <svg aria-hidden="true"><use href="#i-check" /></svg
+                ><span>Document and communication assistance</span>
+              </li>
+              <li>
+                <svg aria-hidden="true"><use href="#i-check" /></svg
+                ><span>Decision support from your own records</span>
+              </li>
+              <li>
+                <svg aria-hidden="true"><use href="#i-check" /></svg
+                ><span>Human-approved actions for anything consequential</span>
+              </li>
+            </ul>
+            <p class="principle">
+              <strong>Designed this way:</strong> consequential actions such as messages to customers, price
+              changes, refunds and payments require explicit human approval. The AI Brain is planned and is
+              not available today.
+            </p>
+          </div>
+
+          <figure>
+            <div
+              class="app"
+              role="img"
+              aria-label="Concept illustration of an AI quotation draft awaiting review"
+            >
+              <div aria-hidden="true">
+                <div class="app-bar">
+                  <i></i><i></i><i></i><b>Quote workspace</b><span class="tag">Concept · sample data</span>
+                </div>
+                <div class="app-body">
+                  <div class="split">
+                    <div class="panel">
+                      <h4>Incoming request</h4>
+                      <div class="ln"><span>Service</span><span>Transfer + excursion</span></div>
+                      <div class="ln"><span>Guests</span><span>6</span></div>
+                      <div class="ln"><span>Dates</span><span>Flexible</span></div>
+                      <div class="ln"><span>Source</span><span>Email</span></div>
+                    </div>
+                    <div class="panel">
+                      <h4>Draft quote · AI prepared</h4>
+                      <div class="ln"><span>Vehicle type</span><span class="chip ok">Matched</span></div>
+                      <div class="ln"><span>Supplier rate</span><span class="chip ok">Verified</span></div>
+                      <div class="ln">
+                        <span>Margin check</span><span class="chip wait">Needs review</span>
+                      </div>
+                      <div class="ln">
+                        <span>Send to customer</span><span class="chip info">Needs approval</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="ai-card">
+                    <span class="lbl">Waiting for a person</span>
+                    <p>Nothing is sent until a team member reviews and approves this draft.</p>
+                    <div class="acts">
+                      <span class="mini-btn pri">Approve and send</span
+                      ><span class="mini-btn">Edit draft</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <figcaption>Concept: AI-assisted quotation with a human approval step.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 06 WHO IT'S FOR -->
+      <section id="audience" aria-labelledby="aud-title">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow">Who it is for</span>
+            <h2 id="aud-title">Built for businesses that sell and deliver travel.</h2>
+          </div>
+          <div class="aud-grid">
+            <article class="aud">
+              <h3>DMCs</h3>
+              <p>Destination management companies coordinating many suppliers across one itinerary.</p>
+            </article>
+            <article class="aud">
+              <h3>Tour operators</h3>
+              <p>Operators running departures, guides, vehicles and group bookings.</p>
+            </article>
+            <article class="aud">
+              <h3>Travel agencies</h3>
+              <p>Agencies turning inquiries into quotes, reservations and confirmed trips.</p>
+            </article>
+            <article class="aud">
+              <h3>Transfer operators</h3>
+              <p>Fleets that need requests, drivers and dispatch in one place.</p>
+            </article>
+            <article class="aud">
+              <h3>Travel-service suppliers</h3>
+              <p>Hotels, transport and activity providers working with trade partners.</p>
+            </article>
+            <article class="aud">
+              <h3>Multi-business travel groups</h3>
+              <p>Organizations with several brands or legal entities that must stay cleanly separated.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07 HOW IT WORKS -->
+      <section id="how" class="alt" aria-labelledby="how-title">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow">How it works</span>
+            <h2 id="how-title">From first inquiry to business intelligence, in one flow.</h2>
+            <p class="lede">The conceptual flow Tripper Ticket Cloud is designed around.</p>
+          </div>
+          <ol class="flow">
+            <li>
+              <h3>Inquiry or booking</h3>
+              <p>Requests arrive from email, forms, partners and channels.</p>
+            </li>
+            <li>
+              <h3>Normalization</h3>
+              <p>Details are structured into one consistent booking record.</p>
+            </li>
+            <li>
+              <h3>Reservations</h3>
+              <p>Services are quoted, confirmed and amended with suppliers.</p>
+            </li>
+            <li>
+              <h3>Operations</h3>
+              <p>Dispatch, drivers and guides deliver the confirmed plan.</p>
+            </li>
+            <li>
+              <h3>Finance</h3>
+              <p>Payments, costs and margins reconcile against the same record.</p>
+            </li>
+            <li>
+              <h3>Intelligence</h3>
+              <p>Reporting and AI assistance learn from your own operations.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 08 PRODUCT PREVIEW -->
+      <section id="preview" aria-labelledby="preview-title">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow">Product preview</span>
+            <h2 id="preview-title">What working in Tripper Ticket Cloud is designed to feel like.</h2>
+          </div>
+          <p class="concept-note">
+            <strong>Product concepts.</strong> These are design explorations with sample content. They are not
+            screenshots of running software, and nothing shown here is available yet.
+          </p>
+          <div class="concepts">
+            <figure>
+              <div
+                class="app"
+                role="img"
+                aria-label="Concept illustration of an operations board listing services and their status"
+              >
+                <div aria-hidden="true">
+                  <div class="app-bar">
+                    <i></i><i></i><i></i><b>Operations board</b><span class="tag">Concept</span>
+                  </div>
+                  <div class="app-body">
+                    <div class="row">
+                      <span class="ref">R-0101</span><span class="what">Arrival transfer</span
+                      ><span class="chip ok">Assigned</span>
+                    </div>
+                    <div class="row">
+                      <span class="ref">R-0102</span><span class="what">Departure transfer</span
+                      ><span class="chip wait">Unassigned</span>
+                    </div>
+                    <div class="row">
+                      <span class="ref">R-0103</span><span class="what">Day excursion</span
+                      ><span class="chip ok">Guide set</span>
+                    </div>
+                    <div class="row">
+                      <span class="ref">R-0104</span><span class="what">Hotel stay · change request</span
+                      ><span class="chip info">With supplier</span>
+                    </div>
+                    <div class="row">
+                      <span class="ref">R-0105</span><span class="what">Group transfer</span
+                      ><span class="chip wait">Needs review</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <figcaption>
+                <strong>Operations board.</strong> Every service and its status in one live view.
+              </figcaption>
+            </figure>
+            <figure>
+              <div
+                class="app"
+                role="img"
+                aria-label="Concept illustration of a supplier and booking record with confirmation steps"
+              >
+                <div aria-hidden="true">
+                  <div class="app-bar">
+                    <i></i><i></i><i></i><b>Booking record</b><span class="tag">Concept</span>
+                  </div>
+                  <div class="app-body">
+                    <div class="panel">
+                      <h4>Services in this booking</h4>
+                      <div class="ln">
+                        <span>Arrival transfer</span><span class="chip ok">Confirmed</span>
+                      </div>
+                      <div class="ln">
+                        <span>Hotel stay</span><span class="chip info">Supplier reply due</span>
+                      </div>
+                      <div class="ln">
+                        <span>Excursion</span><span class="chip wait">Awaiting guide</span>
+                      </div>
+                    </div>
+                    <div class="panel">
+                      <h4>History</h4>
+                      <div class="ln"><span>Request received</span><span>Email</span></div>
+                      <div class="ln"><span>Quote approved</span><span>Team member</span></div>
+                      <div class="ln"><span>Change logged</span><span>Audit trail</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <figcaption>
+                <strong>Booking record.</strong> One record, every service, a complete history.
+              </figcaption>
+            </figure>
+            <figure>
+              <div
+                class="app"
+                role="img"
+                aria-label="Concept illustration of a finance overview comparing bookings, payments and open items"
+              >
+                <div aria-hidden="true">
+                  <div class="app-bar">
+                    <i></i><i></i><i></i><b>Finance overview</b><span class="tag">Concept</span>
+                  </div>
+                  <div class="app-body">
+                    <div class="panel">
+                      <h4>Reconciliation status · illustrative</h4>
+                      <div class="bars">
+                        <div class="bar"><span>Matched</span><i class="w1"></i></div>
+                        <div class="bar"><span>Awaiting payment</span><i class="w2"></i></div>
+                        <div class="bar"><span>Supplier invoice</span><i class="w3"></i></div>
+                        <div class="bar"><span>Variance flagged</span><i class="w4"></i></div>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <span class="ref">Review</span><span class="what">Two items need an approver</span
+                      ><span class="chip wait">Open</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <figcaption>
+                <strong>Finance overview.</strong> Payments and costs reconciled against bookings.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- 09 EARLY ACCESS -->
+      <section id="early-access" class="alt" aria-labelledby="ea-title">
+        <div class="wrap ea-grid">
+          <div class="section-head">
+            <span class="eyebrow">Early access</span>
+            <h2 id="ea-title">Be among the first travel businesses to use it.</h2>
+            <p class="lede">
+              We are preparing an early-access program for travel businesses. Tripper Ticket Cloud is still in
+              development and is not generally available.
+            </p>
+          </div>
+          
+          <div class="ea-card" id="ea-pending">
+            <h3>Registration is opening soon</h3>
+            <p>
+              Early-access registration is being prepared. This page does not collect any personal data yet,
+              and no form or email address is published until it is ready to be used and monitored.
+            </p>
+            <p>Please check this page again; registration will open here.</p>
+          </div>
+          
+          
+        </div>
+      </section>
+    </main>
+
+    <!-- 10 FOOTER -->
+    <footer class="site-footer">
+      <div class="wrap">
+        <div>
+          <a class="wordmark" href="/">Tripper Ticket</a>
+          <p class="foot-about">
+            Tripper Ticket Cloud: Travel OS + AI Brain. Under development; not yet available.
+          </p>
+        </div>
+        <ul>
+          <li><a href="#platform">Platform</a></li>
+          <li><a href="#ai-brain">AI Brain</a></li>
+          <li><a href="#early-access">Early access</a></li>
+          <li><a href="/privacy/">Privacy notice</a></li>
+        </ul>
+        <p class="fine">
+          © 2026 Tripper Ticket. All rights reserved. Product descriptions on this page are plans, not
+          statements of current availability. Product screens are concepts with sample content.
+        </p>
+      </div>
+    </footer>
+
+    <script src="/assets/js/site.e4217e5b7e.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,58 @@
+# Tripper Ticket landing page: Apache / LiteSpeed rules (Hostinger shared and cloud hosting).
+# NOT valid for Nginx-only or Node hosting. Generated from apps/landing/src/.htaccess by tools/build.mjs.
+Options -Indexes
+ServerSignature Off
+DirectoryIndex index.html
+AddDefaultCharset UTF-8
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 1) www -> canonical host, always over HTTPS, in a single redirect
+  RewriteCond %{HTTP_HOST} ^www\.tripperticket\.com$ [NC]
+  RewriteRule ^ https://tripperticket.com%{REQUEST_URI} [L,R=301]
+
+  # 2) HTTP -> HTTPS (also honours a proxy/CDN that terminates TLS and sets X-Forwarded-Proto)
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+  RewriteRule ^ https://tripperticket.com%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+ErrorDocument 404 /404.html
+ErrorDocument 403 /404.html
+
+# Never expose server config, build helpers or backup files (do not rely on host defaults)
+<FilesMatch "^\.ht">
+  Require all denied
+</FilesMatch>
+<FilesMatch "\.(md|map|sh|ps1|sample|bak|log)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "DENY"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), interest-cohort=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'"
+  # HSTS starts short on purpose. Raise max-age only after HTTPS is verified on every subdomain in use.
+  Header always set Strict-Transport-Security "max-age=86400"
+</IfModule>
+
+# Caching: fingerprinted CSS/JS are immutable, fonts/images are long-lived, HTML is always revalidated
+<IfModule mod_headers.c>
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.(woff2|png|svg|ico)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  <FilesMatch "\.(html|xml|txt)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript image/svg+xml application/xml text/plain application/json
+</IfModule>
