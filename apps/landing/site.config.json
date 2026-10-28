@@ -1,0 +1,12 @@
+{
+  "siteUrl": "https://tripperticket.com",
+  "releaseDate": "2026-10-22",
+  "earlyAccess": {
+    "mode": "pending",
+    "_comment": "pending = no data collection, no form. form = enables the form, the PHP handler and the privacy section; requires controller.name and controller.contact below, and server-side config outside the web root (server/early-access-config.sample.php)."
+  },
+  "controller": {
+    "name": "",
+    "contact": ""
+  }
+}

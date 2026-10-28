@@ -1,0 +1,11 @@
+{
+  "name": "@tripper-ticket/landing",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tripper Ticket Cloud public landing page: dependency-free static site, separate from the platform runtime",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}
