@@ -255,3 +255,9 @@ principle decided); decided: OD-04, OD-05, OD-20 (principle; names pending), OD-
   to that same user and tenant; membership-role assignments currently support only `GLOBAL`, `ASSIGNED` and
   `OWN`. `BRANCH` and `TEAM` remain reserved vocabulary and are rejected until those target models exist. These
   invariants are database-enforced by forward migration `0004`; accepted migration `0003` remains immutable.
+- **Public landing page** (owner directive, 2026-10-22): `apps/landing` is a dependency-free static site, isolated from
+  the platform runtime (no tenancy, IAM, authentication or database code). It ships in early-access mode `pending`
+  (no form, no data collection) and describes every capability as in development or planned. Until the approved brand
+  files are imported (`phase0/brand/README.md`, G0, OD-12) it uses a plain text wordmark, temporary design tokens
+  (`src/assets/css/tokens.css`) and a plain placeholder favicon, all marked as temporary. Landing work lands on a
+  feature branch through a pull request. Deployment to the live domain is a separate, owner-confirmed step.

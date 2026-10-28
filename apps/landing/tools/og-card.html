@@ -1,0 +1,108 @@
+<!doctype html>
+<!-- Source of src/assets/img/og-image.png (1200x630). Typeset text only: NOT a logo. TEMPORARY until brand assets exist.
+     Regenerate: open this file in a headless browser at 1200x630 and screenshot it (see README). -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>og-card</title>
+    <link rel="stylesheet" href="../src/assets/css/tokens.css" />
+    <style>
+      @font-face {
+        font-family: 'Bricolage Grotesque';
+        src: url('../src/assets/fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2');
+        font-weight: 200 800;
+      }
+      @font-face {
+        font-family: 'Geist';
+        src: url('../src/assets/fonts/geist-latin-wght-normal.woff2') format('woff2');
+        font-weight: 100 900;
+      }
+      @font-face {
+        font-family: 'Geist Mono';
+        src: url('../src/assets/fonts/geist-mono-latin-wght-normal.woff2') format('woff2');
+        font-weight: 100 900;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        width: 1200px;
+        height: 630px;
+        background: var(--ink);
+        color: var(--on-ink);
+        font-family: var(--font-text);
+        position: relative;
+        overflow: hidden;
+      }
+      .grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, rgb(255 255 255 / 5%) 1px, transparent 1px),
+          linear-gradient(to bottom, rgb(255 255 255 / 5%) 1px, transparent 1px);
+        background-size: 56px 56px;
+      }
+      .bar {
+        position: absolute;
+        inset-inline-start: 72px;
+        inset-block-start: 72px;
+        width: 72px;
+        height: 6px;
+        background: var(--accent-on-ink);
+        border-radius: 3px;
+      }
+      .brand {
+        position: absolute;
+        inset-inline-start: 72px;
+        inset-block-start: 100px;
+        font-family: var(--font-mono);
+        font-size: 22px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--accent-on-ink);
+      }
+      h1 {
+        position: absolute;
+        inset-inline-start: 72px;
+        inset-block-start: 190px;
+        margin: 0;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 96px;
+        line-height: 1.02;
+        letter-spacing: -0.03em;
+        max-width: 960px;
+      }
+      p {
+        position: absolute;
+        inset-inline-start: 72px;
+        inset-block-end: 72px;
+        margin: 0;
+        font-size: 30px;
+        color: var(--muted-on-ink);
+      }
+      .tag {
+        position: absolute;
+        inset-inline-end: 72px;
+        inset-block-end: 72px;
+        font-family: var(--font-mono);
+        font-size: 20px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        border: 1px solid var(--ink-3);
+        border-radius: 999px;
+        padding: 8px 20px;
+        color: var(--on-ink);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="grid"></div>
+    <div class="bar"></div>
+    <div class="brand">Tripper Ticket Cloud</div>
+    <h1>Travel OS<br />+ AI Brain</h1>
+    <p>One connected operating system for travel.</p>
+    <div class="tag">In development</div>
+  </body>
+</html>

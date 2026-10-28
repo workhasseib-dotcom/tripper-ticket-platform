@@ -1,0 +1,50 @@
+/*
+ * TEMPORARY DESIGN TOKENS — NOT THE APPROVED TRIPPER TICKET DESIGN SYSTEM.
+ *
+ * The official brand assets (logo SVGs, brand/tokens.json, approved palette and typography) are not in
+ * the repository: phase0/brand/README.md records them as "NOT YET IMPORTED" (gate G0, OD-12). Until they
+ * are imported byte-for-byte, these values are a neutral placeholder so the page is usable. They are not
+ * a claim about the brand's colours. When brand/tokens.json exists, replace only this file.
+ *
+ * Every colour and font used by styles.css comes from here, so the swap is a single-file change.
+ */
+:root {
+  /* neutrals (slightly cool, deliberately not pure grey) */
+  --ink: #0e1a2b;
+  --ink-2: #16253a;
+  --ink-3: #243650;
+  --paper: #f6f7f9;
+  --surface: #ffffff;
+  --line: #dde2e9;
+  --line-strong: #c3cbd6;
+  --muted: #4e5c6d;
+  --muted-on-ink: #aab6c6;
+  --on-ink: #eef2f7;
+
+  /* accent (temporary) */
+  --accent: #0b7a6e;
+  --accent-strong: #08574f;
+  --accent-soft: #e0f1ee;
+  --accent-on-ink: #6fdcc9;
+  --on-accent: #ffffff;
+
+  /* semantic status colours, kept apart from the accent */
+  --ok: #17663a;
+  --ok-soft: #e1f2e8;
+  --warn: #8a5300;
+  --warn-soft: #fbefd6;
+  --plan: #3b4d9a;
+  --plan-soft: #e8ebf9;
+
+  /* typography: Bricolage Grotesque (display), Geist (text), Geist Mono (labels). Self-hosted, OFL-1.1 */
+  --font-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --font-text: 'Geist', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* scale */
+  --radius-s: 8px;
+  --radius-m: 14px;
+  --radius-l: 22px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --maxw: 1200px;
+}

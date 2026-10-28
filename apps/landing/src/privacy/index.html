@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy notice — Tripper Ticket</title>
+    <meta name="description" content="How the Tripper Ticket website handles personal data." />
+    <link rel="canonical" href="{{SITE_URL}}/privacy/" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0e1a2b" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="stylesheet" href="{{ASSET:assets/css/tokens.css}}" />
+    <link rel="stylesheet" href="{{ASSET:assets/css/styles.css}}" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="wordmark" href="/" aria-label="Tripper Ticket, home">Tripper Ticket</a>
+        <nav class="nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Back to home</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <div class="wrap">
+        <article class="prose">
+          <h1>Privacy notice</h1>
+          <p>Last updated: {{BUILD_DATE}}</p>
+
+          <h2>What this website does</h2>
+          <p>
+            This website introduces Tripper Ticket Cloud, a product that is still in development. It sets no
+            cookies, uses no analytics or advertising trackers, and loads no third-party scripts, fonts or
+            embeds. All fonts and images are served from this site.
+          </p>
+
+          <h2>Technical logs</h2>
+          <p>
+            Like any website, the hosting provider's servers record technical request data (for example IP
+            address, time and requested page) in server logs for security and operation. We do not combine
+            this data with any other information.
+          </p>
+
+          <!--@if pending-->
+          <h2>Early-access registration</h2>
+          <p>
+            Early-access registration is not open yet, and this website does not currently collect any
+            personal data from visitors. This notice will be updated before registration opens.
+          </p>
+          <!--@endif-->
+
+          <!--@if form-->
+          <h2>Early-access requests</h2>
+          <p>
+            If you submit the early-access form, the controller of your data is {{CONTROLLER_NAME}} (contact:
+            {{CONTROLLER_CONTACT}}).
+          </p>
+          <ul>
+            <li>
+              <strong>Data:</strong> your name, work email, company, type of business and the optional message
+              you write.
+            </li>
+            <li><strong>Purpose:</strong> to respond to your request about early access. Nothing else.</li>
+            <li>
+              <strong>Legal basis:</strong> your consent, which you give by ticking the consent box. You can
+              withdraw it at any time.
+            </li>
+            <li>
+              <strong>Recipients:</strong> your details are sent by email to the Tripper Ticket team. They are
+              not sold or shared for advertising.
+            </li>
+            <li>
+              <strong>Retention:</strong> kept only as long as needed to handle your request and the
+              early-access program, then deleted.
+            </li>
+            <li>
+              <strong>Your rights:</strong> you may ask to access, correct or delete your data, or withdraw
+              consent, by writing to the contact above. You may also complain to your data-protection
+              authority.
+            </li>
+          </ul>
+          <p>
+            The form has an invisible spam-protection field and a rate limit. They do not identify you and
+            store nothing about you beyond a short-lived, non-reversible hash of your connection used to limit
+            repeated submissions.
+          </p>
+          <!--@endif-->
+
+          <p><a href="/">Return to the home page</a></p>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p class="fine">© {{YEAR}} Tripper Ticket. All rights reserved.</p>
+      </div>
+    </footer>
+  </body>
+</html>
